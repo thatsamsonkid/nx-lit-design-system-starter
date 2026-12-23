@@ -80,6 +80,9 @@ function ghApi(args, input) {
     encoding: 'utf8',
     input,
     stdio: ['pipe', 'pipe', 'pipe'],
+    // Visual-diff artifacts embed story screenshots and can exceed Node's
+    // default 1 MiB spawnSync maxBuffer when GitHub echoes the uploaded body.
+    maxBuffer: 20 * 1024 * 1024,
   });
   if (result.status !== 0) {
     const detail = `${result.stderr || ''}\n${result.stdout || ''}`.trim();
