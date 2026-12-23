@@ -14,7 +14,11 @@
     "typecheck": "nx run-many -t typecheck",
     "test": "nx run-many -t test",
     "cem": "nx run-many -t cem",
-    "manifest": "nx run-many -t cem"
+    "manifest": "nx run-many -t cem",
+    "pr-artifacts": "node scripts/pr-artifacts.mjs",
+    "pr-artifacts:visual": "node scripts/visual-diff.mjs",
+    "pr-artifacts:verify": "node scripts/verification-report.mjs",
+    "test:pr-artifacts": "node --test scripts/pr-artifacts.node.test.mjs"
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "0.11.0",
@@ -25,11 +29,14 @@
     "@nx/vite": "24.1.1",
     "@types/node": "24.19.5",
     "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "eslint": "10.17.0",
     "globals": "17.15.1",
     "nx": "24.1.1",
+    "pixelmatch": "7.2.0",
     "playwright": "1.66.1",
+    "pngjs": "7.0.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "8.77.0",
     "vite": "8.4.5",

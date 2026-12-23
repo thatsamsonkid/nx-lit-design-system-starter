@@ -11,6 +11,7 @@ export default defineConfig(
       '**/node_modules/**',
       '**/.nx/**',
       '**/coverage/**',
+      '**/.pr-artifacts/**',
       '**/custom-elements.json',
     ],
   },

@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import { escapeHtml } from './lib/escape.mjs';
+import { validatePullRequestForPublish } from './lib/publish-pr-artifact.mjs';
+import {
+  formatVerificationReport,
+  parseCoverageSummary,
+  parseVitestJson,
+} from './lib/verification-format.mjs';
+import { renderVisualDiffHtml } from './lib/visual-diff-html.mjs';
+
+describe('escapeHtml', () => {
+  test('escapes markup used in story titles, ids, refs, and SHAs', () => {
+    const raw = `<script>alert("xss")</script> &'`;
+    assert.equal(
+      escapeHtml(raw),
+      '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp;&#39;',
+    );
+  });
+});
+
+describe('visual diff HTML', () => {
+  test('escapes untrusted story metadata and keeps the slider markup', () => {
+    const html = renderVisualDiffHtml({
+      summary: { changed: 1, added: 0, removed: 0, unchanged: 0 },
+      metadata: {
+        baseRef: 'origin/main',
+        headRef: 'HEAD',
+        baseSha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        headSha: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+        chromium: 'Chromium',
+        os: 'linux',
+        arch: 'x64',
+        node: 'v24.0.0',
+        pnpm: '12.30.1',
+        viewport: '1280x800 @1x',
+        timestamp: '2026-12-23T00:00:00.000Z',
+      },
+      stories: [
+        {
+          id: 'components-button--primary"><img src=x onerror=alert(1)>',
+          title: 'Components/<Button>',
+          name: 'Primary & "quoted"',
+          status: 'changed',
+          mismatchPercent: 1.25,
+          baseImage: 'data:image/png;base64,aaa',
+          headImage: 'data:image/png;base64,bbb',
+          diffImage: 'data:image/png;base64,ccc',
+        },
+      ],
+    });
+
+    assert.match(html, /data-slider/);
+    assert.match(html, /Before and after slider/);
+    assert.doesNotMatch(html, /<script>alert/);
+    assert.doesNotMatch(html, /<Button>/);
+    assert.match(html, /Components\/&lt;Button&gt;/);
+    assert.match(html, /Primary &amp; &quot;quoted&quot;/);
+    assert.match(
+      html,
+      /components-button--primary&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;/,
+    );
+  });
+});
+
+describe('verification report formatting', () => {
+  test('parses sample Vitest and coverage JSON without hardcoded live counts', () => {
+    const vitest = parseVitestJson({
+      numTotalTests: 3,
+      numPassedTests: 2,
+      numFailedTests: 1,
+      testResults: [
+        {
+          name: '/repo/packages/ui/src/button/ds-button.browser.test.ts',
+          assertionResults: [
+            { fullName: 'renders', status: 'passed' },
+            { fullName: 'fails', status: 'failed' },
+          ],
+        },
+        {
+          name: '/repo/packages/ui/src/exports.node.test.ts',
+          assertionResults: [{ fullName: 'exports', status: 'passed' }],
+        },
+      ],
+    });
+    assert.equal(vitest.total, 3);
+    assert.equal(vitest.passed, 2);
+    assert.equal(vitest.failed, 1);
+
+    const coverage = parseCoverageSummary({
+      total: {
+        statements: { pct: 91.2 },
+        branches: { pct: 80 },
+        functions: { pct: 88.5 },
+        lines: { pct: 91.2 },
+      },
+      '/repo/packages/ui/src/button/ds-button.ts': {
+        statements: { pct: 97.5 },
+        branches: { pct: 90 },
+        functions: { pct: 100 },
+        lines: { pct: 97.5 },
+      },
+    });
+
+    const markdown = formatVerificationReport({
+      metadata: {
+        runner: 'local',
+        os: 'linux',
+        arch: 'x64',
+        node: 'v24.24.0',
+        pnpm: '12.30.1',
+        chromium: 'Chromium',
+        baseSha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        headSha: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+        timestamp: '2026-12-23T00:00:00.000Z',
+      },
+      checks: [
+        { name: 'build', status: 'passed', durationMs: 1200 },
+        { name: 'lint', status: 'failed', durationMs: 400 },
+      ],
+      tests: [
+        { name: '@acme-ds/ui Chromium', passed: 1, failed: 1, total: 2 },
+        { name: '@acme-ds/ui Node', passed: 1, failed: 0, total: 1 },
+      ],
+      coverage,
+    });
+
+    assert.match(markdown, /\| Runner \| local \|/);
+    assert.match(markdown, /\| lint \| failed \| 400ms \|/);
+    assert.match(markdown, /\| @acme-ds\/ui Chromium \| 1 \| 1 \| 2 \|/);
+    assert.match(markdown, /ds-button\.ts/);
+    assert.match(markdown, /97\.5%/);
+    assert.match(markdown, /One or more checks or tests failed/);
+  });
+});
+
+describe('publisher guards', () => {
+  const expected = {
+    baseSha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    headSha: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  };
+
+  const openSameRepo = {
+    state: 'open',
+    head: {
+      sha: expected.headSha,
+      repo: { full_name: 'example/starter' },
+    },
+    base: {
+      sha: expected.baseSha,
+      repo: { full_name: 'example/starter' },
+    },
+  };
+
+  test('accepts an open same-repo pull request with matching SHAs', () => {
+    assert.doesNotThrow(() =>
+      validatePullRequestForPublish(openSameRepo, expected),
+    );
+  });
+
+  test('rejects a closed pull request', () => {
+    assert.throws(
+      () =>
+        validatePullRequestForPublish(
+          { ...openSameRepo, state: 'closed' },
+          expected,
+        ),
+      /state is 'closed'/,
+    );
+  });
+
+  test('rejects a fork pull request', () => {
+    assert.throws(
+      () =>
+        validatePullRequestForPublish(
+          {
+            ...openSameRepo,
+            head: {
+              sha: expected.headSha,
+              repo: { full_name: 'contributor/starter' },
+            },
+          },
+          expected,
+        ),
+      /fork pull requests/,
+    );
+  });
+
+  test('rejects a SHA mismatch', () => {
+    assert.throws(
+      () =>
+        validatePullRequestForPublish(openSameRepo, {
+          ...expected,
+          headSha: 'cccccccccccccccccccccccccccccccccccccccc',
+        }),
+      /stale artifacts/,
+    );
+  });
+});
