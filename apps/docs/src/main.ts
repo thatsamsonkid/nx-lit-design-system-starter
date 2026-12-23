@@ -5,6 +5,8 @@ import { appConfig } from './app/app.config';
 
 if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/button/define');
+  void import('@acme-ds/ui/link/define');
+  void import('@acme-ds/ui/badge/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

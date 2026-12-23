@@ -5,6 +5,14 @@
  * Light theme is the default. Dark theme applies when:
  * - the host sets [data-theme="dark"], or
  * - the user prefers dark and the host has not forced [data-theme="light"].
+ *
+ * Status colors are chosen so `ds-badge` subtle and solid treatments meet
+ * WCAG 2.2 AA contrast (>= 4.5:1) for small text in both themes:
+ * - subtle: semantic foreground on the matching `*-subtle` surface
+ * - solid: `--ds-color-on-*` foreground on the semantic fill
+ * Light `--ds-color-warning` is a dark amber (`#92400e`) so white text on the
+ * solid fill stays above 4.5:1. Dark `--ds-color-accent-subtle` is `#172554`
+ * so `--ds-color-accent` text on that surface also stays above 4.5:1.
  */
 
 :root,
@@ -18,9 +26,21 @@
   --ds-color-border: #d1d5db;
   --ds-color-accent: #1d4ed8;
   --ds-color-accent-hover: #1e40af;
+  --ds-color-accent-subtle: #dbeafe;
   --ds-color-on-accent: #ffffff;
   --ds-color-focus: #2563eb;
   --ds-color-danger: #b91c1c;
+  --ds-color-danger-subtle: #fee2e2;
+  --ds-color-on-danger: #ffffff;
+  --ds-color-success: #166534;
+  --ds-color-success-subtle: #dcfce7;
+  --ds-color-on-success: #ffffff;
+  --ds-color-warning: #92400e;
+  --ds-color-warning-subtle: #fef3c7;
+  --ds-color-on-warning: #ffffff;
+  --ds-color-info: #1e40af;
+  --ds-color-info-subtle: #dbeafe;
+  --ds-color-on-info: #ffffff;
 
   --ds-space-1: 0.25rem;
   --ds-space-2: 0.5rem;
@@ -36,6 +56,7 @@
   --ds-radius-full: 9999px;
 
   --ds-font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ds-font-size-xs: 0.75rem;
   --ds-font-size-sm: 0.875rem;
   --ds-font-size-md: 1rem;
   --ds-font-size-lg: 1.125rem;
@@ -56,9 +77,21 @@
   --ds-color-border: #374151;
   --ds-color-accent: #60a5fa;
   --ds-color-accent-hover: #93c5fd;
+  --ds-color-accent-subtle: #172554;
   --ds-color-on-accent: #0b1220;
   --ds-color-focus: #93c5fd;
   --ds-color-danger: #fca5a5;
+  --ds-color-danger-subtle: #7f1d1d;
+  --ds-color-on-danger: #0b1220;
+  --ds-color-success: #4ade80;
+  --ds-color-success-subtle: #14532d;
+  --ds-color-on-success: #052e16;
+  --ds-color-warning: #fbbf24;
+  --ds-color-warning-subtle: #78350f;
+  --ds-color-on-warning: #0b1220;
+  --ds-color-info: #93c5fd;
+  --ds-color-info-subtle: #1e3a8a;
+  --ds-color-on-info: #0b1220;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -72,8 +105,20 @@
     --ds-color-border: #374151;
     --ds-color-accent: #60a5fa;
     --ds-color-accent-hover: #93c5fd;
+    --ds-color-accent-subtle: #172554;
     --ds-color-on-accent: #0b1220;
     --ds-color-focus: #93c5fd;
     --ds-color-danger: #fca5a5;
+    --ds-color-danger-subtle: #7f1d1d;
+    --ds-color-on-danger: #0b1220;
+    --ds-color-success: #4ade80;
+    --ds-color-success-subtle: #14532d;
+    --ds-color-on-success: #052e16;
+    --ds-color-warning: #fbbf24;
+    --ds-color-warning-subtle: #78350f;
+    --ds-color-on-warning: #0b1220;
+    --ds-color-info: #93c5fd;
+    --ds-color-info-subtle: #1e3a8a;
+    --ds-color-on-info: #0b1220;
   }
 }

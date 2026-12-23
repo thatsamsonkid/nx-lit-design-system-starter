@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Acme DS vanilla fixture</title>
     <style>
-      ds-button:not(:defined) {
+      ds-button:not(:defined),
+      ds-link:not(:defined),
+      ds-badge:not(:defined) {
         visibility: hidden;
       }
     </style>
@@ -14,7 +16,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, and <code>ds-badge</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -41,6 +43,27 @@
         <h2>Events</h2>
         <ds-button id="event-source">Press for ds-press</ds-button>
         <pre id="event-log" aria-live="polite">No events yet.</pre>
+      </section>
+
+      <section>
+        <h2>Links</h2>
+        <ds-link href="#event-log">Default link</ds-link>
+        <ds-link href="#event-log" variant="subtle">Subtle link</ds-link>
+        <ds-link href="#event-log" variant="danger">Danger link</ds-link>
+        <ds-link href="https://example.com" target="_blank">External link</ds-link>
+        <ds-link href="#event-log" disabled>Disabled link</ds-link>
+      </section>
+
+      <section>
+        <h2>Badges</h2>
+        <ds-badge>Neutral</ds-badge>
+        <ds-badge variant="accent">Accent</ds-badge>
+        <ds-badge variant="success">Success</ds-badge>
+        <ds-badge variant="warning">Warning</ds-badge>
+        <ds-badge variant="danger">Danger</ds-badge>
+        <ds-badge variant="info">Info</ds-badge>
+        <ds-badge variant="success" subtle="false">Solid</ds-badge>
+        <ds-badge variant="info" pill>Pill</ds-badge>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

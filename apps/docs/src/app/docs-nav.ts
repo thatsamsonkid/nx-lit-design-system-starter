@@ -13,6 +13,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         >
         <a routerLink="/tokens" routerLinkActive="active">Tokens</a>
         <a routerLink="/components/ds-button" routerLinkActive="active">ds-button</a>
+        <a routerLink="/components/ds-link" routerLinkActive="active">ds-link</a>
+        <a routerLink="/components/ds-badge" routerLinkActive="active">ds-badge</a>
         <a [href]="storybookHref">Storybook</a>
       </nav>
     </header>
