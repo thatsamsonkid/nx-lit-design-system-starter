@@ -183,6 +183,7 @@ export class DsLink extends LitElement {
     `;
   }
 
+  /** @internal */
   #resolveRel(): string | undefined {
     if (this.rel !== undefined) {
       return this.rel;

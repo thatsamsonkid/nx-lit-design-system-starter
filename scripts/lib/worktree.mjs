@@ -1,73 +1,7 @@
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  symlinkSync,
-  unlinkSync,
-} from 'node:fs';
+import { existsSync, lstatSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { join } from 'node:path';
 import { runCapture, runCommand } from './run.mjs';
-
-/**
- * @param {string} root
- * @returns {string[]}
- */
-export function listWorkspaceNodeModules(root) {
-  /** @type {string[]} */
-  const found = [];
-  const rootModules = join(root, 'node_modules');
-  if (existsSync(rootModules)) {
-    found.push(rootModules);
-  }
-
-  for (const group of ['packages', 'apps']) {
-    const groupDir = join(root, group);
-    if (!existsSync(groupDir)) continue;
-    for (const name of readdirSync(groupDir)) {
-      const modules = join(groupDir, name, 'node_modules');
-      if (existsSync(modules)) {
-        found.push(modules);
-      }
-    }
-  }
-  return found;
-}
-
-/**
- * @param {string} left
- * @param {string} right
- */
-export function lockfilesMatch(left, right) {
-  const leftLock = join(left, 'pnpm-lock.yaml');
-  const rightLock = join(right, 'pnpm-lock.yaml');
-  if (!existsSync(leftLock) || !existsSync(rightLock)) {
-    return false;
-  }
-  return readFileSync(leftLock, 'utf8') === readFileSync(rightLock, 'utf8');
-}
-
-/**
- * @param {string} sourceRoot
- * @param {string} targetRoot
- * @returns {string[]}
- */
-export function reuseNodeModules(sourceRoot, targetRoot) {
-  /** @type {string[]} */
-  const created = [];
-  for (const source of listWorkspaceNodeModules(sourceRoot)) {
-    const destination = join(targetRoot, relative(sourceRoot, source));
-    mkdirSync(dirname(destination), { recursive: true });
-    if (existsSync(destination)) {
-      continue;
-    }
-    symlinkSync(source, destination, 'dir');
-    created.push(destination);
-  }
-  return created;
-}
 
 /**
  * @param {string[]} links
@@ -115,16 +49,16 @@ export function removeWorktree(repoRoot, directory) {
 }
 
 /**
- * Install dependencies in a worktree. Reuse node_modules when the lockfile matches.
- * @param {string} sourceRoot
+ * Install dependencies in a worktree with that revision's own lockfile.
+ * Do not symlink HEAD `node_modules` into the worktree: pnpm workspace
+ * links such as `@acme-ds/tokens` are relative to the linked directory, so
+ * a reused `apps/storybook/node_modules` would resolve `@acme-ds/*` to
+ * HEAD's `packages/*` instead of the worktree revision.
+ *
+ * @param {string} _sourceRoot
  * @param {string} worktreeRoot
  */
-export function installWorktreeDependencies(sourceRoot, worktreeRoot) {
-  if (lockfilesMatch(sourceRoot, worktreeRoot) && existsSync(join(sourceRoot, 'node_modules'))) {
-    const links = reuseNodeModules(sourceRoot, worktreeRoot);
-    return { mode: 'reuse', links };
-  }
-
+export function installWorktreeDependencies(_sourceRoot, worktreeRoot) {
   const result = runCommand(
     'pnpm',
     ['install', '--frozen-lockfile', '--prefer-offline'],

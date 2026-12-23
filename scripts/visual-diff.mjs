@@ -200,7 +200,7 @@ function prepareRevisionRoot({ sha, currentSha, useWorkingTree, label, worktrees
   const install = installWorktreeDependencies(workspaceRoot, dir);
   worktrees.push({ dir, links: install.links, owned: true });
   console.log(
-    `Prepared ${label} worktree at ${sha.slice(0, 7)} using node_modules ${install.mode}.`,
+    `Prepared ${label} worktree at ${sha.slice(0, 7)} using ${install.mode} dependencies.`,
   );
   return dir;
 }
