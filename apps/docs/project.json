@@ -1,0 +1,39 @@
+{
+  "name": "@acme-ds/docs",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/docs/src",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["^build"],
+      "inputs": [
+        "default",
+        "^default",
+        { "env": "DOCS_BASE_PATH" }
+      ],
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "command": "vite build",
+        "cwd": "apps/docs"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["^build"],
+      "options": {
+        "command": "vite",
+        "cwd": "apps/docs"
+      }
+    },
+    "build-pages": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build", "@acme-ds/storybook:build"],
+      "outputs": ["{workspaceRoot}/dist/pages"],
+      "options": {
+        "command": "node scripts/assemble-pages.mjs",
+        "cwd": "."
+      }
+    }
+  }
+}
