@@ -8,7 +8,7 @@ const tokensRoot = join(workspaceRoot, 'packages/tokens');
 const typecheckFile = join(workspaceRoot, 'apps/vanilla-fixture/src/export-check.ts');
 
 function packDryRun(cwd) {
-  return execFileSync('npm', ['pack', '--dry-run'], {
+  return execFileSync('pnpm', ['pack', '--dry-run'], {
     cwd,
     encoding: 'utf8',
   });
@@ -46,7 +46,7 @@ export type ExportCheck = DsButton | DsPressEventDetail;
 );
 
 try {
-  execFileSync('npx', ['tsc', '--noEmit', '--pretty', 'false', '-p', 'apps/vanilla-fixture/tsconfig.json'], {
+  execFileSync('pnpm', ['exec', 'tsc', '--noEmit', '--pretty', 'false', '-p', 'apps/vanilla-fixture/tsconfig.json'], {
     cwd: workspaceRoot,
     encoding: 'utf8',
     stdio: 'inherit',

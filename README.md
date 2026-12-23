@@ -1,6 +1,6 @@
 # nx-lit-design-system-starter
 
-Framework-agnostic design system starter built with Nx, npm workspaces, and Lit. Vanilla HTML/JS is supported now. Thin Angular wrappers (`packages/ui-angular`) and `@lit/react` wrappers (`packages/ui-react`) are reserved for later work and are not part of this foundation.
+Framework-agnostic design system starter built with Nx, pnpm workspaces, and Lit. Vanilla HTML/JS is supported now. Thin Angular wrappers (`packages/ui-angular`) and `@lit/react` wrappers (`packages/ui-react`) are reserved for later work and are not part of this foundation.
 
 This repository is public. Keep examples generic.
 
@@ -16,10 +16,11 @@ apps/vanilla-fixture                  Plain HTML + Vite consumer
 
 ```bash
 nvm use
-npm install
-npx playwright install chromium
-npx nx run-many -t build,lint,typecheck,cem,test
-npx nx dev vanilla-fixture
+corepack enable
+pnpm install
+pnpm exec playwright install chromium
+pnpm exec nx run-many -t build,lint,typecheck,cem,test
+pnpm exec nx dev vanilla-fixture
 ```
 
 Node `>=22.22.3` is required. `.nvmrc` pins Node 24.
@@ -64,11 +65,11 @@ ds-button:not(:defined) {
 
 | Command | Purpose |
 | --- | --- |
-| `npx nx run-many -t build` | Build tokens, UI library, and the vanilla fixture |
-| `npx nx run-many -t lint` | ESLint |
-| `npx nx run-many -t typecheck` | TypeScript project references |
-| `npx nx run-many -t cem` | Generate `packages/ui/custom-elements.json` |
-| `npx nx run-many -t test` | Vitest browser + Node export tests |
-| `npx nx dev vanilla-fixture` | Fixture dev server |
+| `pnpm exec nx run-many -t build` | Build tokens, UI library, and the vanilla fixture |
+| `pnpm exec nx run-many -t lint` | ESLint |
+| `pnpm exec nx run-many -t typecheck` | TypeScript project references |
+| `pnpm exec nx run-many -t cem` | Generate `packages/ui/custom-elements.json` |
+| `pnpm exec nx run-many -t test` | Vitest browser + Node export tests |
+| `pnpm exec nx dev vanilla-fixture` | Fixture dev server |
 
 All packages are `"private": true`. Publishing is not configured.

@@ -24,4 +24,6 @@ blob-report/
 
 # Logs and OS
 npm-debug.log*
+pnpm-debug.log*
+.pnpm-store/
 .DS_Store

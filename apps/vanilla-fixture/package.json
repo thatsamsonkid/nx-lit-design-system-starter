@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@acme-ds/tokens": "*",
-    "@acme-ds/ui": "*",
+    "@acme-ds/tokens": "workspace:*",
+    "@acme-ds/ui": "workspace:*",
     "lit": "3.3.3"
   }
 }

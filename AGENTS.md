@@ -4,7 +4,7 @@ This repository is **public**. Keep every change starter-safe: no employer names
 
 ## Architecture contract
 
-- npm workspaces + TypeScript project references.
+- pnpm workspaces + TypeScript project references.
 - Nx orchestrates `build`, `lint`, `typecheck`, `cem`, and `test`.
 - `packages/tokens` (`@acme-ds/tokens`) ships CSS only.
 - `packages/ui` (`@acme-ds/ui`) ships Lit custom elements for vanilla HTML/JS.

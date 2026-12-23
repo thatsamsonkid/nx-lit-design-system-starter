@@ -10,8 +10,8 @@ function emitDeclarations(): Plugin {
     closeBundle() {
       rmSync(resolve(import.meta.dirname, 'tsconfig.lib.tsbuildinfo'), { force: true });
       const result = spawnSync(
-        'npx',
-        ['tsc', '-p', 'tsconfig.lib.json', '--emitDeclarationOnly', '--pretty', 'false'],
+        'pnpm',
+        ['exec', 'tsc', '-p', 'tsconfig.lib.json', '--emitDeclarationOnly', '--pretty', 'false'],
         { stdio: 'inherit', cwd: import.meta.dirname },
       );
       if (result.status !== 0) {
