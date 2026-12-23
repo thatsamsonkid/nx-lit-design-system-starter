@@ -10,6 +10,7 @@ This repository is public. Keep examples generic.
 packages/tokens     @acme-ds/tokens   CSS custom properties (`--ds-*`)
 packages/ui         @acme-ds/ui       Lit components (starter: `ds-button`)
 apps/vanilla-fixture                  Plain HTML + Vite consumer
+apps/storybook      @acme-ds/storybook Storybook 11 workshop
 ```
 
 ## Quickstart
@@ -21,6 +22,7 @@ pnpm install
 pnpm exec playwright install chromium
 pnpm exec nx run-many -t build,lint,typecheck,cem,test
 pnpm exec nx dev vanilla-fixture
+pnpm exec nx dev @acme-ds/storybook
 ```
 
 Node `>=22.22.3` is required. `.nvmrc` pins Node 24.
@@ -65,11 +67,12 @@ ds-button:not(:defined) {
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm exec nx run-many -t build` | Build tokens, UI library, and the vanilla fixture |
+| `pnpm exec nx run-many -t build` | Build tokens, UI library, vanilla fixture, and Storybook |
 | `pnpm exec nx run-many -t lint` | ESLint |
 | `pnpm exec nx run-many -t typecheck` | TypeScript project references |
 | `pnpm exec nx run-many -t cem` | Generate `packages/ui/custom-elements.json` |
 | `pnpm exec nx run-many -t test` | Vitest browser + Node export tests |
 | `pnpm exec nx dev vanilla-fixture` | Fixture dev server |
+| `pnpm exec nx dev @acme-ds/storybook` | Storybook workshop on port 6006 |
 
 All packages are `"private": true`. Publishing is not configured.

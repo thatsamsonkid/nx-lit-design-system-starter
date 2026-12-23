@@ -15,6 +15,7 @@ This repository is **public**. Keep every change starter-safe: no employer names
 - `packages/tokens` (`@acme-ds/tokens`) ships CSS only: `packages/tokens/src/tokens.css` and optional `packages/tokens/src/tailwind.css`.
 - `packages/ui` (`@acme-ds/ui`) ships Lit custom elements for vanilla HTML/JS. The starter component is `ds-button` under `packages/ui/src/button/`.
 - `apps/vanilla-fixture` is the reference consumer (`apps/vanilla-fixture/index.html`, `apps/vanilla-fixture/src/main.ts`).
+- `apps/storybook` (`@acme-ds/storybook`) is the Storybook 11 workshop for `@acme-ds/ui`.
 - `scripts/check-package-exports.mjs` packs both packages and asserts Lit stays external, class vs `define` registration, and declaration exports.
 - `pnpm-workspace.yaml` lists `packages/*` and `apps/*`.
 - `.github/workflows/ci.yml` installs with pnpm, installs Playwright Chromium, then runs the Nx targets and the export check.
@@ -78,11 +79,14 @@ Form-associated controls should use `ElementInternals` and constraint validation
 
 ## Toolchain quirks
 
-- `pnpm@12.30.1` uses strict isolation. Do not enable `shamefully-hoist`. `pnpm-workspace.yaml` uses `allowBuilds` (`nx: false`, `rs-module-lexer: false`); `onlyBuiltDependencies` is not used. Internal package refs use `workspace:*`. `@acme-ds/ui` declares `@acme-ds/tokens` in `devDependencies` so browser tests can import `@acme-ds/tokens/tokens.css` under isolation.
+- `pnpm@12.30.1` uses strict isolation. Do not enable `shamefully-hoist`. `pnpm-workspace.yaml` uses `allowBuilds` (`esbuild: true`, `nx: false`, `rs-module-lexer: false`); `onlyBuiltDependencies` is not used. Internal package refs use `workspace:*`. `@acme-ds/ui` declares `@acme-ds/tokens` in `devDependencies` so browser tests can import `@acme-ds/tokens/tokens.css` under isolation.
 - Vitest runs through an Nx `run-commands` target in `packages/ui/project.json`, not `@nx/vitest`. Browser tests match `src/**/*.browser.test.ts`; Node tests match `src/**/*.node.test.ts` (`packages/ui/vitest.config.ts`).
 - Declarations (`.d.ts`) are emitted by `tsc` after the Vite 8 library build. `vite-plugin-dts` still peers on Rollup. Vite 8/Oxc emits a small `_virtual` decorator helper for `experimentalDecorators`.
 - Because class entries do not call `customElements.define()`, include `@tagname <tag>` JSDoc on the component class so `custom-elements.json` records the tag.
-- In `packages/ui/custom-elements.json`, the `custom-element-definition` export from `src/button/define.ts` currently records `"module": "/src/button/ds-button.js"` with a leading slash. Treat that as an analyzer quirk; the class module path on `src/button/ds-button.ts` remains `src/button/ds-button.ts`.
+- In `packages/ui/custom-elements.json`, the `custom-element-definition` export from `src/button/define.ts` currently records `"module": "/src/button/ds-button.js"` with a leading slash. Treat that as an analyzer quirk; the class module path on `src/button/ds-button.ts` remains `src/button/ds-button.ts`. Storybook 11 still reads `ds-button` docs/controls from that manifest because the class declaration itself carries `tagName`.
+- Storybook `framework.options.customElementsManifest` is resolved from `.storybook/`, so `apps/storybook` uses `../../../packages/ui/custom-elements.json`.
+- Storybook 11 `@storybook/addon-vitest` applies `.storybook/preview` and addon preview annotations itself. Do not call `setProjectAnnotations()` in a Vitest setup file; that throws `SB_ADDON_VITEST_0002`. Register `@storybook/addon-a11y` in `.storybook/main.ts` and keep `parameters.a11y.test: 'error'`.
+- `pnpm@12.30.1` `allowBuilds` includes `esbuild: true` because Storybook/Vite need the esbuild native binary. Storybook `11.1.0` packages published inside pnpm's default 1440-minute `minimumReleaseAge` window are listed in `minimumReleaseAgeExclude`.
 
 ## Skills
 
