@@ -1,0 +1,46 @@
+import type { Preview } from '@storybook/web-components-vite';
+
+import '@acme-ds/tokens/tokens.css';
+import '@acme-ds/ui/button/define';
+import './preview.css';
+
+const preview: Preview = {
+  tags: ['autodocs'],
+  parameters: {
+    a11y: {
+      test: 'error',
+    },
+    layout: 'centered',
+  },
+  globalTypes: {
+    theme: {
+      description: 'Color theme for design tokens',
+      toolbar: {
+        title: 'Theme',
+        icon: 'circlehollow',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: {
+    theme: 'light',
+  },
+  decorators: [
+    (Story, context) => {
+      const theme = context.globals['theme'] === 'dark' ? 'dark' : 'light';
+      const root = document.documentElement;
+      root.setAttribute('data-theme', theme);
+      root.style.background = 'var(--ds-color-bg)';
+      root.style.color = 'var(--ds-color-fg)';
+      document.body.style.background = 'var(--ds-color-bg)';
+      document.body.style.color = 'var(--ds-color-fg)';
+      return Story();
+    },
+  ],
+};
+
+export default preview;

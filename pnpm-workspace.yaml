@@ -3,5 +3,15 @@ packages:
   - 'apps/*'
 
 allowBuilds:
+  esbuild: true
   nx: false
   rs-module-lexer: false
+
+minimumReleaseAgeExclude:
+  - '@storybook/addon-a11y@11.1.0'
+  - '@storybook/addon-docs@11.1.0'
+  - '@storybook/addon-vitest@11.1.0'
+  - '@storybook/builder-vite@11.1.0'
+  - '@storybook/web-components-vite@11.1.0'
+  - '@storybook/web-components@11.1.0'
+  - storybook@11.1.0
