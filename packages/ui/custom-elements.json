@@ -46,6 +46,354 @@
             "name": "DsPressEventDetail",
             "module": "./button/ds-button.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "DsLink",
+          "declaration": {
+            "name": "DsLink",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkPressEventDetail",
+          "declaration": {
+            "name": "DsLinkPressEventDetail",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkSize",
+          "declaration": {
+            "name": "DsLinkSize",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkTarget",
+          "declaration": {
+            "name": "DsLinkTarget",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkUnderline",
+          "declaration": {
+            "name": "DsLinkUnderline",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkVariant",
+          "declaration": {
+            "name": "DsLinkVariant",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsBadge",
+          "declaration": {
+            "name": "DsBadge",
+            "module": "./badge/ds-badge.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsBadgeSize",
+          "declaration": {
+            "name": "DsBadgeSize",
+            "module": "./badge/ds-badge.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsBadgeVariant",
+          "declaration": {
+            "name": "DsBadgeVariant",
+            "module": "./badge/ds-badge.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/badge/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsBadge",
+          "declaration": {
+            "name": "DsBadge",
+            "module": "./ds-badge.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsBadgeSize",
+          "declaration": {
+            "name": "DsBadgeSize",
+            "module": "./ds-badge.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsBadgeVariant",
+          "declaration": {
+            "name": "DsBadgeVariant",
+            "module": "./ds-badge.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-badge",
+          "declaration": {
+            "name": "DsBadge",
+            "module": "/src/badge/ds-badge.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/badge/ds-badge.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A static, non-interactive status or category label.\n\nImport `@acme-ds/ui/badge` for the class, then `@acme-ds/ui/badge/define`\nto register `<ds-badge>`. Do not rely on color alone; keep a concise text\nlabel in the default slot. This element does not set `role=\"status\"` or\n`aria-live`.",
+          "name": "DsBadge",
+          "cssProperties": [
+            {
+              "description": "Solid neutral foreground contrast surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Neutral subtle surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Neutral text and solid neutral fill.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Accent fill and subtle accent text.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Subtle accent surface.",
+              "name": "--ds-color-accent-subtle"
+            },
+            {
+              "description": "Text on the solid accent fill.",
+              "name": "--ds-color-on-accent"
+            },
+            {
+              "description": "Success fill and subtle success text.",
+              "name": "--ds-color-success"
+            },
+            {
+              "description": "Subtle success surface.",
+              "name": "--ds-color-success-subtle"
+            },
+            {
+              "description": "Text on the solid success fill.",
+              "name": "--ds-color-on-success"
+            },
+            {
+              "description": "Warning fill and subtle warning text.",
+              "name": "--ds-color-warning"
+            },
+            {
+              "description": "Subtle warning surface.",
+              "name": "--ds-color-warning-subtle"
+            },
+            {
+              "description": "Text on the solid warning fill.",
+              "name": "--ds-color-on-warning"
+            },
+            {
+              "description": "Danger fill and subtle danger text.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Subtle danger surface.",
+              "name": "--ds-color-danger-subtle"
+            },
+            {
+              "description": "Text on the solid danger fill.",
+              "name": "--ds-color-on-danger"
+            },
+            {
+              "description": "Info fill and subtle info text.",
+              "name": "--ds-color-info"
+            },
+            {
+              "description": "Subtle info surface.",
+              "name": "--ds-color-info-subtle"
+            },
+            {
+              "description": "Text on the solid info fill.",
+              "name": "--ds-color-on-info"
+            },
+            {
+              "description": "Compact padding and icon gap.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default horizontal padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Default corner radius.",
+              "name": "--ds-radius-sm"
+            },
+            {
+              "description": "Pill corner radius.",
+              "name": "--ds-radius-full"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small label size.",
+              "name": "--ds-font-size-xs"
+            },
+            {
+              "description": "Medium label size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Label line height.",
+              "name": "--ds-line-height"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The inner label container.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Badge text.",
+              "name": ""
+            },
+            {
+              "description": "Optional decorative icon before the label.",
+              "name": "icon-start"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "DsBadgeVariant"
+              },
+              "default": "'neutral'",
+              "description": "Semantic color treatment.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsBadgeSize"
+              },
+              "default": "'md'",
+              "description": "Padding and type scale.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "pill",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Uses `--ds-radius-full` instead of `--ds-radius-sm`.",
+              "attribute": "pill",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "subtle",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Soft tinted surface when true. Set `subtle=\"false\"` for a solid fill.\nDefaults to `true`; a missing attribute keeps the subtle treatment.",
+              "attribute": "subtle",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "DsBadgeVariant"
+              },
+              "default": "'neutral'",
+              "description": "Semantic color treatment.",
+              "fieldName": "variant"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsBadgeSize"
+              },
+              "default": "'md'",
+              "description": "Padding and type scale.",
+              "fieldName": "size"
+            },
+            {
+              "name": "pill",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Uses `--ds-radius-full` instead of `--ds-radius-sm`.",
+              "fieldName": "pill"
+            },
+            {
+              "name": "subtle",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Soft tinted surface when true. Set `subtle=\"false\"` for a solid fill.\nDefaults to `true`; a missing attribute keeps the subtle treatment.",
+              "fieldName": "subtle"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-badge",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsBadge",
+          "declaration": {
+            "name": "DsBadge",
+            "module": "src/badge/ds-badge.ts"
+          }
         }
       ]
     },
@@ -314,6 +662,355 @@
           "declaration": {
             "name": "DsButton",
             "module": "src/button/ds-button.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/link/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsLink",
+          "declaration": {
+            "name": "DsLink",
+            "module": "./ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkPressEventDetail",
+          "declaration": {
+            "name": "DsLinkPressEventDetail",
+            "module": "./ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkSize",
+          "declaration": {
+            "name": "DsLinkSize",
+            "module": "./ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkTarget",
+          "declaration": {
+            "name": "DsLinkTarget",
+            "module": "./ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkUnderline",
+          "declaration": {
+            "name": "DsLinkUnderline",
+            "module": "./ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkVariant",
+          "declaration": {
+            "name": "DsLinkVariant",
+            "module": "./ds-link.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-link",
+          "declaration": {
+            "name": "DsLink",
+            "module": "/src/link/ds-link.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/link/ds-link.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A navigation link built on a native `<a>` in Shadow DOM.\n\nImport `@acme-ds/ui/link` for the class, then `@acme-ds/ui/link/define`\nto register `<ds-link>`. This control is for navigation only; use\n`<ds-button>` for actions. When `target=\"_blank\"`, supply extra\nscreen-reader context (for example visually hidden text or a labeled\n`icon-end`) so the new browsing context is announced.",
+          "name": "DsLink",
+          "cssProperties": [
+            {
+              "description": "Default link color.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Default link hover color.",
+              "name": "--ds-color-accent-hover"
+            },
+            {
+              "description": "Subtle link color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Subtle hover and disabled color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Danger link color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Gap between the label and slotted icons.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small label size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Medium label size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Large label size.",
+              "name": "--ds-font-size-lg"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Label line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The native anchor element.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Link label or other phrasing content.",
+              "name": ""
+            },
+            {
+              "description": "Optional decorative icon before the label.",
+              "name": "icon-start"
+            },
+            {
+              "description": "Optional decorative icon after the label.",
+              "name": "icon-end"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Destination URL forwarded to the inner anchor. Omitted when `disabled`.",
+              "attribute": "href",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "DsLinkTarget"
+              },
+              "default": "'_self'",
+              "description": "Native browsing context forwarded to the inner anchor.",
+              "attribute": "target",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "rel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "undefined",
+              "description": "Link relationship forwarded to the inner anchor. When unset and\n`target` is `_blank`, the inner anchor uses `noopener noreferrer`\nwithout mutating this property.",
+              "attribute": "rel"
+            },
+            {
+              "kind": "field",
+              "name": "download",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "undefined",
+              "description": "Native download filename forwarded when defined.",
+              "attribute": "download"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "DsLinkVariant"
+              },
+              "default": "'default'",
+              "description": "Visual treatment of the link.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsLinkSize"
+              },
+              "default": "'md'",
+              "description": "Typography scale.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "underline",
+              "type": {
+                "text": "DsLinkUnderline"
+              },
+              "default": "'always'",
+              "description": "Underline presentation. Defaults to `always` so links are not identified by color alone.",
+              "attribute": "underline",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Removes `href`, exposes `aria-disabled`, and suppresses `ds-press`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "#resolveRel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | undefined"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<DsLinkPressEventDetail>"
+              },
+              "description": "Fired when the link is activated by pointer or Enter. Cancelable: `preventDefault()` cancels navigation. Not fired when `disabled`.",
+              "name": "ds-press"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Destination URL forwarded to the inner anchor. Omitted when `disabled`.",
+              "fieldName": "href"
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "DsLinkTarget"
+              },
+              "default": "'_self'",
+              "description": "Native browsing context forwarded to the inner anchor.",
+              "fieldName": "target"
+            },
+            {
+              "name": "rel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "undefined",
+              "description": "Link relationship forwarded to the inner anchor. When unset and\n`target` is `_blank`, the inner anchor uses `noopener noreferrer`\nwithout mutating this property.",
+              "fieldName": "rel"
+            },
+            {
+              "name": "download",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "undefined",
+              "description": "Native download filename forwarded when defined.",
+              "fieldName": "download"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "DsLinkVariant"
+              },
+              "default": "'default'",
+              "description": "Visual treatment of the link.",
+              "fieldName": "variant"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsLinkSize"
+              },
+              "default": "'md'",
+              "description": "Typography scale.",
+              "fieldName": "size"
+            },
+            {
+              "name": "underline",
+              "type": {
+                "text": "DsLinkUnderline"
+              },
+              "default": "'always'",
+              "description": "Underline presentation. Defaults to `always` so links are not identified by color alone.",
+              "fieldName": "underline"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Removes `href`, exposes `aria-disabled`, and suppresses `ds-press`.",
+              "fieldName": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-link",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsLink",
+          "declaration": {
+            "name": "DsLink",
+            "module": "src/link/ds-link.ts"
           }
         }
       ]

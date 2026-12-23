@@ -13,9 +13,21 @@
   --color-ds-border: var(--ds-color-border);
   --color-ds-accent: var(--ds-color-accent);
   --color-ds-accent-hover: var(--ds-color-accent-hover);
+  --color-ds-accent-subtle: var(--ds-color-accent-subtle);
   --color-ds-on-accent: var(--ds-color-on-accent);
   --color-ds-focus: var(--ds-color-focus);
   --color-ds-danger: var(--ds-color-danger);
+  --color-ds-danger-subtle: var(--ds-color-danger-subtle);
+  --color-ds-on-danger: var(--ds-color-on-danger);
+  --color-ds-success: var(--ds-color-success);
+  --color-ds-success-subtle: var(--ds-color-success-subtle);
+  --color-ds-on-success: var(--ds-color-on-success);
+  --color-ds-warning: var(--ds-color-warning);
+  --color-ds-warning-subtle: var(--ds-color-warning-subtle);
+  --color-ds-on-warning: var(--ds-color-on-warning);
+  --color-ds-info: var(--ds-color-info);
+  --color-ds-info-subtle: var(--ds-color-info-subtle);
+  --color-ds-on-info: var(--ds-color-on-info);
 
   --spacing-ds-1: var(--ds-space-1);
   --spacing-ds-2: var(--ds-space-2);
@@ -31,6 +43,7 @@
   --radius-ds-full: var(--ds-radius-full);
 
   --font-ds-sans: var(--ds-font-sans);
+  --text-ds-xs: var(--ds-font-size-xs);
   --text-ds-sm: var(--ds-font-size-sm);
   --text-ds-md: var(--ds-font-size-md);
   --text-ds-lg: var(--ds-font-size-lg);

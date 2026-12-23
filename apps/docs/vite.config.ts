@@ -31,7 +31,14 @@ export default defineConfig({
       static: true,
       workspaceRoot: docsRoot,
       prerender: {
-        routes: async () => ['/', '/tokens', '/components/ds-button', '/404.html'],
+        routes: async () => [
+          '/',
+          '/tokens',
+          '/components/ds-button',
+          '/components/ds-link',
+          '/components/ds-badge',
+          '/404.html',
+        ],
       },
     }),
     angular({

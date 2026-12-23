@@ -1,5 +1,7 @@
 import '@acme-ds/tokens/tokens.css';
 import '@acme-ds/ui/button/define';
+import '@acme-ds/ui/link/define';
+import '@acme-ds/ui/badge/define';
 import './styles.css';
 
 const root = document.documentElement;

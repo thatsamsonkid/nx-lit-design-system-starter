@@ -2,6 +2,8 @@ import type { Preview } from '@storybook/web-components-vite';
 
 import '@acme-ds/tokens/tokens.css';
 import '@acme-ds/ui/button/define';
+import '@acme-ds/ui/link/define';
+import '@acme-ds/ui/badge/define';
 import './preview.css';
 
 const preview: Preview = {

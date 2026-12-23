@@ -13,7 +13,9 @@
   "types": "./dist/index.d.ts",
   "customElements": "custom-elements.json",
   "sideEffects": [
-    "./dist/button/define.js"
+    "./dist/button/define.js",
+    "./dist/link/define.js",
+    "./dist/badge/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -28,6 +30,22 @@
     "./button/define": {
       "types": "./dist/button/define.d.ts",
       "default": "./dist/button/define.js"
+    },
+    "./link": {
+      "types": "./dist/link/ds-link.d.ts",
+      "default": "./dist/link/ds-link.js"
+    },
+    "./link/define": {
+      "types": "./dist/link/define.d.ts",
+      "default": "./dist/link/define.js"
+    },
+    "./badge": {
+      "types": "./dist/badge/ds-badge.d.ts",
+      "default": "./dist/badge/ds-badge.js"
+    },
+    "./badge/define": {
+      "types": "./dist/badge/define.d.ts",
+      "default": "./dist/badge/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },
