@@ -29,8 +29,9 @@ Root shortcuts `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm cem`, and `pnp
 
 Expect:
 
-- `@acme-ds/tokens`, `@acme-ds/ui`, and `vanilla-fixture` succeed for the targets they define.
+- `@acme-ds/tokens`, `@acme-ds/ui`, `vanilla-fixture`, and `@acme-ds/storybook` succeed for the targets they define.
 - Vitest runs Chromium browser tests (`packages/ui/src/**/*.browser.test.ts`) and Node tests (`packages/ui/src/**/*.node.test.ts`).
+- `@acme-ds/storybook` runs Storybook story, play, and a11y checks in Chromium.
 - `node scripts/check-package-exports.mjs` prints `Package export check passed.`
 
 ## Manifest accuracy
@@ -60,6 +61,24 @@ Confirm from the `@acme-ds/ui` library build output and `scripts/check-package-e
 - The `ds-button` define entry built from `packages/ui/src/button/define.ts` does register the tag.
 - Importing `@acme-ds/ui` does not register every component as a side effect.
 - Generated `.d.ts` files export the public classes and event detail types.
+
+## PR artifacts (visual diff, unit tests, and code coverage)
+
+Generate the portable reports locally without GitHub Actions:
+
+```bash
+pnpm pr-artifacts -- --base main --head HEAD
+```
+
+This is an offline dry-run. It writes `.pr-artifacts/visual-diff.html` and `.pr-artifacts/verification-report.md` from live Storybook captures, workspace checks, Vitest JSON, and `@vitest/coverage-v8` output. Pixel differences are informational and do not fail the visual generator. Do not commit `.pr-artifacts/`, coverage, or screenshot PNGs.
+
+When GitHub Actions is unavailable, or to refresh artifacts manually, publish to the pull request Artifacts tab:
+
+```bash
+pnpm pr-artifacts -- --publish --repo OWNER/REPO --pr 123
+```
+
+Publishing requires authenticated `gh` and refuses the upload unless the pull request is open, `head.repo.full_name` matches `base.repo.full_name`, and the live base/head SHAs match the SHAs used to generate the reports. Reviewers need **Pull Request Artifacts** enabled in GitHub Feature Preview to see the tab.
 
 ## Public-repo and diff hygiene
 

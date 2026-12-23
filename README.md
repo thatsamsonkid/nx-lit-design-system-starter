@@ -74,5 +74,24 @@ ds-button:not(:defined) {
 | `pnpm exec nx run-many -t test` | Vitest browser + Node export tests |
 | `pnpm exec nx dev vanilla-fixture` | Fixture dev server |
 | `pnpm exec nx dev @acme-ds/storybook` | Storybook workshop on port 6006 |
+| `pnpm pr-artifacts` | Generate local visual-diff HTML and verification Markdown |
 
 All packages are `"private": true`. Publishing is not configured.
+
+## Pull request artifacts
+
+Visual snapshot diffs and verification reports can be generated locally without GitHub Actions:
+
+```bash
+pnpm pr-artifacts -- --base main --head HEAD
+```
+
+That writes `.pr-artifacts/visual-diff.html` and `.pr-artifacts/verification-report.md`. Pixel differences are informational and do not fail the visual generator. The verification report exits non-zero when build, lint, typecheck, CEM, tests, or package exports fail.
+
+To attach the same files to an open same-repository pull request, authenticate `gh` and publish explicitly:
+
+```bash
+pnpm pr-artifacts -- --publish --repo OWNER/REPO --pr 123
+```
+
+Reviewers need **Pull Request Artifacts** enabled in GitHub Feature Preview to see the Artifacts tab. The dedicated `.github/workflows/pr-artifacts.yml` workflow runs the same scripts on same-repo pull requests.

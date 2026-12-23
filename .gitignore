@@ -17,6 +17,9 @@ playwright-report/
 test-results/
 blob-report/
 
+# Generated pull request artifacts (local dry-run output)
+.pr-artifacts/
+
 # Packs and local scratch
 *.tgz
 .tmp/

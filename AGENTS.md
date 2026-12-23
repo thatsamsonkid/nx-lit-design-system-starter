@@ -17,6 +17,7 @@ This repository is **public**. Keep every change starter-safe: no employer names
 - `apps/vanilla-fixture` is the reference consumer (`apps/vanilla-fixture/index.html`, `apps/vanilla-fixture/src/main.ts`).
 - `apps/storybook` (`@acme-ds/storybook`) is the Storybook 11 workshop for `@acme-ds/ui`.
 - `scripts/check-package-exports.mjs` packs both packages and asserts Lit stays external, class vs `define` registration, and declaration exports.
+- `scripts/pr-artifacts.mjs`, `scripts/visual-diff.mjs`, and `scripts/verification-report.mjs` generate `.pr-artifacts/` locally. `.pr-artifacts/` is gitignored. `.github/workflows/pr-artifacts.yml` runs the same scripts on same-repo pull requests.
 - `pnpm-workspace.yaml` lists `packages/*` and `apps/*`.
 - `.github/workflows/ci.yml` installs with pnpm, installs Playwright Chromium, then runs the Nx targets and the export check.
 - `.agents/skills/` holds on-demand procedures. This file stays always-on.
@@ -32,7 +33,7 @@ pnpm exec nx run-many -t build,lint,typecheck,cem,test
 node scripts/check-package-exports.mjs
 ```
 
-`pnpm exec playwright install --with-deps chromium` is required once before browser tests. Root `package.json` shortcuts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm cem`, `pnpm test`.
+`pnpm exec playwright install --with-deps chromium` is required once before browser tests. Root `package.json` shortcuts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm cem`, `pnpm test`. Local PR artifacts: `pnpm pr-artifacts` (add `-- --publish` only when attaching to a pull request).
 
 ## Architecture contract
 
