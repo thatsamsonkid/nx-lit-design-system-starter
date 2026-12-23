@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+dist-spec/
+*.tsbuildinfo
+
+# Nx
+.nx/
+nx-cache/
+
+# Tests
+coverage/
+.vitest/
+playwright-report/
+test-results/
+blob-report/
+
+# Packs and local scratch
+*.tgz
+.tmp/
+.temp/
+
+# Logs and OS
+npm-debug.log*
+.DS_Store

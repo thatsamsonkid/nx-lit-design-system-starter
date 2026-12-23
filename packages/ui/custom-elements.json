@@ -1,0 +1,322 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "src/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsButton",
+          "declaration": {
+            "name": "DsButton",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonSize",
+          "declaration": {
+            "name": "DsButtonSize",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonType",
+          "declaration": {
+            "name": "DsButtonType",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonVariant",
+          "declaration": {
+            "name": "DsButtonVariant",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsPressEventDetail",
+          "declaration": {
+            "name": "DsPressEventDetail",
+            "module": "./button/ds-button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/button/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsButton",
+          "declaration": {
+            "name": "DsButton",
+            "module": "./ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonSize",
+          "declaration": {
+            "name": "DsButtonSize",
+            "module": "./ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonType",
+          "declaration": {
+            "name": "DsButtonType",
+            "module": "./ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonVariant",
+          "declaration": {
+            "name": "DsButtonVariant",
+            "module": "./ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsPressEventDetail",
+          "declaration": {
+            "name": "DsPressEventDetail",
+            "module": "./ds-button.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-button",
+          "declaration": {
+            "name": "DsButton",
+            "module": "/src/button/ds-button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/button/ds-button.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A starter button built on a native `<button>` in Shadow DOM.\n\nImport `@acme-ds/ui/button` for the class, then `@acme-ds/ui/button/define`\nto register `<ds-button>`.",
+          "name": "DsButton",
+          "cssProperties": [
+            {
+              "description": "Primary fill color.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Primary hover fill color.",
+              "name": "--ds-color-accent-hover"
+            },
+            {
+              "description": "Text color on the primary fill.",
+              "name": "--ds-color-on-accent"
+            },
+            {
+              "description": "Secondary background color.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Default foreground color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Secondary border color.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Ghost and disabled foreground color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Small size padding token.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Compact horizontal padding token.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Default horizontal padding token.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Large horizontal padding token.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small label size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Medium label size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Large label size.",
+              "name": "--ds-font-size-lg"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Label line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The native button element.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Label content for the button.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "DsButtonVariant"
+              },
+              "default": "'primary'",
+              "description": "Visual treatment of the button.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsButtonSize"
+              },
+              "default": "'md'",
+              "description": "Control size.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents activation and suppresses `ds-press`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "DsButtonType"
+              },
+              "default": "'button'",
+              "description": "Native button type forwarded to the inner control.",
+              "attribute": "type",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-press",
+              "type": {
+                "text": "CustomEvent<DsPressEventDetail>"
+              },
+              "description": "Fired when the button is activated by pointer or keyboard. Not fired when `disabled`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "DsButtonVariant"
+              },
+              "default": "'primary'",
+              "description": "Visual treatment of the button.",
+              "fieldName": "variant"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsButtonSize"
+              },
+              "default": "'md'",
+              "description": "Control size.",
+              "fieldName": "size"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents activation and suppresses `ds-press`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "DsButtonType"
+              },
+              "default": "'button'",
+              "description": "Native button type forwarded to the inner control.",
+              "fieldName": "type"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-button",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsButton",
+          "declaration": {
+            "name": "DsButton",
+            "module": "src/button/ds-button.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

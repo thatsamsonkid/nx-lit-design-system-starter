@@ -1,0 +1,28 @@
+{
+  "name": "@acme-ds/ui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/ui/src",
+  "targets": {
+    "build": {
+      "dependsOn": ["^build", "cem"],
+      "outputs": ["{projectRoot}/dist", "{projectRoot}/custom-elements.json"]
+    },
+    "cem": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/custom-elements.json"],
+      "options": {
+        "command": "cem analyze --litelement --config custom-elements-manifest.config.mjs",
+        "cwd": "packages/ui"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build", "@acme-ds/tokens:build"],
+      "options": {
+        "command": "vitest run --config vitest.config.ts",
+        "cwd": "packages/ui"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+/**
+ * Acme design tokens.
+ * Consume this file directly — no runtime JavaScript is required.
+ *
+ * Light theme is the default. Dark theme applies when:
+ * - the host sets [data-theme="dark"], or
+ * - the user prefers dark and the host has not forced [data-theme="light"].
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --ds-color-bg: #ffffff;
+  --ds-color-bg-subtle: #f3f4f6;
+  --ds-color-fg: #111827;
+  --ds-color-muted: #4b5563;
+  --ds-color-border: #d1d5db;
+  --ds-color-accent: #1d4ed8;
+  --ds-color-accent-hover: #1e40af;
+  --ds-color-on-accent: #ffffff;
+  --ds-color-focus: #2563eb;
+  --ds-color-danger: #b91c1c;
+
+  --ds-space-1: 0.25rem;
+  --ds-space-2: 0.5rem;
+  --ds-space-3: 0.75rem;
+  --ds-space-4: 1rem;
+  --ds-space-5: 1.25rem;
+  --ds-space-6: 1.5rem;
+  --ds-space-8: 2rem;
+
+  --ds-radius-sm: 0.25rem;
+  --ds-radius-md: 0.5rem;
+  --ds-radius-lg: 0.75rem;
+  --ds-radius-full: 9999px;
+
+  --ds-font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ds-font-size-sm: 0.875rem;
+  --ds-font-size-md: 1rem;
+  --ds-font-size-lg: 1.125rem;
+  --ds-font-weight-medium: 500;
+  --ds-font-weight-semibold: 600;
+  --ds-line-height: 1.5;
+
+  --ds-opacity-disabled: 0.5;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ds-color-bg: #0b1220;
+  --ds-color-bg-subtle: #111827;
+  --ds-color-fg: #f9fafb;
+  --ds-color-muted: #d1d5db;
+  --ds-color-border: #374151;
+  --ds-color-accent: #60a5fa;
+  --ds-color-accent-hover: #93c5fd;
+  --ds-color-on-accent: #0b1220;
+  --ds-color-focus: #93c5fd;
+  --ds-color-danger: #fca5a5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --ds-color-bg: #0b1220;
+    --ds-color-bg-subtle: #111827;
+    --ds-color-fg: #f9fafb;
+    --ds-color-muted: #d1d5db;
+    --ds-color-border: #374151;
+    --ds-color-accent: #60a5fa;
+    --ds-color-accent-hover: #93c5fd;
+    --ds-color-on-accent: #0b1220;
+    --ds-color-focus: #93c5fd;
+    --ds-color-danger: #fca5a5;
+  }
+}

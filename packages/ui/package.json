@@ -1,0 +1,40 @@
+{
+  "name": "@acme-ds/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Framework-agnostic Lit components for the Acme design system.",
+  "type": "module",
+  "files": [
+    "dist",
+    "custom-elements.json"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "customElements": "custom-elements.json",
+  "sideEffects": [
+    "./dist/button/define.js"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./button": {
+      "types": "./dist/button/ds-button.d.ts",
+      "default": "./dist/button/ds-button.js"
+    },
+    "./button/define": {
+      "types": "./dist/button/define.d.ts",
+      "default": "./dist/button/define.js"
+    },
+    "./custom-elements.json": "./custom-elements.json"
+  },
+  "peerDependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "lit": "3.3.3"
+  }
+}

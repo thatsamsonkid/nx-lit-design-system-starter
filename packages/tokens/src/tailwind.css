@@ -1,0 +1,37 @@
+/**
+ * Optional Tailwind CSS v4 theme mapping.
+ * Import after `@acme-ds/tokens/tokens.css` so host utilities stay aligned
+ * with the same `--ds-*` custom properties. This file is unused by the
+ * Lit components themselves — Shadow DOM styles never include Tailwind.
+ */
+
+@theme {
+  --color-ds-bg: var(--ds-color-bg);
+  --color-ds-bg-subtle: var(--ds-color-bg-subtle);
+  --color-ds-fg: var(--ds-color-fg);
+  --color-ds-muted: var(--ds-color-muted);
+  --color-ds-border: var(--ds-color-border);
+  --color-ds-accent: var(--ds-color-accent);
+  --color-ds-accent-hover: var(--ds-color-accent-hover);
+  --color-ds-on-accent: var(--ds-color-on-accent);
+  --color-ds-focus: var(--ds-color-focus);
+  --color-ds-danger: var(--ds-color-danger);
+
+  --spacing-ds-1: var(--ds-space-1);
+  --spacing-ds-2: var(--ds-space-2);
+  --spacing-ds-3: var(--ds-space-3);
+  --spacing-ds-4: var(--ds-space-4);
+  --spacing-ds-5: var(--ds-space-5);
+  --spacing-ds-6: var(--ds-space-6);
+  --spacing-ds-8: var(--ds-space-8);
+
+  --radius-ds-sm: var(--ds-radius-sm);
+  --radius-ds-md: var(--ds-radius-md);
+  --radius-ds-lg: var(--ds-radius-lg);
+  --radius-ds-full: var(--ds-radius-full);
+
+  --font-ds-sans: var(--ds-font-sans);
+  --text-ds-sm: var(--ds-font-size-sm);
+  --text-ds-md: var(--ds-font-size-md);
+  --text-ds-lg: var(--ds-font-size-lg);
+}

@@ -1,0 +1,128 @@
+import { html } from 'lit';
+import { render } from 'vitest-browser-lit';
+import { page, userEvent } from 'vitest/browser';
+import { describe, expect, test } from 'vitest';
+import axe from 'axe-core';
+import type { DsButton } from './ds-button.js';
+
+async function mount(template: ReturnType<typeof html>) {
+  render(template);
+  const element = document.querySelector('ds-button');
+  if (!(element instanceof HTMLElement)) {
+    throw new Error('ds-button did not render');
+  }
+  await (element as DsButton).updateComplete;
+  return element as DsButton;
+}
+
+function innerButton(element: DsButton): HTMLButtonElement {
+  const button = element.shadowRoot?.querySelector('button');
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error('native button missing from shadow root');
+  }
+  return button;
+}
+
+describe('ds-button', () => {
+  test('renders label content through the default slot in Shadow DOM', async () => {
+    const element = await mount(html`<ds-button>Save changes</ds-button>`);
+
+    expect(element.shadowRoot).toBeTruthy();
+    expect(element.shadowRoot?.querySelector('slot')).toBeTruthy();
+    await expect.element(page.getByRole('button', { name: 'Save changes' })).toBeVisible();
+    expect(element.textContent?.trim()).toBe('Save changes');
+  });
+
+  test('reflects variant, size, and disabled to attributes and properties', async () => {
+    const element = await mount(
+      html`<ds-button variant="secondary" size="lg">Filter</ds-button>`,
+    );
+
+    expect(element.variant).toBe('secondary');
+    expect(element.size).toBe('lg');
+    expect(element.getAttribute('variant')).toBe('secondary');
+    expect(element.getAttribute('size')).toBe('lg');
+
+    element.variant = 'ghost';
+    element.size = 'sm';
+    element.disabled = true;
+    await element.updateComplete;
+
+    expect(element.getAttribute('variant')).toBe('ghost');
+    expect(element.getAttribute('size')).toBe('sm');
+    expect(element.hasAttribute('disabled')).toBe(true);
+    expect(innerButton(element).disabled).toBe(true);
+
+    element.removeAttribute('disabled');
+    await element.updateComplete;
+    expect(element.disabled).toBe(false);
+  });
+
+  test('fires ds-press on click with composed bubbling detail', async () => {
+    const element = await mount(html`<ds-button>Press me</ds-button>`);
+    const events: CustomEvent[] = [];
+    document.body.addEventListener('ds-press', (event) => {
+      events.push(event as CustomEvent);
+    });
+
+    await page.getByRole('button', { name: 'Press me' }).click();
+
+    expect(events).toHaveLength(1);
+    expect(events[0]?.bubbles).toBe(true);
+    expect(events[0]?.composed).toBe(true);
+    expect(events[0]?.detail.originalEvent).toBeInstanceOf(Event);
+    expect(element).toBeTruthy();
+  });
+
+  test('activates with Enter and Space', async () => {
+    await mount(html`<ds-button>Keyboard</ds-button>`);
+    let presses = 0;
+    document.body.addEventListener('ds-press', () => {
+      presses += 1;
+    });
+
+    const button = page.getByRole('button', { name: 'Keyboard' });
+    await button.click();
+    presses = 0;
+
+    (await button.element()).focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+
+    expect(presses).toBe(2);
+  });
+
+  test('does not dispatch ds-press when disabled', async () => {
+    const element = await mount(html`<ds-button disabled>Nope</ds-button>`);
+    let presses = 0;
+    element.addEventListener('ds-press', () => {
+      presses += 1;
+    });
+
+    innerButton(element).click();
+    expect(presses).toBe(0);
+  });
+
+  test('delegates focus to the native button', async () => {
+    const element = await mount(html`<ds-button>Focusable</ds-button>`);
+
+    element.focus();
+    expect(element.shadowRoot?.activeElement).toBe(innerButton(element));
+  });
+
+  test('applies --ds-* token values to the rendered control', async () => {
+    document.documentElement.style.setProperty('--ds-color-accent', 'rgb(12, 34, 56)');
+    const element = await mount(html`<ds-button>Token</ds-button>`);
+    const styles = getComputedStyle(innerButton(element));
+
+    expect(styles.backgroundColor).toBe('rgb(12, 34, 56)');
+    document.documentElement.style.removeProperty('--ds-color-accent');
+  });
+
+  test('has no axe-core violations', async () => {
+    const element = await mount(html`<ds-button>Accessible</ds-button>`);
+    const results = await axe.run(element);
+
+    expect(results.violations).toEqual([]);
+  });
+});

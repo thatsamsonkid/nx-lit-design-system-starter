@@ -1,0 +1,19 @@
+{
+  "name": "@acme-ds/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CSS custom properties for the Acme design system.",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    ".": "./dist/tokens.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css"
+  },
+  "scripts": {
+    "build": "node ./scripts/copy-css.mjs"
+  }
+}
