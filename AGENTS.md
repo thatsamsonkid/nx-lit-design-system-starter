@@ -2,6 +2,37 @@
 
 This repository is **public**. Keep every change starter-safe: no employer names, proprietary code, secrets, tokens, private URLs, or internal package registries.
 
+## Workflow guardrails
+
+- Never merge a pull request, publish packages, deploy, or change repository settings without explicit approval.
+- Link each pull request to its GitHub issue with `Closes #<issue>` in the PR body.
+- Keep `.github/workflows/ci.yml` at `permissions: contents: read`.
+- Keep every package `"private": true` until publishing is explicitly requested.
+- Change only what the current task asks for. Do not scaffold packages, apps, or workflows that are not already on `main`.
+
+## Repo map
+
+- `packages/tokens` (`@acme-ds/tokens`) ships CSS only: `packages/tokens/src/tokens.css` and optional `packages/tokens/src/tailwind.css`.
+- `packages/ui` (`@acme-ds/ui`) ships Lit custom elements for vanilla HTML/JS. The starter component is `ds-button` under `packages/ui/src/button/`.
+- `apps/vanilla-fixture` is the reference consumer (`apps/vanilla-fixture/index.html`, `apps/vanilla-fixture/src/main.ts`).
+- `scripts/check-package-exports.mjs` packs both packages and asserts Lit stays external, class vs `define` registration, and declaration exports.
+- `pnpm-workspace.yaml` lists `packages/*` and `apps/*`.
+- `.github/workflows/ci.yml` installs with pnpm, installs Playwright Chromium, then runs the Nx targets and the export check.
+- `.agents/skills/` holds on-demand procedures. This file stays always-on.
+
+## Commands
+
+Use `pnpm@12.30.1` (`packageManager` in root `package.json`). Node `>=22.22.3` is required; `.nvmrc` pins Node 24.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm exec playwright install --with-deps chromium
+pnpm exec nx run-many -t build,lint,typecheck,cem,test
+node scripts/check-package-exports.mjs
+```
+
+`pnpm exec playwright install --with-deps chromium` is required once before browser tests. Root `package.json` shortcuts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm cem`, `pnpm test`.
+
 ## Architecture contract
 
 - pnpm workspaces + TypeScript project references.
@@ -44,3 +75,20 @@ Pin `typescript` to `~6.0.3`. Do not install TypeScript 7.x. Nx 24.1.1, `typescr
 ## Future form controls
 
 Form-associated controls should use `ElementInternals` and constraint validation (`setValidity`, `setFormValue`) rather than trying to submit from a native control hidden in Shadow DOM. `ds-button` forwards `type` for semantics; full form association is out of scope for this foundation.
+
+## Toolchain quirks
+
+- `pnpm@12.30.1` uses strict isolation. Do not enable `shamefully-hoist`. `pnpm-workspace.yaml` uses `allowBuilds` (`nx: false`, `rs-module-lexer: false`); `onlyBuiltDependencies` is not used. Internal package refs use `workspace:*`. `@acme-ds/ui` declares `@acme-ds/tokens` in `devDependencies` so browser tests can import `@acme-ds/tokens/tokens.css` under isolation.
+- Vitest runs through an Nx `run-commands` target in `packages/ui/project.json`, not `@nx/vitest`. Browser tests match `src/**/*.browser.test.ts`; Node tests match `src/**/*.node.test.ts` (`packages/ui/vitest.config.ts`).
+- Declarations (`.d.ts`) are emitted by `tsc` after the Vite 8 library build. `vite-plugin-dts` still peers on Rollup. Vite 8/Oxc emits a small `_virtual` decorator helper for `experimentalDecorators`.
+- Because class entries do not call `customElements.define()`, include `@tagname <tag>` JSDoc on the component class so `custom-elements.json` records the tag.
+- In `packages/ui/custom-elements.json`, the `custom-element-definition` export from `src/button/define.ts` currently records `"module": "/src/button/ds-button.js"` with a leading slash. Treat that as an analyzer quirk; the class module path on `src/button/ds-button.ts` remains `src/button/ds-button.ts`.
+
+## Skills
+
+Load a skill when the task matches its description:
+
+- [new-lit-component](.agents/skills/new-lit-component/SKILL.md) — add a `packages/ui` component end to end.
+- [verify-ds-change](.agents/skills/verify-ds-change/SKILL.md) — run the pre-PR verification checklist.
+- [component-api-audit](.agents/skills/component-api-audit/SKILL.md) — audit a component against `custom-elements.json` and the repo contract.
+- [plan-ds-pr](.agents/skills/plan-ds-pr/SKILL.md) — write a one-screen, issue-linked PR brief.
