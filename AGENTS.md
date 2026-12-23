@@ -16,6 +16,8 @@ This repository is **public**. Keep every change starter-safe: no employer names
 - `packages/ui` (`@acme-ds/ui`) ships Lit custom elements for vanilla HTML/JS. The starter component is `ds-button` under `packages/ui/src/button/`.
 - `apps/vanilla-fixture` is the reference consumer (`apps/vanilla-fixture/index.html`, `apps/vanilla-fixture/src/main.ts`).
 - `apps/storybook` (`@acme-ds/storybook`) is the Storybook 11 workshop for `@acme-ds/ui`.
+- `apps/docs` (`@acme-ds/docs`) is the AnalogJS + Angular documentation site. Static output lands in `apps/docs/dist/analog/public`. `DOCS_BASE_PATH` defaults to `/`.
+- `scripts/assemble-pages.mjs` copies the docs build and Storybook into `dist/pages` with Storybook at `/storybook/` and `.nojekyll` at the root.
 - `scripts/check-package-exports.mjs` packs both packages and asserts Lit stays external, class vs `define` registration, and declaration exports.
 - `scripts/pr-artifacts.mjs`, `scripts/visual-diff.mjs`, and `scripts/verification-report.mjs` generate `.pr-artifacts/` locally. `.pr-artifacts/` is gitignored. `.github/workflows/pr-artifacts.yml` runs the same scripts on same-repo pull requests.
 - `pnpm-workspace.yaml` lists `packages/*` and `apps/*`.
@@ -33,7 +35,7 @@ pnpm exec nx run-many -t build,lint,typecheck,cem,test
 node scripts/check-package-exports.mjs
 ```
 
-`pnpm exec playwright install --with-deps chromium` is required once before browser tests. Root `package.json` shortcuts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm cem`, `pnpm test`. Local PR artifacts: `pnpm pr-artifacts` (add `-- --publish` only when attaching to a pull request).
+`pnpm exec playwright install --with-deps chromium` is required once before browser tests. Root `package.json` shortcuts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm cem`, `pnpm test`. Local docs: `pnpm exec nx dev @acme-ds/docs`. Combined Pages artifact: `pnpm build-pages`. Local PR artifacts: `pnpm pr-artifacts` (add `-- --publish` only when attaching to a pull request). GitHub Pages stays off until an adopter sets Pages source to GitHub Actions and either runs `.github/workflows/pages.yml` or sets `ENABLE_GITHUB_PAGES=true`.
 
 ## Architecture contract
 
@@ -42,6 +44,7 @@ node scripts/check-package-exports.mjs
 - `packages/tokens` (`@acme-ds/tokens`) ships CSS only.
 - `packages/ui` (`@acme-ds/ui`) ships Lit custom elements for vanilla HTML/JS.
 - `apps/vanilla-fixture` is the reference consumer.
+- `apps/docs` is the AnalogJS documentation site. Keep Angular/Analog dependencies scoped to `apps/docs`. Do not add `packages/ui-angular` until that follow-up PR.
 - Do not scaffold `packages/ui-angular` or `packages/ui-react` until those follow-up PRs. Future Angular wrappers stay thin and live in `packages/ui-angular`. Future React wrappers use `@lit/react` in `packages/ui-react`.
 - All packages stay `"private": true` until publishing is explicitly requested.
 

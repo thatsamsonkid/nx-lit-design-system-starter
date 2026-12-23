@@ -11,6 +11,7 @@ packages/tokens     @acme-ds/tokens   CSS custom properties (`--ds-*`)
 packages/ui         @acme-ds/ui       Lit components (starter: `ds-button`)
 apps/vanilla-fixture                  Plain HTML + Vite consumer
 apps/storybook      @acme-ds/storybook Storybook 11 workshop
+apps/docs           @acme-ds/docs     AnalogJS documentation site
 ```
 
 ## Quickstart
@@ -23,6 +24,7 @@ pnpm exec playwright install chromium
 pnpm exec nx run-many -t build,lint,typecheck,cem,test
 pnpm exec nx dev vanilla-fixture
 pnpm exec nx dev @acme-ds/storybook
+pnpm exec nx dev @acme-ds/docs
 ```
 
 Node `>=22.22.3` is required. `.nvmrc` pins Node 24.
@@ -67,16 +69,38 @@ ds-button:not(:defined) {
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm exec nx run-many -t build` | Build tokens, UI library, vanilla fixture, and Storybook |
+| `pnpm exec nx run-many -t build` | Build tokens, UI library, vanilla fixture, Storybook, and docs |
 | `pnpm exec nx run-many -t lint` | ESLint |
 | `pnpm exec nx run-many -t typecheck` | TypeScript project references |
 | `pnpm exec nx run-many -t cem` | Generate `packages/ui/custom-elements.json` |
 | `pnpm exec nx run-many -t test` | Vitest browser + Node export tests |
 | `pnpm exec nx dev vanilla-fixture` | Fixture dev server |
 | `pnpm exec nx dev @acme-ds/storybook` | Storybook workshop on port 6006 |
+| `pnpm exec nx dev @acme-ds/docs` | AnalogJS docs site |
+| `pnpm build-pages` | Assemble docs + Storybook into `dist/pages` |
 | `pnpm pr-artifacts` | Generate local visual-diff HTML and verification Markdown |
 
 All packages are `"private": true`. Publishing is not configured.
+
+## Documentation site
+
+`apps/docs` is an AnalogJS + Angular static site. Component API tables read `packages/ui/custom-elements.json`. Tokens come from `@acme-ds/tokens/tokens.css`.
+
+```bash
+pnpm exec nx dev @acme-ds/docs
+DOCS_BASE_PATH=/nx-lit-design-system-starter/ pnpm exec nx build @acme-ds/docs
+pnpm exec nx build @acme-ds/storybook
+pnpm build-pages
+```
+
+`DOCS_BASE_PATH` defaults to `/` for local development. Set it to `/<repo-name>/` when the site is hosted under a project path.
+
+GitHub Pages stays off in this template until an adopter opts in:
+
+1. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Run the **GitHub Pages** workflow from the Actions tab, or set the repository variable `ENABLE_GITHUB_PAGES` to `true`.
+
+`.github/workflows/pages.yml` builds tokens, UI, Storybook, and docs, then uploads one artifact with Storybook at `<base>/storybook/`.
 
 ## Pull request artifacts
 

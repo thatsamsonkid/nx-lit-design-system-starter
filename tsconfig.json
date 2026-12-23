@@ -4,6 +4,7 @@
   "references": [
     { "path": "./packages/ui" },
     { "path": "./apps/vanilla-fixture" },
-    { "path": "./apps/storybook" }
+    { "path": "./apps/storybook" },
+    { "path": "./apps/docs" }
   ]
 }

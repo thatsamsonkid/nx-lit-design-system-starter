@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": false,
+    "declaration": false,
+    "declarationMap": false,
+    "outDir": "./dist/out-tsc/app",
+    "types": ["vite/client", "node"],
+    "rootDir": "./src"
+  },
+  "files": ["src/main.ts", "src/main.server.ts"],
+  "include": ["src/**/*.d.ts", "src/**/*.ts", "src/app/pages/**/*.page.ts"]
+}

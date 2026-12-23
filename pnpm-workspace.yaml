@@ -6,6 +6,11 @@ allowBuilds:
   esbuild: true
   nx: false
   rs-module-lexer: false
+  # Optional native addons pulled in by @angular/build / nitropack.
+  # Analog and Angular fall back to JS implementations when these are skipped.
+  '@parcel/watcher': false
+  lmdb: false
+  msgpackr-extract: false
 
 minimumReleaseAgeExclude:
   - '@storybook/addon-a11y@11.1.0'
