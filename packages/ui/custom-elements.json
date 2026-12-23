@@ -901,16 +901,6 @@
               "description": "Removes `href`, exposes `aria-disabled`, and suppresses `ds-press`.",
               "attribute": "disabled",
               "reflects": true
-            },
-            {
-              "kind": "method",
-              "name": "#resolveRel",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string | undefined"
-                }
-              }
             }
           ],
           "events": [
