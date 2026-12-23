@@ -1,0 +1,22 @@
+{
+  "name": "@acme-ds/tokens",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/tokens/src",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "command": "node ./scripts/copy-css.mjs",
+        "cwd": "packages/tokens"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "echo \"tokens package is CSS-only; no JS lint targets\""
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acme DS vanilla fixture</title>
+    <style>
+      ds-button:not(:defined) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Acme design system</h1>
+        <p>Vanilla HTML fixture for <code>ds-button</code>.</p>
+        <button type="button" id="theme-toggle">Switch to dark theme</button>
+      </header>
+
+      <section>
+        <h2>Variants</h2>
+        <ds-button variant="primary">Primary</ds-button>
+        <ds-button variant="secondary">Secondary</ds-button>
+        <ds-button variant="ghost">Ghost</ds-button>
+      </section>
+
+      <section>
+        <h2>Sizes</h2>
+        <ds-button size="sm">Small</ds-button>
+        <ds-button size="md">Medium</ds-button>
+        <ds-button size="lg">Large</ds-button>
+      </section>
+
+      <section>
+        <h2>Disabled</h2>
+        <ds-button disabled>Disabled</ds-button>
+      </section>
+
+      <section>
+        <h2>Events</h2>
+        <ds-button id="event-source">Press for ds-press</ds-button>
+        <pre id="event-log" aria-live="polite">No events yet.</pre>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

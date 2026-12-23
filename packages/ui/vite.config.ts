@@ -1,0 +1,47 @@
+import { spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+
+function emitDeclarations(): Plugin {
+  return {
+    name: 'emit-declarations',
+    apply: 'build',
+    closeBundle() {
+      rmSync(resolve(import.meta.dirname, 'tsconfig.lib.tsbuildinfo'), { force: true });
+      const result = spawnSync(
+        'npx',
+        ['tsc', '-p', 'tsconfig.lib.json', '--emitDeclarationOnly', '--pretty', 'false'],
+        { stdio: 'inherit', cwd: import.meta.dirname },
+      );
+      if (result.status !== 0) {
+        throw new Error('TypeScript declaration emit failed');
+      }
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [emitDeclarations()],
+  build: {
+    lib: {
+      entry: {
+        index: resolve(import.meta.dirname, 'src/index.ts'),
+        'button/ds-button': resolve(import.meta.dirname, 'src/button/ds-button.ts'),
+        'button/define': resolve(import.meta.dirname, 'src/button/define.ts'),
+      },
+      formats: ['es'],
+    },
+    sourcemap: true,
+    minify: false,
+    emptyOutDir: true,
+    rolldownOptions: {
+      external: [/^lit(?:\/|$)/, /^@lit(?:\/|$)/],
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        entryFileNames: '[name].js',
+      },
+    },
+  },
+});

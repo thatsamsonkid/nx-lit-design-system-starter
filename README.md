@@ -1,1 +1,74 @@
 # nx-lit-design-system-starter
+
+Framework-agnostic design system starter built with Nx, npm workspaces, and Lit. Vanilla HTML/JS is supported now. Thin Angular wrappers (`packages/ui-angular`) and `@lit/react` wrappers (`packages/ui-react`) are reserved for later work and are not part of this foundation.
+
+This repository is public. Keep examples generic.
+
+## Layout
+
+```
+packages/tokens     @acme-ds/tokens   CSS custom properties (`--ds-*`)
+packages/ui         @acme-ds/ui       Lit components (starter: `ds-button`)
+apps/vanilla-fixture                  Plain HTML + Vite consumer
+```
+
+## Quickstart
+
+```bash
+nvm use
+npm install
+npx playwright install chromium
+npx nx run-many -t build,lint,typecheck,cem,test
+npx nx dev vanilla-fixture
+```
+
+Node `>=22.22.3` is required. `.nvmrc` pins Node 24.
+
+## Packages
+
+### `@acme-ds/tokens`
+
+Plain CSS. No runtime JavaScript.
+
+```js
+import '@acme-ds/tokens/tokens.css';
+```
+
+Optional Tailwind mapping for host apps (never used inside Shadow DOM):
+
+```css
+@import '@acme-ds/tokens/tokens.css';
+@import '@acme-ds/tokens/tailwind.css';
+```
+
+Themes follow `[data-theme="light" | "dark"]` and `prefers-color-scheme`.
+
+### `@acme-ds/ui`
+
+`lit` is a peer dependency. Library builds keep `lit` and `@lit/*` external.
+
+```js
+import { DsButton } from '@acme-ds/ui/button'; // class only, no registration
+import '@acme-ds/ui/button/define';            // registers <ds-button>
+```
+
+`ds-button` fires a composed, bubbling `ds-press` event. Activation uses the native inner `<button>` (`Enter` / `Space`). Hide undefined elements to avoid FOUC:
+
+```css
+ds-button:not(:defined) {
+  visibility: hidden;
+}
+```
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npx nx run-many -t build` | Build tokens, UI library, and the vanilla fixture |
+| `npx nx run-many -t lint` | ESLint |
+| `npx nx run-many -t typecheck` | TypeScript project references |
+| `npx nx run-many -t cem` | Generate `packages/ui/custom-elements.json` |
+| `npx nx run-many -t test` | Vitest browser + Node export tests |
+| `npx nx dev vanilla-fixture` | Fixture dev server |
+
+All packages are `"private": true`. Publishing is not configured.
