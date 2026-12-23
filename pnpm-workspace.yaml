@@ -1,0 +1,7 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+allowBuilds:
+  nx: false
+  rs-module-lexer: false
