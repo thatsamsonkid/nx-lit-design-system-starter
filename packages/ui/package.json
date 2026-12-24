@@ -18,7 +18,9 @@
     "./dist/badge/define.js",
     "./dist/text-input/define.js",
     "./dist/checkbox/define.js",
-    "./dist/switch/define.js"
+    "./dist/switch/define.js",
+    "./dist/alert/define.js",
+    "./dist/card/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -73,6 +75,22 @@
     "./switch/define": {
       "types": "./dist/switch/define.d.ts",
       "default": "./dist/switch/define.js"
+    },
+    "./alert": {
+      "types": "./dist/alert/ds-alert.d.ts",
+      "default": "./dist/alert/ds-alert.js"
+    },
+    "./alert/define": {
+      "types": "./dist/alert/define.d.ts",
+      "default": "./dist/alert/define.js"
+    },
+    "./card": {
+      "types": "./dist/card/ds-card.d.ts",
+      "default": "./dist/card/ds-card.js"
+    },
+    "./card/define": {
+      "types": "./dist/card/define.d.ts",
+      "default": "./dist/card/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },

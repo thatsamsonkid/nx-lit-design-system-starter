@@ -67,6 +67,9 @@
 
   --ds-opacity-disabled: 0.5;
 
+  --ds-shadow-sm: 0 1px 2px rgb(17 24 39 / 0.08);
+  --ds-shadow-md: 0 4px 12px rgb(17 24 39 / 0.12);
+
   --ds-motion-duration-fast: 150ms;
   --ds-motion-easing: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -97,6 +100,9 @@
   --ds-color-info: #93c5fd;
   --ds-color-info-subtle: #1e3a8a;
   --ds-color-on-info: #0b1220;
+
+  --ds-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
+  --ds-shadow-md: 0 8px 20px rgb(0 0 0 / 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -126,5 +132,8 @@
     --ds-color-info: #93c5fd;
     --ds-color-info-subtle: #1e3a8a;
     --ds-color-on-info: #0b1220;
+
+    --ds-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
+    --ds-shadow-md: 0 8px 20px rgb(0 0 0 / 0.5);
   }
 }

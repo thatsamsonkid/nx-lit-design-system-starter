@@ -5,6 +5,8 @@ import '@acme-ds/ui/badge/define';
 import '@acme-ds/ui/text-input/define';
 import '@acme-ds/ui/checkbox/define';
 import '@acme-ds/ui/switch/define';
+import '@acme-ds/ui/alert/define';
+import '@acme-ds/ui/card/define';
 import './styles.css';
 
 const root = document.documentElement;

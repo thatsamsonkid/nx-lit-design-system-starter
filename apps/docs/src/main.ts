@@ -10,6 +10,8 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/text-input/define');
   void import('@acme-ds/ui/checkbox/define');
   void import('@acme-ds/ui/switch/define');
+  void import('@acme-ds/ui/alert/define');
+  void import('@acme-ds/ui/card/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

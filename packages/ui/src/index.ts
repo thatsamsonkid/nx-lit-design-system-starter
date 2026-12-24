@@ -31,3 +31,10 @@ export {
   type DsSwitchLabelPosition,
   type DsSwitchSize,
 } from './switch/ds-switch.js';
+export {
+  DsAlert,
+  type DsAlertAnnounce,
+  type DsAlertDismissEventDetail,
+  type DsAlertVariant,
+} from './alert/ds-alert.js';
+export { DsCard, type DsCardPadding, type DsCardVariant } from './card/ds-card.js';

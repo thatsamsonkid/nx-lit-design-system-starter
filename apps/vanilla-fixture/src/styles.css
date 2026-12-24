@@ -71,3 +71,8 @@ p {
 #fixture-form ds-text-input {
   width: min(100%, 24rem);
 }
+
+section ds-alert,
+section ds-card {
+  width: 100%;
+}
