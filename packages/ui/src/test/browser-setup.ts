@@ -22,3 +22,4 @@ import '../date-picker/define.js';
 import '../calendar/define.js';
 import '../pagination/define.js';
 import '../sidebar/define.js';
+import '../carousel/define.js';

@@ -21,6 +21,7 @@ import '@acme-ds/ui/date-picker/define';
 import '@acme-ds/ui/calendar/define';
 import '@acme-ds/ui/pagination/define';
 import '@acme-ds/ui/sidebar/define';
+import '@acme-ds/ui/carousel/define';
 import './styles.css';
 
 const root = document.documentElement;

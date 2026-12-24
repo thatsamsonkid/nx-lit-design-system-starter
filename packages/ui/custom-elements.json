@@ -2597,6 +2597,403 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/carousel/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCarousel",
+          "declaration": {
+            "name": "DsCarousel",
+            "module": "./ds-carousel.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCarouselSlideChangeEventDetail",
+          "declaration": {
+            "name": "DsCarouselSlideChangeEventDetail",
+            "module": "./ds-carousel.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCarouselSlideChangeSource",
+          "declaration": {
+            "name": "DsCarouselSlideChangeSource",
+            "module": "./ds-carousel.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-carousel",
+          "declaration": {
+            "name": "DsCarousel",
+            "module": "src/carousel/ds-carousel.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/carousel/ds-carousel.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Horizontally snapped carousel with WAI-ARIA region semantics, keyboard\nnavigation, optional indicators and counter, and SSR-safe scroll syncing.\n\nImport `@acme-ds/ui/carousel` for the class, then `@acme-ds/ui/carousel/define`\nto register `<ds-carousel>`. Slides are light-DOM children in the default\nslot. Navigation is manual by default; this primitive does not autoplay.\n`activeIndex` is 0-based and clamps to the current slide range so a future\nAngular directive can bind `[(activeIndex)]`. Arrow keys follow LTR by\ndefault and reverse when `getComputedStyle(this).direction === 'rtl'`.",
+          "name": "DsCarousel",
+          "cssProperties": [
+            {
+              "description": "Control and indicator surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Hover surface and track background.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Carousel text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Counter and inactive indicator color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Control and track border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover control border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Active indicator fill.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Compact gap.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default gap and padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Slide padding fallback.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Control radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Indicator radius.",
+              "name": "--ds-radius-full"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Control and counter size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Control label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled control opacity.",
+              "name": "--ds-opacity-disabled"
+            },
+            {
+              "description": "Indicator transition duration.",
+              "name": "--ds-motion-duration-fast"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer carousel region.",
+              "name": "region"
+            },
+            {
+              "description": "Viewport wrapping the snap track.",
+              "name": "viewport"
+            },
+            {
+              "description": "Focusable scroll-snap track that hosts the default slot.",
+              "name": "track"
+            },
+            {
+              "description": "Previous, indicator, counter, and next controls.",
+              "name": "controls"
+            },
+            {
+              "description": "Previous slide button.",
+              "name": "prev-button"
+            },
+            {
+              "description": "Next slide button.",
+              "name": "next-button"
+            },
+            {
+              "description": "Indicator button group.",
+              "name": "indicators"
+            },
+            {
+              "description": "Individual indicator button.",
+              "name": "indicator"
+            },
+            {
+              "description": "Optional `1 / 4` slide counter.",
+              "name": "counter"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Slide elements. Each assigned element is treated as one slide.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "activeIndex",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "0-based active slide. Out-of-range values clamp to the current slide range.",
+              "attribute": "active-index",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Wraps previous/next and arrow-key navigation from the last slide to the first.",
+              "attribute": "loop",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "default": "'Carousel'",
+              "description": "Accessible name for the carousel region.",
+              "attribute": "label",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showControls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Shows previous and next buttons. `show-controls=\"false\"` hides them.",
+              "attribute": "show-controls",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "showIndicators",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Shows indicator dots. `show-indicators=\"false\"` hides them.",
+              "attribute": "show-indicators",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "showCounter",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the optional `1 / 4` counter.",
+              "attribute": "show-counter",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "prevLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous slide'",
+              "description": "Accessible name for the previous button.",
+              "attribute": "prev-label"
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next slide'",
+              "description": "Accessible name for the next button.",
+              "attribute": "next-label"
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Moves to the next slide. Honors `loop`."
+            },
+            {
+              "kind": "method",
+              "name": "prev",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Moves to the previous slide. Honors `loop`."
+            },
+            {
+              "kind": "method",
+              "name": "goTo",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Moves to `index`. Out-of-range values clamp, or wrap when `loop` is set."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-slide-change",
+              "type": {
+                "text": "CustomEvent<DsCarouselSlideChangeEventDetail>"
+              },
+              "description": "Fired after `activeIndex` changes. `source` is `api`, `prev`, `next`, `indicator`, `keyboard`, or `scroll`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "active-index",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "0-based active slide. Out-of-range values clamp to the current slide range.",
+              "fieldName": "activeIndex"
+            },
+            {
+              "name": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Wraps previous/next and arrow-key navigation from the last slide to the first.",
+              "fieldName": "loop"
+            },
+            {
+              "name": "label",
+              "default": "DEFAULT_LABEL",
+              "description": "Accessible name for the carousel region.",
+              "fieldName": "label"
+            },
+            {
+              "name": "show-controls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Shows previous and next buttons. `show-controls=\"false\"` hides them.",
+              "fieldName": "showControls"
+            },
+            {
+              "name": "show-indicators",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Shows indicator dots. `show-indicators=\"false\"` hides them.",
+              "fieldName": "showIndicators"
+            },
+            {
+              "name": "show-counter",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the optional `1 / 4` counter.",
+              "fieldName": "showCounter"
+            },
+            {
+              "name": "prev-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous slide'",
+              "description": "Accessible name for the previous button.",
+              "fieldName": "prevLabel"
+            },
+            {
+              "name": "next-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next slide'",
+              "description": "Accessible name for the next button.",
+              "fieldName": "nextLabel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-carousel",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCarousel",
+          "declaration": {
+            "name": "DsCarousel",
+            "module": "src/carousel/ds-carousel.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/checkbox/define.ts",
       "declarations": [],
       "exports": [
@@ -6103,6 +6500,30 @@
           "declaration": {
             "name": "DsSidebarSide",
             "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCarousel",
+          "declaration": {
+            "name": "DsCarousel",
+            "module": "./carousel/ds-carousel.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCarouselSlideChangeEventDetail",
+          "declaration": {
+            "name": "DsCarouselSlideChangeEventDetail",
+            "module": "./carousel/ds-carousel.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCarouselSlideChangeSource",
+          "declaration": {
+            "name": "DsCarouselSlideChangeSource",
+            "module": "./carousel/ds-carousel.js"
           }
         }
       ]

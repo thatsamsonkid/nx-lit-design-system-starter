@@ -145,6 +145,41 @@ export class SaveActionExample {
   }
 }`,
   },
+  'ds-carousel': {
+    angularNote: `${UNWRAPPED_NOTE} An Angular wrapper is tracked in #85 and is not shipped yet.`,
+    vanilla: `import '@acme-ds/ui/carousel/define';
+
+<ds-carousel id="featured" label="Featured" show-counter>
+  <div>Slide 1</div>
+  <div>Slide 2</div>
+  <div>Slide 3</div>
+</ds-carousel>
+
+<script type="module">
+  document.querySelector('#featured')?.addEventListener('ds-slide-change', (event) => {
+    console.log(event.detail.index, event.detail.previousIndex, event.detail.source);
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
+
+@Component({
+  selector: 'app-featured-carousel',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-carousel label="Featured" show-counter (ds-slide-change)="onChange($event)">
+      <div>Slide 1</div>
+      <div>Slide 2</div>
+      <div>Slide 3</div>
+    </ds-carousel>
+  \`,
+})
+export class FeaturedCarouselExample {
+  onChange(_event: Event): void {}
+}`,
+  },
   'ds-card': {
     angularNote: UNWRAPPED_NOTE,
     vanilla: `import '@acme-ds/ui/card/define';

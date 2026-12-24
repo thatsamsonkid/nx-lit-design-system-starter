@@ -12,6 +12,8 @@ body {
 }
 
 main {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 48rem;
   margin: 0 auto;
   padding: var(--ds-space-8);
@@ -24,6 +26,8 @@ section {
   flex-wrap: wrap;
   gap: var(--ds-space-3);
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 h1,
@@ -78,6 +82,23 @@ section ds-alert,
 section ds-card,
 section ds-accordion,
 section ds-list,
-section ds-tabs {
+section ds-tabs,
+section ds-carousel {
   width: 100%;
+}
+
+#fixture-carousel > div {
+  box-sizing: border-box;
+  min-height: 8rem;
+  padding: var(--ds-space-4);
+  background: var(--ds-color-bg);
+}
+
+#fixture-carousel h3,
+#fixture-carousel p {
+  margin: 0;
+}
+
+#fixture-carousel p {
+  margin-top: var(--ds-space-2);
 }

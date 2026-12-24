@@ -120,3 +120,8 @@ export {
   type DsSidebarOpenChangeSource,
   type DsSidebarSide,
 } from './sidebar/ds-sidebar.js';
+export {
+  DsCarousel,
+  type DsCarouselSlideChangeEventDetail,
+  type DsCarouselSlideChangeSource,
+} from './carousel/ds-carousel.js';
