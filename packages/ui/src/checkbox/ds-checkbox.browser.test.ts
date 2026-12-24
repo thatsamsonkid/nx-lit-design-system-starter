@@ -62,6 +62,22 @@ describe('ds-checkbox', () => {
     expect(element.checked).toBe(true);
   });
 
+  test('re-enables the inner input after disabled flips true to false', async () => {
+    const element = await mount(
+      html`<form><ds-checkbox>Subscribe</ds-checkbox></form>`,
+    );
+
+    element.disabled = true;
+    await element.updateComplete;
+    expect(innerInput(element).disabled).toBe(true);
+
+    element.disabled = false;
+    await element.updateComplete;
+    expect(element.disabled).toBe(false);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    expect(innerInput(element).disabled).toBe(false);
+  });
+
   test('does not dispatch ds-change when disabled', async () => {
     const element = await mount(html`<ds-checkbox disabled>Nope</ds-checkbox>`);
     let changes = 0;

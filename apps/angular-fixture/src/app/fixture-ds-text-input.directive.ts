@@ -13,18 +13,16 @@ import type { DsTextInputEventDetail } from '@acme-ds/ui/text-input';
 interface DsTextInputHost extends HTMLElement {
   value: string;
   disabled: boolean;
-  requestUpdate?: () => void;
 }
 
 /**
  * Fixture-only `FormValueControl<string>` directive for `<ds-text-input>`.
  * Production directives belong in `@acme-ds/ui-angular` follow-up PRs.
  *
- * Property writes assign the host properties inside `afterRenderEffect`, then
- * call `requestUpdate()` on a microtask so Lit re-renders. `strictTemplates`
- * rejects `[value]` / `[disabled]` host bindings on `ds-*` tags unless
- * `CUSTOM_ELEMENTS_SCHEMA` is present. Event sync uses host listeners and
- * writes back to `model()`.
+ * `strictTemplates` rejects `[value]` / `[disabled]` host bindings on `ds-*`
+ * tags unless `CUSTOM_ELEMENTS_SCHEMA` is present. Assign those host
+ * properties in `afterRenderEffect`; Lit's property setters schedule the
+ * re-render. Event sync uses host listeners and writes back to `model()`.
  */
 @Directive({
   selector: 'ds-text-input',
@@ -45,9 +43,6 @@ export class FixtureDsTextInputDirective implements FormValueControl<string> {
       const element = this.#host.nativeElement;
       element.value = this.value();
       element.disabled = this.disabled();
-      queueMicrotask(() => {
-        element.requestUpdate?.();
-      });
     });
   }
 

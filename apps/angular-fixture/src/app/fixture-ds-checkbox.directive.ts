@@ -13,7 +13,6 @@ import type { DsCheckboxChangeEventDetail } from '@acme-ds/ui/checkbox';
 interface DsCheckboxHost extends HTMLElement {
   checked: boolean;
   disabled: boolean;
-  requestUpdate?: () => void;
 }
 
 /**
@@ -23,10 +22,10 @@ interface DsCheckboxHost extends HTMLElement {
  * `FormCheckboxControl` forbids a `value` property on this directive even
  * though the Lit host uses `value` as the submitted checkbox payload.
  *
- * Property writes assign the host properties inside `afterRenderEffect`, then
- * call `requestUpdate()` on a microtask so Lit re-renders. `strictTemplates`
- * rejects `[checked]` / `[disabled]` host bindings on `ds-*` tags unless
- * `CUSTOM_ELEMENTS_SCHEMA` is present.
+ * `strictTemplates` rejects `[checked]` / `[disabled]` host bindings on
+ * `ds-*` tags unless `CUSTOM_ELEMENTS_SCHEMA` is present. Assign those host
+ * properties in `afterRenderEffect`; Lit's property setters schedule the
+ * re-render.
  */
 @Directive({
   selector: 'ds-checkbox',
@@ -47,9 +46,6 @@ export class FixtureDsCheckboxDirective implements FormCheckboxControl {
       const element = this.#host.nativeElement;
       element.checked = this.checked();
       element.disabled = this.disabled();
-      queueMicrotask(() => {
-        element.requestUpdate?.();
-      });
     });
   }
 

@@ -1,7 +1,7 @@
 # `@acme-ds/ui-angular`
 
 Thin Angular 22 foundation for `@acme-ds/ui` Lit custom elements. Production
-directives for form-associated tags land in follow-up packages; this package
+directives for form-associated tags land in follow-up PRs; this package
 ships the shared SSR-safe registration helpers and the Signal Forms contract
 those directives will follow.
 
@@ -25,10 +25,21 @@ those directives will follow.
   `effect()` calls for form state.
 - `strictTemplates` rejects `[value]` / `[checked]` / `[disabled]` host
   property bindings on `ds-*` tags unless `CUSTOM_ELEMENTS_SCHEMA` is present.
-  Assign those host properties in `afterRenderEffect` and call
-  `requestUpdate()` so Lit re-renders after Angular form state changes.
-  `Renderer2.setProperty` can leave the inner control stale after a boolean
-  property flips back to `false`.
+  Assign those host properties in `afterRenderEffect`. Lit property setters
+  schedule the re-render.
+- Chromium coverage in `apps/angular-fixture` traced a stale inner `<input>`
+  after `disabled` flipped `true` -> `false` to Lit form-associated update
+  order. Reflecting the host `disabled` attribute after `render()` called
+  `formDisabledCallback` while `isUpdatePending` was still true, so the
+  nested `requestUpdate()` was dropped. The host `disabled` property and
+  attribute were already `false`, `updateComplete` had settled, and the
+  inner `<input>.disabled` stayed `true` until a later `requestUpdate()`.
+  Direct property assignment reproduced the same stale inner control;
+  `Renderer2.setProperty` was unused in the fixture. `@acme-ds/ui` now
+  reflects `disabled` in `willUpdate()` so form-disabled state is current
+  before the inner control renders. `#53`–`#59` should assign host
+  properties in `afterRenderEffect` and wait for the host `updateComplete`
+  when asserting inner control state.
 - Never duplicate Lit markup, Shadow DOM CSS, or component logic.
 
 Peer dependencies: `@angular/core`, `@angular/common`, and `@angular/forms`
