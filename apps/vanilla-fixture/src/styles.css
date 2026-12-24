@@ -75,6 +75,7 @@ p {
 section ds-alert,
 section ds-card,
 section ds-accordion,
-section ds-list {
+section ds-list,
+section ds-tabs {
   width: 100%;
 }

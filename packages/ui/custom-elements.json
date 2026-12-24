@@ -2913,6 +2913,110 @@
             "name": "DsListVariant",
             "module": "./list/index.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "DsTab",
+          "declaration": {
+            "name": "DsTab",
+            "module": "./tabs/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabPanel",
+          "declaration": {
+            "name": "DsTabPanel",
+            "module": "./tabs/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabs",
+          "declaration": {
+            "name": "DsTabs",
+            "module": "./tabs/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabChangeEventDetail",
+          "declaration": {
+            "name": "DsTabChangeEventDetail",
+            "module": "./tabs/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabsActivation",
+          "declaration": {
+            "name": "DsTabsActivation",
+            "module": "./tabs/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabsOrientation",
+          "declaration": {
+            "name": "DsTabsOrientation",
+            "module": "./tabs/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModal",
+          "declaration": {
+            "name": "DsModal",
+            "module": "./modal/ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalCloseEventDetail",
+          "declaration": {
+            "name": "DsModalCloseEventDetail",
+            "module": "./modal/ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalClosedEventDetail",
+          "declaration": {
+            "name": "DsModalClosedEventDetail",
+            "module": "./modal/ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalCloseSource",
+          "declaration": {
+            "name": "DsModalCloseSource",
+            "module": "./modal/ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalSize",
+          "declaration": {
+            "name": "DsModalSize",
+            "module": "./modal/ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTooltip",
+          "declaration": {
+            "name": "DsTooltip",
+            "module": "./tooltip/ds-tooltip.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTooltipPlacement",
+          "declaration": {
+            "name": "DsTooltipPlacement",
+            "module": "./tooltip/ds-tooltip.js"
+          }
         }
       ]
     },
@@ -3708,6 +3812,353 @@
           "declaration": {
             "name": "DsListItemSelectEventDetail",
             "module": "./ds-list-item.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/modal/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsModal",
+          "declaration": {
+            "name": "DsModal",
+            "module": "./ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalCloseEventDetail",
+          "declaration": {
+            "name": "DsModalCloseEventDetail",
+            "module": "./ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalClosedEventDetail",
+          "declaration": {
+            "name": "DsModalClosedEventDetail",
+            "module": "./ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalCloseSource",
+          "declaration": {
+            "name": "DsModalCloseSource",
+            "module": "./ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalSize",
+          "declaration": {
+            "name": "DsModalSize",
+            "module": "./ds-modal.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-modal",
+          "declaration": {
+            "name": "DsModal",
+            "module": "src/modal/ds-modal.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/modal/ds-modal.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A modal dialog built on the native `<dialog>` element and `showModal()`.\n\nImport `@acme-ds/ui/modal` for the class, then `@acme-ds/ui/modal/define`\nto register `<ds-modal>`.",
+          "name": "DsModal",
+          "cssProperties": [
+            {
+              "description": "Dialog surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Dialog text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Close button color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Dialog border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Overlay backdrop color.",
+              "name": "--ds-color-backdrop"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Dialog elevation.",
+              "name": "--ds-shadow-lg"
+            },
+            {
+              "description": "Compact padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Default padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Comfortable padding.",
+              "name": "--ds-space-6"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-lg"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Title size.",
+              "name": "--ds-font-size-lg"
+            },
+            {
+              "description": "Title weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Open transition duration.",
+              "name": "--ds-motion-duration-fast"
+            },
+            {
+              "description": "Open transition easing.",
+              "name": "--ds-motion-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Native dialog element.",
+              "name": "dialog"
+            },
+            {
+              "description": "Native dialog backdrop.",
+              "name": "backdrop"
+            },
+            {
+              "description": "Header row.",
+              "name": "header"
+            },
+            {
+              "description": "Title wrapper used for `aria-labelledby`.",
+              "name": "title"
+            },
+            {
+              "description": "Dismiss button.",
+              "name": "close-button"
+            },
+            {
+              "description": "Body content wrapper.",
+              "name": "body"
+            },
+            {
+              "description": "Footer wrapper.",
+              "name": "footer"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Modal title or heading. Used as the accessible name.",
+              "name": "header"
+            },
+            {
+              "description": "Body content.",
+              "name": ""
+            },
+            {
+              "description": "Action buttons.",
+              "name": "footer"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Opens or closes the native modal dialog.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsModalSize"
+              },
+              "default": "'md'",
+              "description": "Max-width preset.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name used when the `header` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Allows Escape, backdrop, and close-button dismissal.",
+              "attribute": "dismissible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close dialog'",
+              "description": "Accessible name for the close button.",
+              "attribute": "close-label"
+            },
+            {
+              "kind": "method",
+              "name": "showModal",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens the modal through the same path as setting `open`."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "returnValue",
+                  "default": "''"
+                }
+              ],
+              "description": "Requests close and, if allowed, closes the modal."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-open",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Fired after the modal opens."
+            },
+            {
+              "name": "ds-close",
+              "type": {
+                "text": "CustomEvent<DsModalClosedEventDetail>"
+              },
+              "description": "Fired after the modal closes."
+            },
+            {
+              "type": {
+                "text": "CustomEvent<DsModalCloseEventDetail>"
+              },
+              "description": "Fired before closing. Cancelable. `preventDefault()` keeps the modal open.",
+              "name": "ds-request-close"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Opens or closes the native modal dialog.",
+              "fieldName": "open"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsModalSize"
+              },
+              "default": "'md'",
+              "description": "Max-width preset.",
+              "fieldName": "size"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name used when the `header` slot is empty.",
+              "fieldName": "label"
+            },
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Allows Escape, backdrop, and close-button dismissal.",
+              "fieldName": "dismissible"
+            },
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close dialog'",
+              "description": "Accessible name for the close button.",
+              "fieldName": "closeLabel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-modal",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsModal",
+          "declaration": {
+            "name": "DsModal",
+            "module": "src/modal/ds-modal.ts"
           }
         }
       ]
@@ -5058,6 +5509,597 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/tabs/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTabs",
+          "declaration": {
+            "name": "DsTabs",
+            "module": "./ds-tabs.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabChangeEventDetail",
+          "declaration": {
+            "name": "DsTabChangeEventDetail",
+            "module": "./ds-tabs.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabsActivation",
+          "declaration": {
+            "name": "DsTabsActivation",
+            "module": "./ds-tabs.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabsOrientation",
+          "declaration": {
+            "name": "DsTabsOrientation",
+            "module": "./ds-tabs.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTab",
+          "declaration": {
+            "name": "DsTab",
+            "module": "./ds-tab.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabPanel",
+          "declaration": {
+            "name": "DsTabPanel",
+            "module": "./ds-tab-panel.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-tab",
+          "declaration": {
+            "name": "DsTab",
+            "module": "src/tabs/ds-tab.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-tab-panel",
+          "declaration": {
+            "name": "DsTabPanel",
+            "module": "src/tabs/ds-tab-panel.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-tabs",
+          "declaration": {
+            "name": "DsTabs",
+            "module": "src/tabs/ds-tabs.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tabs/ds-tab-panel.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A tab panel paired with a `<ds-tab>` by `name`. Inactive panels use\n`hidden` so their contents are not tab-reachable.\n\nImport `@acme-ds/ui/tabs` for the class, then `@acme-ds/ui/tabs/define`\nto register `<ds-tab-panel>`, `<ds-tab>`, and `<ds-tabs>`. There is no\nseparate `./tab-panel` subpath.",
+          "name": "DsTabPanel",
+          "cssProperties": [
+            {
+              "description": "Panel text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Panel padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Panel text size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Panel line height.",
+              "name": "--ds-line-height"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Wrapper around the panel content.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Panel content.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Pairing key shared with the matching `<ds-tab>`.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "active",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Active state. Managed by the parent `ds-tabs`.",
+              "attribute": "active",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Pairing key shared with the matching `<ds-tab>`.",
+              "fieldName": "name"
+            },
+            {
+              "name": "active",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Active state. Managed by the parent `ds-tabs`.",
+              "fieldName": "active"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-tab-panel",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTabPanel",
+          "declaration": {
+            "name": "DsTabPanel",
+            "module": "src/tabs/ds-tab-panel.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tabs/ds-tab.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A single tab used inside `<ds-tabs>`. The host is the `role=\"tab\"` control\nso `aria-controls` can reference the matching light-DOM panel.\n\nImport `@acme-ds/ui/tabs` for the class, then `@acme-ds/ui/tabs/define`\nto register `<ds-tab>`, `<ds-tab-panel>`, and `<ds-tabs>`. There is no\nseparate `./tab` subpath.",
+          "name": "DsTab",
+          "cssProperties": [
+            {
+              "description": "Tab label color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Inactive and disabled label color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Selected tab indicator color.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Compact padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Default padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Label size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Inactive label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Selected label weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Label line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            },
+            {
+              "description": "Indicator transition duration.",
+              "name": "--ds-motion-duration-fast"
+            },
+            {
+              "description": "Indicator transition easing.",
+              "name": "--ds-motion-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Wrapper around the tab label.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Tab label.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Pairing key shared with the matching `<ds-tab-panel>`.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Selected state. Managed by the parent `ds-tabs`.",
+              "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents activation and skips the tab in keyboard navigation.",
+              "attribute": "disabled",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Pairing key shared with the matching `<ds-tab-panel>`.",
+              "fieldName": "name"
+            },
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Selected state. Managed by the parent `ds-tabs`.",
+              "fieldName": "selected"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents activation and skips the tab in keyboard navigation.",
+              "fieldName": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-tab",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTab",
+          "declaration": {
+            "name": "DsTab",
+            "module": "src/tabs/ds-tab.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tabs/ds-tabs.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A WAI-ARIA tabs composite that owns slotted `<ds-tab>` and\n`<ds-tab-panel>` elements paired by `name`.\n\nImport `@acme-ds/ui/tabs` for the classes, then `@acme-ds/ui/tabs/define`\nto register `<ds-tabs>`, `<ds-tab>`, and `<ds-tab-panel>`. There is no\nseparate `./tab` or `./tab-panel` subpath.",
+          "name": "DsTabs",
+          "cssProperties": [
+            {
+              "description": "Tabs surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Tabs text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Tab list divider.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Compact gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Vertical tab list gap.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer tabs wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "Tab list wrapping the `tab` slot.",
+              "name": "tablist"
+            },
+            {
+              "description": "Panel region wrapping the default slot.",
+              "name": "panels"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Slotted `<ds-tab>` elements.",
+              "name": "tab"
+            },
+            {
+              "description": "Slotted `<ds-tab-panel>` elements.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "activeTab",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name of the active tab. Defaults to the first enabled tab.",
+              "attribute": "active-tab",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "DsTabsOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "Layout axis for the tab list and arrow-key navigation.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "activation",
+              "type": {
+                "text": "DsTabsActivation"
+              },
+              "default": "'automatic'",
+              "description": "Whether arrow keys activate immediately or only move focus.",
+              "attribute": "activation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name for the tab list.",
+              "attribute": "label"
+            },
+            {
+              "kind": "method",
+              "name": "selectTab",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Selects the tab with the given `name` when it exists and is enabled."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-tab-change",
+              "type": {
+                "text": "CustomEvent<DsTabChangeEventDetail>"
+              },
+              "description": "Fired when the active tab changes. Not fired for a disabled tab or when re-selecting the current tab."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "active-tab",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name of the active tab. Defaults to the first enabled tab.",
+              "fieldName": "activeTab"
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "DsTabsOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "Layout axis for the tab list and arrow-key navigation.",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "activation",
+              "type": {
+                "text": "DsTabsActivation"
+              },
+              "default": "'automatic'",
+              "description": "Whether arrow keys activate immediately or only move focus.",
+              "fieldName": "activation"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name for the tab list.",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-tabs",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTabs",
+          "declaration": {
+            "name": "DsTabs",
+            "module": "src/tabs/ds-tabs.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tabs/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTabs",
+          "declaration": {
+            "name": "DsTabs",
+            "module": "./ds-tabs.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabChangeEventDetail",
+          "declaration": {
+            "name": "DsTabChangeEventDetail",
+            "module": "./ds-tabs.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabsActivation",
+          "declaration": {
+            "name": "DsTabsActivation",
+            "module": "./ds-tabs.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabsOrientation",
+          "declaration": {
+            "name": "DsTabsOrientation",
+            "module": "./ds-tabs.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTab",
+          "declaration": {
+            "name": "DsTab",
+            "module": "./ds-tab.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTabPanel",
+          "declaration": {
+            "name": "DsTabPanel",
+            "module": "./ds-tab-panel.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/text-input/define.ts",
       "declarations": [],
       "exports": [
@@ -5642,6 +6684,293 @@
           "declaration": {
             "name": "DsTextInput",
             "module": "src/text-input/ds-text-input.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tooltip/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTooltip",
+          "declaration": {
+            "name": "DsTooltip",
+            "module": "./ds-tooltip.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTooltipPlacement",
+          "declaration": {
+            "name": "DsTooltipPlacement",
+            "module": "./ds-tooltip.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-tooltip",
+          "declaration": {
+            "name": "DsTooltip",
+            "module": "src/tooltip/ds-tooltip.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/tooltip/ds-tooltip.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A non-interactive tooltip that wraps a single trigger in the default slot.\n\nImport `@acme-ds/ui/tooltip` for the class, then `@acme-ds/ui/tooltip/define`\nto register `<ds-tooltip>`.",
+          "name": "DsTooltip",
+          "cssProperties": [
+            {
+              "description": "Tooltip surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Tooltip text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Tooltip border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Tooltip elevation.",
+              "name": "--ds-shadow-sm"
+            },
+            {
+              "description": "Compact padding.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-sm"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Tooltip text size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Tooltip line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Open transition duration.",
+              "name": "--ds-motion-duration-fast"
+            },
+            {
+              "description": "Open transition easing.",
+              "name": "--ds-motion-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Wrapper around the trigger and tooltip surface.",
+              "name": "base"
+            },
+            {
+              "description": "Tooltip surface.",
+              "name": "tooltip"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Trigger element.",
+              "name": ""
+            },
+            {
+              "description": "Optional non-interactive tooltip content. Falls back to `content`.",
+              "name": "content"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "content",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text tooltip used when the `content` slot is empty.",
+              "attribute": "content"
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "DsTooltipPlacement"
+              },
+              "default": "'top'",
+              "description": "Preferred side relative to the trigger. Flips on viewport overflow.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Current open state. Supports controlled usage.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Suppresses showing the tooltip.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "200",
+              "description": "Hover open delay in milliseconds. Focus opens immediately.",
+              "attribute": "delay",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideDelay",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Pointer-leave close delay in milliseconds.",
+              "attribute": "hide-delay",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens the tooltip immediately."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Closes the tooltip immediately."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-show",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Fired after the tooltip opens."
+            },
+            {
+              "name": "ds-hide",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Fired after the tooltip closes."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "content",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text tooltip used when the `content` slot is empty.",
+              "fieldName": "content"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "DsTooltipPlacement"
+              },
+              "default": "'top'",
+              "description": "Preferred side relative to the trigger. Flips on viewport overflow.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Current open state. Supports controlled usage.",
+              "fieldName": "open"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Suppresses showing the tooltip.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "200",
+              "description": "Hover open delay in milliseconds. Focus opens immediately.",
+              "fieldName": "delay"
+            },
+            {
+              "name": "hide-delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Pointer-leave close delay in milliseconds.",
+              "fieldName": "hideDelay"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-tooltip",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTooltip",
+          "declaration": {
+            "name": "DsTooltip",
+            "module": "src/tooltip/ds-tooltip.ts"
           }
         }
       ]

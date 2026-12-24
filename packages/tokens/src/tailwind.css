@@ -29,6 +29,7 @@
   --color-ds-info: var(--ds-color-info);
   --color-ds-info-subtle: var(--ds-color-info-subtle);
   --color-ds-on-info: var(--ds-color-on-info);
+  --color-ds-backdrop: var(--ds-color-backdrop);
 
   --spacing-ds-1: var(--ds-space-1);
   --spacing-ds-2: var(--ds-space-2);
@@ -55,4 +56,5 @@
 
   --shadow-ds-sm: var(--ds-shadow-sm);
   --shadow-ds-md: var(--ds-shadow-md);
+  --shadow-ds-lg: var(--ds-shadow-lg);
 }

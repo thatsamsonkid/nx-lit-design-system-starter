@@ -42,6 +42,7 @@
   --ds-color-info: #1e40af;
   --ds-color-info-subtle: #dbeafe;
   --ds-color-on-info: #ffffff;
+  --ds-color-backdrop: rgb(17 24 39 / 0.5);
 
   --ds-space-1: 0.25rem;
   --ds-space-2: 0.5rem;
@@ -69,6 +70,7 @@
 
   --ds-shadow-sm: 0 1px 2px rgb(17 24 39 / 0.08);
   --ds-shadow-md: 0 4px 12px rgb(17 24 39 / 0.12);
+  --ds-shadow-lg: 0 16px 40px rgb(17 24 39 / 0.18);
 
   --ds-motion-duration-fast: 150ms;
   --ds-motion-duration-normal: 250ms;
@@ -101,9 +103,11 @@
   --ds-color-info: #93c5fd;
   --ds-color-info-subtle: #1e3a8a;
   --ds-color-on-info: #0b1220;
+  --ds-color-backdrop: rgb(0 0 0 / 0.65);
 
   --ds-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
   --ds-shadow-md: 0 8px 20px rgb(0 0 0 / 0.5);
+  --ds-shadow-lg: 0 20px 48px rgb(0 0 0 / 0.55);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -133,8 +137,10 @@
     --ds-color-info: #93c5fd;
     --ds-color-info-subtle: #1e3a8a;
     --ds-color-on-info: #0b1220;
+    --ds-color-backdrop: rgb(0 0 0 / 0.65);
 
     --ds-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
     --ds-shadow-md: 0 8px 20px rgb(0 0 0 / 0.5);
+    --ds-shadow-lg: 0 20px 48px rgb(0 0 0 / 0.55);
   }
 }

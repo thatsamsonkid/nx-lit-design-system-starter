@@ -25,7 +25,10 @@
     "./dist/progress/define.js",
     "./dist/counter/define.js",
     "./dist/accordion/define.js",
-    "./dist/list/define.js"
+    "./dist/list/define.js",
+    "./dist/tabs/define.js",
+    "./dist/modal/define.js",
+    "./dist/tooltip/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -136,6 +139,30 @@
     "./list/define": {
       "types": "./dist/list/define.d.ts",
       "default": "./dist/list/define.js"
+    },
+    "./tabs": {
+      "types": "./dist/tabs/index.d.ts",
+      "default": "./dist/tabs/index.js"
+    },
+    "./tabs/define": {
+      "types": "./dist/tabs/define.d.ts",
+      "default": "./dist/tabs/define.js"
+    },
+    "./modal": {
+      "types": "./dist/modal/ds-modal.d.ts",
+      "default": "./dist/modal/ds-modal.js"
+    },
+    "./modal/define": {
+      "types": "./dist/modal/define.d.ts",
+      "default": "./dist/modal/define.js"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip/ds-tooltip.d.ts",
+      "default": "./dist/tooltip/ds-tooltip.js"
+    },
+    "./tooltip/define": {
+      "types": "./dist/tooltip/define.d.ts",
+      "default": "./dist/tooltip/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },

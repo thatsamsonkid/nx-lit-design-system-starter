@@ -68,3 +68,19 @@ export {
   type DsListItemSelectEventDetail,
   type DsListVariant,
 } from './list/index.js';
+export {
+  DsTab,
+  DsTabPanel,
+  DsTabs,
+  type DsTabChangeEventDetail,
+  type DsTabsActivation,
+  type DsTabsOrientation,
+} from './tabs/index.js';
+export {
+  DsModal,
+  type DsModalCloseEventDetail,
+  type DsModalClosedEventDetail,
+  type DsModalCloseSource,
+  type DsModalSize,
+} from './modal/ds-modal.js';
+export { DsTooltip, type DsTooltipPlacement } from './tooltip/ds-tooltip.js';

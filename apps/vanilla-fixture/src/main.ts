@@ -12,6 +12,9 @@ import '@acme-ds/ui/progress/define';
 import '@acme-ds/ui/counter/define';
 import '@acme-ds/ui/accordion/define';
 import '@acme-ds/ui/list/define';
+import '@acme-ds/ui/tabs/define';
+import '@acme-ds/ui/modal/define';
+import '@acme-ds/ui/tooltip/define';
 import './styles.css';
 
 const root = document.documentElement;
@@ -48,6 +51,22 @@ document.body.addEventListener('ds-change', (event) => {
   }
   const detail = (event as CustomEvent<{ value?: string; checked?: boolean }>).detail;
   formLog.textContent = `ds-change ${JSON.stringify(detail)}`;
+});
+
+const openModal = document.querySelector('#fixture-open-modal');
+const fixtureModal = document.querySelector('#fixture-modal');
+const closeModal = document.querySelector('#fixture-close-modal');
+
+openModal?.addEventListener('ds-press', () => {
+  if (fixtureModal && 'showModal' in fixtureModal && typeof fixtureModal.showModal === 'function') {
+    fixtureModal.showModal();
+  }
+});
+
+closeModal?.addEventListener('ds-press', () => {
+  if (fixtureModal && 'close' in fixtureModal && typeof fixtureModal.close === 'function') {
+    fixtureModal.close();
+  }
 });
 
 form?.addEventListener('submit', (event) => {
