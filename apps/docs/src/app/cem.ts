@@ -125,6 +125,7 @@ export const CHILD_DIRECTIVE_TAGS = new Set(['ds-radio', 'ds-option']);
 /** Non-form Angular directives for interactive custom elements. */
 export const ANGULAR_DIRECTIVE_TAGS = new Set([
   'ds-carousel',
+  'ds-data-table',
   'ds-pagination',
   'ds-sidebar',
 ]);

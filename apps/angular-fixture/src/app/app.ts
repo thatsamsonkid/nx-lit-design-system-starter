@@ -22,6 +22,7 @@ import {
   DsCalendarDayDirective,
   DsCalendarDirective,
   DsCarouselDirective,
+  DsDataTableDirective,
   DsCheckboxDirective,
   DsCounterDirective,
   DsDatePickerDirective,
@@ -40,6 +41,12 @@ import type {
   DsCalendarMonthChangeEventDetail,
 } from '@acme-ds/ui/calendar';
 import type { DsCarouselSlideChangeEventDetail } from '@acme-ds/ui/carousel';
+import type {
+  DsDataTableColumn,
+  DsDataTableSelectionChangeDetail,
+  DsDataTableSortChangeDetail,
+  DsDataTableSortingState,
+} from '@acme-ds/ui/data-table';
 import type { DsPageChangeDetail } from '@acme-ds/ui/pagination';
 import type {
   DsSidebarCloseRequestEventDetail,
@@ -62,6 +69,13 @@ interface FixtureModel {
 interface ChoiceOption {
   value: string;
   label: string;
+}
+
+interface FixturePerson {
+  personKey: string;
+  name: string;
+  role: string;
+  hours: number;
 }
 
 interface ValidationModel {
@@ -116,6 +130,7 @@ const emptyFixtureModel = (): FixtureModel => ({
     DsPaginationDirective,
     DsSidebarDirective,
     DsCarouselDirective,
+    DsDataTableDirective,
     CalendarDayProbe,
   ],
   template: `
@@ -957,6 +972,89 @@ const emptyFixtureModel = (): FixtureModel => ({
           <div data-testid="static-slide-1">Featured 2</div>
         </ds-carousel>
       </section>
+
+      <section data-testid="data-table-section">
+        <h2>Data table</h2>
+        <ds-data-table
+          data-testid="bound-data-table"
+          selectable="multi"
+          striped
+          sticky-header
+          [columns]="tableColumns()"
+          [rows]="tableRows()"
+          [getRowId]="getPersonRowId"
+          [(sorting)]="tableSorting"
+          [(selectedRowIds)]="tableSelectedRowIds"
+          (dsSortChange)="onTableSortChange($event)"
+          (dsSelectionChange)="onTableSelectionChange($event)"
+        >
+          <span slot="toolbar" data-testid="bound-table-toolbar"
+            >Sort a column or select rows.</span
+          >
+          <span slot="caption" data-testid="bound-table-caption"
+            >Bound roster</span
+          >
+        </ds-data-table>
+        <p data-testid="bound-table-sorting">{{ tableSorting() | json }}</p>
+        <p data-testid="bound-table-selection">
+          {{ tableSelectedRowIds() | json }}
+        </p>
+        <p data-testid="bound-table-sort-detail">
+          column={{ tableSortColumn() }} direction={{ tableSortDirection() }}
+          count={{ tableSortCount() }}
+        </p>
+        <p data-testid="bound-table-selection-detail">
+          ids={{ tableSelectionIds() }} source={{ tableSelectionSource() }}
+          count={{ tableSelectionCount() }} last={{ tableSelectionLast() }}
+        </p>
+        <p data-testid="bound-table-first-row">{{ tableFirstRowName() }}</p>
+        <button
+          type="button"
+          data-testid="bound-table-update-rows"
+          (click)="replaceTableRows()"
+        >
+          Replace roster rows
+        </button>
+        <button
+          type="button"
+          data-testid="bound-table-sort-hours"
+          (click)="sortTableByHours()"
+        >
+          Sort hours from Angular
+        </button>
+        <ds-data-table
+          data-testid="static-data-table"
+          striped
+          selectable="multi"
+          empty-text="No roster rows."
+          density="compact"
+          sticky-header
+          manual-sorting
+          caption="Static empty roster"
+          label="Static roster"
+        ></ds-data-table>
+        <ds-data-table
+          data-testid="empty-data-table"
+          caption="Empty slot roster"
+          [columns]="tableColumns()"
+          [rows]="emptyTableRows"
+        >
+          <span slot="empty" data-testid="empty-table-slot"
+            >Nobody is listed.</span
+          >
+        </ds-data-table>
+        <ds-data-table
+          data-testid="loading-data-table"
+          caption="Loading roster"
+          loading
+          [columns]="tableColumns()"
+          [rows]="tableRows()"
+        >
+          <span slot="loading" data-testid="loading-table-slot"
+            >Fetching roster…</span
+          >
+        </ds-data-table>
+      </section>
     </main>
   `,
 })
@@ -1074,6 +1172,35 @@ export class App {
   readonly carouselDetailSource = signal('');
   readonly carouselChangeCount = signal(0);
 
+  readonly tableColumns = signal<Array<DsDataTableColumn<FixturePerson>>>([
+    { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
+    { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
+    {
+      id: 'hours',
+      header: 'Hours',
+      accessorKey: 'hours',
+      sortable: true,
+      align: 'end',
+    },
+  ]);
+  readonly tableRows = signal<FixturePerson[]>([
+    { personKey: 'ada', name: 'Ada Lovelace', role: 'Analyst', hours: 32 },
+    { personKey: 'alan', name: 'Alan Turing', role: 'Scientist', hours: 28 },
+    { personKey: 'grace', name: 'Grace Hopper', role: 'Officer', hours: 36 },
+  ]);
+  readonly emptyTableRows: FixturePerson[] = [];
+  readonly tableSorting = signal<DsDataTableSortingState>([]);
+  readonly tableSelectedRowIds = signal<string[]>([]);
+  readonly getPersonRowId = (row: FixturePerson): string => row.personKey;
+  readonly tableSortColumn = signal('');
+  readonly tableSortDirection = signal('');
+  readonly tableSortCount = signal(0);
+  readonly tableSelectionIds = signal('');
+  readonly tableSelectionSource = signal('');
+  readonly tableSelectionCount = signal(0);
+  readonly tableSelectionLast = signal('');
+  readonly tableFirstRowName = signal('Ada Lovelace');
+
   resetSignal(): void {
     const next = emptyFixtureModel();
     this.signalForm().reset(next);
@@ -1168,5 +1295,37 @@ export class App {
     this.carouselDetailPrevious.set(detail.previousIndex);
     this.carouselDetailSource.set(detail.source);
     this.carouselChangeCount.update((count) => count + 1);
+  }
+
+  replaceTableRows(): void {
+    this.tableRows.set([
+      { personKey: 'katherine', name: 'Katherine Johnson', role: 'Mathematician', hours: 30 },
+      { personKey: 'ada', name: 'Ada Lovelace', role: 'Analyst', hours: 32 },
+    ]);
+    this.tableSelectedRowIds.set(['ada']);
+    this.tableFirstRowName.set('Katherine Johnson');
+  }
+
+  sortTableByHours(): void {
+    this.tableSorting.set([{ id: 'hours', desc: false }]);
+  }
+
+  onTableSortChange(detail: DsDataTableSortChangeDetail): void {
+    this.tableSortColumn.set(detail.columnId ?? '');
+    this.tableSortDirection.set(detail.direction ?? 'none');
+    this.tableSortCount.update((count) => count + 1);
+  }
+
+  onTableSelectionChange(
+    detail: DsDataTableSelectionChangeDetail<FixturePerson>,
+  ): void {
+    this.tableSelectionIds.set(detail.selectedRowIds.join(','));
+    this.tableSelectionSource.set(detail.source);
+    this.tableSelectionLast.set(detail.lastToggledId ?? '');
+    this.tableSelectionCount.update((count) => count + 1);
+    const firstSelected = detail.selectedRows[0];
+    if (firstSelected) {
+      this.tableFirstRowName.set(firstSelected.name);
+    }
   }
 }

@@ -130,12 +130,13 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Give the table a `caption` or `label`, and keep sort controls as buttons inside `th` cells.',
       'Compose pagination with `<ds-pagination>` instead of embedding page controls in the table.',
       'Set `manual-sorting` when the host already sorted `rows` on the server, then listen for `ds-sort-change`.',
+      'In Angular, import `DsDataTableDirective`, then bind `[columns]`, `[rows]`, `[(sorting)]`, and `[(selectedRowIds)]`. `(dsSortChange)` and `(dsSelectionChange)` emit typed detail.',
       'Angular and React apps that need custom cell templates, virtualization, or advanced filtering can layer `@tanstack/angular-table` or `@tanstack/react-table` over the shared `--ds-*` table tokens.',
     ],
     donts: [
       'Do not put HTML in cell formatters; default rendering is text-only.',
       'Do not register `@acme-ds/ui/data-table` as a side effect of importing the class entry.',
-      'Do not expect an Angular `DsDataTableDirective` in this release; bind the custom element directly.',
+      'Do not combine `DsDataTableDirective` with `CUSTOM_ELEMENTS_SCHEMA` just to type `ds-data-table`.',
     ],
     a11y: [
       'The overflow wrapper is a named `role="region"` with `tabindex="0"` so keyboard users can scroll horizontally.',

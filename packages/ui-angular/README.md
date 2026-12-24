@@ -15,8 +15,9 @@ element-selector directives:
 - `#94` `DsCalendarDirective` for `<ds-calendar>` and `DsCalendarDayDirective` for `ng-template[dsCalendarDay]`
 - `#84` `DsSidebarDirective` for `<ds-sidebar>`
 - `#85` `DsCarouselDirective` for `<ds-carousel>`
+- `#82` `DsDataTableDirective` for `<ds-data-table>`
 
-`#53`–`#59`, `#83`, `#84`, `#85`, and `#94` ship in this package.
+`#53`–`#59`, `#82`, `#83`, `#84`, `#85`, and `#94` ship in this package.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -68,6 +69,7 @@ import {
   DsCalendarDayDirective,
   DsCalendarDirective,
   DsCarouselDirective,
+  DsDataTableDirective,
   DsCheckboxDirective,
   DsCounterDirective,
   DsDatePickerDirective,
@@ -93,6 +95,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
 ```
 
 `DsTextInputDirective` (`selector: 'ds-text-input'`) implements
@@ -218,6 +221,22 @@ overwrite static HTML attributes such as `show-controls="false"` or
 `loop`. Because `activeIndex` always has a number model value, bind it
 when Angular should own that state. Slides project directly into the
 default slot.
+
+`DsDataTableDirective` (`selector: 'ds-data-table'`) is not a form
+control. `columns`, `rows`, `rowIdKey`, and `getRowId` are JS-only
+property inputs defaulting to `undefined`. `sorting` and
+`selectedRowIds` are `model()`s defaulting to `[]`, so omitted bindings
+write those defaults. Bind `[(sorting)]` and `[(selectedRowIds)]` when
+Angular should own that state. User sorting writes `ds-sort-change`
+detail back to `sorting` and re-emits typed `dsSortChange`. User
+selection writes `ds-selection-change` detail back to `selectedRowIds`
+and re-emits typed `dsSelectionChange`. Host writes skip when the
+element already matches, so those events do not double-fire. Optional
+`caption`, `label`, `selectable`, `stickyHeader`, `striped`, `density`,
+`loading`, `manualSorting`, and `emptyText` default to `undefined` so
+omitted bindings never overwrite static HTML attributes. Toolbar,
+caption, empty, and loading content project directly onto the custom
+element slots.
 
 ## Optional `FormUiControl` forwarding
 

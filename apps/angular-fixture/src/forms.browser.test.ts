@@ -21,6 +21,7 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
   await customElements.whenDefined('ds-text-input');
   await customElements.whenDefined('ds-checkbox');
   await customElements.whenDefined('ds-switch');
@@ -34,6 +35,7 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-pagination');
   await customElements.whenDefined('ds-sidebar');
   await customElements.whenDefined('ds-carousel');
+  await customElements.whenDefined('ds-data-table');
 }
 
 async function mountApp(): Promise<{ appRef: ApplicationRef; app: App }> {
@@ -558,6 +560,7 @@ describe('Angular 22 fixture forms', () => {
     expect(document.querySelector('ds-pagination')).toBeTruthy();
     expect(document.querySelector('ds-sidebar')).toBeTruthy();
     expect(document.querySelector('ds-carousel')).toBeTruthy();
+    expect(document.querySelector('ds-data-table')).toBeTruthy();
     expect(innerInput('signal-name')).toBeTruthy();
   });
 
@@ -2017,6 +2020,195 @@ describe('Angular 22 fixture forms', () => {
         ?.hasAttribute('hidden'),
     ).toBe(true);
   });
+
+  test('ds-data-table syncs typed sorting, selection, and preserves static attributes', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, [
+      'bound-data-table',
+      'static-data-table',
+      'empty-data-table',
+      'loading-data-table',
+    ]);
+    await waitForDataTableRows('bound-data-table', 3);
+
+    const bound = dataTableHost('bound-data-table');
+    expect(bound.columns.map((column) => column.id)).toEqual([
+      'name',
+      'role',
+      'hours',
+    ]);
+    expect(bound.rows.map((row) => row.personKey)).toEqual([
+      'ada',
+      'alan',
+      'grace',
+    ]);
+    expect(bound.getRowId?.(bound.rows[1]!, 1)).toBe('alan');
+    expect(dataTableCellTexts('bound-data-table')[0]).toEqual([
+      '',
+      'Ada Lovelace',
+      'Analyst',
+      '32',
+    ]);
+    expect(
+      host('bound-data-table').querySelector(
+        '[data-testid="bound-table-toolbar"]',
+      )?.textContent,
+    ).toContain('Sort a column or select rows.');
+    expect(
+      host('bound-data-table').querySelector(
+        '[data-testid="bound-table-caption"]',
+      )?.textContent,
+    ).toContain('Bound roster');
+    const captionSlot = host('bound-data-table').shadowRoot?.querySelector(
+      'slot[name="caption"]',
+    );
+    expect(captionSlot).toBeInstanceOf(HTMLSlotElement);
+    expect(
+      (captionSlot as HTMLSlotElement)
+        .assignedNodes()
+        .map((node) => node.textContent ?? '')
+        .join(''),
+    ).toContain('Bound roster');
+
+    const nativeSortEvents: Array<{
+      columnId?: string;
+      direction?: string | null;
+    }> = [];
+    host('bound-data-table').addEventListener('ds-sort-change', (event) => {
+      nativeSortEvents.push(
+        (
+          event as CustomEvent<{
+            columnId?: string;
+            direction?: string | null;
+          }>
+        ).detail,
+      );
+    });
+
+    dataTableSortButton('bound-data-table', 'Name').click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    expect(app.tableSorting()).toEqual([{ id: 'name', desc: false }]);
+    expect(bound.sorting).toEqual([{ id: 'name', desc: false }]);
+    expect(app.tableSortColumn()).toBe('name');
+    expect(app.tableSortDirection()).toBe('asc');
+    expect(app.tableSortCount()).toBe(1);
+    expect(nativeSortEvents).toHaveLength(1);
+    expect(dataTableCellTexts('bound-data-table').map((row) => row[1])).toEqual([
+      'Ada Lovelace',
+      'Alan Turing',
+      'Grace Hopper',
+    ]);
+
+    host('bound-table-sort-hours').click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    expect(app.tableSorting()).toEqual([{ id: 'hours', desc: false }]);
+    expect(bound.sorting).toEqual([{ id: 'hours', desc: false }]);
+    expect(app.tableSortCount()).toBe(1);
+    expect(nativeSortEvents).toHaveLength(1);
+    expect(dataTableCellTexts('bound-data-table').map((row) => row[1])).toEqual([
+      'Alan Turing',
+      'Ada Lovelace',
+      'Grace Hopper',
+    ]);
+
+    const evenRow = dataTableBodyRows('bound-data-table')[1];
+    expect(evenRow?.textContent).toContain('Ada Lovelace');
+    const evenCheckbox = evenRow?.querySelector('input[type="checkbox"]');
+    if (!(evenCheckbox instanceof HTMLInputElement)) {
+      throw new Error('missing even-row checkbox');
+    }
+    evenCheckbox.click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    expect(app.tableSelectedRowIds()).toEqual(['ada']);
+    expect(bound.selectedRowIds).toEqual(['ada']);
+    expect(app.tableSelectionIds()).toBe('ada');
+    expect(app.tableSelectionSource()).toBe('row');
+    expect(app.tableSelectionLast()).toBe('ada');
+    expect(app.tableSelectionCount()).toBe(1);
+    expect(evenRow?.getAttribute('aria-selected')).toBe('true');
+
+    const alanRow = dataTableBodyRows('bound-data-table').find((row) =>
+      row.textContent?.includes('Alan Turing'),
+    );
+    const alanCheckbox = alanRow?.querySelector('input[type="checkbox"]');
+    if (!(alanCheckbox instanceof HTMLInputElement)) {
+      throw new Error('missing Alan checkbox');
+    }
+    alanCheckbox.click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    expect(app.tableSelectedRowIds()).toEqual(['ada', 'alan']);
+    expect(app.tableSelectionIds()).toBe('ada,alan');
+    expect(app.tableSelectionCount()).toBe(2);
+
+    host('bound-table-update-rows').click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    await waitForDataTableRows('bound-data-table', 2);
+    expect(bound.rows.map((row) => row.personKey)).toEqual([
+      'katherine',
+      'ada',
+    ]);
+    expect(bound.getRowId?.(bound.rows[0]!, 0)).toBe('katherine');
+    expect(app.tableSelectedRowIds()).toEqual(['ada']);
+    expect(dataTableCellTexts('bound-data-table').map((row) => row[1])).toEqual([
+      'Katherine Johnson',
+      'Ada Lovelace',
+    ]);
+
+    const staticTable = dataTableHost('static-data-table');
+    expect(staticTable.striped).toBe(true);
+    expect(staticTable.selectable).toBe('multi');
+    expect(staticTable.emptyText).toBe('No roster rows.');
+    expect(staticTable.density).toBe('compact');
+    expect(staticTable.stickyHeader).toBe(true);
+    expect(staticTable.manualSorting).toBe(true);
+    expect(staticTable.caption).toBe('Static empty roster');
+    expect(staticTable.label).toBe('Static roster');
+    expect(host('static-data-table').hasAttribute('striped')).toBe(true);
+    expect(host('static-data-table').getAttribute('selectable')).toBe('multi');
+    expect(host('static-data-table').getAttribute('empty-text')).toBe(
+      'No roster rows.',
+    );
+    expect(host('static-data-table').getAttribute('density')).toBe('compact');
+    expect(host('static-data-table').hasAttribute('sticky-header')).toBe(true);
+    expect(host('static-data-table').hasAttribute('manual-sorting')).toBe(true);
+    expect(
+      host('static-data-table').shadowRoot?.querySelector('[part="empty"]')
+        ?.textContent,
+    ).toContain('No roster rows.');
+
+    expect(
+      host('empty-data-table').querySelector('[data-testid="empty-table-slot"]')
+        ?.textContent,
+    ).toContain('Nobody is listed.');
+    const emptySlot = host('empty-data-table').shadowRoot?.querySelector(
+      'slot[name="empty"]',
+    );
+    expect(emptySlot).toBeInstanceOf(HTMLSlotElement);
+    expect(
+      (emptySlot as HTMLSlotElement)
+        .assignedNodes()
+        .map((node) => node.textContent ?? '')
+        .join(''),
+    ).toContain('Nobody is listed.');
+    expect(
+      host('loading-data-table').querySelector(
+        '[data-testid="loading-table-slot"]',
+      )?.textContent,
+    ).toContain('Fetching roster…');
+    const loadingSlot = host('loading-data-table').shadowRoot?.querySelector(
+      'slot[name="loading"]',
+    );
+    expect(loadingSlot).toBeInstanceOf(HTMLSlotElement);
+    expect(
+      (loadingSlot as HTMLSlotElement)
+        .assignedNodes()
+        .map((node) => node.textContent ?? '')
+        .join(''),
+    ).toContain('Fetching roster…');
+    expect(dataTableHost('loading-data-table').loading).toBe(true);
+  });
 });
 
 function calendarHost(testId: string): HTMLElement & {
@@ -2232,4 +2424,99 @@ async function waitForCarouselSlides(
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
   throw new Error(`carousel ${testId} did not project ${count} slides`);
+}
+
+interface FixturePersonRow {
+  personKey: string;
+  name: string;
+  role: string;
+  hours: number;
+}
+
+function dataTableHost(testId: string): HTMLElement & {
+  columns: Array<{ id?: string }>;
+  rows: FixturePersonRow[];
+  sorting: Array<{ id: string; desc: boolean }>;
+  selectedRowIds: string[];
+  getRowId?: (row: FixturePersonRow, index: number) => string;
+  striped: boolean;
+  selectable: string;
+  emptyText: string;
+  density: string;
+  stickyHeader: boolean;
+  manualSorting: boolean;
+  caption: string;
+  label: string;
+  loading: boolean;
+} {
+  return host(testId) as HTMLElement & {
+    columns: Array<{ id?: string }>;
+    rows: FixturePersonRow[];
+    sorting: Array<{ id: string; desc: boolean }>;
+    selectedRowIds: string[];
+    getRowId?: (row: FixturePersonRow, index: number) => string;
+    striped: boolean;
+    selectable: string;
+    emptyText: string;
+    density: string;
+    stickyHeader: boolean;
+    manualSorting: boolean;
+    caption: string;
+    label: string;
+    loading: boolean;
+  };
+}
+
+function dataTableBodyRows(testId: string): HTMLTableRowElement[] {
+  return Array.from(
+    host(testId).shadowRoot?.querySelectorAll('tbody tr') ?? [],
+  );
+}
+
+function dataTableCellTexts(testId: string): string[][] {
+  return dataTableBodyRows(testId).map((row) =>
+    Array.from(row.querySelectorAll('td')).map(
+      (cell) => cell.textContent?.trim() ?? '',
+    ),
+  );
+}
+
+function dataTableSortButton(testId: string, header: string): HTMLButtonElement {
+  const buttons = Array.from(
+    host(testId).shadowRoot?.querySelectorAll<HTMLButtonElement>(
+      '.sort-button',
+    ) ?? [],
+  );
+  const button = buttons.find((entry) => entry.textContent?.includes(header));
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`missing sort button ${header} for ${testId}`);
+  }
+  return button;
+}
+
+async function waitForDataTable(
+  appRef: ApplicationRef,
+  testId: string,
+): Promise<void> {
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+  await waitForHostUpdate(testId);
+}
+
+async function waitForDataTableRows(
+  testId: string,
+  count: number,
+): Promise<void> {
+  const started = Date.now();
+  while (Date.now() - started < 2000) {
+    const rows = dataTableBodyRows(testId).filter(
+      (row) => row.querySelectorAll('td').length > 1,
+    );
+    if (rows.length === count) {
+      await waitForHostUpdate(testId);
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error(`data table ${testId} did not render ${count} rows`);
 }
