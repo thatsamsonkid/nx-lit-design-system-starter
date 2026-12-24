@@ -1,0 +1,39 @@
+@import '@acme-ds/tokens/tokens.css';
+
+:root {
+  font-family: var(--ds-font-sans);
+  line-height: var(--ds-line-height);
+  background: var(--ds-color-bg);
+  color: var(--ds-color-fg);
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+main {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+section {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+}
+
+form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+button {
+  width: max-content;
+}
