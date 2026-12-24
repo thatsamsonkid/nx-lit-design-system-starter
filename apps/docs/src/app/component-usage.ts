@@ -203,6 +203,21 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       '`ds-open`, `ds-close`, and `ds-change` report popup and value state.',
     ],
   },
+  'ds-spinner': {
+    dos: [
+      'Keep the default `Loading` label or set a more specific `label`.',
+      'Use `size="xs"` and `tone="current"` inside buttons or inline text.',
+      'Use `<ds-progress>` when the wait has a measurable value.',
+    ],
+    donts: [
+      'Do not use `role="progressbar"` for an indeterminate loading cue.',
+      'Do not rely on the spinning animation alone; the status label is required.',
+    ],
+    a11y: [
+      'The inner indicator uses `role="status"` and announces the `label`.',
+      'Reduced motion replaces the continuous spin with a static ring.',
+    ],
+  },
   'ds-switch': {
     dos: [
       'Slot the visible label.',

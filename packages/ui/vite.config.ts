@@ -50,6 +50,8 @@ export default defineConfig({
         'radio-group/define': resolve(import.meta.dirname, 'src/radio-group/define.ts'),
         'progress/ds-progress': resolve(import.meta.dirname, 'src/progress/ds-progress.ts'),
         'progress/define': resolve(import.meta.dirname, 'src/progress/define.ts'),
+        'spinner/ds-spinner': resolve(import.meta.dirname, 'src/spinner/ds-spinner.ts'),
+        'spinner/define': resolve(import.meta.dirname, 'src/spinner/define.ts'),
         'counter/ds-counter': resolve(import.meta.dirname, 'src/counter/ds-counter.ts'),
         'counter/define': resolve(import.meta.dirname, 'src/counter/define.ts'),
         'accordion/index': resolve(import.meta.dirname, 'src/accordion/index.ts'),

@@ -14,6 +14,7 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/card/define');
   void import('@acme-ds/ui/radio-group/define');
   void import('@acme-ds/ui/progress/define');
+  void import('@acme-ds/ui/spinner/define');
   void import('@acme-ds/ui/counter/define');
   void import('@acme-ds/ui/accordion/define');
   void import('@acme-ds/ui/list/define');

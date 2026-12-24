@@ -20,6 +20,7 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsRadioGroup).toBeTypeOf('function');
     expect(barrel.DsRadio).toBeTypeOf('function');
     expect(barrel.DsProgress).toBeTypeOf('function');
+    expect(barrel.DsSpinner).toBeTypeOf('function');
     expect(barrel.DsCounter).toBeTypeOf('function');
     expect(barrel.DsAccordion).toBeTypeOf('function');
     expect(barrel.DsAccordionItem).toBeTypeOf('function');
@@ -154,6 +155,17 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-progress')).toBe(classModule.DsProgress);
   });
 
+  test('class entry does not register ds-spinner, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/spinner');
+    expect(classModule.DsSpinner).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/spinner/ds-spinner.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/spinner/define');
+    expect(customElements.get('ds-spinner')).toBe(classModule.DsSpinner);
+  });
+
   test('class entry does not register ds-counter, define entry does', async () => {
     const classModule = await import('@acme-ds/ui/counter');
     expect(classModule.DsCounter).toBeTypeOf('function');
@@ -285,6 +297,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsSwitch } = await import('@acme-ds/ui/switch');
     const { DsRadioGroup, DsRadio } = await import('@acme-ds/ui/radio-group');
     const { DsProgress } = await import('@acme-ds/ui/progress');
+    const { DsSpinner } = await import('@acme-ds/ui/spinner');
     const { DsCounter } = await import('@acme-ds/ui/counter');
     const { DsTabs, DsTab, DsTabPanel } = await import('@acme-ds/ui/tabs');
     const { DsModal } = await import('@acme-ds/ui/modal');
@@ -298,6 +311,7 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsRadioGroup()).not.toThrow();
     expect(() => new DsRadio()).not.toThrow();
     expect(() => new DsProgress()).not.toThrow();
+    expect(() => new DsSpinner()).not.toThrow();
     expect(() => new DsCounter()).not.toThrow();
     expect(() => new DsTabs()).not.toThrow();
     expect(() => new DsTab()).not.toThrow();
@@ -333,6 +347,8 @@ describe('package exports and SSR hygiene', () => {
     const radioGroupDefineJs = readFileSync(join(packageRoot, 'dist/radio-group/define.js'), 'utf8');
     const progressJs = readFileSync(join(packageRoot, 'dist/progress/ds-progress.js'), 'utf8');
     const progressDefineJs = readFileSync(join(packageRoot, 'dist/progress/define.js'), 'utf8');
+    const spinnerJs = readFileSync(join(packageRoot, 'dist/spinner/ds-spinner.js'), 'utf8');
+    const spinnerDefineJs = readFileSync(join(packageRoot, 'dist/spinner/define.js'), 'utf8');
     const counterJs = readFileSync(join(packageRoot, 'dist/counter/ds-counter.js'), 'utf8');
     const counterDefineJs = readFileSync(join(packageRoot, 'dist/counter/define.js'), 'utf8');
     const accordionJs = readFileSync(join(packageRoot, 'dist/accordion/index.js'), 'utf8');
@@ -373,6 +389,7 @@ describe('package exports and SSR hygiene', () => {
     );
     const radioDts = readFileSync(join(packageRoot, 'dist/radio-group/ds-radio.d.ts'), 'utf8');
     const progressDts = readFileSync(join(packageRoot, 'dist/progress/ds-progress.d.ts'), 'utf8');
+    const spinnerDts = readFileSync(join(packageRoot, 'dist/spinner/ds-spinner.d.ts'), 'utf8');
     const counterDts = readFileSync(join(packageRoot, 'dist/counter/ds-counter.d.ts'), 'utf8');
     const accordionDts = readFileSync(join(packageRoot, 'dist/accordion/index.d.ts'), 'utf8');
     const accordionClassDts = readFileSync(
@@ -421,6 +438,8 @@ describe('package exports and SSR hygiene', () => {
       radioGroupDefineJs,
       progressJs,
       progressDefineJs,
+      spinnerJs,
+      spinnerDefineJs,
       counterJs,
       counterDefineJs,
       accordionJs,
@@ -465,6 +484,8 @@ describe('package exports and SSR hygiene', () => {
     expect(radioGroupDefineJs).toMatch(/customElements\.define/);
     expect(progressJs).not.toMatch(/customElements\.define/);
     expect(progressDefineJs).toMatch(/customElements\.define/);
+    expect(spinnerJs).not.toMatch(/customElements\.define/);
+    expect(spinnerDefineJs).toMatch(/customElements\.define/);
     expect(counterJs).not.toMatch(/customElements\.define/);
     expect(counterDefineJs).toMatch(/customElements\.define/);
     expect(accordionJs).not.toMatch(/customElements\.define/);
@@ -501,6 +522,7 @@ describe('package exports and SSR hygiene', () => {
     expect(radioGroupClassDts).toMatch(/DsRadioGroupChangeEventDetail/);
     expect(radioDts).toMatch(/export declare class DsRadio/);
     expect(progressDts).toMatch(/export declare class DsProgress/);
+    expect(spinnerDts).toMatch(/export declare class DsSpinner/);
     expect(counterDts).toMatch(/export declare class DsCounter/);
     expect(counterDts).toMatch(/DsCounterChangeEventDetail/);
     expect(accordionDts).toMatch(/DsAccordion/);
@@ -540,6 +562,7 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsRadioGroup/);
     expect(indexDts).toMatch(/DsRadio/);
     expect(indexDts).toMatch(/DsProgress/);
+    expect(indexDts).toMatch(/DsSpinner/);
     expect(indexDts).toMatch(/DsCounter/);
     expect(indexDts).toMatch(/DsAccordion/);
     expect(indexDts).toMatch(/DsAccordionItem/);
@@ -580,6 +603,8 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./radio-group/define');
     expect(pkg.exports).toHaveProperty('./progress');
     expect(pkg.exports).toHaveProperty('./progress/define');
+    expect(pkg.exports).toHaveProperty('./spinner');
+    expect(pkg.exports).toHaveProperty('./spinner/define');
     expect(pkg.exports).toHaveProperty('./counter');
     expect(pkg.exports).toHaveProperty('./counter/define');
     expect(pkg.exports).toHaveProperty('./accordion');
@@ -635,6 +660,7 @@ describe('package exports and SSR hygiene', () => {
       'src/radio-group/ds-radio-group.ts',
       'src/radio-group/ds-radio.ts',
       'src/progress/ds-progress.ts',
+      'src/spinner/ds-spinner.ts',
       'src/counter/ds-counter.ts',
       'src/accordion/ds-accordion.ts',
       'src/accordion/ds-accordion-item.ts',

@@ -50,6 +50,7 @@ export {
   type DsProgressTone,
   type DsProgressVariant,
 } from './progress/ds-progress.js';
+export { DsSpinner, type DsSpinnerSize, type DsSpinnerTone } from './spinner/ds-spinner.js';
 export {
   DsCounter,
   type DsCounterChangeEventDetail,
