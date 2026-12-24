@@ -32,6 +32,7 @@
     "./dist/tooltip/define.js",
     "./dist/select/define.js",
     "./dist/date-picker/define.js",
+    "./dist/calendar/define.js",
     "./dist/pagination/define.js"
   ],
   "exports": {
@@ -191,6 +192,14 @@
     "./date-picker/define": {
       "types": "./dist/date-picker/define.d.ts",
       "default": "./dist/date-picker/define.js"
+    },
+    "./calendar": {
+      "types": "./dist/calendar/ds-calendar.d.ts",
+      "default": "./dist/calendar/ds-calendar.js"
+    },
+    "./calendar/define": {
+      "types": "./dist/calendar/define.d.ts",
+      "default": "./dist/calendar/define.js"
     },
     "./pagination": {
       "types": "./dist/pagination/ds-pagination.d.ts",

@@ -34,6 +34,7 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsSelect).toBeTypeOf('function');
     expect(barrel.DsOption).toBeTypeOf('function');
     expect(barrel.DsDatePicker).toBeTypeOf('function');
+    expect(barrel.DsCalendar).toBeTypeOf('function');
     expect(barrel.DsPagination).toBeTypeOf('function');
     expect(indexJs).not.toMatch(/customElements\.define/);
   });
@@ -292,6 +293,17 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-date-picker')).toBe(classModule.DsDatePicker);
   });
 
+  test('class entry does not register ds-calendar, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/calendar');
+    expect(classModule.DsCalendar).toBeTypeOf('function');
+    expect(
+      readFileSync(join(packageRoot, 'dist/calendar/ds-calendar.js'), 'utf8'),
+    ).not.toMatch(/customElements\.define/);
+
+    await import('@acme-ds/ui/calendar/define');
+    expect(customElements.get('ds-calendar')).toBe(classModule.DsCalendar);
+  });
+
   test('class entry does not register ds-pagination, define entry does', async () => {
     const classModule = await import('@acme-ds/ui/pagination');
     expect(classModule.DsPagination).toBeTypeOf('function');
@@ -316,6 +328,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsTooltip } = await import('@acme-ds/ui/tooltip');
     const { DsSelect, DsOption } = await import('@acme-ds/ui/select');
     const { DsDatePicker } = await import('@acme-ds/ui/date-picker');
+    const { DsCalendar } = await import('@acme-ds/ui/calendar');
     const { DsPagination } = await import('@acme-ds/ui/pagination');
 
     expect(() => new DsTextInput()).not.toThrow();
@@ -334,6 +347,7 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsSelect()).not.toThrow();
     expect(() => new DsOption()).not.toThrow();
     expect(() => new DsDatePicker()).not.toThrow();
+    expect(() => new DsCalendar()).not.toThrow();
     expect(() => new DsPagination()).not.toThrow();
   });
 
@@ -385,6 +399,8 @@ describe('package exports and SSR hygiene', () => {
       join(packageRoot, 'dist/date-picker/define.js'),
       'utf8',
     );
+    const calendarJs = readFileSync(join(packageRoot, 'dist/calendar/ds-calendar.js'), 'utf8');
+    const calendarDefineJs = readFileSync(join(packageRoot, 'dist/calendar/define.js'), 'utf8');
     const paginationJs = readFileSync(
       join(packageRoot, 'dist/pagination/ds-pagination.js'),
       'utf8',
@@ -438,6 +454,7 @@ describe('package exports and SSR hygiene', () => {
       join(packageRoot, 'dist/date-picker/ds-date-picker.d.ts'),
       'utf8',
     );
+    const calendarDts = readFileSync(join(packageRoot, 'dist/calendar/ds-calendar.d.ts'), 'utf8');
     const paginationDts = readFileSync(
       join(packageRoot, 'dist/pagination/ds-pagination.d.ts'),
       'utf8',
@@ -482,6 +499,8 @@ describe('package exports and SSR hygiene', () => {
       selectDefineJs,
       datePickerJs,
       datePickerDefineJs,
+      calendarJs,
+      calendarDefineJs,
       paginationJs,
       paginationDefineJs,
       readFileSync(join(packageRoot, 'dist/index.js'), 'utf8'),
@@ -530,6 +549,8 @@ describe('package exports and SSR hygiene', () => {
     expect(selectDefineJs).toMatch(/customElements\.define/);
     expect(datePickerJs).not.toMatch(/customElements\.define/);
     expect(datePickerDefineJs).toMatch(/customElements\.define/);
+    expect(calendarJs).not.toMatch(/customElements\.define/);
+    expect(calendarDefineJs).toMatch(/customElements\.define/);
     expect(paginationJs).not.toMatch(/customElements\.define/);
     expect(paginationDefineJs).toMatch(/customElements\.define/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
@@ -582,6 +603,9 @@ describe('package exports and SSR hygiene', () => {
     expect(optionDts).toMatch(/export declare class DsOption/);
     expect(datePickerDts).toMatch(/export declare class DsDatePicker/);
     expect(datePickerDts).toMatch(/DsDatePickerChangeEventDetail/);
+    expect(calendarDts).toMatch(/export declare class DsCalendar/);
+    expect(calendarDts).toMatch(/DsCalendarChangeEventDetail/);
+    expect(calendarDts).toMatch(/DsCalendarDayContext/);
     expect(paginationDts).toMatch(/export declare class DsPagination/);
     expect(paginationDts).toMatch(/DsPageChangeDetail/);
     expect(indexDts).toMatch(/DsLink/);
@@ -610,6 +634,8 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsSelectChangeEventDetail/);
     expect(indexDts).toMatch(/DsDatePicker/);
     expect(indexDts).toMatch(/DsDatePickerChangeEventDetail/);
+    expect(indexDts).toMatch(/DsCalendar/);
+    expect(indexDts).toMatch(/DsCalendarChangeEventDetail/);
     expect(indexDts).toMatch(/DsPagination/);
     expect(indexDts).toMatch(/DsPageChangeDetail/);
     expect(indexDts).toMatch(/DsTabChangeEventDetail/);
@@ -655,6 +681,8 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./select/define');
     expect(pkg.exports).toHaveProperty('./date-picker');
     expect(pkg.exports).toHaveProperty('./date-picker/define');
+    expect(pkg.exports).toHaveProperty('./calendar');
+    expect(pkg.exports).toHaveProperty('./calendar/define');
     expect(pkg.exports).toHaveProperty('./pagination');
     expect(pkg.exports).toHaveProperty('./pagination/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
@@ -711,6 +739,8 @@ describe('package exports and SSR hygiene', () => {
       'src/select/ds-option.ts',
       'src/date-picker/ds-date-picker.ts',
       'src/date-picker/date-utils.ts',
+      'src/calendar/ds-calendar.ts',
+      'src/calendar/calendar-utils.ts',
       'src/pagination/ds-pagination.ts',
       'src/pagination/pagination-utils.ts',
       'src/internal/id.ts',

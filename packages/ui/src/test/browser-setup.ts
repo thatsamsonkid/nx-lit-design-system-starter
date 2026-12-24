@@ -19,4 +19,5 @@ import '../modal/define.js';
 import '../tooltip/define.js';
 import '../select/define.js';
 import '../date-picker/define.js';
+import '../calendar/define.js';
 import '../pagination/define.js';

@@ -1369,6 +1369,914 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/calendar/calendar-utils.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "inclusiveDayCount",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "start",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ],
+          "description": "Inclusive civil-day count. Same day = 1; consecutive days = 2."
+        },
+        {
+          "kind": "function",
+          "name": "clampMonths",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "normalizeDayLimit",
+          "return": {
+            "type": {
+              "text": "number | undefined"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number | undefined"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "isRangeLengthAllowed",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "start",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "minDays",
+              "type": {
+                "text": "number | undefined"
+              }
+            },
+            {
+              "name": "maxDays",
+              "type": {
+                "text": "number | undefined"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "visibleMonthWindows",
+          "return": {
+            "type": {
+              "text": "Array<{ year: number; month: number }>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "months",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "monthIndex",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "isDateInVisibleMonths",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "months",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "getEndpointDisabledReason",
+          "return": {
+            "type": {
+              "text": "DsCalendarDisabledReason | undefined"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "CalendarDisableOptions"
+              }
+            }
+          ],
+          "description": "Why a date cannot be chosen as a start, end, or single value.\nBlackout dates may still sit inside a committed range."
+        },
+        {
+          "kind": "function",
+          "name": "getRangeLimitReason",
+          "return": {
+            "type": {
+              "text": "DsCalendarDisabledReason | undefined"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "pendingStart",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            },
+            {
+              "name": "minDays",
+              "type": {
+                "text": "number | undefined"
+              }
+            },
+            {
+              "name": "maxDays",
+              "type": {
+                "text": "number | undefined"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "getDayDisabledReason",
+          "return": {
+            "type": {
+              "text": "DsCalendarDisabledReason | undefined"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "CalendarDisableOptions & {\n    pendingStart: CivilDate | null;\n    minDays: number | undefined;\n    maxDays: number | undefined;\n    rangeSelecting: boolean;\n  }"
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "inclusiveDayCount",
+          "declaration": {
+            "name": "inclusiveDayCount",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clampMonths",
+          "declaration": {
+            "name": "clampMonths",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "normalizeDayLimit",
+          "declaration": {
+            "name": "normalizeDayLimit",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isRangeLengthAllowed",
+          "declaration": {
+            "name": "isRangeLengthAllowed",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "visibleMonthWindows",
+          "declaration": {
+            "name": "visibleMonthWindows",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "monthIndex",
+          "declaration": {
+            "name": "monthIndex",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isDateInVisibleMonths",
+          "declaration": {
+            "name": "isDateInVisibleMonths",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "getEndpointDisabledReason",
+          "declaration": {
+            "name": "getEndpointDisabledReason",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "getRangeLimitReason",
+          "declaration": {
+            "name": "getRangeLimitReason",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "getDayDisabledReason",
+          "declaration": {
+            "name": "getDayDisabledReason",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/calendar/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCalendar",
+          "declaration": {
+            "name": "DsCalendar",
+            "module": "./ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarChangeEventDetail",
+          "declaration": {
+            "name": "DsCalendarChangeEventDetail",
+            "module": "./ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarDayContext",
+          "declaration": {
+            "name": "DsCalendarDayContext",
+            "module": "./ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarDayRenderResult",
+          "declaration": {
+            "name": "DsCalendarDayRenderResult",
+            "module": "./ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarFirstDayOfWeek",
+          "declaration": {
+            "name": "DsCalendarFirstDayOfWeek",
+            "module": "./ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarMode",
+          "declaration": {
+            "name": "DsCalendarMode",
+            "module": "./ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarMonthChangeEventDetail",
+          "declaration": {
+            "name": "DsCalendarMonthChangeEventDetail",
+            "module": "./ds-calendar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-calendar",
+          "declaration": {
+            "name": "DsCalendar",
+            "module": "src/calendar/ds-calendar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/calendar/ds-calendar.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Standalone inline calendar for single-date and range selection.\n\nImport `@acme-ds/ui/calendar` for the class, then\n`@acme-ds/ui/calendar/define` to register `<ds-calendar>`.\nDates use timezone-safe ISO `YYYY-MM-DD` civil values.\n\n`mode=\"single\"` writes `value`. `mode=\"range\"` writes `start-value` and\n`end-value`. `min-days` and `max-days` are inclusive civil-day counts:\na same-day range is 1 day and consecutive days are 2 days.\n\nDisabled or blackout dates (`min` / `max`, `disabledDates`,\n`disabledDaysOfWeek`, `isDateDisabled`) are never selectable as a start\nor end date. Ranges **can span those dates by default**, so a long\nbooking span may include blackout days that cannot be chosen as\nendpoints. Spanned blackout days keep in-range styling plus the disabled\ntreatment.\n\nCustom day content uses sparse named slots `day-YYYY-MM-DD` or the\n`renderDay` callback. Returning `null` or `undefined` from `renderDay`\nfalls back to `<slot name=\"day-YYYY-MM-DD\">${day.day}</slot>`.\nEach day button keeps a visually hidden full-date name so custom visible\ncontent remains part of the accessible name.",
+          "name": "DsCalendar",
+          "cssProperties": [
+            {
+              "description": "Calendar surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Hover day and weekday header surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Caption and day text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Outside-month, weekday, and disabled day color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Calendar and navigation border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Selected day fill and today marker.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "In-range day surface.",
+              "name": "--ds-color-accent-subtle"
+            },
+            {
+              "description": "Selected day text color.",
+              "name": "--ds-color-on-accent"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Compact day and weekday gap.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Header and month gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Calendar padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Multi-month gap.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Day and navigation corner radius.",
+              "name": "--ds-radius-sm"
+            },
+            {
+              "description": "Calendar corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Today marker radius.",
+              "name": "--ds-radius-full"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Weekday, day, and caption text size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Weekday weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Caption and selected day weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Shared previous/next navigation and caption.",
+              "name": "header"
+            },
+            {
+              "description": "One month `role=\"grid\"`.",
+              "name": "grid"
+            },
+            {
+              "description": "Day button inside a grid cell.",
+              "name": "day"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Optional custom content for one ISO day cell. Used when `renderDay` is absent or returns `null` / `undefined`.",
+              "name": "day-YYYY-MM-DD"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "DsCalendarMode"
+              },
+              "default": "'single'",
+              "description": "Single date or start/end range selection.",
+              "attribute": "mode",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Selected ISO date in `single` mode.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "startValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Range start ISO date.",
+              "attribute": "start-value"
+            },
+            {
+              "kind": "field",
+              "name": "endValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Range end ISO date.",
+              "attribute": "end-value"
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "BCP 47 locale for month and weekday labels. An empty value falls back\ndeterministically to `en-US`.",
+              "attribute": "locale",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "firstDayOfWeek",
+              "type": {
+                "text": "DsCalendarFirstDayOfWeek"
+              },
+              "default": "0",
+              "description": "First weekday of the calendar grid. Sunday = 0.",
+              "attribute": "first-day-of-week",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "months",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Number of months rendered side by side. Values below `1` clamp to `1`.",
+              "attribute": "months",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Inclusive minimum ISO date. Days before this value are disabled.",
+              "attribute": "min",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Inclusive maximum ISO date. Days after this value are disabled.",
+              "attribute": "max",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "minDays",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional minimum range length as an inclusive civil-day count.\nA same-day range is 1 day; consecutive days are 2 days.",
+              "attribute": "min-days",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "maxDays",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional maximum range length as an inclusive civil-day count.\nA same-day range is 1 day; consecutive days are 2 days.",
+              "attribute": "max-days",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables navigation and selection and suppresses `ds-change`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents changing the selection while allowing keyboard navigation.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional accessible name for the calendar group.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "disabledDates",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "default": "undefined",
+              "description": "ISO `YYYY-MM-DD` dates that cannot be chosen as a start, end, or single\nvalue. Ranges may still span these dates."
+            },
+            {
+              "kind": "field",
+              "name": "disabledDaysOfWeek",
+              "type": {
+                "text": "readonly number[] | undefined"
+              },
+              "default": "undefined",
+              "description": "Weekdays that cannot be chosen as endpoints. Sunday = 0 through\nSaturday = 6. Ranges may still span these weekdays."
+            },
+            {
+              "kind": "field",
+              "name": "isDateDisabled",
+              "type": {
+                "text": "((isoDate: string) => boolean) | undefined"
+              },
+              "default": "undefined",
+              "description": "Predicate that marks ISO dates as blackout endpoints. Ranges may still\nspan dates for which this returns `true`."
+            },
+            {
+              "kind": "field",
+              "name": "renderDay",
+              "type": {
+                "text": "((ctx: DsCalendarDayContext) => DsCalendarDayRenderResult) | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional day-cell renderer. Return a Lit `TemplateResult`, `Node`, or\nstring. Return `null` or `undefined` to fall back to the named\n`day-YYYY-MM-DD` slot."
+            },
+            {
+              "kind": "field",
+              "name": "focusedDate",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "ISO date that currently owns the roving tabindex."
+            },
+            {
+              "kind": "field",
+              "name": "displayMonth",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "ISO `YYYY-MM` of the first visible month."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsCalendarChangeEventDetail>"
+              },
+              "description": "Fired when the user commits a different date or range. Not fired when `disabled` or `readonly`."
+            },
+            {
+              "name": "ds-month-change",
+              "type": {
+                "text": "CustomEvent<DsCalendarMonthChangeEventDetail>"
+              },
+              "description": "Fired when the displayed months change through navigation or keyboard paging."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "mode",
+              "type": {
+                "text": "DsCalendarMode"
+              },
+              "default": "'single'",
+              "description": "Single date or start/end range selection.",
+              "fieldName": "mode"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Selected ISO date in `single` mode.",
+              "fieldName": "value"
+            },
+            {
+              "name": "start-value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Range start ISO date.",
+              "fieldName": "startValue"
+            },
+            {
+              "name": "end-value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Range end ISO date.",
+              "fieldName": "endValue"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "BCP 47 locale for month and weekday labels. An empty value falls back\ndeterministically to `en-US`.",
+              "fieldName": "locale"
+            },
+            {
+              "name": "first-day-of-week",
+              "type": {
+                "text": "DsCalendarFirstDayOfWeek"
+              },
+              "default": "0",
+              "description": "First weekday of the calendar grid. Sunday = 0.",
+              "fieldName": "firstDayOfWeek"
+            },
+            {
+              "name": "months",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Number of months rendered side by side. Values below `1` clamp to `1`.",
+              "fieldName": "months"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Inclusive minimum ISO date. Days before this value are disabled.",
+              "fieldName": "min"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Inclusive maximum ISO date. Days after this value are disabled.",
+              "fieldName": "max"
+            },
+            {
+              "name": "min-days",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional minimum range length as an inclusive civil-day count.\nA same-day range is 1 day; consecutive days are 2 days.",
+              "fieldName": "minDays"
+            },
+            {
+              "name": "max-days",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional maximum range length as an inclusive civil-day count.\nA same-day range is 1 day; consecutive days are 2 days.",
+              "fieldName": "maxDays"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables navigation and selection and suppresses `ds-change`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents changing the selection while allowing keyboard navigation.",
+              "fieldName": "readonly"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional accessible name for the calendar group.",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-calendar",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCalendar",
+          "declaration": {
+            "name": "DsCalendar",
+            "module": "src/calendar/ds-calendar.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/card/define.ts",
       "declarations": [],
       "exports": [
@@ -4863,6 +5771,62 @@
           "declaration": {
             "name": "DsDatePickerMode",
             "module": "./date-picker/ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendar",
+          "declaration": {
+            "name": "DsCalendar",
+            "module": "./calendar/ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarChangeEventDetail",
+          "declaration": {
+            "name": "DsCalendarChangeEventDetail",
+            "module": "./calendar/ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarDayContext",
+          "declaration": {
+            "name": "DsCalendarDayContext",
+            "module": "./calendar/ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarDayRenderResult",
+          "declaration": {
+            "name": "DsCalendarDayRenderResult",
+            "module": "./calendar/ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarFirstDayOfWeek",
+          "declaration": {
+            "name": "DsCalendarFirstDayOfWeek",
+            "module": "./calendar/ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarMode",
+          "declaration": {
+            "name": "DsCalendarMode",
+            "module": "./calendar/ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarMonthChangeEventDetail",
+          "declaration": {
+            "name": "DsCalendarMonthChangeEventDetail",
+            "module": "./calendar/ds-calendar.js"
           }
         },
         {

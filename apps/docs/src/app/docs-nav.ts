@@ -28,6 +28,7 @@ const NAV_GROUPS: NavGroup[] = [
       'ds-select',
       'ds-counter',
       'ds-date-picker',
+      'ds-calendar',
     ],
   },
   { label: 'Layout', tags: ['ds-card', 'ds-accordion', 'ds-list', 'ds-tabs'] },

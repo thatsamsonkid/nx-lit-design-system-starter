@@ -120,6 +120,22 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       '`ds-open`, `ds-close`, and `ds-change` report calendar state.',
     ],
   },
+  'ds-calendar': {
+    dos: [
+      'Use ISO `YYYY-MM-DD` values. Range mode uses `start-value` and `end-value`.',
+      'Treat `min-days` and `max-days` as inclusive civil-day counts: a same-day range is 1 day.',
+      'Pass blackout dates through `disabledDates`, `disabledDaysOfWeek`, or `isDateDisabled`. Ranges may span those dates; they cannot be chosen as endpoints.',
+      'Customize a few cells with `day-YYYY-MM-DD` slots, or many cells with `renderDay`.',
+    ],
+    donts: [
+      'Do not put JSON arrays on HTML attributes for disabled dates or weekday filters.',
+      'Do not expect a blackout date to be selectable as the start or end of a range.',
+    ],
+    a11y: [
+      'Each month is a `role="grid"` with a caption. Day buttons expose a full-date `aria-label`.',
+      'Arrow keys, Home, End, PageUp, and PageDown move the roving tabindex. Enter or Space selects.',
+    ],
+  },
   'ds-link': {
     dos: [
       'Set `href` for navigation.',

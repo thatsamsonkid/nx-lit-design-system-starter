@@ -71,6 +71,8 @@ export default defineConfig({
           'src/date-picker/ds-date-picker.ts',
         ),
         'date-picker/define': resolve(import.meta.dirname, 'src/date-picker/define.ts'),
+        'calendar/ds-calendar': resolve(import.meta.dirname, 'src/calendar/ds-calendar.ts'),
+        'calendar/define': resolve(import.meta.dirname, 'src/calendar/define.ts'),
         'pagination/ds-pagination': resolve(
           import.meta.dirname,
           'src/pagination/ds-pagination.ts',
