@@ -40,6 +40,7 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(api.DsCalendarDirective).toBeTypeOf('function');
     expect(api.DsCalendarDayDirective).toBeTypeOf('function');
     expect(api.DsPaginationDirective).toBeTypeOf('function');
+    expect(api.DsSidebarDirective).toBeTypeOf('function');
     expect(api.isCustomElementsAvailable()).toBe(false);
     expect(typeof customElements).toBe('undefined');
     expect(typeof window).toBe('undefined');
@@ -48,6 +49,14 @@ describe('built @acme-ds/ui-angular output', () => {
   test('importing DsPaginationDirective does not register ds-pagination', async () => {
     const module = await import('./pagination/ds-pagination.directive.js');
     expect(module.DsPaginationDirective).toBeTypeOf('function');
+    expect(typeof customElements).toBe('undefined');
+    expect(typeof window).toBe('undefined');
+    expect(typeof document).toBe('undefined');
+  });
+
+  test('importing DsSidebarDirective does not register ds-sidebar', async () => {
+    const module = await import('./sidebar/ds-sidebar.directive.js');
+    expect(module.DsSidebarDirective).toBeTypeOf('function');
     expect(typeof customElements).toBe('undefined');
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');
@@ -82,6 +91,12 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(distJs).not.toMatch(
       /import\(\s*['"]@acme-ds\/ui\/calendar\/define['"]\s*\)/,
     );
+    expect(distJs).not.toMatch(
+      /from\s+['"]@acme-ds\/ui\/sidebar\/define['"]/,
+    );
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/sidebar\/define['"]\s*\)/,
+    );
     expect(distJs).toMatch(/from\s+['"]@angular\/common['"]/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(indexDts).toContain('isCustomElementsAvailable');
@@ -101,6 +116,7 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('DsCalendarDayDirective');
     expect(indexDts).toContain('DsCalendarDayTemplateContext');
     expect(indexDts).toContain('DsPaginationDirective');
+    expect(indexDts).toContain('DsSidebarDirective');
     expect(indexDts).not.toContain('optionalBooleanAttribute');
   });
 });

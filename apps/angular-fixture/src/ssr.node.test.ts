@@ -31,6 +31,9 @@ describe('Angular SSR', () => {
     expect(html).toContain('<ds-pagination');
     expect(html).toContain('data-testid="bound-pagination"');
     expect(html).toContain('data-testid="static-pagination"');
+    expect(html).toContain('<ds-sidebar');
+    expect(html).toContain('data-testid="bound-sidebar"');
+    expect(html).toContain('data-testid="static-sidebar"');
     expect(html).not.toContain('NaN');
     expect(html).toContain('Signal Forms');
     expect(html).toContain('Reactive Forms');

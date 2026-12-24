@@ -631,6 +631,7 @@ const ANGULAR_EXPORTS: Record<string, string> = {
   'ds-pagination': 'DsPaginationDirective',
   'ds-radio-group': 'DsRadioGroupDirective, DsRadioDirective',
   'ds-select': 'DsSelectDirective, DsOptionDirective',
+  'ds-sidebar': 'DsSidebarDirective',
   'ds-switch': 'DsSwitchDirective',
   'ds-text-input': 'DsTextInputDirective',
 };

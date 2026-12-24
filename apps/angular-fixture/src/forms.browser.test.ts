@@ -19,6 +19,7 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
   await customElements.whenDefined('ds-text-input');
   await customElements.whenDefined('ds-checkbox');
   await customElements.whenDefined('ds-switch');
@@ -30,6 +31,7 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-date-picker');
   await customElements.whenDefined('ds-calendar');
   await customElements.whenDefined('ds-pagination');
+  await customElements.whenDefined('ds-sidebar');
 }
 
 async function mountApp(): Promise<{ appRef: ApplicationRef; app: App }> {
@@ -552,6 +554,7 @@ describe('Angular 22 fixture forms', () => {
     expect(document.querySelector('ds-date-picker')).toBeTruthy();
     expect(document.querySelector('ds-calendar')).toBeTruthy();
     expect(document.querySelector('ds-pagination')).toBeTruthy();
+    expect(document.querySelector('ds-sidebar')).toBeTruthy();
     expect(innerInput('signal-name')).toBeTruthy();
   });
 
@@ -1836,6 +1839,90 @@ describe('Angular 22 fixture forms', () => {
       dateDay('render-day-date-picker', '2024-03-15').textContent,
     ).toContain('R15');
   });
+
+  test('ds-sidebar syncs [(open)] and [(collapsed)] and preserves static attributes', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, [
+      'bound-sidebar',
+      'bound-rail',
+      'cancel-sidebar',
+      'static-sidebar',
+    ]);
+
+    expect(app.sidebarOpen()).toBe(false);
+    expect(sidebarHost('bound-sidebar').open).toBe(false);
+    expect(sidebarHost('bound-sidebar').mode).toBe('drawer');
+
+    host('bound-sidebar-open').click();
+    await waitForSidebar(appRef, 'bound-sidebar');
+    expect(app.sidebarOpen()).toBe(true);
+    expect(sidebarHost('bound-sidebar').open).toBe(true);
+    expect(sidebarDialog('bound-sidebar').open).toBe(true);
+    expect(app.sidebarOpenDetailSource()).toBe('api');
+
+    await userEvent.keyboard('{Escape}');
+    await waitForSidebar(appRef, 'bound-sidebar');
+    expect(app.sidebarOpen()).toBe(false);
+    expect(sidebarHost('bound-sidebar').open).toBe(false);
+    expect(app.sidebarOpenDetailOpen()).toBe(false);
+    expect(app.sidebarOpenDetailSource()).toBe('escape');
+
+    host('bound-sidebar-open').click();
+    await waitForSidebar(appRef, 'bound-sidebar');
+    sidebarCloseButton('bound-sidebar').click();
+    await waitForSidebar(appRef, 'bound-sidebar');
+    expect(app.sidebarOpen()).toBe(false);
+    expect(app.sidebarOpenDetailSource()).toBe('close-button');
+
+    host('bound-sidebar-open').click();
+    await waitForSidebar(appRef, 'bound-sidebar');
+    const boundDialog = sidebarDialog('bound-sidebar');
+    boundDialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    boundDialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await waitForSidebar(appRef, 'bound-sidebar');
+    expect(app.sidebarOpen()).toBe(false);
+    expect(app.sidebarOpenDetailSource()).toBe('backdrop');
+
+    expect(app.sidebarCollapsed()).toBe(false);
+    expect(sidebarHost('bound-rail').collapsed).toBe(false);
+    host('bound-rail-collapse').click();
+    await waitForSidebar(appRef, 'bound-rail');
+    expect(app.sidebarCollapsed()).toBe(true);
+    expect(sidebarHost('bound-rail').collapsed).toBe(true);
+    expect(app.sidebarCollapseDetailSource()).toBe('api');
+
+    sidebarToggleButton('bound-rail').click();
+    await waitForSidebar(appRef, 'bound-rail');
+    expect(app.sidebarCollapsed()).toBe(false);
+    expect(sidebarHost('bound-rail').collapsed).toBe(false);
+    expect(app.sidebarCollapseDetailCollapsed()).toBe(false);
+    expect(app.sidebarCollapseDetailSource()).toBe('toggle');
+
+    host('cancel-sidebar-open').click();
+    await waitForSidebar(appRef, 'cancel-sidebar');
+    expect(app.cancelSidebarOpen()).toBe(true);
+    sidebarCloseButton('cancel-sidebar').click();
+    await waitForSidebar(appRef, 'cancel-sidebar');
+    expect(app.cancelSidebarOpen()).toBe(true);
+    expect(sidebarHost('cancel-sidebar').open).toBe(true);
+    expect(sidebarDialog('cancel-sidebar').open).toBe(true);
+    expect(app.sidebarRequestCloseSource()).toBe('close-button');
+
+    expect(sidebarHost('static-sidebar').mode).toBe('drawer');
+    expect(sidebarHost('static-sidebar').side).toBe('end');
+    expect(sidebarHost('static-sidebar').collapsible).toBe(true);
+    expect(sidebarHost('static-sidebar').dismissible).toBe(false);
+    expect(sidebarHost('static-sidebar').label).toBe('Static drawer');
+    expect(sidebarHost('static-sidebar').closeLabel).toBe(
+      'Dismiss static drawer',
+    );
+    expect(host('static-sidebar').getAttribute('mode')).toBe('drawer');
+    expect(host('static-sidebar').getAttribute('side')).toBe('end');
+    expect(host('static-sidebar').hasAttribute('collapsible')).toBe(true);
+    expect(host('static-sidebar').getAttribute('dismissible')).toBe('false');
+  });
 });
 
 function calendarHost(testId: string): HTMLElement & {
@@ -1913,4 +2000,61 @@ function visibleCustomDays(testId: string): number {
 async function flushDayViewCleanup(): Promise<void> {
   await Promise.resolve();
   await Promise.resolve();
+}
+
+function sidebarHost(testId: string): HTMLElement & {
+  mode: string;
+  side: string;
+  open: boolean;
+  collapsible: boolean;
+  collapsed: boolean;
+  label: string;
+  dismissible: boolean;
+  closeLabel: string;
+} {
+  return host(testId) as HTMLElement & {
+    mode: string;
+    side: string;
+    open: boolean;
+    collapsible: boolean;
+    collapsed: boolean;
+    label: string;
+    dismissible: boolean;
+    closeLabel: string;
+  };
+}
+
+function sidebarDialog(testId: string): HTMLDialogElement {
+  const dialog = host(testId).shadowRoot?.querySelector('dialog');
+  if (!(dialog instanceof HTMLDialogElement)) {
+    throw new Error(`missing sidebar dialog for ${testId}`);
+  }
+  return dialog;
+}
+
+function sidebarCloseButton(testId: string): HTMLButtonElement {
+  const button = host(testId).shadowRoot?.querySelector('[part="close-button"]');
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`missing sidebar close button for ${testId}`);
+  }
+  return button;
+}
+
+function sidebarToggleButton(testId: string): HTMLButtonElement {
+  const button = host(testId).shadowRoot?.querySelector(
+    '[part="toggle-button"]',
+  );
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`missing sidebar toggle button for ${testId}`);
+  }
+  return button;
+}
+
+async function waitForSidebar(
+  appRef: ApplicationRef,
+  testId: string,
+): Promise<void> {
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+  await waitForHostUpdate(testId);
 }

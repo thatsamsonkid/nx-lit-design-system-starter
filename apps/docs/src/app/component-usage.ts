@@ -246,10 +246,11 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Use `mode="rail"` for a persistent collapsible landmark and `mode="drawer"` for a modal overlay.',
       'Let the host app switch `mode` at its own breakpoint; the primitive does not auto-switch with `matchMedia`.',
       'Call `show()` / `close()` or bind `open` for drawer state, and listen for `ds-open-change` and `ds-request-close`.',
+      'In Angular, import `DsSidebarDirective`, then bind `[(open)]` and `[(collapsed)]`. Cancel closing with `(dsRequestClose)="$event.preventDefault()"`.',
     ],
     donts: [
       'Do not hide breakpoint policy inside the sidebar; keep responsive switching in the consumer.',
-      'Do not expect an Angular wrapper yet; that work is tracked in #84.',
+      'Do not combine `DsSidebarDirective` with `CUSTOM_ELEMENTS_SCHEMA` just to type `ds-sidebar`.',
     ],
     a11y: [
       'Rail and drawer modes expose a `<nav>` landmark named by `label`, defaulting to `Sidebar navigation`.',

@@ -423,6 +423,10 @@ assert(
   'ui-angular declarations must export DsPaginationDirective',
 );
 assert(
+  uiAngularDts.includes('DsSidebarDirective'),
+  'ui-angular declarations must export DsSidebarDirective',
+);
+assert(
   angularFixtureSources.includes('"strictTemplates": true'),
   'apps/angular-fixture must enable strictTemplates',
 );
@@ -448,6 +452,7 @@ writeFileSync(
   DsRadioDirective,
   DsRadioGroupDirective,
   DsSelectDirective,
+  DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
   FormCheckboxControl,
@@ -477,7 +482,8 @@ export type AngularExportCheck =
   | DsCalendarDirective
   | DsCalendarDayDirective
   | DsCalendarDayTemplateContext
-  | DsPaginationDirective;
+  | DsPaginationDirective
+  | DsSidebarDirective;
 
 export const angularExportFns = {
   canRegisterCustomElements,

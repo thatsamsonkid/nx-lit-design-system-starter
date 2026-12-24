@@ -13,6 +13,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {
   console.error(error);

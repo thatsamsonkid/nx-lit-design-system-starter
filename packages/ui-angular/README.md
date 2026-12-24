@@ -13,8 +13,9 @@ element-selector directives:
 - `#59` `DsDatePickerDirective` for `<ds-date-picker>`
 - `#83` `DsPaginationDirective` for `<ds-pagination>`
 - `#94` `DsCalendarDirective` for `<ds-calendar>` and `DsCalendarDayDirective` for `ng-template[dsCalendarDay]`
+- `#84` `DsSidebarDirective` for `<ds-sidebar>`
 
-`#53`–`#59`, `#83`, and `#94` ship in this package.
+`#53`–`#59`, `#83`, `#84`, and `#94` ship in this package.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -73,6 +74,7 @@ import {
   DsRadioDirective,
   DsRadioGroupDirective,
   DsSelectDirective,
+  DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
   importDefineWhenBrowser,
@@ -87,6 +89,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
 ```
 
 `DsTextInputDirective` (`selector: 'ds-text-input'`) implements
@@ -183,6 +186,21 @@ neither `renderDay` nor the day template is provided.
 blackout dates, `locale`, `firstDayOfWeek`, `renderDay`, and the same
 `ng-template[dsCalendarDay]` support. `min` / `max` stay HTML attributes
 on the picker so Signal Forms `NG8022` remains intact.
+
+`DsSidebarDirective` (`selector: 'ds-sidebar'`) is not a form control.
+`open` and `collapsed` are `model()`s defaulting to `false`, so
+`[(open)]` and `[(collapsed)]` stay in sync after user interaction.
+User drawer changes write `ds-open-change` `detail.open` back to `open`
+and re-emit typed `dsOpenChange`. Rail toggles write `ds-collapse-change`
+`detail.collapsed` back to `collapsed` and re-emit typed
+`dsCollapseChange`. `dsRequestClose` re-emits the live cancelable
+`CustomEvent`; `(dsRequestClose)="$event.preventDefault()"` keeps the
+drawer open because Angular `output()` subscribers run synchronously.
+Optional `mode`, `side`, `collapsible`, `label`, `dismissible`,
+`closeLabel`, `collapseLabel`, and `expandLabel` default to `undefined`
+so omitted bindings never overwrite static HTML attributes. Because
+`open` and `collapsed` always have a boolean model value, bind them when
+Angular should own that state.
 
 ## Optional `FormUiControl` forwarding
 
