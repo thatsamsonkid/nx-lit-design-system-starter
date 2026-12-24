@@ -87,10 +87,10 @@ Form-associated controls should use `ElementInternals` and constraint validation
 - Vitest runs through an Nx `run-commands` target in `packages/ui/project.json`, not `@nx/vitest`. Browser tests match `src/**/*.browser.test.ts`; Node tests match `src/**/*.node.test.ts` (`packages/ui/vitest.config.ts`).
 - Declarations (`.d.ts`) are emitted by `tsc` after the Vite 8 library build. `vite-plugin-dts` still peers on Rollup. Vite 8/Oxc emits a small `_virtual` decorator helper for `experimentalDecorators`.
 - Because class entries do not call `customElements.define()`, include `@tagname <tag>` JSDoc on the component class so `custom-elements.json` records the tag.
-- In `packages/ui/custom-elements.json`, the `custom-element-definition` export from `src/button/define.ts` currently records `"module": "/src/button/ds-button.js"` with a leading slash. Treat that as an analyzer quirk; the class module path on `src/button/ds-button.ts` remains `src/button/ds-button.ts`. Storybook 11 still reads `ds-button` docs/controls from that manifest because the class declaration itself carries `tagName`.
+- `@custom-elements-manifest/analyzer@0.11.0` records `custom-element-definition` `declaration.module` values with a leading slash (for example `/src/button/ds-button.js`). `packages/ui/custom-elements-manifest.config.mjs` strips that slash in `packageLinkPhase` so paths stay package-root relative (`src/button/ds-button.js`). The class module path on `src/button/ds-button.ts` remains `src/button/ds-button.ts`. Storybook 11 still reads `ds-button` docs/controls from that manifest because the class declaration itself carries `tagName`.
 - Storybook `framework.options.customElementsManifest` is resolved from `.storybook/`, so `apps/storybook` uses `../../../packages/ui/custom-elements.json`.
 - Storybook 11 `@storybook/addon-vitest` applies `.storybook/preview` and addon preview annotations itself. Do not call `setProjectAnnotations()` in a Vitest setup file; that throws `SB_ADDON_VITEST_0002`. Register `@storybook/addon-a11y` in `.storybook/main.ts` and keep `parameters.a11y.test: 'error'`.
-- `pnpm@12.30.1` `allowBuilds` includes `esbuild: true` because Storybook/Vite need the esbuild native binary. Storybook `11.1.0` packages published inside pnpm's default 1440-minute `minimumReleaseAge` window are listed in `minimumReleaseAgeExclude`.
+- `pnpm@12.30.1` `allowBuilds` includes `esbuild: true` because Storybook/Vite need the esbuild native binary.
 
 ## Skills
 

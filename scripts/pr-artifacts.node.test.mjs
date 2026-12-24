@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { escapeHtml } from './lib/escape.mjs';
-import { validatePullRequestForPublish } from './lib/publish-pr-artifact.mjs';
+import {
+  artifactPutEndpoint,
+  formatGhApiError,
+  truncateGhStdout,
+  validatePullRequestForPublish,
+} from './lib/publish-pr-artifact.mjs';
+import {
+  extractExportedGlobals,
+  formatGlobals,
+  resolveStoryGlobals,
+} from './lib/storybook-globals.mjs';
 import {
   formatVerificationReport,
   parseCoverageSummary,
@@ -194,6 +204,73 @@ describe('publisher guards', () => {
           headSha: 'cccccccccccccccccccccccccccccccccccccccc',
         }),
       /stale artifacts/,
+    );
+  });
+});
+
+describe('publisher error logging and URL encoding', () => {
+  test('truncates large echoed stdout while keeping status and stderr visible', () => {
+    const html = `<html>${'x'.repeat(2000)}</html>`;
+    assert.equal(truncateGhStdout('short'), 'short');
+    assert.match(truncateGhStdout(html), /truncated/);
+    assert.ok(truncateGhStdout(html).length < html.length);
+
+    const message = formatGhApiError(
+      {
+        status: 422,
+        stderr: 'HTTP 422: Unprocessable Entity',
+        stdout: html,
+      },
+      ['--method', 'PUT', 'repos/example/starter/pulls/1/artifacts/visual-diff'],
+    );
+    assert.match(message, /status 422/);
+    assert.match(message, /HTTP 422: Unprocessable Entity/);
+    assert.match(message, /truncated/);
+    assert.doesNotMatch(message, /x{600}/);
+  });
+
+  test('encodes the artifact name path segment', () => {
+    assert.equal(
+      artifactPutEndpoint('example/starter', 12, 'visual diff'),
+      'repos/example/starter/pulls/12/artifacts/visual%20diff',
+    );
+  });
+});
+
+describe('visual diff globals', () => {
+  test('formats Storybook globals metadata for iframe query params', () => {
+    assert.equal(formatGlobals({ theme: 'dark' }), 'theme:dark');
+    assert.equal(formatGlobals(undefined), '');
+  });
+
+  test('reads story globals from CSF when Storybook 11 index.json omits them', () => {
+    const source = `
+export const Primary: Story = {
+  args: { 'default-slot': 'Primary' },
+};
+
+export const DarkTheme: Story = {
+  args: {
+    'default-slot': 'Dark theme',
+  },
+  globals: {
+    theme: 'dark',
+  },
+};
+`;
+    assert.deepEqual(extractExportedGlobals(source, 'DarkTheme'), {
+      theme: 'dark',
+    });
+    assert.equal(extractExportedGlobals(source, 'Primary'), undefined);
+    assert.equal(
+      formatGlobals(
+        resolveStoryGlobals('/missing-storybook', {
+          exportName: 'DarkTheme',
+          name: 'Dark Theme',
+          id: 'components-button--dark-theme',
+        }),
+      ),
+      '',
     );
   });
 });

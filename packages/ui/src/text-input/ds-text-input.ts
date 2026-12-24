@@ -6,6 +6,7 @@ import {
   validityFlagsFrom,
 } from '../internal/form-associated.js';
 import { createId } from '../internal/id.js';
+import { slotHasContent } from '../internal/slot.js';
 
 export type DsTextInputType =
   | 'text'
@@ -20,16 +21,6 @@ export type DsTextInputSize = 'sm' | 'md' | 'lg';
 export interface DsTextInputEventDetail {
   value: string;
   originalEvent: Event;
-}
-
-/** @internal */
-function slotHasContent(slot: HTMLSlotElement): boolean {
-  return slot.assignedNodes({ flatten: true }).some((node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return Boolean(node.textContent?.trim());
-    }
-    return true;
-  });
 }
 
 /**
@@ -104,7 +95,8 @@ export class DsTextInput extends LitElement {
       display: none;
     }
 
-    :host([disabled]) {
+    :host([disabled]),
+    :host(:state(--disabled)) {
       opacity: var(--ds-opacity-disabled, 0.5);
     }
 
@@ -139,7 +131,9 @@ export class DsTextInput extends LitElement {
     }
 
     :host([readonly]) .field,
-    :host([disabled]) .field {
+    :host([disabled]) .field,
+    :host(:state(--disabled)) .field,
+    .field.is-disabled {
       background: var(--ds-color-bg-subtle, #f3f4f6);
     }
 
@@ -318,6 +312,7 @@ export class DsTextInput extends LitElement {
   }
 
   override updated(): void {
+    this.#syncDisabledState();
     this.#syncFormState();
     this.#hasRendered = true;
   }
@@ -413,6 +408,7 @@ export class DsTextInput extends LitElement {
     this.value = this.#defaultValue ?? '';
     this.#userValidated = false;
     this.#announceError = false;
+    this.#form.setCustomValidity('');
     this.#syncFormState();
   }
 
@@ -425,7 +421,13 @@ export class DsTextInput extends LitElement {
   /** @internal */
   formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    this.#syncDisabledState();
     this.requestUpdate();
+  }
+
+  /** @internal */
+  #syncDisabledState(): void {
+    this.#form.setCustomState('--disabled', this.#isDisabled);
   }
 
   /** @internal */
@@ -443,7 +445,7 @@ export class DsTextInput extends LitElement {
     if (this.#defaultValue !== undefined) {
       return;
     }
-    this.#defaultValue = this.getAttribute('value') ?? this.value;
+    this.#defaultValue = this.getAttribute('value') ?? '';
     if (this.getAttribute('value') !== null && this.value === '') {
       this.value = this.#defaultValue;
     }

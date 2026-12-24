@@ -72,7 +72,7 @@ Record pass / fail / not applicable for each item, with file evidence.
 
 - `custom-elements.json` `tagName`, attributes, members, events, slots, `cssParts`, and `cssProperties` match the class JSDoc and implementation.
 - Class-only modules still appear as custom elements because of `@tagname`.
-- A leading-slash `module` on the `custom-element-definition` export (currently `/src/button/ds-button.js` for `ds-button`) is a known analyzer quirk, not by itself an API break.
+- The `custom-element-definition` export `declaration.module` should be package-root relative (`src/button/ds-button.js` for `ds-button`). A leading slash is a regression.
 
 ## Report format
 

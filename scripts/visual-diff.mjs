@@ -18,6 +18,7 @@ import {
 } from './lib/publish-pr-artifact.mjs';
 import { runCommand } from './lib/run.mjs';
 import { serveStatic } from './lib/static-server.mjs';
+import { formatGlobals, resolveStoryGlobals } from './lib/storybook-globals.mjs';
 import { renderVisualDiffHtml } from './lib/visual-diff-html.mjs';
 import {
   addWorktree,
@@ -93,8 +94,14 @@ export async function generateVisualDiff(options) {
     const headServer = await serveStatic(headDist);
     servers.push(baseServer, headServer);
 
-    const baseStories = await loadStories(baseServer.origin);
-    const headStories = await loadStories(headServer.origin);
+    const baseStories = await loadStories(
+      baseServer.origin,
+      join(baseRoot, 'apps', 'storybook'),
+    );
+    const headStories = await loadStories(
+      headServer.origin,
+      join(headRoot, 'apps', 'storybook'),
+    );
     const storyIds = [...new Set([...baseStories.keys(), ...headStories.keys()])].sort();
 
     browser = await chromium.launch({ headless: true });
@@ -216,7 +223,7 @@ function buildStorybook(root) {
   }
 }
 
-async function loadStories(origin) {
+async function loadStories(origin, storybookRoot) {
   const response = await fetch(`${origin}/index.json`);
   if (!response.ok) {
     throw new Error(`Failed to load ${origin}/index.json (${response.status})`);
@@ -231,28 +238,10 @@ async function loadStories(origin) {
       id: entry.id,
       title: entry.title ?? entry.id,
       name: entry.name ?? entry.id,
-      globals: formatGlobals(entry),
+      globals: formatGlobals(resolveStoryGlobals(storybookRoot, entry)),
     });
   }
   return stories;
-}
-
-function formatGlobals(entry) {
-  const globals = entry.globals ?? entry.initialGlobals;
-  if (!globals || typeof globals !== 'object') {
-    if (
-      entry.exportName === 'DarkTheme' ||
-      entry.name === 'DarkTheme' ||
-      entry.name === 'Dark Theme' ||
-      String(entry.id ?? '').includes('dark-theme')
-    ) {
-      return 'theme:dark';
-    }
-    return '';
-  }
-  return Object.entries(globals)
-    .map(([key, value]) => `${key}:${value}`)
-    .join(';');
 }
 
 async function captureStory(context, origin, story) {

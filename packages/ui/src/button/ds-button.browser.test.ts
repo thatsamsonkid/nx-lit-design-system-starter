@@ -110,6 +110,24 @@ describe('ds-button', () => {
     expect(element.shadowRoot?.activeElement).toBe(innerButton(element));
   });
 
+  test('gives the secondary variant a distinct hover background', async () => {
+    const element = await mount(
+      html`<ds-button variant="secondary">Secondary</ds-button>`,
+    );
+    const button = innerButton(element);
+    const resting = getComputedStyle(button).backgroundColor;
+
+    await userEvent.hover(button);
+    const hovered = getComputedStyle(button).backgroundColor;
+    expect(hovered).not.toBe(resting);
+
+    const styleText = [...(element.shadowRoot?.adoptedStyleSheets ?? [])]
+      .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
+      .join('\n');
+    expect(styleText).toContain('--ds-color-bg-subtle');
+    expect(styleText).toMatch(/variant=.secondary.[^{]*:hover/);
+  });
+
   test('applies --ds-* token values to the rendered control', async () => {
     document.documentElement.style.setProperty('--ds-color-accent', 'rgb(12, 34, 56)');
     const element = await mount(html`<ds-button>Token</ds-button>`);

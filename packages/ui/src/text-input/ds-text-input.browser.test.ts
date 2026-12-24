@@ -189,6 +189,47 @@ describe('ds-text-input', () => {
     });
     innerInput(element).dispatchEvent(new Event('input', { bubbles: true }));
     expect(events).toBe(0);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    applyTheme('light');
+    expect(getComputedStyle(element).opacity).toBe('0.5');
+    expect(getComputedStyle(innerInput(element)).cursor).toBe('not-allowed');
+    const field = element.shadowRoot?.querySelector('.field');
+    if (!(field instanceof HTMLElement)) {
+      throw new Error('text-input field missing');
+    }
+    expect(getComputedStyle(field).backgroundColor).toBe('rgb(243, 244, 246)');
+  });
+
+  test('resets to the HTML attribute default after a pre-connect property write', async () => {
+    const form = document.createElement('form');
+    const element = document.createElement('ds-text-input');
+    element.value = 'typed-before-connect';
+    form.append(element);
+    document.body.append(form);
+    await element.updateComplete;
+
+    expect(element.value).toBe('typed-before-connect');
+    form.reset();
+    await element.updateComplete;
+    expect(element.value).toBe('');
+    form.remove();
+  });
+
+  test('clears custom validity on form reset', async () => {
+    render(html`
+      <form id="text-reset-validity">
+        <ds-text-input name="email" label="Email" value="ok@example.com"></ds-text-input>
+      </form>
+    `);
+    const element = document.querySelector('ds-text-input') as DsTextInput;
+    const form = document.querySelector('#text-reset-validity') as HTMLFormElement;
+    await element.updateComplete;
+
+    element.setCustomValidity('msg');
+    expect(element.validity.customError).toBe(true);
+    form.reset();
+    await element.updateComplete;
+    expect(element.validity.customError).toBe(false);
   });
 
   test('validates required, pattern, minlength, and maxlength constraints', async () => {

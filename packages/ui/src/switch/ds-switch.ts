@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { FormAssociatedController } from '../internal/form-associated.js';
 import { createId } from '../internal/id.js';
+import { slotHasContent } from '../internal/slot.js';
 
 export type DsSwitchSize = 'sm' | 'md';
 export type DsSwitchLabelPosition = 'start' | 'end';
@@ -10,16 +11,6 @@ export type DsSwitchLabelPosition = 'start' | 'end';
 export interface DsSwitchChangeEventDetail {
   checked: boolean;
   originalEvent: Event;
-}
-
-/** @internal */
-function slotHasContent(slot: HTMLSlotElement): boolean {
-  return slot.assignedNodes({ flatten: true }).some((node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return Boolean(node.textContent?.trim());
-    }
-    return true;
-  });
 }
 
 /**
@@ -90,7 +81,8 @@ export class DsSwitch extends LitElement {
       display: none;
     }
 
-    :host([disabled]) {
+    :host([disabled]),
+    :host(:state(--disabled)) {
       opacity: var(--ds-opacity-disabled, 0.5);
     }
 
@@ -155,7 +147,6 @@ export class DsSwitch extends LitElement {
       outline-offset: 2px;
     }
 
-    :host([invalid]) .track,
     button[aria-invalid='true'] .track {
       border-color: var(--ds-color-danger, #b91c1c);
     }
@@ -195,7 +186,9 @@ export class DsSwitch extends LitElement {
       font-size: var(--ds-font-size-sm, 0.875rem);
     }
 
-    :host([disabled]) .label {
+    :host([disabled]) .label,
+    :host(:state(--disabled)) .label,
+    .base.is-disabled .label {
       cursor: not-allowed;
     }
 
@@ -332,6 +325,7 @@ export class DsSwitch extends LitElement {
   }
 
   override updated(): void {
+    this.#syncDisabledState();
     this.#syncFormState();
     this.#hasRendered = true;
   }
@@ -341,7 +335,7 @@ export class DsSwitch extends LitElement {
     const describedBy = this.#describedBy(showError);
 
     return html`
-      <div class="base" part="base">
+      <div class="base ${this.#isDisabled ? 'is-disabled' : ''}" part="base">
         <button
           id=${this.#buttonId}
           type="button"
@@ -411,6 +405,7 @@ export class DsSwitch extends LitElement {
     this.checked = this.#defaultChecked ?? false;
     this.#userValidated = false;
     this.#announceError = false;
+    this.#form.setCustomValidity('');
     this.#syncFormState();
   }
 
@@ -423,7 +418,13 @@ export class DsSwitch extends LitElement {
   /** @internal */
   formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    this.#syncDisabledState();
     this.requestUpdate();
+  }
+
+  /** @internal */
+  #syncDisabledState(): void {
+    this.#form.setCustomState('--disabled', this.#isDisabled);
   }
 
   /** @internal */
@@ -441,7 +442,7 @@ export class DsSwitch extends LitElement {
     if (this.#defaultChecked !== undefined) {
       return;
     }
-    this.#defaultChecked = this.hasAttribute('checked') || this.checked;
+    this.#defaultChecked = this.hasAttribute('checked');
     if (this.hasAttribute('checked')) {
       this.checked = true;
     }

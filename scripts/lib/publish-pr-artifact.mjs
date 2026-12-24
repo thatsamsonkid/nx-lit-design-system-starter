@@ -6,6 +6,7 @@ const PR_PATTERN = /^[1-9]\d*$/;
 const SHA_PATTERN = /^[0-9a-f]{40}$/i;
 const ARTIFACT_NAME_PATTERN =
   /^[A-Za-z0-9](?:[A-Za-z0-9 ._'-]{0,229}[A-Za-z0-9])?$/;
+const MAX_ERROR_STDOUT_CHARS = 500;
 
 /**
  * @param {string} repo
@@ -72,6 +73,45 @@ export function validatePullRequestForPublish(pull, expected) {
 }
 
 /**
+ * Keep CLI/HTTP status and stderr visible without dumping echoed HTML bodies.
+ * @param {string | null | undefined} stdout
+ * @param {number} [limit]
+ */
+export function truncateGhStdout(stdout, limit = MAX_ERROR_STDOUT_CHARS) {
+  const text = (stdout ?? '').trim();
+  if (text.length <= limit) {
+    return text;
+  }
+  return `${text.slice(0, limit)}\n...[truncated ${text.length - limit} chars of gh stdout]`;
+}
+
+/**
+ * @param {{ status: number | null, stderr?: string | null, stdout?: string | null }} result
+ * @param {string[]} args
+ */
+export function formatGhApiError(result, args) {
+  const stderr = (result.stderr ?? '').trim();
+  const stdout = truncateGhStdout(result.stdout);
+  const status =
+    result.status === null || result.status === undefined
+      ? 'unknown'
+      : String(result.status);
+  const detail = [stderr, stdout].filter(Boolean).join('\n');
+  return detail
+    ? `gh api ${args.join(' ')} failed with status ${status}\n${detail}`
+    : `gh api ${args.join(' ')} failed with status ${status}`;
+}
+
+/**
+ * @param {string} repo
+ * @param {string | number} pr
+ * @param {string} name
+ */
+export function artifactPutEndpoint(repo, pr, name) {
+  return `repos/${repo}/pulls/${pr}/artifacts/${encodeURIComponent(name)}`;
+}
+
+/**
  * @param {string[]} args
  * @param {string} [input]
  */
@@ -85,8 +125,7 @@ function ghApi(args, input) {
     maxBuffer: 20 * 1024 * 1024,
   });
   if (result.status !== 0) {
-    const detail = `${result.stderr || ''}\n${result.stdout || ''}`.trim();
-    throw new Error(detail || `gh api ${args.join(' ')} failed`);
+    throw new Error(formatGhApiError(result, args));
   }
   return result.stdout ?? '';
 }
@@ -201,7 +240,7 @@ export function publishPrArtifact({
         'Accept: application/vnd.github+json',
         '-H',
         'X-GitHub-Api-Version: 2022-11-28',
-        `${endpoint}/artifacts/${name}`,
+        artifactPutEndpoint(repo, pr, name),
         '--input',
         '-',
       ],

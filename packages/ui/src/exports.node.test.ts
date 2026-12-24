@@ -184,6 +184,29 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./switch');
     expect(pkg.exports).toHaveProperty('./switch/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
+
+    const manifest = JSON.parse(
+      readFileSync(join(packageRoot, 'custom-elements.json'), 'utf8'),
+    ) as {
+      modules?: Array<{
+        path?: string;
+        exports?: Array<{
+          kind?: string;
+          declaration?: { module?: string };
+        }>;
+      }>;
+    };
+    const serialized = JSON.stringify(manifest);
+    expect(serialized).not.toMatch(/internal\//);
+    expect(serialized).not.toMatch(/#formDisabled|#defaultValue|#defaultChecked/);
+    for (const module of manifest.modules ?? []) {
+      expect(module.path?.startsWith('/')).toBeFalsy();
+      for (const entry of module.exports ?? []) {
+        if (entry.kind === 'custom-element-definition') {
+          expect(entry.declaration?.module?.startsWith('/')).toBe(false);
+        }
+      }
+    }
   });
 
   test('lifecycle methods stay free of browser globals', () => {
@@ -196,6 +219,7 @@ describe('package exports and SSR hygiene', () => {
       'src/switch/ds-switch.ts',
       'src/internal/id.ts',
       'src/internal/form-associated.ts',
+      'src/internal/slot.ts',
     ]) {
       const source = readFileSync(join(packageRoot, relative), 'utf8');
       expect(source).not.toMatch(/\bwindow\b/);
