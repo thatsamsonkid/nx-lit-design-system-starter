@@ -55,6 +55,76 @@ describe('ds-radio-group', () => {
     await expect.element(page.getByRole('radio', { name: 'Pro' })).toBeVisible();
   });
 
+  test('re-enables child radios after disabled flips true to false', async () => {
+    const group = await mount(html`
+      <form>
+        <ds-radio-group name="plan" value="starter">
+          <span slot="label">Plan</span>
+          <ds-radio value="starter">Starter</ds-radio>
+          <ds-radio value="pro">Pro</ds-radio>
+        </ds-radio-group>
+      </form>
+    `);
+    const radios = queryRadios(group);
+
+    group.disabled = true;
+    await group.updateComplete;
+    await Promise.all(radios.map((radio) => radio.updateComplete));
+    expect(radios[0]?.getAttribute('aria-disabled')).toBe('true');
+    expect(radios[1]?.getAttribute('aria-disabled')).toBe('true');
+    expect(radios[0]?.effectivelyDisabled).toBe(true);
+    expect(radios[1]?.effectivelyDisabled).toBe(true);
+
+    group.disabled = false;
+    await group.updateComplete;
+    await Promise.all(radios.map((radio) => radio.updateComplete));
+    expect(group.disabled).toBe(false);
+    expect(group.hasAttribute('disabled')).toBe(false);
+    expect(radios[0]?.getAttribute('aria-disabled')).toBe('false');
+    expect(radios[1]?.getAttribute('aria-disabled')).toBe('false');
+    expect(radios[0]?.effectivelyDisabled).toBe(false);
+    expect(radios[1]?.effectivelyDisabled).toBe(false);
+    const radiogroup = group.shadowRoot?.querySelector('[part="group"]');
+    expect(radiogroup?.getAttribute('aria-disabled')).toBe('false');
+  });
+
+  test('keeps child radios disabled when host disabled flips inside a disabled fieldset', async () => {
+    render(html`
+      <form>
+        <fieldset disabled>
+          <ds-radio-group name="plan" value="starter">
+            <span slot="label">Plan</span>
+            <ds-radio value="starter">Starter</ds-radio>
+            <ds-radio value="pro">Pro</ds-radio>
+          </ds-radio-group>
+        </fieldset>
+      </form>
+    `);
+    const group = document.querySelector('ds-radio-group') as DsRadioGroup;
+    await group.updateComplete;
+    const radios = queryRadios(group);
+    await Promise.all(radios.map((radio) => radio.updateComplete));
+    expect(radios[0]?.getAttribute('aria-disabled')).toBe('true');
+    expect(radios[1]?.effectivelyDisabled).toBe(true);
+
+    group.disabled = true;
+    await group.updateComplete;
+    await Promise.all(radios.map((radio) => radio.updateComplete));
+    expect(radios[0]?.effectivelyDisabled).toBe(true);
+
+    group.disabled = false;
+    await group.updateComplete;
+    await Promise.all(radios.map((radio) => radio.updateComplete));
+    expect(group.disabled).toBe(false);
+    expect(group.hasAttribute('disabled')).toBe(false);
+    expect(radios[0]?.getAttribute('aria-disabled')).toBe('true');
+    expect(radios[1]?.getAttribute('aria-disabled')).toBe('true');
+    expect(radios[0]?.effectivelyDisabled).toBe(true);
+    expect(radios[1]?.effectivelyDisabled).toBe(true);
+    const radiogroup = group.shadowRoot?.querySelector('[part="group"]');
+    expect(radiogroup?.getAttribute('aria-disabled')).toBe('true');
+  });
+
   test('does not fire ds-change when disabled or re-selecting the current option', async () => {
     const group = await mount(html`
       <ds-radio-group value="starter">

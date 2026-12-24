@@ -89,6 +89,45 @@ describe('ds-switch', () => {
     expect(innerButton(element).getAttribute('aria-checked')).toBe('true');
   });
 
+  test('re-enables the inner button after disabled flips true to false', async () => {
+    const element = await mount(
+      html`<form><ds-switch>Airplane mode</ds-switch></form>`,
+    );
+
+    element.disabled = true;
+    await element.updateComplete;
+    expect(innerButton(element).disabled).toBe(true);
+
+    element.disabled = false;
+    await element.updateComplete;
+    expect(element.disabled).toBe(false);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    expect(innerButton(element).disabled).toBe(false);
+  });
+
+  test('keeps the inner button disabled when host disabled flips inside a disabled fieldset', async () => {
+    render(html`
+      <form>
+        <fieldset disabled>
+          <ds-switch name="wifi">Wi-Fi</ds-switch>
+        </fieldset>
+      </form>
+    `);
+    const element = document.querySelector('ds-switch') as DsSwitch;
+    await element.updateComplete;
+    expect(innerButton(element).disabled).toBe(true);
+
+    element.disabled = true;
+    await element.updateComplete;
+    expect(innerButton(element).disabled).toBe(true);
+
+    element.disabled = false;
+    await element.updateComplete;
+    expect(element.disabled).toBe(false);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    expect(innerButton(element).disabled).toBe(true);
+  });
+
   test('does not dispatch ds-change when disabled', async () => {
     const element = await mount(html`<ds-switch disabled>Nope</ds-switch>`);
     let changes = 0;
