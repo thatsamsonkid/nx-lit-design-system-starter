@@ -15,7 +15,12 @@
       ds-card:not(:defined),
       ds-radio-group:not(:defined),
       ds-radio:not(:defined),
-      ds-progress:not(:defined) {
+      ds-progress:not(:defined),
+      ds-counter:not(:defined),
+      ds-accordion:not(:defined),
+      ds-accordion-item:not(:defined),
+      ds-list:not(:defined),
+      ds-list-item:not(:defined) {
         visibility: hidden;
       }
     </style>
@@ -24,7 +29,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, and <code>ds-progress</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-counter</code>, <code>ds-accordion</code>, and <code>ds-list</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -95,6 +100,7 @@
           <ds-progress value="42" show-value>
             <span slot="label">Upload</span>
           </ds-progress>
+          <ds-counter name="qty" label="Quantity" value="2" min="0" max="9"></ds-counter>
           <button type="submit" id="fixture-submit">Submit fixture form</button>
         </form>
         <pre id="form-log" aria-live="polite">No form events yet.</pre>
@@ -121,6 +127,32 @@
           Hover and focus-within styles with an inner action.
           <ds-button slot="footer">Continue</ds-button>
         </ds-card>
+      </section>
+
+      <section>
+        <h2>Accordion</h2>
+        <ds-accordion>
+          <ds-accordion-item heading="Shipping" open>
+            Ships in 2–3 business days.
+          </ds-accordion-item>
+          <ds-accordion-item heading="Returns">
+            Returns accepted within 30 days.
+          </ds-accordion-item>
+        </ds-accordion>
+      </section>
+
+      <section>
+        <h2>List</h2>
+        <ds-list variant="divided">
+          <ds-list-item>
+            <span slot="leading">●</span>
+            Inbox
+            <span slot="description">Primary mailbox</span>
+            <span slot="trailing">12</span>
+          </ds-list-item>
+          <ds-list-item href="#fixture-form">Open form</ds-list-item>
+          <ds-list-item interactive>Archive</ds-list-item>
+        </ds-list>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
