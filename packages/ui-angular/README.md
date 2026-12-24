@@ -89,10 +89,13 @@ committed string after `ds-input`, so the directive does not bind it.
 
 `DsCheckboxDirective` (`selector: 'ds-checkbox'`) implements
 `FormCheckboxControl` with `checked`, `disabled`, `indeterminate`, and
-`touch`. User toggles write `ds-change` `detail.checked` back to `checked`.
-`afterRenderEffect` writes `indeterminate` when the Angular input changes so
-a user click or Space can clear mixed state without the still-true binding
-putting it back.
+`touch`. User toggles write `ds-change` `detail.checked` back to `checked`
+and `detail.indeterminate` (always `false` after a user toggle) back to
+`indeterminate`. `indeterminate` is a `model()`, so `[(indeterminate)]`
+updates the parent when the user clicks or presses Space. A one-way
+`[indeterminate]="true"` binding does not rewrite mixed state after that
+toggle; flipping the input to `false` and back to `true` still reapplies
+it. Form reset clears mixed state.
 
 `DsSwitchDirective` (`selector: 'ds-switch'`) implements
 `FormCheckboxControl` with `checked`, `disabled`, and `touch`. User toggles
@@ -147,13 +150,46 @@ Reactive, and Template-Driven forms cannot diverge from a second pair of
 bindings. Template-Driven `ngModel` can write `null` during setup; the
 directive coerces that to `''` before assigning host properties.
 
-Optional Lit attributes such as `label`, `readonly`, `required`, `invalid`,
-`error-message`, `label-position`, `orientation`, `placeholder`, `min`,
-`max`, `step`, `size`, `decrement-label`, `increment-label`, `mode`,
-`locale`, and `first-day-of-week` stay on the custom element. Signal Forms
-binds optional `FormUiControl` inputs only when a directive implements them;
-these directives keep that surface to the form-state fields the fixture
-already proved.
+## Optional `FormUiControl` forwarding
+
+Angular 22.3.2 `FormUiControl` fields are optional. `[formField]` binds a
+field only when the directive declares the matching input. Every optional
+input added here defaults to `undefined` (boolean inputs use an internal
+`optionalBooleanAttribute` transform). When the input is omitted, the
+directive skips the host write, so static HTML attributes on Reactive
+Forms, Template-Driven Forms, and unbound hosts stay intact.
+
+`[formField]` nodes cannot also carry the matching HTML attributes
+(`required`, `readonly`, `invalid`, `min`, `max`, `minlength`,
+`maxlength`, `pattern`, and the other `NG8022` names). Schema rules flow
+through the directive inputs instead. `disabled` remains a required
+form-state input defaulting to `false`.
+
+| Directive | Forwards when the Lit element defines it | Left on the custom element |
+| --- | --- | --- |
+| `ds-text-input` | `required`, `readonly`, `invalid`, `errors` → `errorMessage`, `minLength` → `minlength`, `maxLength` → `maxlength`, `pattern` (`RegExp[]` → string) | `label`, `placeholder`, `type`, `size`; no Lit `min` / `max` |
+| `ds-checkbox` | `required`, `invalid` | `size`; no Lit `readonly` or `errorMessage` |
+| `ds-switch` | `required` | `label-position`, `size`; no Lit `readonly`, `invalid`, or `errorMessage` |
+| `ds-radio-group` | `required`, `invalid` | `orientation`; no Lit `readonly` or `errorMessage` |
+| `ds-select` | `required`, `invalid` | `placeholder`, `size`, `label`; no Lit `readonly` or `errorMessage` |
+| `ds-counter` | `required`, `readonly`, `min`, `max` | `step`, `size`, labels; no Lit `invalid` or `errorMessage` |
+| `ds-date-picker` | `required`, `readonly`, `invalid` | `mode`, `locale`, `min` / `max` ISO strings; Signal Forms `min()` / `max()` are numeric and `minDate()` / `maxDate()` need `Date` fields |
+
+`errors` writes `errorMessage` only on `<ds-text-input>`, and only when the
+`error` slot is empty. Angular 22 also binds `required`, `invalid`, and
+`errors` onto custom controls used with Reactive or Template-Driven Forms.
+The directive records whether it wrote `errorMessage`, leaves a consumer's
+existing static `error-message` in place, and restores that original value
+when it did write and the errors later clear. `min` / `max` / `pattern`
+inputs coerce static HTML attribute strings so unbound and non-Signal
+hosts keep working. A single Signal Forms pattern is forwarded to
+`<ds-text-input>`; an empty pattern list clears a previously written
+value. Multiple patterns are not joined with `|`, because Signal Forms
+requires every pattern to match while native `pattern` would accept any
+match. Those schemas stay enforced by Signal Forms, and the directive
+leaves `element.pattern` unset. Invalid static pattern strings are ignored
+rather than throwing during template setup. Other controls surface errors
+through the `error` slot and native `ElementInternals` `validationMessage`.
 
 ## SSR and registration
 

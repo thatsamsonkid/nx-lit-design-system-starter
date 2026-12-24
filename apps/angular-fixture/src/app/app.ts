@@ -6,7 +6,18 @@ import {
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { disabled, form, FormField } from '@angular/forms/signals';
+import {
+  disabled,
+  form,
+  FormField,
+  max,
+  maxLength,
+  min,
+  minLength,
+  pattern,
+  readonly,
+  required,
+} from '@angular/forms/signals';
 import {
   DsCheckboxDirective,
   DsCounterDirective,
@@ -34,6 +45,26 @@ interface ChoiceOption {
   value: string;
   label: string;
 }
+
+interface ValidationModel {
+  name: string;
+  subscribe: boolean;
+  notifications: boolean;
+  plan: string;
+  country: string;
+  quantity: number | null;
+  startDate: string;
+}
+
+const emptyValidationModel = (): ValidationModel => ({
+  name: '',
+  subscribe: false,
+  notifications: false,
+  plan: '',
+  country: '',
+  quantity: 0,
+  startDate: '',
+});
 
 const emptyFixtureModel = (): FixtureModel => ({
   name: '',
@@ -172,9 +203,20 @@ const emptyFixtureModel = (): FixtureModel => ({
           <ds-text-input
             data-testid="reactive-name"
             label="Name"
+            required
+            invalid
+            minlength="2"
+            maxlength="12"
+            pattern="[A-Za-z]+"
+            error-message="Reactive name error"
             formControlName="name"
           ></ds-text-input>
-          <ds-checkbox data-testid="reactive-subscribe" formControlName="subscribe">
+          <ds-checkbox
+            data-testid="reactive-subscribe"
+            required
+            invalid
+            formControlName="subscribe"
+          >
             Subscribe
           </ds-checkbox>
           <ds-switch
@@ -255,6 +297,10 @@ const emptyFixtureModel = (): FixtureModel => ({
             data-testid="template-name"
             label="Name"
             name="name"
+            required
+            minlength="2"
+            maxlength="12"
+            error-message="Template name error"
             [(ngModel)]="templateModel.name"
             [disabled]="templateDisabled()"
           ></ds-text-input>
@@ -384,6 +430,105 @@ const emptyFixtureModel = (): FixtureModel => ({
             checkboxIndeterminate()
           }}
         </p>
+        <ds-checkbox
+          data-testid="two-way-indeterminate-checkbox"
+          [(indeterminate)]="twoWayIndeterminate"
+        >
+          Two-way mixed
+        </ds-checkbox>
+        <p data-testid="two-way-indeterminate-state">
+          indeterminate={{ twoWayIndeterminate() }}
+        </p>
+        <button
+          type="button"
+          data-testid="two-way-indeterminate-set"
+          (click)="twoWayIndeterminate.set(true)"
+        >
+          Set two-way indeterminate
+        </button>
+        <button
+          type="button"
+          data-testid="two-way-indeterminate-clear"
+          (click)="twoWayIndeterminate.set(false)"
+        >
+          Clear two-way indeterminate
+        </button>
+      </section>
+
+      <section data-testid="validation-section">
+        <h2>Signal Forms validation</h2>
+        <form novalidate>
+          <ds-text-input
+            data-testid="validation-name"
+            label="Validated name"
+            [formField]="validationForm.name"
+          ></ds-text-input>
+          <ds-checkbox
+            data-testid="validation-subscribe"
+            [formField]="validationForm.subscribe"
+          >
+            Required subscribe
+          </ds-checkbox>
+          <ds-switch
+            data-testid="validation-notifications"
+            [formField]="validationForm.notifications"
+          >
+            Required notifications
+          </ds-switch>
+          <ds-radio-group
+            data-testid="validation-plan"
+            [formField]="validationForm.plan"
+          >
+            <span slot="label">Required plan</span>
+            @for (option of planOptions; track option.value) {
+              <ds-radio [value]="option.value">{{ option.label }}</ds-radio>
+            }
+          </ds-radio-group>
+          <ds-select
+            data-testid="validation-country"
+            placeholder="Choose a country"
+            [formField]="validationForm.country"
+          >
+            <span slot="label">Required country</span>
+            @for (option of countryOptions; track option.value) {
+              <ds-option [value]="option.value">{{ option.label }}</ds-option>
+            }
+          </ds-select>
+          <ds-counter
+            data-testid="validation-quantity"
+            label="Validated quantity"
+            step="1"
+            [formField]="validationForm.quantity"
+          ></ds-counter>
+          <ds-date-picker
+            data-testid="validation-start-date"
+            label="Validated start date"
+            locale="en-US"
+            [formField]="validationForm.startDate"
+          ></ds-date-picker>
+        </form>
+        <p data-testid="validation-name-state">
+          invalid={{ validationForm.name().invalid() }} required={{
+            validationForm.name().required()
+          }}
+          minLength={{ validationForm.name().minLength?.() }} maxLength={{
+            validationForm.name().maxLength?.()
+          }}
+        </p>
+        <button
+          type="button"
+          data-testid="validation-readonly"
+          (click)="validationReadonly.set(!validationReadonly())"
+        >
+          Toggle validation readonly
+        </button>
+        <button
+          type="button"
+          data-testid="validation-fill-name"
+          (click)="validationModel.update((model) => ({ ...model, name: 'Ada' }))"
+        >
+          Fill valid name
+        </button>
       </section>
 
       <section data-testid="attribute-section">
@@ -427,6 +572,44 @@ const emptyFixtureModel = (): FixtureModel => ({
           locale="en-US"
           first-day-of-week="1"
           placeholder="YYYY-MM-DD/YYYY-MM-DD"
+        ></ds-date-picker>
+        <ds-text-input
+          data-testid="static-text-input"
+          label="Static name"
+          required
+          readonly
+          invalid
+          minlength="3"
+          maxlength="9"
+          pattern="[A-Z]+"
+          error-message="Static name error"
+        ></ds-text-input>
+        <ds-checkbox data-testid="static-checkbox" required invalid>
+          Static mixed
+        </ds-checkbox>
+        <ds-switch data-testid="static-switch" required>
+          Static switch
+        </ds-switch>
+        <ds-radio-group data-testid="static-required-plan" required invalid>
+          <ds-radio value="static-plan">Static plan</ds-radio>
+        </ds-radio-group>
+        <ds-select data-testid="static-select" required invalid>
+          <ds-option value="static-select">Static select</ds-option>
+        </ds-select>
+        <ds-counter
+          data-testid="static-required-counter"
+          required
+          readonly
+          min="1"
+          max="4"
+        ></ds-counter>
+        <ds-date-picker
+          data-testid="static-required-date"
+          required
+          readonly
+          invalid
+          min="2024-01-01"
+          max="2024-12-31"
         ></ds-date-picker>
       </section>
     </main>
@@ -474,6 +657,27 @@ export class App {
 
   indeterminateChecked = false;
   readonly checkboxIndeterminate = signal(false);
+  readonly twoWayIndeterminate = signal(false);
+
+  readonly validationModel = signal<ValidationModel>(emptyValidationModel());
+  readonly validationReadonly = signal(false);
+  readonly validationForm = form(this.validationModel, (path) => {
+    required(path.name);
+    minLength(path.name, 3);
+    maxLength(path.name, 8);
+    pattern(path.name, /^[A-Za-z]+$/);
+    readonly(path.name, { when: () => this.validationReadonly() });
+    required(path.subscribe);
+    required(path.notifications);
+    required(path.plan);
+    required(path.country);
+    required(path.quantity);
+    min(path.quantity, 2);
+    max(path.quantity, 6);
+    readonly(path.quantity, { when: () => this.validationReadonly() });
+    required(path.startDate);
+    readonly(path.startDate, { when: () => this.validationReadonly() });
+  });
 
   readonly selectOpenCount = signal(0);
   readonly selectCloseCount = signal(0);

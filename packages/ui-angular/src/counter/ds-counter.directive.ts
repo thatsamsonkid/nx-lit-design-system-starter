@@ -6,14 +6,25 @@ import {
   input,
   model,
   output,
+  type InputSignalWithTransform,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import type { DsCounterChangeEventDetail } from '@acme-ds/ui/counter';
+import {
+  applyOptionalBoolean,
+  applyOptionalValue,
+  optionalBooleanAttribute,
+  optionalNumberAttribute,
+  readFormUiBoolean,
+} from '../internal/attributes.js';
 
 interface DsCounterHost extends HTMLElement {
   value: number;
   min: number;
+  max: number | undefined;
   disabled: boolean;
+  readonly: boolean;
+  required: boolean;
 }
 
 /**
@@ -34,10 +45,11 @@ interface DsCounterHost extends HTMLElement {
  * `<ds-counter>` is a spinbutton with decrement / increment buttons and
  * `ArrowUp` / `ArrowDown` / `Home` / `End` keys. There is no typed `<input>`.
  *
- * Optional Lit attributes such as `min`, `max`, `step`, `readonly`,
- * `required`, `size`, `label`, `decrement-label`, `increment-label`, and
- * `name` stay on the custom element. Redeclaring them here would overwrite
- * static HTML attributes when the Angular input is omitted.
+ * Optional Signal Forms `required`, `readonly`, `min`, and `max` default to
+ * `undefined` so omitted bindings never overwrite static HTML attributes.
+ * Angular 22.3.2 `[formField]` rejects `min` and `max` attributes on the
+ * bound node (`NG8022`); schema `min()` / `max()` rules flow through these
+ * inputs instead. `ds-counter` has no `invalid` or `errorMessage` property.
  */
 @Directive({
   selector: 'ds-counter',
@@ -49,6 +61,14 @@ interface DsCounterHost extends HTMLElement {
 export class DsCounterDirective implements FormValueControl<number | null> {
   readonly value = model<number | null>(0);
   readonly disabled = input(false);
+  readonly required = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly readonly = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly min = input(undefined, { transform: optionalNumberAttribute });
+  readonly max = input(undefined, { transform: optionalNumberAttribute });
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsCounterHost>>(ElementRef);
@@ -57,6 +77,18 @@ export class DsCounterDirective implements FormValueControl<number | null> {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
       const next = this.value();
+      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
+        element.required = required;
+      });
+      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
+        element.readonly = readonly;
+      });
+      applyOptionalValue(this.min(), (min) => {
+        element.min = min;
+      });
+      applyOptionalValue(this.max(), (max) => {
+        element.max = max;
+      });
       // `DsCounter.value` cannot be `null`. `#normalize()` clamps non-finite
       // numbers to `min`, so write `min` instead of `null` or `NaN`.
       element.value =

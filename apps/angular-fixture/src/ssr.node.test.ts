@@ -29,5 +29,11 @@ describe('Angular SSR', () => {
     expect(html).toContain('Signal Forms');
     expect(html).toContain('Reactive Forms');
     expect(html).toContain('Template-Driven Forms');
+    expect(html).toContain('Checkbox indeterminate');
+    expect(html).toContain('Signal Forms validation');
+    expect(html).toContain('data-testid="validation-name"');
+    expect(html).toContain('data-testid="two-way-indeterminate-checkbox"');
+    expect(html).toContain('required');
+    expect(html).toContain('error-message');
   });
 });
