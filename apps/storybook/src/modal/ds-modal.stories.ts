@@ -7,6 +7,7 @@ interface ModalArgs {
   open: boolean;
   size: 'sm' | 'md' | 'lg';
   dismissible: boolean;
+  dialogRole: 'dialog' | 'alertdialog';
   label: string;
 }
 
@@ -18,6 +19,7 @@ const meta = {
       ?open=${Boolean(args.open)}
       size=${args.size ?? 'md'}
       dismissible=${args.dismissible === false ? 'false' : 'true'}
+      dialog-role=${args.dialogRole ?? 'dialog'}
       label=${args.label ?? 'Confirm changes'}
     >
       <h2 slot="header">Confirm changes</h2>
@@ -30,6 +32,7 @@ const meta = {
     open: true,
     size: 'md',
     dismissible: true,
+    dialogRole: 'dialog',
     label: 'Confirm changes',
   },
 } satisfies Meta<ModalArgs>;
@@ -59,6 +62,58 @@ export const Large: Story = {
 
 export const Required: Story = {
   args: { dismissible: false },
+};
+
+export const AlertConfirmation: Story = {
+  args: {
+    open: true,
+    dismissible: false,
+    dialogRole: 'alertdialog',
+    label: 'Delete item',
+  },
+  render: (args) => html`
+    <ds-modal
+      ?open=${Boolean(args.open)}
+      size=${args.size ?? 'md'}
+      dismissible="false"
+      dialog-role="alertdialog"
+      label=${args.label ?? 'Delete item'}
+    >
+      <h2 slot="header">Delete item</h2>
+      This action cannot be undone.
+      <ds-button slot="footer" variant="secondary">Cancel</ds-button>
+      <ds-button slot="footer">Delete</ds-button>
+    </ds-modal>
+  `,
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('ds-modal') as DsModal | null;
+    if (!host) {
+      throw new Error('ds-modal did not render');
+    }
+    await expect(host.open).toBe(true);
+    await expect(host.dialogRole).toBe('alertdialog');
+    await expect(host.dismissible).toBe(false);
+
+    const dialog = host.shadowRoot?.querySelector('dialog');
+    if (!(dialog instanceof HTMLDialogElement)) {
+      throw new Error('native dialog missing');
+    }
+    await expect(dialog.open).toBe(true);
+    await expect(dialog.getAttribute('role')).toBe('alertdialog');
+    const body = host.shadowRoot?.querySelector('[part="body"]');
+    await expect(dialog.getAttribute('aria-describedby')).toBe(body?.id);
+
+    const closeButton = host.shadowRoot?.querySelector('[part="close-button"]');
+    await expect(closeButton?.hasAttribute('hidden')).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await expect(host.open).toBe(true);
+
+    host.close('deleted');
+    await expect(host.open).toBe(false);
+    host.open = true;
+    await expect(host.open).toBe(true);
+  },
 };
 
 export const DarkTheme: Story = {

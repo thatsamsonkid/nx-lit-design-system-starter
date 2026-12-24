@@ -1111,7 +1111,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A starter button built on a native `<button>` in Shadow DOM.\n\nImport `@acme-ds/ui/button` for the class, then `@acme-ds/ui/button/define`\nto register `<ds-button>`.",
+          "description": "A starter button built on a native `<button>` in Shadow DOM.\n\nImport `@acme-ds/ui/button` for the class, then `@acme-ds/ui/button/define`\nto register `<ds-button>`. Set `toggle` to expose `aria-pressed` and flip\n`pressed` on activation. Standard buttons omit `aria-pressed`.",
           "name": "DsButton",
           "cssProperties": [
             {
@@ -1121,6 +1121,10 @@
             {
               "description": "Primary hover fill color.",
               "name": "--ds-color-accent-hover"
+            },
+            {
+              "description": "Pressed secondary and ghost fill.",
+              "name": "--ds-color-accent-subtle"
             },
             {
               "description": "Text color on the primary fill.",
@@ -1255,6 +1259,28 @@
               "description": "Native button type forwarded to the inner control.",
               "attribute": "type",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "toggle",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Enables toggle mode and `aria-pressed` on the inner button.",
+              "attribute": "toggle",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "pressed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Pressed state used when `toggle` is true.",
+              "attribute": "pressed",
+              "reflects": true
             }
           ],
           "events": [
@@ -1263,7 +1289,7 @@
               "type": {
                 "text": "CustomEvent<DsPressEventDetail>"
               },
-              "description": "Fired when the button is activated by pointer or keyboard. Not fired when `disabled`."
+              "description": "Fired when the button is activated by pointer or keyboard. Not fired when `disabled`. Toggle buttons include `detail.pressed`."
             }
           ],
           "attributes": [
@@ -1302,6 +1328,24 @@
               "default": "'button'",
               "description": "Native button type forwarded to the inner control.",
               "fieldName": "type"
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Enables toggle mode and `aria-pressed` on the inner button.",
+              "fieldName": "toggle"
+            },
+            {
+              "name": "pressed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Pressed state used when `toggle` is true.",
+              "fieldName": "pressed"
             }
           ],
           "superclass": {
@@ -5646,6 +5690,14 @@
         },
         {
           "kind": "js",
+          "name": "DsModalRole",
+          "declaration": {
+            "name": "DsModalRole",
+            "module": "./ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsModalSize",
           "declaration": {
             "name": "DsModalSize",
@@ -5668,7 +5720,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A modal dialog built on the native `<dialog>` element and `showModal()`.\n\nImport `@acme-ds/ui/modal` for the class, then `@acme-ds/ui/modal/define`\nto register `<ds-modal>`.",
+          "description": "A modal dialog built on the native `<dialog>` element and `showModal()`.\n\nImport `@acme-ds/ui/modal` for the class, then `@acme-ds/ui/modal/define`\nto register `<ds-modal>`. Default instances keep the native `dialog` role.\nSet `dialog-role=\"alertdialog\"` for urgent or destructive confirmations.\nPair `dialog-role=\"alertdialog\"` with `dismissible=\"false\"` when the user\nmust choose an action; `dismissible` stays independent of the role.",
           "name": "DsModal",
           "cssProperties": [
             {
@@ -5830,6 +5882,17 @@
             },
             {
               "kind": "field",
+              "name": "dialogRole",
+              "type": {
+                "text": "DsModalRole"
+              },
+              "default": "'dialog'",
+              "description": "Accessible role applied to the inner native `<dialog>`. Defaults to the\nnative `dialog` role. Set `alertdialog` for urgent confirmations. Pair\n`dialog-role=\"alertdialog\"` with `dismissible=\"false\"` for required\nconfirmations; dismissal is not changed automatically.",
+              "attribute": "dialog-role",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "closeLabel",
               "type": {
                 "text": "string"
@@ -5924,6 +5987,15 @@
               "default": "true",
               "description": "Allows Escape, backdrop, and close-button dismissal.",
               "fieldName": "dismissible"
+            },
+            {
+              "name": "dialog-role",
+              "type": {
+                "text": "DsModalRole"
+              },
+              "default": "'dialog'",
+              "description": "Accessible role applied to the inner native `<dialog>`. Defaults to the\nnative `dialog` role. Set `alertdialog` for urgent confirmations. Pair\n`dialog-role=\"alertdialog\"` with `dismissible=\"false\"` for required\nconfirmations; dismissal is not changed automatically.",
+              "fieldName": "dialogRole"
             },
             {
               "name": "close-label",

@@ -273,6 +273,118 @@ describe('ds-modal', () => {
     modal.close();
   });
 
+  test('keeps the default native dialog role without an alertdialog override', async () => {
+    const modal = await mount(html`
+      <ds-modal label="Confirm">
+        <span slot="header">Confirm</span>
+        Continue?
+      </ds-modal>
+    `);
+    const dialog = dialogOf(modal);
+    expect(dialog.getAttribute('role')).not.toBe('alertdialog');
+    expect(modal.hasAttribute('role')).toBe(false);
+  });
+
+  test('sets role="alertdialog" on the inner dialog when dialog-role is alertdialog', async () => {
+    const modal = await mount(html`
+      <ds-modal label="Delete" dialog-role="alertdialog">
+        <span slot="header">Delete</span>
+        This cannot be undone.
+      </ds-modal>
+    `);
+    expect(modal.dialogRole).toBe('alertdialog');
+    expect(modal.getAttribute('dialog-role')).toBe('alertdialog');
+    expect(dialogOf(modal).getAttribute('role')).toBe('alertdialog');
+    expect(modal.hasAttribute('role')).toBe(false);
+  });
+
+  test('wires aria-describedby to the body wrapper for text-only body content', async () => {
+    const modal = await mount(html`
+      <ds-modal label="Notice">Save these changes?</ds-modal>
+    `);
+    await modal.updateComplete;
+    const dialog = dialogOf(modal);
+    const body = modal.shadowRoot?.querySelector('[part="body"]');
+    expect(body?.id).toBeTruthy();
+    expect(dialog.getAttribute('aria-describedby')).toBe(body?.id);
+  });
+
+  test('wires aria-describedby to the body wrapper for element body content', async () => {
+    const modal = await mount(html`
+      <ds-modal label="Notice">
+        <p>Review the details before continuing.</p>
+      </ds-modal>
+    `);
+    await modal.updateComplete;
+    const dialog = dialogOf(modal);
+    const body = modal.shadowRoot?.querySelector('[part="body"]');
+    expect(dialog.getAttribute('aria-describedby')).toBe(body?.id);
+  });
+
+  test('omits aria-describedby when the body slot is empty', async () => {
+    const modal = await mount(html`<ds-modal label="Notice"></ds-modal>`);
+    await modal.updateComplete;
+    expect(dialogOf(modal).hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  test('pairs alertdialog with dismissible false for required confirmation', async () => {
+    render(html`
+      <ds-button id="open-alert">Delete</ds-button>
+      <ds-modal label="Delete item" dialog-role="alertdialog" dismissible="false">
+        <span slot="header">Delete item</span>
+        This cannot be undone.
+        <ds-button slot="footer" id="alert-cancel" variant="secondary">Cancel</ds-button>
+        <ds-button slot="footer" id="alert-confirm">Delete</ds-button>
+      </ds-modal>
+    `);
+    const trigger = document.querySelector('#open-alert') as DsButton;
+    const modal = document.querySelector('ds-modal') as DsModal;
+    await trigger.updateComplete;
+    await modal.updateComplete;
+    trigger.focus();
+    modal.showModal();
+    await modal.updateComplete;
+
+    const dialog = dialogOf(modal);
+    expect(dialog.getAttribute('role')).toBe('alertdialog');
+    expect(dialog.open).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await modal.updateComplete;
+    expect(modal.open).toBe(true);
+
+    dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await modal.updateComplete;
+    expect(modal.open).toBe(true);
+
+    const closeButton = modal.shadowRoot?.querySelector('[part="close-button"]');
+    expect(closeButton?.hasAttribute('hidden')).toBe(true);
+
+    const cancel = document.querySelector('#alert-cancel') as DsButton;
+    const confirm = document.querySelector('#alert-confirm') as DsButton;
+    await cancel.updateComplete;
+    await confirm.updateComplete;
+    cancel.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement).toBe(confirm);
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement).toBe(cancel);
+
+    modal.close('deleted');
+    await modal.updateComplete;
+    expect(modal.open).toBe(false);
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+
+    modal.open = true;
+    await modal.updateComplete;
+    expect(modal.open).toBe(true);
+    modal.open = false;
+    await modal.updateComplete;
+    expect(modal.open).toBe(false);
+  });
+
   test('has no axe-core violations when open in light and dark themes', async () => {
     const modal = await mount(html`
       <ds-modal>

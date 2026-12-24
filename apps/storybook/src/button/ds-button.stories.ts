@@ -7,6 +7,8 @@ interface ButtonArgs {
   size: 'sm' | 'md' | 'lg';
   type: 'button' | 'submit' | 'reset';
   disabled: boolean;
+  toggle: boolean;
+  pressed: boolean;
   'default-slot': string;
 }
 
@@ -19,6 +21,8 @@ const meta = {
       size=${args.size ?? 'md'}
       type=${args.type ?? 'button'}
       ?disabled=${Boolean(args.disabled)}
+      ?toggle=${Boolean(args.toggle)}
+      ?pressed=${Boolean(args.pressed)}
     >
       ${args['default-slot'] ?? 'Button'}
     </ds-button>
@@ -28,6 +32,8 @@ const meta = {
     size: 'md',
     type: 'button',
     disabled: false,
+    toggle: false,
+    pressed: false,
     'default-slot': 'Button',
   },
 } satisfies Meta<ButtonArgs>;
@@ -140,5 +146,53 @@ export const DarkTheme: Story = {
   },
   globals: {
     theme: 'dark',
+  },
+};
+
+export const Toggle: Story = {
+  render: () => html`
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+      <ds-button>Default</ds-button>
+      <ds-button toggle>Toggle</ds-button>
+      <ds-button toggle pressed>Pressed</ds-button>
+      <ds-button variant="secondary" toggle>Secondary</ds-button>
+      <ds-button variant="secondary" toggle pressed>Secondary pressed</ds-button>
+      <ds-button variant="ghost" toggle>Ghost</ds-button>
+      <ds-button variant="ghost" toggle pressed>Ghost pressed</ds-button>
+    </div>
+  `,
+  play: async ({ canvasElement, userEvent }) => {
+    const buttons = [...canvasElement.querySelectorAll('ds-button')];
+    await expect(buttons).toHaveLength(7);
+
+    const standard = buttons[0];
+    const toggle = buttons[1];
+    const pressed = buttons[2];
+    if (!(standard instanceof HTMLElement) || !(toggle instanceof HTMLElement) || !(pressed instanceof HTMLElement)) {
+      throw new Error('toggle story buttons missing');
+    }
+
+    const standardNative = standard.shadowRoot?.querySelector('button');
+    const toggleNative = toggle.shadowRoot?.querySelector('button');
+    const pressedNative = pressed.shadowRoot?.querySelector('button');
+    if (
+      !(standardNative instanceof HTMLButtonElement) ||
+      !(toggleNative instanceof HTMLButtonElement) ||
+      !(pressedNative instanceof HTMLButtonElement)
+    ) {
+      throw new Error('native button missing from shadow root');
+    }
+
+    await expect(standardNative.hasAttribute('aria-pressed')).toBe(false);
+    await expect(toggleNative.getAttribute('aria-pressed')).toBe('false');
+    await expect(pressedNative.getAttribute('aria-pressed')).toBe('true');
+
+    const pressedEvents: boolean[] = [];
+    toggle.addEventListener('ds-press', (event) => {
+      pressedEvents.push((event as CustomEvent<{ pressed?: boolean }>).detail.pressed === true);
+    });
+    await userEvent.click(toggleNative);
+    await expect(toggleNative.getAttribute('aria-pressed')).toBe('true');
+    await expect(pressedEvents).toEqual([true]);
   },
 };
