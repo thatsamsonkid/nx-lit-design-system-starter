@@ -327,6 +327,50 @@ describe('ds-select', () => {
     expect(new FormData(form).get('fruit')).toBe('pear');
   });
 
+  test('closes on outside click without stealing focus from the clicked control', async () => {
+    render(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+      </ds-select>
+      <input id="after-select" />
+    `);
+    const select = document.querySelector('ds-select') as DsSelect;
+    const input = document.querySelector('#after-select') as HTMLInputElement;
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+
+    select.show();
+    await select.updateComplete;
+    expect(select.open).toBe(true);
+
+    await userEvent.click(input);
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+    expect(document.activeElement).toBe(input);
+    expect(select.shadowRoot?.activeElement).not.toBe(triggerOf(select));
+  });
+
+  test('preserves and clears a custom validity message across checkValidity', async () => {
+    const select = await mount(html`
+      <ds-select value="apple">
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+      </ds-select>
+    `);
+
+    select.setCustomValidity('Custom error');
+    expect(select.checkValidity()).toBe(false);
+    expect(select.validity.customError).toBe(true);
+    expect(select.validationMessage).toBe('Custom error');
+
+    select.setCustomValidity('');
+    expect(select.validity.customError).toBe(false);
+    expect(select.checkValidity()).toBe(true);
+    expect(select.validationMessage).toBe('');
+  });
+
   test('fails required validation until a value is selected', async () => {
     const select = await mount(html`
       <ds-select required>

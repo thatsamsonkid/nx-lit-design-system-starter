@@ -333,9 +333,6 @@ export class DsSelect extends LitElement {
   /** @internal */
   #typeaheadTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** @internal */
-  #restoreFocusOnClose = false;
-
   /** Current constraint validation state from `ElementInternals`. */
   get validity(): ValidityState {
     return this.#form.validity;
@@ -714,7 +711,6 @@ export class DsSelect extends LitElement {
     }
     const wasOpen = this.open;
     this.open = true;
-    this.#restoreFocusOnClose = true;
     this.#syncOptions();
     void this.updateComplete.then(() => {
       this.#focusActiveOption();
@@ -737,7 +733,6 @@ export class DsSelect extends LitElement {
     this.#floating.stop();
     this.#syncOptions();
     if (restoreFocus) {
-      this.#restoreFocusOnClose = true;
       void this.updateComplete.then(() => {
         this.#trigger()?.focus();
       });
@@ -1022,7 +1017,10 @@ export class DsSelect extends LitElement {
     }
     const state = (event as ToggleLikeEvent).newState;
     if (state === 'closed' && this.open) {
-      this.#closeList(this.#restoreFocusOnClose);
+      // Native light-dismiss (outside click) must not yank focus back to the
+      // trigger. Escape, Enter, Space, option click, and hide() restore focus
+      // through their own #closeList(true) calls.
+      this.#closeList(false);
     }
   };
 
