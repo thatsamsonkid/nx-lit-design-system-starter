@@ -23,6 +23,7 @@
     "./dist/card/define.js",
     "./dist/radio-group/define.js",
     "./dist/progress/define.js",
+    "./dist/spinner/define.js",
     "./dist/counter/define.js",
     "./dist/accordion/define.js",
     "./dist/list/define.js",
@@ -117,6 +118,14 @@
     "./progress/define": {
       "types": "./dist/progress/define.d.ts",
       "default": "./dist/progress/define.js"
+    },
+    "./spinner": {
+      "types": "./dist/spinner/ds-spinner.d.ts",
+      "default": "./dist/spinner/ds-spinner.js"
+    },
+    "./spinner/define": {
+      "types": "./dist/spinner/define.d.ts",
+      "default": "./dist/spinner/define.js"
     },
     "./counter": {
       "types": "./dist/counter/ds-counter.d.ts",

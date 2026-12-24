@@ -17,7 +17,7 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   { label: 'Actions', tags: ['ds-button', 'ds-link'] },
-  { label: 'Status', tags: ['ds-alert', 'ds-badge', 'ds-progress'] },
+  { label: 'Status', tags: ['ds-alert', 'ds-badge', 'ds-progress', 'ds-spinner'] },
   {
     label: 'Forms',
     tags: [

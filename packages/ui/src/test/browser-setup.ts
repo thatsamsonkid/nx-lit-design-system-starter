@@ -10,6 +10,7 @@ import '../alert/define.js';
 import '../card/define.js';
 import '../radio-group/define.js';
 import '../progress/define.js';
+import '../spinner/define.js';
 import '../counter/define.js';
 import '../accordion/define.js';
 import '../list/define.js';

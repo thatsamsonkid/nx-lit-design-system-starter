@@ -16,6 +16,7 @@
       ds-radio-group:not(:defined),
       ds-radio:not(:defined),
       ds-progress:not(:defined),
+      ds-spinner:not(:defined),
       ds-counter:not(:defined),
       ds-accordion:not(:defined),
       ds-accordion-item:not(:defined),
@@ -37,7 +38,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, <code>ds-tooltip</code>, <code>ds-select</code>, and <code>ds-date-picker</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-spinner</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, <code>ds-tooltip</code>, <code>ds-select</code>, and <code>ds-date-picker</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -108,6 +109,7 @@
           <ds-progress value="42" show-value>
             <span slot="label">Upload</span>
           </ds-progress>
+          <ds-spinner></ds-spinner>
           <ds-counter name="qty" label="Quantity" value="2" min="0" max="9"></ds-counter>
           <ds-select name="fruit" value="apple" placeholder="Choose a fruit">
             <span slot="label">Fruit</span>

@@ -531,6 +531,37 @@ export class CountryFieldExample {
   onChange(_event: Event): void {}
 }`,
   },
+  'ds-spinner': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/spinner/define';
+import '@acme-ds/ui/button/define';
+
+<ds-spinner></ds-spinner>
+<ds-spinner size="lg" tone="accent" label="Loading results"></ds-spinner>
+<ds-button>
+  <ds-spinner size="xs" tone="current" label="Saving"></ds-spinner>
+  Saving
+</ds-button>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/spinner/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
+
+@Component({
+  selector: 'app-save-status',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-spinner></ds-spinner>
+    <ds-spinner size="lg" tone="accent" label="Loading results"></ds-spinner>
+    <ds-button>
+      <ds-spinner size="xs" tone="current" label="Saving"></ds-spinner>
+      Saving
+    </ds-button>
+  \`,
+})
+export class SaveStatusExample {}`,
+  },
   'ds-switch': {
     angularNote: WRAPPED_NOTE,
     vanilla: `import '@acme-ds/ui/switch/define';
