@@ -1,0 +1,330 @@
+/**
+ * Timezone-safe civil-date helpers for `<ds-date-picker>`.
+ *
+ * All arithmetic uses integer `(year, month, day)` values. ISO strings are
+ * parsed with a strict `YYYY-MM-DD` pattern and never passed to
+ * `new Date('YYYY-MM-DD')`, which would interpret the value as UTC midnight
+ * and shift the civil day in negative-offset timezones.
+ */
+
+export interface CivilDate {
+  year: number;
+  month: number;
+  day: number;
+}
+
+export interface IsoRange {
+  start: CivilDate;
+  end: CivilDate;
+}
+
+export const DEFAULT_LOCALE = 'en-US';
+
+/** Deterministic SSR fallback month when no value, start, min, or client today is available. */
+export const SSR_FALLBACK_DATE: CivilDate = { year: 2000, month: 1, day: 1 };
+
+const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_RANGE_PATTERN = /^(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})$/;
+
+const DAYS_IN_MONTH = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+export function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+export function daysInMonth(year: number, month: number): number {
+  if (month === 2) {
+    return isLeapYear(year) ? 29 : 28;
+  }
+  return DAYS_IN_MONTH[month] ?? 0;
+}
+
+export function isValidCivilDate(date: CivilDate): boolean {
+  if (
+    !Number.isInteger(date.year) ||
+    !Number.isInteger(date.month) ||
+    !Number.isInteger(date.day)
+  ) {
+    return false;
+  }
+  if (date.month < 1 || date.month > 12) {
+    return false;
+  }
+  const maxDay = daysInMonth(date.year, date.month);
+  return date.day >= 1 && date.day <= maxDay;
+}
+
+export function cloneCivilDate(date: CivilDate): CivilDate {
+  return { year: date.year, month: date.month, day: date.day };
+}
+
+export function compareCivilDates(left: CivilDate, right: CivilDate): number {
+  if (left.year !== right.year) {
+    return left.year - right.year;
+  }
+  if (left.month !== right.month) {
+    return left.month - right.month;
+  }
+  return left.day - right.day;
+}
+
+export function civilDatesEqual(left: CivilDate, right: CivilDate): boolean {
+  return compareCivilDates(left, right) === 0;
+}
+
+export function pad2(value: number): string {
+  return value < 10 ? `0${value}` : String(value);
+}
+
+export function formatIsoDate(date: CivilDate): string {
+  return `${String(date.year).padStart(4, '0')}-${pad2(date.month)}-${pad2(date.day)}`;
+}
+
+export function parseIsoDate(value: string): CivilDate | null {
+  const match = ISO_DATE_PATTERN.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+  const date: CivilDate = {
+    year: Number(match[1]),
+    month: Number(match[2]),
+    day: Number(match[3]),
+  };
+  return isValidCivilDate(date) ? date : null;
+}
+
+export function formatIsoRange(start: CivilDate, end: CivilDate): string {
+  if (compareCivilDates(start, end) <= 0) {
+    return `${formatIsoDate(start)}/${formatIsoDate(end)}`;
+  }
+  return `${formatIsoDate(end)}/${formatIsoDate(start)}`;
+}
+
+export function parseIsoRange(value: string): IsoRange | null {
+  const match = ISO_RANGE_PATTERN.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+  const start = parseIsoDate(match[1] ?? '');
+  const end = parseIsoDate(match[2] ?? '');
+  if (!start || !end) {
+    return null;
+  }
+  if (compareCivilDates(start, end) <= 0) {
+    return { start, end };
+  }
+  return { start: end, end: start };
+}
+
+/**
+ * Days since 1970-01-01 using the civil-from-days algorithm.
+ * Independent of local timezone and DST.
+ */
+export function daysFromCivil(year: number, month: number, day: number): number {
+  const shiftedYear = month <= 2 ? year - 1 : year;
+  const era = Math.floor((shiftedYear >= 0 ? shiftedYear : shiftedYear - 399) / 400);
+  const yearOfEra = shiftedYear - era * 400;
+  const monthPrime = month + (month > 2 ? -3 : 9);
+  const dayOfYear = Math.floor((153 * monthPrime + 2) / 5) + day - 1;
+  const dayOfEra =
+    yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear;
+  return era * 146097 + dayOfEra - 719468;
+}
+
+export function civilFromDays(days: number): CivilDate {
+  const shifted = days + 719468;
+  const era = Math.floor((shifted >= 0 ? shifted : shifted - 146096) / 146097);
+  const dayOfEra = shifted - era * 146097;
+  const yearOfEra = Math.floor(
+    (dayOfEra -
+      Math.floor(dayOfEra / 1460) +
+      Math.floor(dayOfEra / 36524) -
+      Math.floor(dayOfEra / 146096)) /
+      365,
+  );
+  let year = yearOfEra + era * 400;
+  const dayOfYear =
+    dayOfEra - (365 * yearOfEra + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100));
+  const monthPrime = Math.floor((5 * dayOfYear + 2) / 153);
+  const day = dayOfYear - Math.floor((153 * monthPrime + 2) / 5) + 1;
+  const month = monthPrime + (monthPrime < 10 ? 3 : -9);
+  year += month <= 2 ? 1 : 0;
+  return { year, month, day };
+}
+
+export function addDays(date: CivilDate, amount: number): CivilDate {
+  return civilFromDays(daysFromCivil(date.year, date.month, date.day) + amount);
+}
+
+export function clampDay(year: number, month: number, day: number): CivilDate {
+  const maxDay = daysInMonth(year, month);
+  return { year, month, day: Math.min(Math.max(day, 1), maxDay) };
+}
+
+export function addMonths(date: CivilDate, amount: number): CivilDate {
+  const total = date.year * 12 + (date.month - 1) + amount;
+  const year = Math.floor(total / 12);
+  const month = (total % 12 + 12) % 12 + 1;
+  return clampDay(year, month, date.day);
+}
+
+export function addYears(date: CivilDate, amount: number): CivilDate {
+  return clampDay(date.year + amount, date.month, date.day);
+}
+
+/** Sunday = 0 … Saturday = 6. 1970-01-01 was a Thursday. */
+export function weekday(date: CivilDate): number {
+  const days = daysFromCivil(date.year, date.month, date.day);
+  return ((days % 7) + 7 + 4) % 7;
+}
+
+export function normalizeFirstDayOfWeek(value: number): number {
+  if (!Number.isInteger(value)) {
+    return 0;
+  }
+  return ((value % 7) + 7) % 7;
+}
+
+export function startOfWeek(date: CivilDate, firstDayOfWeek: number): CivilDate {
+  const first = normalizeFirstDayOfWeek(firstDayOfWeek);
+  const offset = (weekday(date) - first + 7) % 7;
+  return addDays(date, -offset);
+}
+
+export function endOfWeek(date: CivilDate, firstDayOfWeek: number): CivilDate {
+  return addDays(startOfWeek(date, firstDayOfWeek), 6);
+}
+
+export function weekdayOrder(firstDayOfWeek: number): number[] {
+  const first = normalizeFirstDayOfWeek(firstDayOfWeek);
+  return Array.from({ length: 7 }, (_, index) => (first + index) % 7);
+}
+
+export function buildMonthGrid(
+  year: number,
+  month: number,
+  firstDayOfWeek: number,
+): CivilDate[][] {
+  const first: CivilDate = { year, month, day: 1 };
+  const leading = (weekday(first) - normalizeFirstDayOfWeek(firstDayOfWeek) + 7) % 7;
+  let cursor = addDays(first, -leading);
+  const weeks: CivilDate[][] = [];
+  for (let weekIndex = 0; weekIndex < 6; weekIndex += 1) {
+    const week: CivilDate[] = [];
+    for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+      week.push(cursor);
+      cursor = addDays(cursor, 1);
+    }
+    weeks.push(week);
+  }
+  return weeks;
+}
+
+export function isBefore(date: CivilDate, bound: CivilDate): boolean {
+  return compareCivilDates(date, bound) < 0;
+}
+
+export function isAfter(date: CivilDate, bound: CivilDate): boolean {
+  return compareCivilDates(date, bound) > 0;
+}
+
+export function isOutOfBounds(
+  date: CivilDate,
+  min: CivilDate | null,
+  max: CivilDate | null,
+): boolean {
+  if (min && isBefore(date, min)) {
+    return true;
+  }
+  if (max && isAfter(date, max)) {
+    return true;
+  }
+  return false;
+}
+
+export function isDateInRange(
+  date: CivilDate,
+  start: CivilDate | null,
+  end: CivilDate | null,
+): boolean {
+  if (!start || !end) {
+    return false;
+  }
+  const from = compareCivilDates(start, end) <= 0 ? start : end;
+  const to = compareCivilDates(start, end) <= 0 ? end : start;
+  return compareCivilDates(date, from) >= 0 && compareCivilDates(date, to) <= 0;
+}
+
+export function resolveLocale(locale: string): string {
+  const trimmed = locale.trim();
+  return trimmed.length > 0 ? trimmed : DEFAULT_LOCALE;
+}
+
+function utcDate(date: CivilDate): Date {
+  return new Date(Date.UTC(date.year, date.month - 1, date.day));
+}
+
+export function formatMonthYear(year: number, month: number, locale: string): string {
+  return new Intl.DateTimeFormat(resolveLocale(locale), {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(utcDate({ year, month, day: 1 }));
+}
+
+export function formatWeekdayShort(weekdayIndex: number, locale: string): string {
+  // 2024-01-07 is a Sunday in UTC civil terms.
+  const sunday: CivilDate = { year: 2024, month: 1, day: 7 };
+  const date = addDays(sunday, weekdayIndex);
+  return new Intl.DateTimeFormat(resolveLocale(locale), {
+    weekday: 'short',
+    timeZone: 'UTC',
+  }).format(utcDate(date));
+}
+
+export function formatWeekdayLong(weekdayIndex: number, locale: string): string {
+  const sunday: CivilDate = { year: 2024, month: 1, day: 7 };
+  const date = addDays(sunday, weekdayIndex);
+  return new Intl.DateTimeFormat(resolveLocale(locale), {
+    weekday: 'long',
+    timeZone: 'UTC',
+  }).format(utcDate(date));
+}
+
+export function formatDayAriaLabel(date: CivilDate, locale: string): string {
+  return new Intl.DateTimeFormat(resolveLocale(locale), {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(utcDate(date));
+}
+
+/**
+ * Local civil "today". Call only from client lifecycle such as `firstUpdated()`.
+ * Uses local getters so the civil day matches the user's calendar, not UTC.
+ */
+export function todayCivilDate(): CivilDate {
+  const now = new Date();
+  return {
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+  };
+}
+
+export function seedViewDate(options: {
+  value?: string;
+  startValue?: string;
+  min?: string;
+  today?: CivilDate | null;
+}): CivilDate {
+  return (
+    parseIsoDate(options.value ?? '') ??
+    parseIsoDate(options.startValue ?? '') ??
+    parseIsoDate(options.min ?? '') ??
+    options.today ??
+    SSR_FALLBACK_DATE
+  );
+}

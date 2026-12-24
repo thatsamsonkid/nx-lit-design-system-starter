@@ -90,3 +90,9 @@ export {
   type DsSelectChangeEventDetail,
   type DsSelectSize,
 } from './select/index.js';
+export {
+  DsDatePicker,
+  type DsDatePickerChangeEventDetail,
+  type DsDatePickerFirstDayOfWeek,
+  type DsDatePickerMode,
+} from './date-picker/ds-date-picker.js';

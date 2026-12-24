@@ -69,7 +69,8 @@ p {
 }
 
 #fixture-form ds-text-input,
-#fixture-form ds-select {
+#fixture-form ds-select,
+#fixture-form ds-date-picker {
   width: min(100%, 24rem);
 }
 

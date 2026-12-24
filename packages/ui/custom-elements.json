@@ -2495,6 +2495,1721 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/date-picker/date-utils.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "DEFAULT_LOCALE",
+          "type": {
+            "text": "string"
+          },
+          "default": "'en-US'"
+        },
+        {
+          "kind": "variable",
+          "name": "SSR_FALLBACK_DATE",
+          "type": {
+            "text": "CivilDate"
+          },
+          "default": "{ year: 2000, month: 1, day: 1 }",
+          "description": "Deterministic SSR fallback month when no value, start, min, or client today is available."
+        },
+        {
+          "kind": "function",
+          "name": "isLeapYear",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "daysInMonth",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "isValidCivilDate",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "cloneCivilDate",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "compareCivilDates",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "left",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "right",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "civilDatesEqual",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "left",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "right",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "pad2",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "formatIsoDate",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "parseIsoDate",
+          "return": {
+            "type": {
+              "text": "CivilDate | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "formatIsoRange",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "start",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "parseIsoRange",
+          "return": {
+            "type": {
+              "text": "IsoRange | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "daysFromCivil",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "day",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Days since 1970-01-01 using the civil-from-days algorithm.\nIndependent of local timezone and DST."
+        },
+        {
+          "kind": "function",
+          "name": "civilFromDays",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "days",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "addDays",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "amount",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "clampDay",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "day",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "addMonths",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "amount",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "addYears",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "amount",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "weekday",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ],
+          "description": "Sunday = 0 … Saturday = 6. 1970-01-01 was a Thursday."
+        },
+        {
+          "kind": "function",
+          "name": "normalizeFirstDayOfWeek",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "startOfWeek",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "firstDayOfWeek",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "endOfWeek",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "firstDayOfWeek",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "weekdayOrder",
+          "return": {
+            "type": {
+              "text": "number[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "firstDayOfWeek",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "buildMonthGrid",
+          "return": {
+            "type": {
+              "text": "CivilDate[][]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "firstDayOfWeek",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "isBefore",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "bound",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "isAfter",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "bound",
+              "type": {
+                "text": "CivilDate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "isOutOfBounds",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "isDateInRange",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "start",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "resolveLocale",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "formatMonthYear",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "formatWeekdayShort",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "weekdayIndex",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "formatWeekdayLong",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "weekdayIndex",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "formatDayAriaLabel",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "todayCivilDate",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "description": "Local civil \"today\". Call only from client lifecycle such as `firstUpdated()`.\nUses local getters so the civil day matches the user's calendar, not UTC."
+        },
+        {
+          "kind": "function",
+          "name": "seedViewDate",
+          "return": {
+            "type": {
+              "text": "CivilDate"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "{\n  value?: string;\n  startValue?: string;\n  min?: string;\n  today?: CivilDate | null;\n}"
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DEFAULT_LOCALE",
+          "declaration": {
+            "name": "DEFAULT_LOCALE",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SSR_FALLBACK_DATE",
+          "declaration": {
+            "name": "SSR_FALLBACK_DATE",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isLeapYear",
+          "declaration": {
+            "name": "isLeapYear",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "daysInMonth",
+          "declaration": {
+            "name": "daysInMonth",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isValidCivilDate",
+          "declaration": {
+            "name": "isValidCivilDate",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "cloneCivilDate",
+          "declaration": {
+            "name": "cloneCivilDate",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "compareCivilDates",
+          "declaration": {
+            "name": "compareCivilDates",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "civilDatesEqual",
+          "declaration": {
+            "name": "civilDatesEqual",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "pad2",
+          "declaration": {
+            "name": "pad2",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatIsoDate",
+          "declaration": {
+            "name": "formatIsoDate",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseIsoDate",
+          "declaration": {
+            "name": "parseIsoDate",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatIsoRange",
+          "declaration": {
+            "name": "formatIsoRange",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseIsoRange",
+          "declaration": {
+            "name": "parseIsoRange",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "daysFromCivil",
+          "declaration": {
+            "name": "daysFromCivil",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "civilFromDays",
+          "declaration": {
+            "name": "civilFromDays",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "addDays",
+          "declaration": {
+            "name": "addDays",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clampDay",
+          "declaration": {
+            "name": "clampDay",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "addMonths",
+          "declaration": {
+            "name": "addMonths",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "addYears",
+          "declaration": {
+            "name": "addYears",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "weekday",
+          "declaration": {
+            "name": "weekday",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "normalizeFirstDayOfWeek",
+          "declaration": {
+            "name": "normalizeFirstDayOfWeek",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "startOfWeek",
+          "declaration": {
+            "name": "startOfWeek",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "endOfWeek",
+          "declaration": {
+            "name": "endOfWeek",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "weekdayOrder",
+          "declaration": {
+            "name": "weekdayOrder",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "buildMonthGrid",
+          "declaration": {
+            "name": "buildMonthGrid",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isBefore",
+          "declaration": {
+            "name": "isBefore",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isAfter",
+          "declaration": {
+            "name": "isAfter",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isOutOfBounds",
+          "declaration": {
+            "name": "isOutOfBounds",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isDateInRange",
+          "declaration": {
+            "name": "isDateInRange",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resolveLocale",
+          "declaration": {
+            "name": "resolveLocale",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatMonthYear",
+          "declaration": {
+            "name": "formatMonthYear",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatWeekdayShort",
+          "declaration": {
+            "name": "formatWeekdayShort",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatWeekdayLong",
+          "declaration": {
+            "name": "formatWeekdayLong",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatDayAriaLabel",
+          "declaration": {
+            "name": "formatDayAriaLabel",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "todayCivilDate",
+          "declaration": {
+            "name": "todayCivilDate",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "seedViewDate",
+          "declaration": {
+            "name": "seedViewDate",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/date-picker/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsDatePicker",
+          "declaration": {
+            "name": "DsDatePicker",
+            "module": "./ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerChangeEventDetail",
+          "declaration": {
+            "name": "DsDatePickerChangeEventDetail",
+            "module": "./ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerFirstDayOfWeek",
+          "declaration": {
+            "name": "DsDatePickerFirstDayOfWeek",
+            "module": "./ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerMode",
+          "declaration": {
+            "name": "DsDatePickerMode",
+            "module": "./ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-date-picker",
+          "declaration": {
+            "name": "DsDatePicker",
+            "module": "src/date-picker/ds-date-picker.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/date-picker/ds-date-picker.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A form-associated date picker with a typed ISO field and a one-month\ncalendar dialog. `mode=\"single\"` submits `YYYY-MM-DD`. `mode=\"range\"`\nsubmits `YYYY-MM-DD/YYYY-MM-DD` when both endpoints are set.\n\nImport `@acme-ds/ui/date-picker` for the class, then\n`@acme-ds/ui/date-picker/define` to register `<ds-date-picker>`.\nHTML `value`, `start-value`, and `end-value` attributes seed reset\ndefaults; live edits update properties without rewriting those attributes.\n`ds-change` and `ds-close` are not added to the global\n`HTMLElementEventMap` because other controls emit different detail shapes.",
+          "name": "DsDatePicker",
+          "cssProperties": [
+            {
+              "description": "Field and calendar surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Disabled field surface and weekday header.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Label, input, and day text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Placeholder, help, and outside-month day color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Field and calendar border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover field border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Selected day fill and today marker.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Selected day hover fill.",
+              "name": "--ds-color-accent-hover"
+            },
+            {
+              "description": "In-range day surface.",
+              "name": "--ds-color-accent-subtle"
+            },
+            {
+              "description": "Selected day text color.",
+              "name": "--ds-color-on-accent"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Invalid border and error text color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Calendar elevation.",
+              "name": "--ds-shadow-md"
+            },
+            {
+              "description": "Compact label, help, and day gap.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default field padding and calendar gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable field padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Calendar padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Day corner radius.",
+              "name": "--ds-radius-sm"
+            },
+            {
+              "description": "Field and calendar corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Today marker radius.",
+              "name": "--ds-radius-full"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Label, help, weekday, and day text size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Input text size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Caption and selected day weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The field label.",
+              "name": "label"
+            },
+            {
+              "description": "Wrapper around the text input and calendar toggle.",
+              "name": "field"
+            },
+            {
+              "description": "Native text input for ISO dates.",
+              "name": "input"
+            },
+            {
+              "description": "Button that opens the calendar dialog.",
+              "name": "toggle"
+            },
+            {
+              "description": "Popover surface that hosts the dialog.",
+              "name": "popover"
+            },
+            {
+              "description": "Calendar dialog body.",
+              "name": "calendar"
+            },
+            {
+              "description": "Month caption and previous/next controls.",
+              "name": "header"
+            },
+            {
+              "description": "Calendar `role=\"grid\"`.",
+              "name": "grid"
+            },
+            {
+              "description": "Day button inside a grid cell.",
+              "name": "day"
+            },
+            {
+              "description": "Helper text container.",
+              "name": "help"
+            },
+            {
+              "description": "Error text container.",
+              "name": "error"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Visible field label. Takes precedence over the `label` property.",
+              "name": "label"
+            },
+            {
+              "description": "Helper description associated with the field.",
+              "name": "help"
+            },
+            {
+              "description": "Validation error text.",
+              "name": "error"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "DsDatePickerMode"
+              },
+              "default": "'single'",
+              "description": "Single date or start/end range selection.",
+              "attribute": "mode",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Selected ISO date in `single` mode. The HTML `value` attribute seeds the\nreset default and is not rewritten when the user changes the date.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "startValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Range start ISO date. The HTML `start-value` attribute seeds the reset\ndefault and is not rewritten when the user changes the range.",
+              "attribute": "start-value"
+            },
+            {
+              "kind": "field",
+              "name": "endValue",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Range end ISO date. The HTML `end-value` attribute seeds the reset\ndefault and is not rewritten when the user changes the range.",
+              "attribute": "end-value"
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Inclusive minimum ISO date. Days before this value are disabled.",
+              "attribute": "min",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Inclusive maximum ISO date. Days after this value are disabled.",
+              "attribute": "max",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "BCP 47 locale for month and weekday labels. An empty value falls back\ndeterministically to `en-US`.",
+              "attribute": "locale",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "firstDayOfWeek",
+              "type": {
+                "text": "DsDatePickerFirstDayOfWeek"
+              },
+              "default": "0",
+              "description": "First weekday of the calendar grid. Sunday = 0.",
+              "attribute": "first-day-of-week",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the calendar dialog is open.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the field and suppresses `ds-change`, `ds-open`, and `ds-close`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents changing the value while allowing the calendar to open.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires a complete date or range before submit.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "attribute": "invalid",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Input placeholder. Empty uses an ISO hint for the current mode.",
+              "attribute": "placeholder",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "Current constraint validation state from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "Current validation message from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens the calendar dialog."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Closes the calendar dialog and returns focus to the field."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control satisfies its constraints."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reports validity and focuses the input when invalid."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message. An empty string restores native\nconstraint validation."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-open",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Fired after the calendar opens. Not fired when `disabled`."
+            },
+            {
+              "name": "ds-close",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Fired after the calendar closes. Not fired when `disabled`."
+            },
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsDatePickerChangeEventDetail>"
+              },
+              "description": "Fired when the user commits a different date or range. Not fired when `disabled` or `readonly`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "fieldName": "name"
+            },
+            {
+              "name": "mode",
+              "type": {
+                "text": "DsDatePickerMode"
+              },
+              "default": "'single'",
+              "description": "Single date or start/end range selection.",
+              "fieldName": "mode"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Selected ISO date in `single` mode. The HTML `value` attribute seeds the\nreset default and is not rewritten when the user changes the date.",
+              "fieldName": "value"
+            },
+            {
+              "name": "start-value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Range start ISO date. The HTML `start-value` attribute seeds the reset\ndefault and is not rewritten when the user changes the range.",
+              "fieldName": "startValue"
+            },
+            {
+              "name": "end-value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Range end ISO date. The HTML `end-value` attribute seeds the reset\ndefault and is not rewritten when the user changes the range.",
+              "fieldName": "endValue"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Inclusive minimum ISO date. Days before this value are disabled.",
+              "fieldName": "min"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Inclusive maximum ISO date. Days after this value are disabled.",
+              "fieldName": "max"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "BCP 47 locale for month and weekday labels. An empty value falls back\ndeterministically to `en-US`.",
+              "fieldName": "locale"
+            },
+            {
+              "name": "first-day-of-week",
+              "type": {
+                "text": "DsDatePickerFirstDayOfWeek"
+              },
+              "default": "0",
+              "description": "First weekday of the calendar grid. Sunday = 0.",
+              "fieldName": "firstDayOfWeek"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the calendar dialog is open.",
+              "fieldName": "open"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the field and suppresses `ds-change`, `ds-open`, and `ds-close`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents changing the value while allowing the calendar to open.",
+              "fieldName": "readonly"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires a complete date or range before submit.",
+              "fieldName": "required"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "fieldName": "invalid"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "fieldName": "label"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Input placeholder. Empty uses an ISO hint for the current mode.",
+              "fieldName": "placeholder"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-date-picker",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsDatePicker",
+          "declaration": {
+            "name": "DsDatePicker",
+            "module": "src/date-picker/ds-date-picker.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/index.ts",
       "declarations": [],
       "exports": [
@@ -3048,6 +4763,38 @@
           "declaration": {
             "name": "DsSelectSize",
             "module": "./select/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePicker",
+          "declaration": {
+            "name": "DsDatePicker",
+            "module": "./date-picker/ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerChangeEventDetail",
+          "declaration": {
+            "name": "DsDatePickerChangeEventDetail",
+            "module": "./date-picker/ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerFirstDayOfWeek",
+          "declaration": {
+            "name": "DsDatePickerFirstDayOfWeek",
+            "module": "./date-picker/ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerMode",
+          "declaration": {
+            "name": "DsDatePickerMode",
+            "module": "./date-picker/ds-date-picker.js"
           }
         }
       ]
