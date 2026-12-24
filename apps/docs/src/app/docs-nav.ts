@@ -15,6 +15,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         <a routerLink="/components/ds-button" routerLinkActive="active">ds-button</a>
         <a routerLink="/components/ds-link" routerLinkActive="active">ds-link</a>
         <a routerLink="/components/ds-badge" routerLinkActive="active">ds-badge</a>
+        <a routerLink="/components/ds-text-input" routerLinkActive="active">ds-text-input</a>
+        <a routerLink="/components/ds-checkbox" routerLinkActive="active">ds-checkbox</a>
+        <a routerLink="/components/ds-switch" routerLinkActive="active">ds-switch</a>
         <a [href]="storybookHref">Storybook</a>
       </nav>
     </header>

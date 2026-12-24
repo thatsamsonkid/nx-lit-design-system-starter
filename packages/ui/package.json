@@ -15,7 +15,10 @@
   "sideEffects": [
     "./dist/button/define.js",
     "./dist/link/define.js",
-    "./dist/badge/define.js"
+    "./dist/badge/define.js",
+    "./dist/text-input/define.js",
+    "./dist/checkbox/define.js",
+    "./dist/switch/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -46,6 +49,30 @@
     "./badge/define": {
       "types": "./dist/badge/define.d.ts",
       "default": "./dist/badge/define.js"
+    },
+    "./text-input": {
+      "types": "./dist/text-input/ds-text-input.d.ts",
+      "default": "./dist/text-input/ds-text-input.js"
+    },
+    "./text-input/define": {
+      "types": "./dist/text-input/define.d.ts",
+      "default": "./dist/text-input/define.js"
+    },
+    "./checkbox": {
+      "types": "./dist/checkbox/ds-checkbox.d.ts",
+      "default": "./dist/checkbox/ds-checkbox.js"
+    },
+    "./checkbox/define": {
+      "types": "./dist/checkbox/define.d.ts",
+      "default": "./dist/checkbox/define.js"
+    },
+    "./switch": {
+      "types": "./dist/switch/ds-switch.d.ts",
+      "default": "./dist/switch/ds-switch.js"
+    },
+    "./switch/define": {
+      "types": "./dist/switch/define.d.ts",
+      "default": "./dist/switch/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },

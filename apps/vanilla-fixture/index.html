@@ -7,7 +7,10 @@
     <style>
       ds-button:not(:defined),
       ds-link:not(:defined),
-      ds-badge:not(:defined) {
+      ds-badge:not(:defined),
+      ds-text-input:not(:defined),
+      ds-checkbox:not(:defined),
+      ds-switch:not(:defined) {
         visibility: hidden;
       }
     </style>
@@ -16,7 +19,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, and <code>ds-badge</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, and <code>ds-switch</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -64,6 +67,24 @@
         <ds-badge variant="info">Info</ds-badge>
         <ds-badge variant="success" subtle="false">Solid</ds-badge>
         <ds-badge variant="info" pill>Pill</ds-badge>
+      </section>
+
+      <section>
+        <h2>Text inputs</h2>
+        <form id="fixture-form">
+          <ds-text-input name="email" label="Email" type="email" placeholder="name@example.com">
+            <span slot="help">We’ll never share your email.</span>
+          </ds-text-input>
+          <ds-text-input name="amount" label="Amount" type="number" value="12">
+            <span slot="prefix">$</span>
+            <span slot="suffix">USD</span>
+          </ds-text-input>
+          <ds-checkbox name="terms" value="yes">Accept terms</ds-checkbox>
+          <ds-switch name="alerts" value="yes">Email alerts</ds-switch>
+          <ds-switch name="start-label" label-position="start">Label at start</ds-switch>
+          <ds-button type="submit">Submit fixture form</ds-button>
+        </form>
+        <pre id="form-log" aria-live="polite">No form events yet.</pre>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

@@ -14,3 +14,20 @@ export {
   type DsLinkVariant,
 } from './link/ds-link.js';
 export { DsBadge, type DsBadgeSize, type DsBadgeVariant } from './badge/ds-badge.js';
+export {
+  DsTextInput,
+  type DsTextInputEventDetail,
+  type DsTextInputSize,
+  type DsTextInputType,
+} from './text-input/ds-text-input.js';
+export {
+  DsCheckbox,
+  type DsCheckboxChangeEventDetail,
+  type DsCheckboxSize,
+} from './checkbox/ds-checkbox.js';
+export {
+  DsSwitch,
+  type DsSwitchChangeEventDetail,
+  type DsSwitchLabelPosition,
+  type DsSwitchSize,
+} from './switch/ds-switch.js';

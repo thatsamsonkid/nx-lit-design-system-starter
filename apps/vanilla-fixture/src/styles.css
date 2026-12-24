@@ -42,10 +42,17 @@ p {
   color: var(--ds-color-fg);
 }
 
-#event-log {
+#event-log,
+#form-log {
   width: 100%;
   margin: 0;
   padding: var(--ds-space-3);
   background: var(--ds-color-bg-subtle);
   border-radius: var(--ds-radius-md);
+}
+
+#fixture-form {
+  display: grid;
+  gap: var(--ds-space-3);
+  width: 100%;
 }

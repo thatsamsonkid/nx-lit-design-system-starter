@@ -2,11 +2,16 @@ import '@acme-ds/tokens/tokens.css';
 import '@acme-ds/ui/button/define';
 import '@acme-ds/ui/link/define';
 import '@acme-ds/ui/badge/define';
+import '@acme-ds/ui/text-input/define';
+import '@acme-ds/ui/checkbox/define';
+import '@acme-ds/ui/switch/define';
 import './styles.css';
 
 const root = document.documentElement;
 const toggle = document.querySelector('#theme-toggle');
 const log = document.querySelector('#event-log');
+const formLog = document.querySelector('#form-log');
+const form = document.querySelector('#fixture-form');
 
 toggle?.addEventListener('click', () => {
   const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -20,4 +25,28 @@ document.body.addEventListener('ds-press', (event) => {
   }
   const detail = (event as CustomEvent<{ originalEvent: Event }>).detail;
   log.textContent = `ds-press from ${event.target instanceof HTMLElement ? event.target.localName : 'unknown'} (${detail.originalEvent.type})`;
+});
+
+document.body.addEventListener('ds-input', (event) => {
+  if (!(formLog instanceof HTMLElement)) {
+    return;
+  }
+  const detail = (event as CustomEvent<{ value: string }>).detail;
+  formLog.textContent = `ds-input value=${detail.value}`;
+});
+
+document.body.addEventListener('ds-change', (event) => {
+  if (!(formLog instanceof HTMLElement)) {
+    return;
+  }
+  const detail = (event as CustomEvent<{ value?: string; checked?: boolean }>).detail;
+  formLog.textContent = `ds-change ${JSON.stringify(detail)}`;
+});
+
+form?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!(form instanceof HTMLFormElement) || !(formLog instanceof HTMLElement)) {
+    return;
+  }
+  formLog.textContent = `submit ${JSON.stringify([...new FormData(form).entries()])}`;
 });

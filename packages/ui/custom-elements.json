@@ -118,6 +118,94 @@
             "name": "DsBadgeVariant",
             "module": "./badge/ds-badge.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInput",
+          "declaration": {
+            "name": "DsTextInput",
+            "module": "./text-input/ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputEventDetail",
+          "declaration": {
+            "name": "DsTextInputEventDetail",
+            "module": "./text-input/ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputSize",
+          "declaration": {
+            "name": "DsTextInputSize",
+            "module": "./text-input/ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputType",
+          "declaration": {
+            "name": "DsTextInputType",
+            "module": "./text-input/ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCheckbox",
+          "declaration": {
+            "name": "DsCheckbox",
+            "module": "./checkbox/ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCheckboxChangeEventDetail",
+          "declaration": {
+            "name": "DsCheckboxChangeEventDetail",
+            "module": "./checkbox/ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCheckboxSize",
+          "declaration": {
+            "name": "DsCheckboxSize",
+            "module": "./checkbox/ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitch",
+          "declaration": {
+            "name": "DsSwitch",
+            "module": "./switch/ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchChangeEventDetail",
+          "declaration": {
+            "name": "DsSwitchChangeEventDetail",
+            "module": "./switch/ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchLabelPosition",
+          "declaration": {
+            "name": "DsSwitchLabelPosition",
+            "module": "./switch/ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchSize",
+          "declaration": {
+            "name": "DsSwitchSize",
+            "module": "./switch/ds-switch.js"
+          }
         }
       ]
     },
@@ -668,6 +756,409 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/checkbox/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCheckbox",
+          "declaration": {
+            "name": "DsCheckbox",
+            "module": "./ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCheckboxChangeEventDetail",
+          "declaration": {
+            "name": "DsCheckboxChangeEventDetail",
+            "module": "./ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCheckboxSize",
+          "declaration": {
+            "name": "DsCheckboxSize",
+            "module": "./ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-checkbox",
+          "declaration": {
+            "name": "DsCheckbox",
+            "module": "/src/checkbox/ds-checkbox.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/checkbox/ds-checkbox.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A form-associated checkbox with a native `<input type=\"checkbox\">` in\nShadow DOM.\n\nImport `@acme-ds/ui/checkbox` for the class, then\n`@acme-ds/ui/checkbox/define` to register `<ds-checkbox>`.\nThe HTML `checked` attribute seeds `defaultChecked` for form reset. Live\ntoggles update the `checked` property without rewriting the attribute.",
+          "name": "DsCheckbox",
+          "cssProperties": [
+            {
+              "description": "Unchecked box fill.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Label text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Help and disabled text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Unchecked box border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover box border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Checked and indeterminate fill.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Checked hover fill.",
+              "name": "--ds-color-accent-hover"
+            },
+            {
+              "description": "Check and minus mark color.",
+              "name": "--ds-color-on-accent"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Invalid border and error text color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Compact control gap.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default control gap and help spacing.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Box corner radius.",
+              "name": "--ds-radius-sm"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small label and help size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Medium label size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Label line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The label wrapper around the control and text.",
+              "name": "base"
+            },
+            {
+              "description": "The visual checkbox box.",
+              "name": "control"
+            },
+            {
+              "description": "The default-slot label text.",
+              "name": "label"
+            },
+            {
+              "description": "Helper text container.",
+              "name": "help"
+            },
+            {
+              "description": "Error text container.",
+              "name": "error"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Checkbox label.",
+              "name": ""
+            },
+            {
+              "description": "Helper description associated with the checkbox.",
+              "name": "help"
+            },
+            {
+              "description": "Validation error text.",
+              "name": "error"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'on'",
+              "description": "Submitted value when checked.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Checked state. The HTML `checked` attribute seeds the reset default and\nis not rewritten when the user toggles the control.",
+              "attribute": "checked"
+            },
+            {
+              "kind": "field",
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Mixed state matching native `HTMLInputElement.indeterminate`."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables interaction and suppresses `ds-change`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires the checkbox to be checked before submit.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "attribute": "invalid",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsCheckboxSize"
+              },
+              "default": "'md'",
+              "description": "Control box and label scale.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "Current constraint validation state from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "Current validation message from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control satisfies its constraints."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reports validity and focuses the inner input when invalid."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message. An empty string restores native\nconstraint validation."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsCheckboxChangeEventDetail>"
+              },
+              "description": "Fired when the user toggles the checkbox. Not fired when `disabled`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'on'",
+              "description": "Submitted value when checked.",
+              "fieldName": "value"
+            },
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Checked state. The HTML `checked` attribute seeds the reset default and\nis not rewritten when the user toggles the control.",
+              "fieldName": "checked"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables interaction and suppresses `ds-change`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires the checkbox to be checked before submit.",
+              "fieldName": "required"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "fieldName": "invalid"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsCheckboxSize"
+              },
+              "default": "'md'",
+              "description": "Control box and label scale.",
+              "fieldName": "size"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-checkbox",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCheckbox",
+          "declaration": {
+            "name": "DsCheckbox",
+            "module": "src/checkbox/ds-checkbox.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/link/define.ts",
       "declarations": [],
       "exports": [
@@ -1001,6 +1492,1002 @@
           "declaration": {
             "name": "DsLink",
             "module": "src/link/ds-link.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/switch/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSwitch",
+          "declaration": {
+            "name": "DsSwitch",
+            "module": "./ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchChangeEventDetail",
+          "declaration": {
+            "name": "DsSwitchChangeEventDetail",
+            "module": "./ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchLabelPosition",
+          "declaration": {
+            "name": "DsSwitchLabelPosition",
+            "module": "./ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchSize",
+          "declaration": {
+            "name": "DsSwitchSize",
+            "module": "./ds-switch.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-switch",
+          "declaration": {
+            "name": "DsSwitch",
+            "module": "/src/switch/ds-switch.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/switch/ds-switch.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A form-associated switch built on a native\n`<button type=\"button\" role=\"switch\">` in Shadow DOM.\n\nImport `@acme-ds/ui/switch` for the class, then `@acme-ds/ui/switch/define`\nto register `<ds-switch>`. The HTML `checked` attribute seeds the reset\ndefault. Track and thumb visuals follow the inner `aria-checked` state.",
+          "name": "DsSwitch",
+          "cssProperties": [
+            {
+              "description": "Thumb fill.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Unchecked track fill.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Label text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Help text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Unchecked track border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover track border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Checked track fill.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Checked hover track fill.",
+              "name": "--ds-color-accent-hover"
+            },
+            {
+              "description": "Checked thumb contrast color.",
+              "name": "--ds-color-on-accent"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Invalid track and error text color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Gap between the track and label.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Track and thumb corner radius.",
+              "name": "--ds-radius-full"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small label and help size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Medium label size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Label line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            },
+            {
+              "description": "Thumb slide duration.",
+              "name": "--ds-motion-duration-fast"
+            },
+            {
+              "description": "Thumb slide easing.",
+              "name": "--ds-motion-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Wrapper around the track and label.",
+              "name": "base"
+            },
+            {
+              "description": "The switch track.",
+              "name": "track"
+            },
+            {
+              "description": "The sliding thumb.",
+              "name": "thumb"
+            },
+            {
+              "description": "The default-slot label text.",
+              "name": "label"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Switch label.",
+              "name": ""
+            },
+            {
+              "description": "Helper description associated with the switch.",
+              "name": "help"
+            },
+            {
+              "description": "Validation error text.",
+              "name": "error"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'on'",
+              "description": "Submitted value when on.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "On/off state. The HTML `checked` attribute seeds the reset default and\nis not rewritten when the user toggles the control.",
+              "attribute": "checked"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables interaction and suppresses `ds-change`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires the switch to be on before submit.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsSwitchSize"
+              },
+              "default": "'md'",
+              "description": "Track and thumb scale.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "labelPosition",
+              "type": {
+                "text": "DsSwitchLabelPosition"
+              },
+              "default": "'end'",
+              "description": "Label placement relative to the track.",
+              "attribute": "label-position",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "Current constraint validation state from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "Current validation message from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control satisfies its constraints."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reports validity and focuses the inner button when invalid."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message. An empty string restores native\nconstraint validation."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsSwitchChangeEventDetail>"
+              },
+              "description": "Fired when the user toggles the switch. Not fired when `disabled`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'on'",
+              "description": "Submitted value when on.",
+              "fieldName": "value"
+            },
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "On/off state. The HTML `checked` attribute seeds the reset default and\nis not rewritten when the user toggles the control.",
+              "fieldName": "checked"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables interaction and suppresses `ds-change`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires the switch to be on before submit.",
+              "fieldName": "required"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsSwitchSize"
+              },
+              "default": "'md'",
+              "description": "Track and thumb scale.",
+              "fieldName": "size"
+            },
+            {
+              "name": "label-position",
+              "type": {
+                "text": "DsSwitchLabelPosition"
+              },
+              "default": "'end'",
+              "description": "Label placement relative to the track.",
+              "fieldName": "labelPosition"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-switch",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSwitch",
+          "declaration": {
+            "name": "DsSwitch",
+            "module": "src/switch/ds-switch.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/text-input/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTextInput",
+          "declaration": {
+            "name": "DsTextInput",
+            "module": "./ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputEventDetail",
+          "declaration": {
+            "name": "DsTextInputEventDetail",
+            "module": "./ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputSize",
+          "declaration": {
+            "name": "DsTextInputSize",
+            "module": "./ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputType",
+          "declaration": {
+            "name": "DsTextInputType",
+            "module": "./ds-text-input.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-text-input",
+          "declaration": {
+            "name": "DsTextInput",
+            "module": "/src/text-input/ds-text-input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/text-input/ds-text-input.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A form-associated text field with a native `<input>` in Shadow DOM.\n\nImport `@acme-ds/ui/text-input` for the class, then\n`@acme-ds/ui/text-input/define` to register `<ds-text-input>`.\nThe `label` slot takes precedence over the `label` property when the slot\nhas assigned content. The `value` attribute seeds the reset default; live\ntyping updates the property without reflecting back to the attribute.",
+          "name": "DsTextInput",
+          "cssProperties": [
+            {
+              "description": "Field background color.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Disabled and readonly field background.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Field text and label color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Placeholder, help, and disabled text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Default field border color.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover field border color.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Invalid border and error text color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Compact label and help spacing.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default field padding and stack gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable field padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Large field padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Field corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small field and help text size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Medium field text size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Large field text size.",
+              "name": "--ds-font-size-lg"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The field label.",
+              "name": "label"
+            },
+            {
+              "description": "Wrapper around the input and prefix/suffix adornments.",
+              "name": "field"
+            },
+            {
+              "description": "The native input element.",
+              "name": "input"
+            },
+            {
+              "description": "Helper text container.",
+              "name": "help"
+            },
+            {
+              "description": "Error text container.",
+              "name": "error"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Visible field label. Takes precedence over the `label` property.",
+              "name": "label"
+            },
+            {
+              "description": "Helper description associated with the input.",
+              "name": "help"
+            },
+            {
+              "description": "Validation error text. Takes precedence over `error-message`.",
+              "name": "error"
+            },
+            {
+              "description": "Leading adornment inside the field.",
+              "name": "prefix"
+            },
+            {
+              "description": "Trailing adornment inside the field.",
+              "name": "suffix"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Current field value. The HTML `value` attribute seeds the reset default\nand is not updated while the user types.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "DsTextInputType"
+              },
+              "default": "'text'",
+              "description": "Native input type forwarded to the inner control.",
+              "attribute": "type",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Placeholder forwarded to the inner input.",
+              "attribute": "placeholder",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Autocomplete token forwarded to the inner input.",
+              "attribute": "autocomplete",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsTextInputSize"
+              },
+              "default": "'md'",
+              "description": "Field height and text scale.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the inner input and suppresses `ds-input` and `ds-change`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Maps to the native `readOnly` state.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks the field as required for constraint validation.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "minlength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Minimum length forwarded to the inner input.",
+              "attribute": "minlength"
+            },
+            {
+              "kind": "field",
+              "name": "maxlength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Maximum length forwarded to the inner input.",
+              "attribute": "maxlength"
+            },
+            {
+              "kind": "field",
+              "name": "pattern",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "undefined",
+              "description": "Validation pattern forwarded to the inner input.",
+              "attribute": "pattern"
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "attribute": "invalid",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text error used when the `error` slot is empty.",
+              "attribute": "error-message"
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "Current constraint validation state from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "Current validation message from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control satisfies its constraints."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reports validity and focuses the inner input when invalid."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message. An empty string restores native\nconstraint validation."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects the inner input value."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-input",
+              "type": {
+                "text": "CustomEvent<DsTextInputEventDetail>"
+              },
+              "description": "Fired on user input. Not fired when `disabled`."
+            },
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsTextInputEventDetail>"
+              },
+              "description": "Fired when the user commits a change. Not fired when `disabled`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Current field value. The HTML `value` attribute seeds the reset default\nand is not updated while the user types.",
+              "fieldName": "value"
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "DsTextInputType"
+              },
+              "default": "'text'",
+              "description": "Native input type forwarded to the inner control.",
+              "fieldName": "type"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "fieldName": "label"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Placeholder forwarded to the inner input.",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Autocomplete token forwarded to the inner input.",
+              "fieldName": "autocomplete"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsTextInputSize"
+              },
+              "default": "'md'",
+              "description": "Field height and text scale.",
+              "fieldName": "size"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the inner input and suppresses `ds-input` and `ds-change`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Maps to the native `readOnly` state.",
+              "fieldName": "readonly"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks the field as required for constraint validation.",
+              "fieldName": "required"
+            },
+            {
+              "name": "minlength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Minimum length forwarded to the inner input.",
+              "fieldName": "minlength"
+            },
+            {
+              "name": "maxlength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Maximum length forwarded to the inner input.",
+              "fieldName": "maxlength"
+            },
+            {
+              "name": "pattern",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "undefined",
+              "description": "Validation pattern forwarded to the inner input.",
+              "fieldName": "pattern"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "fieldName": "invalid"
+            },
+            {
+              "name": "error-message",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text error used when the `error` slot is empty.",
+              "fieldName": "errorMessage"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-text-input",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTextInput",
+          "declaration": {
+            "name": "DsTextInput",
+            "module": "src/text-input/ds-text-input.ts"
           }
         }
       ]
