@@ -9,10 +9,16 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import type { DsRadioGroupChangeEventDetail } from '@acme-ds/ui/radio-group';
+import {
+  applyOptionalBoolean,
+  optionalBooleanAttribute,
+} from '../internal/attributes.js';
 
 interface DsRadioGroupHost extends HTMLElement {
   value: string;
   disabled: boolean;
+  required: boolean;
+  invalid: boolean;
 }
 
 /**
@@ -25,8 +31,9 @@ interface DsRadioGroupHost extends HTMLElement {
  * are assigned in `afterRenderEffect`. Lit property setters schedule the
  * re-render.
  *
- * Optional Lit attributes such as `orientation`, `required`, `invalid`, and
- * `name` stay on the custom element.
+ * Optional Signal Forms `required` and `invalid` default to `undefined` so
+ * omitted bindings never overwrite static HTML attributes. `ds-radio-group`
+ * has no `readonly` or `errorMessage` property.
  */
 @Directive({
   selector: 'ds-radio-group',
@@ -38,6 +45,8 @@ interface DsRadioGroupHost extends HTMLElement {
 export class DsRadioGroupDirective implements FormValueControl<string> {
   readonly value = model('');
   readonly disabled = input(false);
+  readonly required = input(undefined, { transform: optionalBooleanAttribute });
+  readonly invalid = input(undefined, { transform: optionalBooleanAttribute });
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsRadioGroupHost>>(ElementRef);
@@ -47,6 +56,12 @@ export class DsRadioGroupDirective implements FormValueControl<string> {
       const element = this.#host.nativeElement;
       element.value = this.value();
       element.disabled = this.disabled();
+      applyOptionalBoolean(this.required(), (required) => {
+        element.required = required;
+      });
+      applyOptionalBoolean(this.invalid(), (invalid) => {
+        element.invalid = invalid;
+      });
     });
   }
 

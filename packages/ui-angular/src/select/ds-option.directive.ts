@@ -2,21 +2,14 @@ import {
   Directive,
   ElementRef,
   afterRenderEffect,
-  booleanAttribute,
   inject,
   input,
 } from '@angular/core';
+import { optionalBooleanAttribute } from '../internal/attributes.js';
 
 interface DsOptionHost extends HTMLElement {
   value: string;
   disabled: boolean;
-}
-
-function optionalBooleanAttribute(value: unknown): boolean | undefined {
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  return booleanAttribute(value);
 }
 
 /**

@@ -9,10 +9,15 @@ import {
 } from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
 import type { DsSwitchChangeEventDetail } from '@acme-ds/ui/switch';
+import {
+  applyOptionalBoolean,
+  optionalBooleanAttribute,
+} from '../internal/attributes.js';
 
 interface DsSwitchHost extends HTMLElement {
   checked: boolean;
   disabled: boolean;
+  required: boolean;
 }
 
 /**
@@ -24,10 +29,10 @@ interface DsSwitchHost extends HTMLElement {
  * `CUSTOM_ELEMENTS_SCHEMA` is present, so those host properties are assigned
  * in `afterRenderEffect`. Lit property setters schedule the re-render.
  *
- * Optional Lit attributes such as `label-position`, `size`, `required`, and
- * `name` stay on the custom element. Redeclaring `labelPosition` here would
- * overwrite a static `label-position="start"` attribute when the Angular
- * input is omitted.
+ * Optional Signal Forms `required` defaults to `undefined` so an omitted
+ * binding never overwrites a static `required` attribute. `ds-switch` has
+ * no `readonly`, `invalid`, or `errorMessage` property. `label-position`
+ * and `size` stay native HTML attributes.
  */
 @Directive({
   selector: 'ds-switch',
@@ -39,6 +44,7 @@ interface DsSwitchHost extends HTMLElement {
 export class DsSwitchDirective implements FormCheckboxControl {
   readonly checked = model(false);
   readonly disabled = input(false);
+  readonly required = input(undefined, { transform: optionalBooleanAttribute });
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsSwitchHost>>(ElementRef);
@@ -48,6 +54,9 @@ export class DsSwitchDirective implements FormCheckboxControl {
       const element = this.#host.nativeElement;
       element.checked = this.checked();
       element.disabled = this.disabled();
+      applyOptionalBoolean(this.required(), (required) => {
+        element.required = required;
+      });
     });
   }
 

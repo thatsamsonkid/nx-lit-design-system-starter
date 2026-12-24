@@ -9,11 +9,17 @@ import {
 } from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
 import type { DsCheckboxChangeEventDetail } from '@acme-ds/ui/checkbox';
+import {
+  applyOptionalBoolean,
+  optionalBooleanAttribute,
+} from '../internal/attributes.js';
 
 interface DsCheckboxHost extends HTMLElement {
   checked: boolean;
   disabled: boolean;
   indeterminate: boolean;
+  required: boolean;
+  invalid: boolean;
 }
 
 /**
@@ -26,8 +32,15 @@ interface DsCheckboxHost extends HTMLElement {
  * assigned in `afterRenderEffect`. Lit property setters schedule the
  * re-render.
  *
- * Optional Lit attributes such as `required` and `invalid` stay on the custom
- * element. `ds-checkbox` has no `readonly` property.
+ * `indeterminate` is a `model()` so `[(indeterminate)]` stays in sync after a
+ * user click or Space. Lit clears mixed state on toggle and includes
+ * `detail.indeterminate` on `ds-change`. A one-way `[indeterminate]` binding
+ * does not rewrite mixed state after the user clears it; flipping the input
+ * back to `true` still reapplies it.
+ *
+ * Optional Signal Forms `required` and `invalid` default to `undefined` so
+ * omitted bindings never overwrite static HTML attributes. `ds-checkbox` has
+ * no `readonly` or `errorMessage` property.
  */
 @Directive({
   selector: 'ds-checkbox',
@@ -39,7 +52,9 @@ interface DsCheckboxHost extends HTMLElement {
 export class DsCheckboxDirective implements FormCheckboxControl {
   readonly checked = model(false);
   readonly disabled = input(false);
-  readonly indeterminate = input(false);
+  readonly indeterminate = model(false);
+  readonly required = input(undefined, { transform: optionalBooleanAttribute });
+  readonly invalid = input(undefined, { transform: optionalBooleanAttribute });
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsCheckboxHost>>(ElementRef);
@@ -50,9 +65,15 @@ export class DsCheckboxDirective implements FormCheckboxControl {
       const element = this.#host.nativeElement;
       element.checked = this.checked();
       element.disabled = this.disabled();
+      applyOptionalBoolean(this.required(), (required) => {
+        element.required = required;
+      });
+      applyOptionalBoolean(this.invalid(), (invalid) => {
+        element.invalid = invalid;
+      });
       const indeterminate = this.indeterminate();
-      // Lit clears mixed state on user toggle. Rewriting the still-true
-      // Angular input after `ds-change` would put `indeterminate` back.
+      // Lit clears mixed state on user toggle. Rewriting a still-true
+      // one-way `[indeterminate]` after `ds-change` would put it back.
       if (appliedIndeterminate !== indeterminate) {
         element.indeterminate = indeterminate;
         appliedIndeterminate = indeterminate;
@@ -63,5 +84,6 @@ export class DsCheckboxDirective implements FormCheckboxControl {
   onDsChange(event: Event): void {
     const detail = (event as CustomEvent<DsCheckboxChangeEventDetail>).detail;
     this.checked.set(detail?.checked ?? false);
+    this.indeterminate.set(detail?.indeterminate ?? false);
   }
 }

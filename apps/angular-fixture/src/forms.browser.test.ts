@@ -644,6 +644,7 @@ describe('Angular 22 fixture forms', () => {
     await toggleCheckbox(appRef, 'indeterminate-checkbox');
     await waitForHostUpdate('indeterminate-checkbox');
     expect(app.indeterminateChecked).toBe(true);
+    expect(app.checkboxIndeterminate()).toBe(true);
     expect(mixed.checked).toBe(true);
     expect(mixed.indeterminate).toBe(false);
     expect(innerInput('indeterminate-checkbox').indeterminate).toBe(false);
@@ -693,6 +694,252 @@ describe('Angular 22 fixture forms', () => {
     expect(innerInput('indeterminate-checkbox').checked).toBe(false);
     expect(innerInput('indeterminate-checkbox').indeterminate).toBe(false);
   });
+
+  test('ds-checkbox [(indeterminate)] syncs to false on click and Space', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    const mixed = checkboxHost('two-way-indeterminate-checkbox');
+
+    const setMixed = document.querySelector(
+      '[data-testid="two-way-indeterminate-set"]',
+    );
+    if (!(setMixed instanceof HTMLButtonElement)) {
+      throw new Error('missing two-way indeterminate set button');
+    }
+    const clearMixed = document.querySelector(
+      '[data-testid="two-way-indeterminate-clear"]',
+    );
+    if (!(clearMixed instanceof HTMLButtonElement)) {
+      throw new Error('missing two-way indeterminate clear button');
+    }
+
+    setMixed.click();
+    await waitForControls(appRef, ['two-way-indeterminate-checkbox']);
+    expect(app.twoWayIndeterminate()).toBe(true);
+    expect(mixed.indeterminate).toBe(true);
+
+    await toggleCheckbox(appRef, 'two-way-indeterminate-checkbox');
+    await waitForHostUpdate('two-way-indeterminate-checkbox');
+    expect(app.twoWayIndeterminate()).toBe(false);
+    expect(mixed.indeterminate).toBe(false);
+    expect(innerInput('two-way-indeterminate-checkbox').indeterminate).toBe(
+      false,
+    );
+
+    setMixed.click();
+    await waitForControls(appRef, ['two-way-indeterminate-checkbox']);
+    expect(app.twoWayIndeterminate()).toBe(true);
+    expect(mixed.indeterminate).toBe(true);
+
+    await toggleCheckboxWithSpace(appRef, 'two-way-indeterminate-checkbox');
+    await waitForHostUpdate('two-way-indeterminate-checkbox');
+    expect(app.twoWayIndeterminate()).toBe(false);
+    expect(mixed.indeterminate).toBe(false);
+
+    clearMixed.click();
+    await waitForControls(appRef, ['two-way-indeterminate-checkbox']);
+    setMixed.click();
+    await waitForControls(appRef, ['two-way-indeterminate-checkbox']);
+    expect(app.twoWayIndeterminate()).toBe(true);
+    expect(mixed.indeterminate).toBe(true);
+  });
+
+  test('Signal Forms schema rules propagate and static attributes stay intact', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    const validationHosts = [
+      'validation-name',
+      'validation-subscribe',
+      'validation-notifications',
+      'validation-plan',
+      'validation-country',
+      'validation-quantity',
+      'validation-start-date',
+    ];
+    await waitForControls(appRef, validationHosts);
+
+    const name = host('validation-name') as HTMLElement & {
+      required: boolean;
+      invalid: boolean;
+      minlength: number | undefined;
+      maxlength: number | undefined;
+      pattern: string | undefined;
+      errorMessage: string;
+      readonly: boolean;
+    };
+    expect(app.validationForm.name().required()).toBe(true);
+    expect(app.validationForm.name().invalid()).toBe(true);
+    expect(name.required).toBe(true);
+    expect(name.invalid).toBe(true);
+    expect(name.minlength).toBe(3);
+    expect(name.maxlength).toBe(8);
+    expect(name.pattern).toBe('^[A-Za-z]+$');
+    expect(name.errorMessage.length).toBeGreaterThan(0);
+    expect(innerInput('validation-name').required).toBe(true);
+    expect(innerInput('validation-name').minLength).toBe(3);
+    expect(innerInput('validation-name').maxLength).toBe(8);
+
+    expect(
+      (host('validation-subscribe') as HTMLElement & { required: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('validation-subscribe') as HTMLElement & { invalid: boolean })
+        .invalid,
+    ).toBe(true);
+    expect(
+      (host('validation-notifications') as HTMLElement & { required: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('validation-plan') as HTMLElement & { required: boolean; invalid: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('validation-plan') as HTMLElement & { invalid: boolean }).invalid,
+    ).toBe(true);
+    expect(
+      (host('validation-country') as HTMLElement & { required: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('validation-country') as HTMLElement & { invalid: boolean }).invalid,
+    ).toBe(true);
+
+    expect(counterHost('validation-quantity').min).toBe(2);
+    expect(counterHost('validation-quantity').max).toBe(6);
+    expect(
+      (host('validation-quantity') as HTMLElement & { required: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('validation-start-date') as HTMLElement & { required: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('validation-start-date') as HTMLElement & { invalid: boolean })
+        .invalid,
+    ).toBe(true);
+
+    const fill = document.querySelector('[data-testid="validation-fill-name"]');
+    if (!(fill instanceof HTMLButtonElement)) {
+      throw new Error('missing validation fill button');
+    }
+    fill.click();
+    await waitForControls(appRef, ['validation-name']);
+    expect(app.validationForm.name().invalid()).toBe(false);
+    expect(name.invalid).toBe(false);
+    expect(name.errorMessage).toBe('');
+    expect(name.value).toBe('Ada');
+
+    const readonlyToggle = document.querySelector(
+      '[data-testid="validation-readonly"]',
+    );
+    if (!(readonlyToggle instanceof HTMLButtonElement)) {
+      throw new Error('missing validation readonly button');
+    }
+    readonlyToggle.click();
+    await waitForControls(appRef, [
+      'validation-name',
+      'validation-quantity',
+      'validation-start-date',
+    ]);
+    expect(name.readonly).toBe(true);
+    expect(innerInput('validation-name').readOnly).toBe(true);
+    expect(
+      (host('validation-quantity') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(
+      (host('validation-start-date') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+
+    const staticName = host('static-text-input') as HTMLElement & {
+      required: boolean;
+      readonly: boolean;
+      invalid: boolean;
+      minlength: number | undefined;
+      maxlength: number | undefined;
+      pattern: string | undefined;
+      errorMessage: string;
+    };
+    expect(staticName.required).toBe(true);
+    expect(staticName.readonly).toBe(true);
+    expect(staticName.invalid).toBe(true);
+    expect(staticName.minlength).toBe(3);
+    expect(staticName.maxlength).toBe(9);
+    expect(staticName.pattern).toBe('[A-Z]+');
+    expect(staticName.errorMessage).toBe('Static name error');
+    expect(host('static-text-input').getAttribute('error-message')).toBe(
+      'Static name error',
+    );
+
+    const reactiveName = host('reactive-name') as HTMLElement & {
+      required: boolean;
+      invalid: boolean;
+      minlength: number | undefined;
+      maxlength: number | undefined;
+      pattern: string | undefined;
+      errorMessage: string;
+    };
+    expect(reactiveName.required).toBe(true);
+    expect(reactiveName.invalid).toBe(true);
+    expect(reactiveName.minlength).toBe(2);
+    expect(reactiveName.maxlength).toBe(12);
+    expect(reactiveName.pattern).toBe('[A-Za-z]+');
+    expect(reactiveName.errorMessage).toBe('Reactive name error');
+
+    const templateName = host('template-name') as HTMLElement & {
+      required: boolean;
+      minlength: number | undefined;
+      errorMessage: string;
+    };
+    expect(templateName.required).toBe(true);
+    expect(templateName.minlength).toBe(2);
+    expect(templateName.errorMessage).toBe('Template name error');
+
+    expect(
+      (host('reactive-subscribe') as HTMLElement & { required: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('static-checkbox') as HTMLElement & { required: boolean; invalid: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('static-checkbox') as HTMLElement & { invalid: boolean }).invalid,
+    ).toBe(true);
+    expect(
+      (host('static-switch') as HTMLElement & { required: boolean }).required,
+    ).toBe(true);
+    expect(
+      (host('static-required-plan') as HTMLElement & { required: boolean })
+        .required,
+    ).toBe(true);
+    expect(
+      (host('static-select') as HTMLElement & { invalid: boolean }).invalid,
+    ).toBe(true);
+    expect(counterHost('static-required-counter').min).toBe(1);
+    expect(counterHost('static-required-counter').max).toBe(4);
+    expect(
+      (host('static-required-counter') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(host('static-required-date').getAttribute('min')).toBe('2024-01-01');
+    expect(host('static-required-date').getAttribute('max')).toBe('2024-12-31');
+    expect(
+      (host('static-required-date') as HTMLElement & { required: boolean })
+        .required,
+    ).toBe(true);
+    expect(host('reactive-quantity').getAttribute('min')).toBe('0');
+    expect(host('reactive-quantity').getAttribute('max')).toBe('10');
+    expect(counterHost('reactive-quantity').min).toBe(0);
+    expect(counterHost('reactive-quantity').max).toBe(10);
+  });
+});
 
   test('ds-switch reads, writes, toggles, disables, and resets across form APIs', async () => {
     const mounted = await mountApp();

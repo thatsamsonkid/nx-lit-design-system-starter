@@ -62,5 +62,6 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('DsOptionDirective');
     expect(indexDts).toContain('DsCounterDirective');
     expect(indexDts).toContain('DsDatePickerDirective');
+    expect(indexDts).not.toContain('optionalBooleanAttribute');
   });
 });

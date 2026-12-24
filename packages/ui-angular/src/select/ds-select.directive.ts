@@ -9,10 +9,16 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import type { DsSelectChangeEventDetail } from '@acme-ds/ui/select';
+import {
+  applyOptionalBoolean,
+  optionalBooleanAttribute,
+} from '../internal/attributes.js';
 
 interface DsSelectHost extends HTMLElement {
   value: string;
   disabled: boolean;
+  required: boolean;
+  invalid: boolean;
 }
 
 /**
@@ -26,9 +32,10 @@ interface DsSelectHost extends HTMLElement {
  * `DsSelect` resyncs option state on `slotchange` and keeps the current
  * `value` once selection is locked.
  *
- * Optional Lit attributes such as `placeholder`, `size`, `label`, `required`,
- * `invalid`, and `name` stay on the custom element. `(ds-close)` marks the
- * field touched because the listbox can close without a prior `focusout`.
+ * Optional Signal Forms `required` and `invalid` default to `undefined` so
+ * omitted bindings never overwrite static HTML attributes. `ds-select` has
+ * no `readonly` or `errorMessage` property. `(ds-close)` marks the field
+ * touched because the listbox can close without a prior `focusout`.
  */
 @Directive({
   selector: 'ds-select',
@@ -41,6 +48,8 @@ interface DsSelectHost extends HTMLElement {
 export class DsSelectDirective implements FormValueControl<string> {
   readonly value = model('');
   readonly disabled = input(false);
+  readonly required = input(undefined, { transform: optionalBooleanAttribute });
+  readonly invalid = input(undefined, { transform: optionalBooleanAttribute });
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsSelectHost>>(ElementRef);
@@ -50,6 +59,12 @@ export class DsSelectDirective implements FormValueControl<string> {
       const element = this.#host.nativeElement;
       element.value = this.value();
       element.disabled = this.disabled();
+      applyOptionalBoolean(this.required(), (required) => {
+        element.required = required;
+      });
+      applyOptionalBoolean(this.invalid(), (invalid) => {
+        element.invalid = invalid;
+      });
     });
   }
 

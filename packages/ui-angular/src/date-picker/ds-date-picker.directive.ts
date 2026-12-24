@@ -9,6 +9,10 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import type { DsDatePickerChangeEventDetail } from '@acme-ds/ui/date-picker';
+import {
+  applyOptionalBoolean,
+  optionalBooleanAttribute,
+} from '../internal/attributes.js';
 
 interface DsDatePickerHost extends HTMLElement {
   mode: string;
@@ -16,6 +20,9 @@ interface DsDatePickerHost extends HTMLElement {
   startValue: string;
   endValue: string;
   disabled: boolean;
+  readonly: boolean;
+  required: boolean;
+  invalid: boolean;
 }
 
 /**
@@ -35,9 +42,14 @@ interface DsDatePickerHost extends HTMLElement {
  * Template-Driven `ngModel` can write `null` into `value` before the bound
  * string arrives. Coerce that to `''` so `DsDatePicker` never parses `null`.
  *
- * Optional Lit attributes such as `mode`, `min`, `max`, `locale`,
- * `first-day-of-week`, `placeholder`, `readonly`, `required`, `invalid`,
- * `label`, and `name` stay on the custom element.
+ * Optional Signal Forms `required`, `readonly`, and `invalid` default to
+ * `undefined` so omitted bindings never overwrite static HTML attributes.
+ * Date-picker `min` / `max` are ISO strings. Signal Forms `min()` / `max()`
+ * apply to number fields, and `minDate()` / `maxDate()` apply to `Date`
+ * fields, so those limits stay HTML attributes on Reactive, Template-Driven,
+ * and unbound hosts. `[formField]` already rejects `min` / `max` attributes
+ * on the bound node (`NG8022`). `ds-date-picker` has no `errorMessage`
+ * property.
  *
  * `(ds-close)` marks the field touched because the calendar can close
  * without a prior `focusout`.
@@ -53,6 +65,9 @@ interface DsDatePickerHost extends HTMLElement {
 export class DsDatePickerDirective implements FormValueControl<string> {
   readonly value = model('');
   readonly disabled = input(false);
+  readonly required = input(undefined, { transform: optionalBooleanAttribute });
+  readonly readonly = input(undefined, { transform: optionalBooleanAttribute });
+  readonly invalid = input(undefined, { transform: optionalBooleanAttribute });
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsDatePickerHost>>(ElementRef);
@@ -61,6 +76,15 @@ export class DsDatePickerDirective implements FormValueControl<string> {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
       element.disabled = this.disabled();
+      applyOptionalBoolean(this.required(), (required) => {
+        element.required = required;
+      });
+      applyOptionalBoolean(this.readonly(), (readonly) => {
+        element.readonly = readonly;
+      });
+      applyOptionalBoolean(this.invalid(), (invalid) => {
+        element.invalid = invalid;
+      });
       const next = asDatePickerValue(this.value());
       if (element.mode === 'range') {
         applyRangeValue(element, next);
