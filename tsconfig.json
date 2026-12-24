@@ -3,7 +3,9 @@
   "files": [],
   "references": [
     { "path": "./packages/ui" },
+    { "path": "./packages/ui-angular" },
     { "path": "./apps/vanilla-fixture" },
+    { "path": "./apps/angular-fixture" },
     { "path": "./apps/storybook" },
     { "path": "./apps/docs" }
   ]

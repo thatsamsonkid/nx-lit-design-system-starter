@@ -1,11 +1,31 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const workspaceRoot = new URL('..', import.meta.url).pathname;
 const uiRoot = join(workspaceRoot, 'packages/ui');
 const tokensRoot = join(workspaceRoot, 'packages/tokens');
+const uiAngularRoot = join(workspaceRoot, 'packages/ui-angular');
 const typecheckFile = join(workspaceRoot, 'apps/vanilla-fixture/src/export-check.ts');
+const angularTypecheckFile = join(
+  workspaceRoot,
+  'apps/angular-fixture/src/export-check.ts',
+);
+
+function collectJs(dir) {
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectJs(path));
+      continue;
+    }
+    if (entry.name.endsWith('.js')) {
+      files.push(path);
+    }
+  }
+  return files;
+}
 
 function packDryRun(cwd) {
   return execFileSync('pnpm', ['pack', '--dry-run'], {
@@ -22,6 +42,7 @@ function assert(condition, message) {
 
 console.log(packDryRun(tokensRoot));
 console.log(packDryRun(uiRoot));
+console.log(packDryRun(uiAngularRoot));
 
 const buttonJs = readFileSync(join(uiRoot, 'dist/button/ds-button.js'), 'utf8');
 const buttonDefineJs = readFileSync(join(uiRoot, 'dist/button/define.js'), 'utf8');
@@ -259,6 +280,102 @@ try {
   });
 } finally {
   rmSync(typecheckFile, { force: true });
+}
+
+const uiAngularJs = collectJs(join(uiAngularRoot, 'dist'))
+  .map((file) => readFileSync(file, 'utf8'))
+  .join('\n');
+const uiAngularDts = readFileSync(join(uiAngularRoot, 'dist/index.d.ts'), 'utf8');
+const angularFixtureSources = [
+  'apps/angular-fixture/src/app/app.ts',
+  'apps/angular-fixture/src/app/fixture-ds-text-input.directive.ts',
+  'apps/angular-fixture/src/app/fixture-ds-checkbox.directive.ts',
+  'apps/angular-fixture/tsconfig.json',
+  'apps/angular-fixture/tsconfig.app.json',
+]
+  .map((file) => readFileSync(join(workspaceRoot, file), 'utf8'))
+  .join('\n');
+
+assert(
+  /from\s+['"]@angular\/common['"]/.test(uiAngularJs),
+  '@acme-ds/ui-angular must import @angular/common as an external peer',
+);
+assert(
+  !uiAngularJs.includes('customElements.define('),
+  '@acme-ds/ui-angular built output must not call customElements.define(',
+);
+assert(
+  !uiAngularJs.includes('lit-html/lit-html.js'),
+  'lit must not be bundled into @acme-ds/ui-angular',
+);
+assert(
+  !/from\s+['"]@angular\/core\/fesm/.test(uiAngularJs),
+  '@angular/core must not be bundled into @acme-ds/ui-angular',
+);
+assert(
+  uiAngularDts.includes('importDefineWhenBrowser'),
+  'ui-angular declarations must export importDefineWhenBrowser',
+);
+assert(
+  uiAngularDts.includes('FormValueControl'),
+  'ui-angular declarations must export FormValueControl',
+);
+assert(
+  uiAngularDts.includes('FormCheckboxControl'),
+  'ui-angular declarations must export FormCheckboxControl',
+);
+assert(
+  angularFixtureSources.includes('"strictTemplates": true'),
+  'apps/angular-fixture must enable strictTemplates',
+);
+assert(
+  !/import\s*\{[^}]*CUSTOM_ELEMENTS_SCHEMA/.test(angularFixtureSources) &&
+    !/schemas\s*:\s*\[[^\]]*CUSTOM_ELEMENTS_SCHEMA/.test(angularFixtureSources),
+  'apps/angular-fixture must not use CUSTOM_ELEMENTS_SCHEMA',
+);
+
+writeFileSync(
+  angularTypecheckFile,
+  `import type {
+  DsFormCheckboxControl,
+  DsFormValueControl,
+  FormCheckboxControl,
+  FormValueControl,
+} from '@acme-ds/ui-angular';
+import {
+  canRegisterCustomElements,
+  importDefineWhenBrowser,
+  isCustomElementsAvailable,
+  registerCustomElementsWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+export type AngularExportCheck =
+  | FormValueControl<string>
+  | FormCheckboxControl
+  | DsFormValueControl<string>
+  | DsFormCheckboxControl;
+
+export const angularExportFns = {
+  canRegisterCustomElements,
+  importDefineWhenBrowser,
+  isCustomElementsAvailable,
+  registerCustomElementsWhenBrowser,
+};
+`,
+);
+
+try {
+  execFileSync(
+    'pnpm',
+    ['exec', 'ngc', '-p', 'tsconfig.app.json', '--noEmit', '--pretty', 'false'],
+    {
+      cwd: join(workspaceRoot, 'apps/angular-fixture'),
+      encoding: 'utf8',
+      stdio: 'inherit',
+    },
+  );
+} finally {
+  rmSync(angularTypecheckFile, { force: true });
 }
 
 console.log('Package export check passed.');

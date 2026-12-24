@@ -1,0 +1,48 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test } from 'vitest';
+
+const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function collectJs(dir: string): string[] {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectJs(path));
+      continue;
+    }
+    if (entry.name.endsWith('.js')) {
+      files.push(path);
+    }
+  }
+  return files;
+}
+
+describe('built @acme-ds/ui-angular output', () => {
+  test('imports the public helpers without registering custom elements', async () => {
+    const api = await import('@acme-ds/ui-angular');
+    expect(api.isCustomElementsAvailable).toBeTypeOf('function');
+    expect(api.canRegisterCustomElements).toBeTypeOf('function');
+    expect(api.registerCustomElementsWhenBrowser).toBeTypeOf('function');
+    expect(api.importDefineWhenBrowser).toBeTypeOf('function');
+    expect(api.isCustomElementsAvailable()).toBe(false);
+  });
+
+  test('built JavaScript keeps Angular, Lit, and @acme-ds/ui external', () => {
+    const distJs = collectJs(join(packageRoot, 'dist'))
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n');
+    const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
+
+    expect(distJs).not.toMatch(/customElements\.define\(/);
+    expect(distJs).toMatch(/from\s+['"]@angular\/common['"]/);
+    expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
+    expect(indexDts).toContain('isCustomElementsAvailable');
+    expect(indexDts).toContain('importDefineWhenBrowser');
+    expect(indexDts).toContain('FormValueControl');
+    expect(indexDts).toContain('FormCheckboxControl');
+  });
+});

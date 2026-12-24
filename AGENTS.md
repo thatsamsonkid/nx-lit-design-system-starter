@@ -14,11 +14,13 @@ This repository is **public**. Keep every change starter-safe: no employer names
 
 - `packages/tokens` (`@acme-ds/tokens`) ships CSS only: `packages/tokens/src/tokens.css` and optional `packages/tokens/src/tailwind.css`.
 - `packages/ui` (`@acme-ds/ui`) ships Lit custom elements for vanilla HTML/JS. The starter component is `ds-button` under `packages/ui/src/button/`.
+- `packages/ui-angular` (`@acme-ds/ui-angular`) ships the Angular 22 foundation: SSR-safe registration helpers and the Signal Forms contract. Production `ds-*` directives land in follow-up PRs.
 - `apps/vanilla-fixture` is the reference consumer (`apps/vanilla-fixture/index.html`, `apps/vanilla-fixture/src/main.ts`).
+- `apps/angular-fixture` (`@acme-ds/angular-fixture`) is the minimal Angular 22 consumer. It uses `strictTemplates: true`, no `CUSTOM_ELEMENTS_SCHEMA`, and fixture-only form directives.
 - `apps/storybook` (`@acme-ds/storybook`) is the Storybook 11 workshop for `@acme-ds/ui`.
 - `apps/docs` (`@acme-ds/docs`) is the AnalogJS + Angular documentation site. Static output lands in `apps/docs/dist/analog/public`. `DOCS_BASE_PATH` defaults to `/`.
 - `scripts/assemble-pages.mjs` copies the docs build and Storybook into `dist/pages` with Storybook at `/storybook/` and `.nojekyll` at the root.
-- `scripts/check-package-exports.mjs` packs both packages and asserts Lit stays external, class vs `define` registration, and declaration exports.
+- `scripts/check-package-exports.mjs` packs `@acme-ds/tokens`, `@acme-ds/ui`, and `@acme-ds/ui-angular` and asserts Lit stays external, class vs `define` registration, Angular peers stay external, and declaration exports.
 - `scripts/pr-artifacts.mjs`, `scripts/visual-diff.mjs`, and `scripts/verification-report.mjs` generate `.pr-artifacts/` locally. `.pr-artifacts/` is gitignored. `.github/workflows/pr-artifacts.yml` runs the same scripts on same-repo pull requests.
 - `pnpm-workspace.yaml` lists `packages/*` and `apps/*`.
 - `.github/workflows/ci.yml` installs with pnpm, installs Playwright Chromium, then runs the Nx targets and the export check.
@@ -43,9 +45,11 @@ node scripts/check-package-exports.mjs
 - Nx orchestrates `build`, `lint`, `typecheck`, `cem`, and `test`.
 - `packages/tokens` (`@acme-ds/tokens`) ships CSS only.
 - `packages/ui` (`@acme-ds/ui`) ships Lit custom elements for vanilla HTML/JS.
+- `packages/ui-angular` (`@acme-ds/ui-angular`) ships thin Angular 22 wrappers. Keep Angular form directives standalone and element-selector based. Implement `FormValueControl<T>` or `FormCheckboxControl` from `@angular/forms/signals`; never combine those with `ControlValueAccessor`. `FormValueControl` must not declare `checked`; `FormCheckboxControl` must not declare `value`. Do not register custom elements or touch `window` / `document` / `ElementInternals` at module load. Register `@acme-ds/ui/*/define` only in the browser through `importDefineWhenBrowser` or consumer bootstrap.
 - `apps/vanilla-fixture` is the reference consumer.
-- `apps/docs` is the AnalogJS documentation site. Keep Angular/Analog dependencies scoped to `apps/docs`. Do not add `packages/ui-angular` until that follow-up PR.
-- Do not scaffold `packages/ui-angular` or `packages/ui-react` until those follow-up PRs. Future Angular wrappers stay thin and live in `packages/ui-angular`. Future React wrappers use `@lit/react` in `packages/ui-react`.
+- `apps/angular-fixture` is the Angular 22 consumer fixture. Keep `strictTemplates: true` and do not add `CUSTOM_ELEMENTS_SCHEMA`.
+- `apps/docs` is the AnalogJS documentation site. Keep AnalogJS dependencies scoped to `apps/docs`. Angular 22 packages also belong in `packages/ui-angular` and `apps/angular-fixture`.
+- Do not scaffold `packages/ui-react` until that follow-up PR. Future React wrappers use `@lit/react` in `packages/ui-react`.
 - All packages stay `"private": true` until publishing is explicitly requested.
 
 ## Styling

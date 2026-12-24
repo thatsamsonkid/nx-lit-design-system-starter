@@ -1,6 +1,6 @@
 # nx-lit-design-system-starter
 
-Framework-agnostic design system starter built with Nx, pnpm workspaces, and Lit. Vanilla HTML/JS is supported now. Thin Angular wrappers (`packages/ui-angular`) and `@lit/react` wrappers (`packages/ui-react`) are reserved for later work and are not part of this foundation.
+Framework-agnostic design system starter built with Nx, pnpm workspaces, and Lit. Vanilla HTML/JS is supported now. `@acme-ds/ui-angular` ships the Angular 22 Signal Forms foundation; production `ds-*` directives land in follow-up work. `@lit/react` wrappers (`packages/ui-react`) are reserved for later work.
 
 This repository is public. Keep examples generic.
 
@@ -9,7 +9,9 @@ This repository is public. Keep examples generic.
 ```
 packages/tokens     @acme-ds/tokens   CSS custom properties (`--ds-*`)
 packages/ui         @acme-ds/ui       Lit components (starter: `ds-button`)
+packages/ui-angular @acme-ds/ui-angular Angular 22 Signal Forms foundation
 apps/vanilla-fixture                  Plain HTML + Vite consumer
+apps/angular-fixture @acme-ds/angular-fixture Angular 22 consumer fixture
 apps/storybook      @acme-ds/storybook Storybook 11 workshop
 apps/docs           @acme-ds/docs     AnalogJS documentation site
 ```
