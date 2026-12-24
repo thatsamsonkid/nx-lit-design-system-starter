@@ -31,6 +31,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { label: 'Layout', tags: ['ds-card', 'ds-accordion', 'ds-list', 'ds-tabs'] },
+  { label: 'Navigation', tags: ['ds-pagination'] },
   { label: 'Overlays', tags: ['ds-modal', 'ds-tooltip'] },
 ];
 

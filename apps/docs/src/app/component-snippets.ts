@@ -419,6 +419,59 @@ export class ConfirmDialogExample {
   onClose(_event: Event): void {}
 }`,
   },
+  'ds-pagination': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/pagination/define';
+import '@acme-ds/ui/select/define';
+
+<ds-pagination id="results" page="3" total-pages="12" show-edges>
+  <span slot="summary">Showing 41–60 of 240</span>
+  <ds-select slot="page-size" value="20">
+    <span slot="label">Rows per page</span>
+    <ds-option value="20">20</ds-option>
+    <ds-option value="50">50</ds-option>
+  </ds-select>
+</ds-pagination>
+<ds-pagination compact page="2" total-items="80" page-size="20"></ds-pagination>
+
+<script type="module">
+  document.querySelector('#results')?.addEventListener('ds-page-change', (event) => {
+    console.log(event.detail.page, event.detail.previousPage);
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
+
+@Component({
+  selector: 'app-results-pagination',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-pagination
+      page="3"
+      total-pages="12"
+      show-edges
+      (ds-page-change)="onPageChange($event)"
+    >
+      <span slot="summary">Showing 41–60 of 240</span>
+      <ds-select slot="page-size" value="20">
+        <span slot="label">Rows per page</span>
+        <ds-option value="20">20</ds-option>
+        <ds-option value="50">50</ds-option>
+      </ds-select>
+    </ds-pagination>
+    <ds-pagination compact page="2" total-items="80" page-size="20"></ds-pagination>
+  \`,
+})
+export class ResultsPaginationExample {
+  onPageChange(event: Event): void {
+    const detail = (event as CustomEvent<{ page: number; previousPage: number }>).detail;
+    console.log(detail.page, detail.previousPage);
+  }
+}`,
+  },
   'ds-progress': {
     angularNote: UNWRAPPED_NOTE,
     vanilla: `import '@acme-ds/ui/progress/define';

@@ -4864,6 +4864,22 @@
             "name": "DsDatePickerMode",
             "module": "./date-picker/ds-date-picker.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "DsPagination",
+          "declaration": {
+            "name": "DsPagination",
+            "module": "./pagination/ds-pagination.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsPageChangeDetail",
+          "declaration": {
+            "name": "DsPageChangeDetail",
+            "module": "./pagination/ds-pagination.js"
+          }
         }
       ]
     },
@@ -6046,6 +6062,552 @@
           "declaration": {
             "name": "DsModal",
             "module": "src/modal/ds-modal.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/pagination/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsPagination",
+          "declaration": {
+            "name": "DsPagination",
+            "module": "./ds-pagination.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsPageChangeDetail",
+          "declaration": {
+            "name": "DsPageChangeDetail",
+            "module": "./ds-pagination.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-pagination",
+          "declaration": {
+            "name": "DsPagination",
+            "module": "src/pagination/ds-pagination.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/pagination/ds-pagination.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Page navigation landmark with native buttons, ellipsis windowing, and\noptional compact, summary, and page-size slots.\n\nImport `@acme-ds/ui/pagination` for the class, then\n`@acme-ds/ui/pagination/define` to register `<ds-pagination>`.\n`page` is 1-indexed. When `totalItems` is a finite number `>= 0`, the\neffective page count is `Math.max(1, Math.ceil(totalItems / Math.max(1, pageSize)))`.\nOtherwise `totalPages` is used, floored at `1`. Out-of-range `page` values\nclamp to that range while rendering and navigating. Clicking a control\nupdates `page` and fires `ds-page-change` so vanilla HTML works without\nextra wiring; host frameworks can override `page` in the listener.",
+          "name": "DsPagination",
+          "cssProperties": [
+            {
+              "description": "Control background.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Hover and current-page surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Control text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Ellipsis and summary text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Control border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover control border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Current page accent.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Current page fill.",
+              "name": "--ds-color-accent-subtle"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Compact gap and padding.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default gap and padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Control and summary size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Control label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Current page weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer pagination wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "Summary slot container.",
+              "name": "summary"
+            },
+            {
+              "description": "Previous, page, and next controls.",
+              "name": "controls"
+            },
+            {
+              "description": "Page-size slot container.",
+              "name": "page-size"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Optional result summary, such as \"Showing 1–20 of 120\".",
+              "name": "summary"
+            },
+            {
+              "description": "Optional page-size control. Compose with `<ds-select>` rather than duplicating select logic.",
+              "name": "page-size"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "page",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Active 1-indexed page. Out-of-range values clamp while rendering.",
+              "attribute": "page",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "totalPages",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Explicit total page count used when `totalItems` is omitted.",
+              "attribute": "total-pages",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "totalItems",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional total item count. When set to a finite number `>= 0`, page count\nis derived from `pageSize` and `totalPages` is ignored.",
+              "attribute": "total-items",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "pageSize",
+              "type": {
+                "text": "number"
+              },
+              "default": "20",
+              "description": "Items per page used with `totalItems`. Values below `1` are treated as `1`.",
+              "attribute": "page-size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "siblingCount",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Page buttons shown on each side of the active page.",
+              "attribute": "sibling-count",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "boundaryCount",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Page buttons pinned at the start and end of the range.",
+              "attribute": "boundary-count",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "showEdges",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Renders First and Last buttons.",
+              "attribute": "show-edges",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables every control and suppresses `ds-page-change`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pagination'",
+              "description": "Accessible name for the navigation landmark.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "compact",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Compact `Page X of Y` readout between Previous and Next.",
+              "attribute": "compact",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "effectiveTotalPages",
+              "type": {
+                "text": "number"
+              },
+              "description": "Effective page count after applying `totalItems` / `pageSize` precedence.",
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-page-change",
+              "type": {
+                "text": "CustomEvent<DsPageChangeDetail>"
+              },
+              "description": "Fired when the user selects a different in-range page. Not fired when `disabled`, when the current page is re-selected, or when the target is out of bounds."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "page",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Active 1-indexed page. Out-of-range values clamp while rendering.",
+              "fieldName": "page"
+            },
+            {
+              "name": "total-pages",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Explicit total page count used when `totalItems` is omitted.",
+              "fieldName": "totalPages"
+            },
+            {
+              "name": "total-items",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional total item count. When set to a finite number `>= 0`, page count\nis derived from `pageSize` and `totalPages` is ignored.",
+              "fieldName": "totalItems"
+            },
+            {
+              "name": "page-size",
+              "type": {
+                "text": "number"
+              },
+              "default": "20",
+              "description": "Items per page used with `totalItems`. Values below `1` are treated as `1`.",
+              "fieldName": "pageSize"
+            },
+            {
+              "name": "sibling-count",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Page buttons shown on each side of the active page.",
+              "fieldName": "siblingCount"
+            },
+            {
+              "name": "boundary-count",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Page buttons pinned at the start and end of the range.",
+              "fieldName": "boundaryCount"
+            },
+            {
+              "name": "show-edges",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Renders First and Last buttons.",
+              "fieldName": "showEdges"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables every control and suppresses `ds-page-change`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pagination'",
+              "description": "Accessible name for the navigation landmark.",
+              "fieldName": "label"
+            },
+            {
+              "name": "compact",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Compact `Page X of Y` readout between Previous and Next.",
+              "fieldName": "compact"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-pagination",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsPagination",
+          "declaration": {
+            "name": "DsPagination",
+            "module": "src/pagination/ds-pagination.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/pagination/pagination-utils.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "getEffectiveTotalPages",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "totalPages",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "totalItems",
+              "type": {
+                "text": "number | undefined"
+              }
+            },
+            {
+              "name": "pageSize",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Effective page count.\n\nWhen `totalItems` is a finite number `>= 0`, pages are derived as\n`Math.max(1, Math.ceil(totalItems / Math.max(1, pageSize)))`.\nOtherwise the explicit `totalPages` value is used, floored at `1`."
+        },
+        {
+          "kind": "function",
+          "name": "clampPage",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "page",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "totalPages",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Clamp a 1-indexed page into `[1, totalPages]` without throwing."
+        },
+        {
+          "kind": "function",
+          "name": "normalizeCount",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "fallback",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "getPaginationItems",
+          "return": {
+            "type": {
+              "text": "DsPaginationItem[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "DsPaginationRangeOptions"
+              }
+            }
+          ],
+          "description": "Build the visible page / ellipsis sequence.\n\nThe sequence matches the common sibling + boundary pattern: pinned pages at\nthe start and end, a sliding range around `page`, and ellipsis markers\nwhen a gap remains. `boundaryCount === 0` still keeps the active page and\nany edge page reached by the sibling range."
+        },
+        {
+          "kind": "function",
+          "name": "getVisiblePages",
+          "return": {
+            "type": {
+              "text": "number[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "DsPaginationRangeOptions"
+              }
+            }
+          ],
+          "description": "Visible page numbers only, in render order."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "getEffectiveTotalPages",
+          "declaration": {
+            "name": "getEffectiveTotalPages",
+            "module": "src/pagination/pagination-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clampPage",
+          "declaration": {
+            "name": "clampPage",
+            "module": "src/pagination/pagination-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "normalizeCount",
+          "declaration": {
+            "name": "normalizeCount",
+            "module": "src/pagination/pagination-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "getPaginationItems",
+          "declaration": {
+            "name": "getPaginationItems",
+            "module": "src/pagination/pagination-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "getVisiblePages",
+          "declaration": {
+            "name": "getVisiblePages",
+            "module": "src/pagination/pagination-utils.ts"
           }
         }
       ]

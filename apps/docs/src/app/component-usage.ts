@@ -161,6 +161,21 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       '`ds-close` includes the dialog `returnValue`. Escape closes the dialog.',
     ],
   },
+  'ds-pagination': {
+    dos: [
+      'Set `page` and either `total-pages` or `total-items` with `page-size`.',
+      'Listen for composed `ds-page-change` and keep `page` in sync when the host owns the data.',
+      'Slot `summary` text and compose `page-size` with `<ds-select>` instead of duplicating select logic.',
+    ],
+    donts: [
+      'Do not expect `ds-page-change` while `disabled` is set or when the current page is re-selected.',
+      'Do not turn ellipsis markers into buttons; they are decorative and `aria-hidden`.',
+    ],
+    a11y: [
+      'The host renders a `<nav>` landmark named by `label`, defaulting to `Pagination`.',
+      'The active page button uses `aria-current="page"`. Previous, Next, First, and Last disable at the boundaries.',
+    ],
+  },
   'ds-progress': {
     dos: [
       'Provide the `label` slot or `label` property.',
