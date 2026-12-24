@@ -71,6 +71,24 @@ async function waitForHostUpdate(testId: string): Promise<void> {
   await element.updateComplete;
 }
 
+async function waitForControls(
+  appRef: ApplicationRef,
+  testIds: string[],
+): Promise<void> {
+  await appRef.whenStable();
+  await Promise.all(testIds.map((testId) => waitForHostUpdate(testId)));
+}
+
+function expectInnerDisabled(testIds: string[], disabled: boolean): void {
+  for (const testId of testIds) {
+    expect(innerInput(testId).disabled).toBe(disabled);
+    expect(
+      (host(testId) as HTMLElement & { disabled: boolean }).disabled,
+    ).toBe(disabled);
+    expect(host(testId).hasAttribute('disabled')).toBe(disabled);
+  }
+}
+
 describe('Angular 22 fixture forms', () => {
   let appRef: ApplicationRef | undefined;
 
@@ -92,6 +110,7 @@ describe('Angular 22 fixture forms', () => {
     const mounted = await mountApp();
     appRef = mounted.appRef;
     const { app } = mounted;
+    const controls = ['signal-name', 'signal-subscribe'];
 
     await typeInto(appRef, 'signal-name', 'Ada');
     await toggleCheckbox(appRef, 'signal-subscribe');
@@ -99,25 +118,20 @@ describe('Angular 22 fixture forms', () => {
     expect(app.signalModel()).toEqual({ name: 'Ada', subscribe: true });
     expect(app.signalForm.name().dirty()).toBe(true);
     expect(app.signalForm.name().touched()).toBe(true);
+    expectInnerDisabled(controls, false);
 
     app.toggleSignalDisabled();
-    await appRef.whenStable();
+    await waitForControls(appRef, controls);
     expect(app.signalForm.name().disabled()).toBe(true);
-    expect(innerInput('signal-name').disabled).toBe(true);
+    expectInnerDisabled(controls, true);
 
     await typeInto(appRef, 'signal-name', 'Grace');
     expect(app.signalModel().name).toBe('Ada');
 
     app.toggleSignalDisabled();
-    await appRef.whenStable();
-    await waitForHostUpdate('signal-name');
-    expect(host('signal-name').hasAttribute('disabled')).toBe(false);
-    expect((host('signal-name') as HTMLElement & { disabled: boolean }).disabled).toBe(
-      false,
-    );
-    await Promise.resolve();
-    await waitForHostUpdate('signal-name');
-    expect(innerInput('signal-name').disabled).toBe(false);
+    await waitForControls(appRef, controls);
+    expect(app.signalForm.name().disabled()).toBe(false);
+    expectInnerDisabled(controls, false);
     app.resetSignal();
     await appRef.whenStable();
     expect(app.signalModel()).toEqual({ name: '', subscribe: false });
@@ -128,6 +142,7 @@ describe('Angular 22 fixture forms', () => {
     const mounted = await mountApp();
     appRef = mounted.appRef;
     const { app } = mounted;
+    const controls = ['reactive-name', 'reactive-subscribe'];
 
     const dirtyWhenValueChanges: boolean[] = [];
     const subscription = app.reactiveForm.controls.name.valueChanges.subscribe(
@@ -147,20 +162,20 @@ describe('Angular 22 fixture forms', () => {
     expect(app.reactiveForm.controls.name.touched).toBe(true);
     expect(dirtyWhenValueChanges.length).toBeGreaterThan(0);
     expect(dirtyWhenValueChanges.every(Boolean)).toBe(true);
+    expectInnerDisabled(controls, false);
 
     app.toggleReactiveDisabled();
-    await appRef.whenStable();
+    await waitForControls(appRef, controls);
     expect(app.reactiveForm.disabled).toBe(true);
-    expect(innerInput('reactive-name').disabled).toBe(true);
+    expectInnerDisabled(controls, true);
 
     await typeInto(appRef, 'reactive-name', 'Grace');
     expect(app.reactiveForm.controls.name.value).toBe('Ada');
 
     app.toggleReactiveDisabled();
-    await appRef.whenStable();
-    await Promise.resolve();
-    await waitForHostUpdate('reactive-name');
-    expect(innerInput('reactive-name').disabled).toBe(false);
+    await waitForControls(appRef, controls);
+    expect(app.reactiveForm.disabled).toBe(false);
+    expectInnerDisabled(controls, false);
     app.reactiveForm.reset({ name: '', subscribe: false });
     await appRef.whenStable();
     expect(app.reactiveForm.getRawValue()).toEqual({
@@ -175,24 +190,24 @@ describe('Angular 22 fixture forms', () => {
     const mounted = await mountApp();
     appRef = mounted.appRef;
     const { app } = mounted;
+    const controls = ['template-name', 'template-subscribe'];
 
     await typeInto(appRef, 'template-name', 'Ada');
     await toggleCheckbox(appRef, 'template-subscribe');
 
     expect(app.templateModel).toEqual({ name: 'Ada', subscribe: true });
+    expectInnerDisabled(controls, false);
 
     app.templateDisabled.set(true);
-    await appRef.whenStable();
-    expect(innerInput('template-name').disabled).toBe(true);
+    await waitForControls(appRef, controls);
+    expectInnerDisabled(controls, true);
 
     await typeInto(appRef, 'template-name', 'Grace');
     expect(app.templateModel.name).toBe('Ada');
 
     app.templateDisabled.set(false);
-    await appRef.whenStable();
-    await Promise.resolve();
-    await waitForHostUpdate('template-name');
-    expect(innerInput('template-name').disabled).toBe(false);
+    await waitForControls(appRef, controls);
+    expectInnerDisabled(controls, false);
     const reset = document.querySelector('[data-testid="template-reset"]');
     if (!(reset instanceof HTMLButtonElement)) {
       throw new Error('missing template reset button');

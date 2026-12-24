@@ -121,6 +121,22 @@ describe('ds-text-input', () => {
     expect(element.hasAttribute('value')).toBe(false);
   });
 
+  test('re-enables the inner input after disabled flips true to false', async () => {
+    const element = await mount(
+      html`<form><ds-text-input label="Name"></ds-text-input></form>`,
+    );
+
+    element.disabled = true;
+    await element.updateComplete;
+    expect(innerInput(element).disabled).toBe(true);
+
+    element.disabled = false;
+    await element.updateComplete;
+    expect(element.disabled).toBe(false);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    expect(innerInput(element).disabled).toBe(false);
+  });
+
   test('does not dispatch events when disabled', async () => {
     const disabled = await mount(
       html`<ds-text-input label="Disabled" disabled value="Locked"></ds-text-input>`,
