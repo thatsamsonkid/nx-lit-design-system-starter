@@ -146,7 +146,8 @@ export class SaveActionExample {
 }`,
   },
   'ds-carousel': {
-    angularNote: `${UNWRAPPED_NOTE} An Angular wrapper is tracked in #85 and is not shipped yet.`,
+    angularNote:
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[(activeIndex)]` for two-way slide state. `(dsSlideChange)` emits typed `DsCarouselSlideChangeEventDetail`.',
     vanilla: `import '@acme-ds/ui/carousel/define';
 
 <ds-carousel id="featured" label="Featured" show-counter>
@@ -160,16 +161,25 @@ export class SaveActionExample {
     console.log(event.detail.index, event.detail.previousIndex, event.detail.source);
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type { DsCarouselSlideChangeEventDetail } from '@acme-ds/ui/carousel';
+import {
+  DsCarouselDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
 
 @Component({
   selector: 'app-featured-carousel',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsCarouselDirective],
   template: \`
-    <ds-carousel label="Featured" show-counter (ds-slide-change)="onChange($event)">
+    <ds-carousel
+      label="Featured"
+      show-counter
+      [(activeIndex)]="activeIndex"
+      (dsSlideChange)="onSlideChange($event)"
+    >
       <div>Slide 1</div>
       <div>Slide 2</div>
       <div>Slide 3</div>
@@ -177,7 +187,11 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
   \`,
 })
 export class FeaturedCarouselExample {
-  onChange(_event: Event): void {}
+  readonly activeIndex = signal(0);
+
+  onSlideChange(detail: DsCarouselSlideChangeEventDetail): void {
+    console.log(detail.index, detail.previousIndex, detail.source);
+  }
 }`,
   },
   'ds-card': {

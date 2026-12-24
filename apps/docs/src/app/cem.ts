@@ -123,7 +123,11 @@ export const SIGNAL_FORMS_TAGS = new Set([
 export const CHILD_DIRECTIVE_TAGS = new Set(['ds-radio', 'ds-option']);
 
 /** Non-form Angular directives for interactive custom elements. */
-export const ANGULAR_DIRECTIVE_TAGS = new Set(['ds-pagination', 'ds-sidebar']);
+export const ANGULAR_DIRECTIVE_TAGS = new Set([
+  'ds-carousel',
+  'ds-pagination',
+  'ds-sidebar',
+]);
 
 export function componentDocPath(tagName: string): string {
   const pageTag = CHILD_TAG_PARENT[tagName] ?? tagName;

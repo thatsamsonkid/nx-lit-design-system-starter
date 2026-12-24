@@ -9,6 +9,7 @@ export {
 export { DsCalendarDayDirective } from './calendar/ds-calendar-day.directive.js';
 export { DsCalendarDirective } from './calendar/ds-calendar.directive.js';
 export type { DsCalendarDayTemplateContext } from './internal/calendar-day-template.js';
+export { DsCarouselDirective } from './carousel/ds-carousel.directive.js';
 export { DsCheckboxDirective } from './checkbox/ds-checkbox.directive.js';
 export { DsCounterDirective } from './counter/ds-counter.directive.js';
 export { DsDatePickerDirective } from './date-picker/ds-date-picker.directive.js';
