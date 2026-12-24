@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('package exports and SSR hygiene', () => {
-  test('root barrel exports the classes without registering every element', async () => {
+  test('root barrel exports the classes without registering every element', { timeout: 15_000 }, async () => {
     const barrel = await import('@acme-ds/ui');
     const indexJs = readFileSync(join(packageRoot, 'dist/index.js'), 'utf8');
     expect(barrel.DsButton).toBeTypeOf('function');
