@@ -5,6 +5,7 @@ import { createId } from '../internal/id.js';
 import { slotHasContent } from '../internal/slot.js';
 
 export type DsModalSize = 'sm' | 'md' | 'lg';
+export type DsModalRole = 'dialog' | 'alertdialog';
 export type DsModalCloseSource = 'escape' | 'backdrop' | 'close-button' | 'api';
 
 export interface DsModalCloseEventDetail {
@@ -49,7 +50,10 @@ function deepActiveElement(root: DocumentOrShadowRoot): HTMLElement | null {
  * A modal dialog built on the native `<dialog>` element and `showModal()`.
  *
  * Import `@acme-ds/ui/modal` for the class, then `@acme-ds/ui/modal/define`
- * to register `<ds-modal>`.
+ * to register `<ds-modal>`. Default instances keep the native `dialog` role.
+ * Set `dialog-role="alertdialog"` for urgent or destructive confirmations.
+ * Pair `dialog-role="alertdialog"` with `dismissible="false"` when the user
+ * must choose an action; `dismissible` stays independent of the role.
  *
  * @tagname ds-modal
  *
@@ -224,6 +228,15 @@ export class DsModal extends LitElement {
   @property({ reflect: true, converter: dismissibleConverter })
   dismissible = true;
 
+  /**
+   * Accessible role applied to the inner native `<dialog>`. Defaults to the
+   * native `dialog` role. Set `alertdialog` for urgent confirmations. Pair
+   * `dialog-role="alertdialog"` with `dismissible="false"` for required
+   * confirmations; dismissal is not changed automatically.
+   */
+  @property({ attribute: 'dialog-role', reflect: true })
+  dialogRole: DsModalRole = 'dialog';
+
   /** Accessible name for the close button. */
   @property({ attribute: 'close-label' })
   closeLabel = 'Close dialog';
@@ -232,7 +245,13 @@ export class DsModal extends LitElement {
   readonly #titleId = createId('ds-modal-title');
 
   /** @internal */
+  readonly #bodyId = createId('ds-modal-body');
+
+  /** @internal */
   #hasHeader = false;
+
+  /** @internal */
+  #hasBody = false;
 
   /** @internal */
   #hasFooter = false;
@@ -269,12 +288,16 @@ export class DsModal extends LitElement {
   override render() {
     const labelledBy = this.#hasHeader ? this.#titleId : undefined;
     const ariaLabel = !this.#hasHeader && this.label ? this.label : undefined;
+    const dialogRole = this.dialogRole === 'alertdialog' ? 'alertdialog' : undefined;
+    const describedBy = this.#hasBody ? this.#bodyId : undefined;
 
     return html`
       <dialog
         part="dialog backdrop"
+        role=${ifDefined(dialogRole)}
         aria-labelledby=${ifDefined(labelledBy)}
         aria-label=${ifDefined(ariaLabel)}
+        aria-describedby=${ifDefined(describedBy)}
         @cancel=${this.#onCancel}
         @close=${this.#onNativeClose}
         @pointerdown=${this.#onPointerDown}
@@ -295,8 +318,8 @@ export class DsModal extends LitElement {
             ×
           </button>
         </div>
-        <div class="body" part="body">
-          <slot></slot>
+        <div class="body" part="body" id=${this.#bodyId}>
+          <slot @slotchange=${this.#onBodySlotChange}></slot>
         </div>
         <div class="footer" part="footer" ?hidden=${!this.#hasFooter}>
           <slot name="footer" @slotchange=${this.#onFooterSlotChange}></slot>
@@ -581,6 +604,12 @@ export class DsModal extends LitElement {
   /** @internal */
   #onFooterSlotChange(event: Event): void {
     this.#hasFooter = slotHasContent(event.target as HTMLSlotElement);
+    this.requestUpdate();
+  }
+
+  /** @internal */
+  #onBodySlotChange(event: Event): void {
+    this.#hasBody = slotHasContent(event.target as HTMLSlotElement);
     this.requestUpdate();
   }
 }

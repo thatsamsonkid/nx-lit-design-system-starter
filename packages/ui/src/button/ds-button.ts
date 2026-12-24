@@ -1,19 +1,28 @@
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 
 export type DsButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type DsButtonSize = 'sm' | 'md' | 'lg';
 export type DsButtonType = 'button' | 'submit' | 'reset';
 
+/**
+ * Detail payload for the `ds-press` event.
+ * `pressed` is included only when the button is in toggle mode.
+ */
 export interface DsPressEventDetail {
+  /** The original pointer or keyboard event. */
   originalEvent: Event;
+  /** Current toggle state after activation. Present only when `toggle` is true. */
+  pressed?: boolean;
 }
 
 /**
  * A starter button built on a native `<button>` in Shadow DOM.
  *
  * Import `@acme-ds/ui/button` for the class, then `@acme-ds/ui/button/define`
- * to register `<ds-button>`.
+ * to register `<ds-button>`. Set `toggle` to expose `aria-pressed` and flip
+ * `pressed` on activation. Standard buttons omit `aria-pressed`.
  *
  * @tagname ds-button
  *
@@ -23,6 +32,7 @@ export interface DsPressEventDetail {
  *
  * @cssprop --ds-color-accent - Primary fill color.
  * @cssprop --ds-color-accent-hover - Primary hover fill color.
+ * @cssprop --ds-color-accent-subtle - Pressed secondary and ghost fill.
  * @cssprop --ds-color-on-accent - Text color on the primary fill.
  * @cssprop --ds-color-bg - Secondary background color.
  * @cssprop --ds-color-bg-subtle - Secondary hover background color.
@@ -43,7 +53,7 @@ export interface DsPressEventDetail {
  * @cssprop --ds-line-height - Label line height.
  * @cssprop --ds-opacity-disabled - Disabled opacity.
  *
- * @fires {CustomEvent<DsPressEventDetail>} ds-press - Fired when the button is activated by pointer or keyboard. Not fired when `disabled`.
+ * @fires {CustomEvent<DsPressEventDetail>} ds-press - Fired when the button is activated by pointer or keyboard. Not fired when `disabled`. Toggle buttons include `detail.pressed`.
  */
 export class DsButton extends LitElement {
   /** @internal */
@@ -116,6 +126,45 @@ export class DsButton extends LitElement {
       color: var(--ds-color-muted, #4b5563);
     }
 
+    :host([toggle][pressed]) button,
+    button[aria-pressed='true'] {
+      background: var(--ds-color-accent-hover, #1e40af);
+      color: var(--ds-color-on-accent, #ffffff);
+      border-color: var(--ds-color-accent-hover, #1e40af);
+    }
+
+    :host([toggle][pressed]) button:hover:not(:disabled),
+    button[aria-pressed='true']:hover:not(:disabled) {
+      background: var(--ds-color-accent-hover, #1e40af);
+      color: var(--ds-color-on-accent, #ffffff);
+    }
+
+    :host([toggle][pressed][variant='secondary']) button,
+    :host([variant='secondary']) button[aria-pressed='true'] {
+      background: var(--ds-color-accent-subtle, #dbeafe);
+      color: var(--ds-color-accent, #1d4ed8);
+      border-color: var(--ds-color-accent, #1d4ed8);
+    }
+
+    :host([toggle][pressed][variant='secondary']) button:hover:not(:disabled),
+    :host([variant='secondary']) button[aria-pressed='true']:hover:not(:disabled) {
+      background: var(--ds-color-accent-subtle, #dbeafe);
+      color: var(--ds-color-accent, #1d4ed8);
+    }
+
+    :host([toggle][pressed][variant='ghost']) button,
+    :host([variant='ghost']) button[aria-pressed='true'] {
+      background: var(--ds-color-accent-subtle, #dbeafe);
+      color: var(--ds-color-accent, #1d4ed8);
+      border-color: transparent;
+    }
+
+    :host([toggle][pressed][variant='ghost']) button:hover:not(:disabled),
+    :host([variant='ghost']) button[aria-pressed='true']:hover:not(:disabled) {
+      background: var(--ds-color-accent-subtle, #dbeafe);
+      color: var(--ds-color-accent, #1d4ed8);
+    }
+
     :host([size='sm']) button {
       font-size: var(--ds-font-size-sm, 0.875rem);
       padding: var(--ds-space-1, 0.25rem) var(--ds-space-2, 0.5rem);
@@ -124,6 +173,25 @@ export class DsButton extends LitElement {
     :host([size='lg']) button {
       font-size: var(--ds-font-size-lg, 1.125rem);
       padding: var(--ds-space-3, 0.75rem) var(--ds-space-4, 1rem);
+    }
+
+    @media (forced-colors: active) {
+      button {
+        border-color: ButtonText;
+        background: ButtonFace;
+        color: ButtonText;
+      }
+
+      button:focus-visible {
+        outline-color: Highlight;
+      }
+
+      :host([toggle][pressed]) button,
+      button[aria-pressed='true'] {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+      }
     }
   `;
 
@@ -143,12 +211,23 @@ export class DsButton extends LitElement {
   @property({ reflect: true })
   type: DsButtonType = 'button';
 
+  /** Enables toggle mode and `aria-pressed` on the inner button. */
+  @property({ type: Boolean, reflect: true })
+  toggle = false;
+
+  /** Pressed state used when `toggle` is true. */
+  @property({ type: Boolean, reflect: true })
+  pressed = false;
+
   override render() {
+    const ariaPressed = this.toggle ? (this.pressed ? 'true' : 'false') : undefined;
+
     return html`
       <button
         part="base"
         type=${this.type}
         ?disabled=${this.disabled}
+        aria-pressed=${ifDefined(ariaPressed)}
         @click=${this.#onClick}
       >
         <slot></slot>
@@ -164,11 +243,17 @@ export class DsButton extends LitElement {
       return;
     }
 
+    if (this.toggle) {
+      this.pressed = !this.pressed;
+    }
+
     this.dispatchEvent(
       new CustomEvent<DsPressEventDetail>('ds-press', {
         bubbles: true,
         composed: true,
-        detail: { originalEvent: event },
+        detail: this.toggle
+          ? { originalEvent: event, pressed: this.pressed }
+          : { originalEvent: event },
       }),
     );
   }

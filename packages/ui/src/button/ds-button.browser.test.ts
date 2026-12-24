@@ -143,4 +143,80 @@ describe('ds-button', () => {
 
     expect(results.violations).toEqual([]);
   });
+
+  test('omits aria-pressed and detail.pressed on a standard button', async () => {
+    const element = await mount(html`<ds-button>Save</ds-button>`);
+    const details: Array<{ pressed?: boolean }> = [];
+    element.addEventListener('ds-press', (event) => {
+      details.push((event as CustomEvent<{ pressed?: boolean }>).detail);
+    });
+
+    expect(innerButton(element).hasAttribute('aria-pressed')).toBe(false);
+    await page.getByRole('button', { name: 'Save' }).click();
+    expect(details).toHaveLength(1);
+    expect(details[0]?.pressed).toBeUndefined();
+    expect(element.pressed).toBe(false);
+  });
+
+  test('toggles aria-pressed on click, Enter, and Space', async () => {
+    const element = await mount(html`<ds-button toggle>Bold</ds-button>`);
+    const pressedValues: boolean[] = [];
+    element.addEventListener('ds-press', (event) => {
+      pressedValues.push((event as CustomEvent<{ pressed?: boolean }>).detail.pressed === true);
+    });
+    const button = innerButton(element);
+
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(element.hasAttribute('pressed')).toBe(false);
+
+    await page.getByRole('button', { name: 'Bold' }).click();
+    await element.updateComplete;
+    expect(element.pressed).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await element.updateComplete;
+    expect(element.pressed).toBe(false);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+
+    await userEvent.keyboard(' ');
+    await element.updateComplete;
+    expect(element.pressed).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(pressedValues).toEqual([true, false, true]);
+  });
+
+  test('starts pressed when toggle and pressed are set', async () => {
+    const element = await mount(html`<ds-button toggle pressed>Italic</ds-button>`);
+    expect(element.toggle).toBe(true);
+    expect(element.pressed).toBe(true);
+    expect(innerButton(element).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  test('does not toggle or emit ds-press when a toggle button is disabled', async () => {
+    const element = await mount(html`<ds-button toggle disabled>Nope</ds-button>`);
+    let presses = 0;
+    element.addEventListener('ds-press', () => {
+      presses += 1;
+    });
+    const button = innerButton(element);
+
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    button.click();
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    await element.updateComplete;
+
+    expect(presses).toBe(0);
+    expect(element.pressed).toBe(false);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  test('has no axe-core violations for toggle pressed states', async () => {
+    const element = await mount(html`<ds-button toggle pressed>Pinned</ds-button>`);
+    const results = await axe.run(element);
+    expect(results.violations).toEqual([]);
+  });
 });
