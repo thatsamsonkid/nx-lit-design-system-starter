@@ -11,8 +11,9 @@ element-selector directives:
 - `#57` `DsSelectDirective` for `<ds-select>` and `DsOptionDirective` for slotted `<ds-option>`
 - `#58` `DsCounterDirective` for `<ds-counter>`
 - `#59` `DsDatePickerDirective` for `<ds-date-picker>`
+- `#83` `DsPaginationDirective` for `<ds-pagination>`
 
-`#53`–`#59` all ship in this package.
+`#53`–`#59` and `#83` ship in this package.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -65,6 +66,7 @@ import {
   DsCounterDirective,
   DsDatePickerDirective,
   DsOptionDirective,
+  DsPaginationDirective,
   DsRadioDirective,
   DsRadioGroupDirective,
   DsSelectDirective,
@@ -80,6 +82,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 ```
 
 `DsTextInputDirective` (`selector: 'ds-text-input'`) implements
@@ -149,6 +152,16 @@ not directive inputs: `value` is the single source of truth so Signal,
 Reactive, and Template-Driven forms cannot diverge from a second pair of
 bindings. Template-Driven `ngModel` can write `null` during setup; the
 directive coerces that to `''` before assigning host properties.
+
+`DsPaginationDirective` (`selector: 'ds-pagination'`) is not a form
+control. `page` is a `model()` defaulting to `1`, so `[(page)]` stays in
+sync after a user click. User navigation writes `ds-page-change`
+`detail.page` back to `page` and re-emits typed `dsPageChange` detail.
+Optional `totalPages`, `totalItems`, `pageSize`, `siblingCount`,
+`boundaryCount`, `showEdges`, `disabled`, `label`, and `compact` default
+to `undefined` so omitted bindings never overwrite static HTML
+attributes. Number inputs coerce static attribute strings and leave
+omitted values `undefined` rather than `NaN`.
 
 ## Optional `FormUiControl` forwarding
 

@@ -37,7 +37,18 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(api.DsOptionDirective).toBeTypeOf('function');
     expect(api.DsCounterDirective).toBeTypeOf('function');
     expect(api.DsDatePickerDirective).toBeTypeOf('function');
+    expect(api.DsPaginationDirective).toBeTypeOf('function');
     expect(api.isCustomElementsAvailable()).toBe(false);
+    expect(typeof customElements).toBe('undefined');
+    expect(typeof window).toBe('undefined');
+  });
+
+  test('importing DsPaginationDirective does not register ds-pagination', async () => {
+    const module = await import('./pagination/ds-pagination.directive.js');
+    expect(module.DsPaginationDirective).toBeTypeOf('function');
+    expect(typeof customElements).toBe('undefined');
+    expect(typeof window).toBe('undefined');
+    expect(typeof document).toBe('undefined');
   });
 
   test('built JavaScript keeps Angular, Lit, and @acme-ds/ui external', () => {
@@ -47,6 +58,12 @@ describe('built @acme-ds/ui-angular output', () => {
     const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
 
     expect(distJs).not.toMatch(/customElements\.define\(/);
+    expect(distJs).not.toMatch(
+      /from\s+['"]@acme-ds\/ui\/pagination\/define['"]/,
+    );
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/pagination\/define['"]\s*\)/,
+    );
     expect(distJs).toMatch(/from\s+['"]@angular\/common['"]/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(indexDts).toContain('isCustomElementsAvailable');
@@ -62,6 +79,7 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('DsOptionDirective');
     expect(indexDts).toContain('DsCounterDirective');
     expect(indexDts).toContain('DsDatePickerDirective');
+    expect(indexDts).toContain('DsPaginationDirective');
     expect(indexDts).not.toContain('optionalBooleanAttribute');
   });
 });

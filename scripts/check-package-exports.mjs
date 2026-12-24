@@ -380,6 +380,10 @@ assert(
   'ui-angular declarations must export DsDatePickerDirective',
 );
 assert(
+  uiAngularDts.includes('DsPaginationDirective'),
+  'ui-angular declarations must export DsPaginationDirective',
+);
+assert(
   angularFixtureSources.includes('"strictTemplates": true'),
   'apps/angular-fixture must enable strictTemplates',
 );
@@ -398,6 +402,7 @@ writeFileSync(
   DsFormCheckboxControl,
   DsFormValueControl,
   DsOptionDirective,
+  DsPaginationDirective,
   DsRadioDirective,
   DsRadioGroupDirective,
   DsSelectDirective,
@@ -426,7 +431,8 @@ export type AngularExportCheck =
   | DsSelectDirective
   | DsOptionDirective
   | DsCounterDirective
-  | DsDatePickerDirective;
+  | DsDatePickerDirective
+  | DsPaginationDirective;
 
 export const angularExportFns = {
   canRegisterCustomElements,

@@ -122,6 +122,9 @@ export const SIGNAL_FORMS_TAGS = new Set([
 /** Typed child directives that are not themselves Signal Forms controls. */
 export const CHILD_DIRECTIVE_TAGS = new Set(['ds-radio', 'ds-option']);
 
+/** Non-form Angular directives for interactive custom elements. */
+export const ANGULAR_DIRECTIVE_TAGS = new Set(['ds-pagination']);
+
 export function componentDocPath(tagName: string): string {
   const pageTag = CHILD_TAG_PARENT[tagName] ?? tagName;
   return `/components/${pageTag}`;
@@ -145,7 +148,7 @@ export function angularWrapperStatus(
   if (SIGNAL_FORMS_TAGS.has(tagName)) {
     return 'Signal Forms directive';
   }
-  if (CHILD_DIRECTIVE_TAGS.has(tagName)) {
+  if (CHILD_DIRECTIVE_TAGS.has(tagName) || ANGULAR_DIRECTIVE_TAGS.has(tagName)) {
     return 'Angular directive';
   }
   return 'Custom element';

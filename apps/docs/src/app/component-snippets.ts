@@ -420,7 +420,8 @@ export class ConfirmDialogExample {
 }`,
   },
   'ds-pagination': {
-    angularNote: UNWRAPPED_NOTE,
+    angularNote:
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[(page)]` for two-way page state. `(dsPageChange)` emits typed `DsPageChangeDetail`.',
     vanilla: `import '@acme-ds/ui/pagination/define';
 import '@acme-ds/ui/select/define';
 
@@ -439,21 +440,27 @@ import '@acme-ds/ui/select/define';
     console.log(event.detail.page, event.detail.previousPage);
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type { DsPageChangeDetail } from '@acme-ds/ui/pagination';
+import {
+  DsOptionDirective,
+  DsPaginationDirective,
+  DsSelectDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
 
 @Component({
   selector: 'app-results-pagination',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsPaginationDirective, DsSelectDirective, DsOptionDirective],
   template: \`
     <ds-pagination
-      page="3"
-      total-pages="12"
-      show-edges
-      (ds-page-change)="onPageChange($event)"
+      [(page)]="page"
+      [totalPages]="12"
+      showEdges
+      (dsPageChange)="onPageChange($event)"
     >
       <span slot="summary">Showing 41–60 of 240</span>
       <ds-select slot="page-size" value="20">
@@ -462,12 +469,13 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
         <ds-option value="50">50</ds-option>
       </ds-select>
     </ds-pagination>
-    <ds-pagination compact page="2" total-items="80" page-size="20"></ds-pagination>
+    <ds-pagination compact [page]="2" [totalItems]="80" [pageSize]="20"></ds-pagination>
   \`,
 })
 export class ResultsPaginationExample {
-  onPageChange(event: Event): void {
-    const detail = (event as CustomEvent<{ page: number; previousPage: number }>).detail;
+  readonly page = signal(3);
+
+  onPageChange(detail: DsPageChangeDetail): void {
     console.log(detail.page, detail.previousPage);
   }
 }`,
