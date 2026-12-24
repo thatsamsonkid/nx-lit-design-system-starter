@@ -125,3 +125,17 @@ export {
   type DsCarouselSlideChangeEventDetail,
   type DsCarouselSlideChangeSource,
 } from './carousel/ds-carousel.js';
+export {
+  DsDataTable,
+  type DsDataTableAlign,
+  type DsDataTableColumn,
+  type DsDataTableDensity,
+  type DsDataTableRow,
+  type DsDataTableSelectable,
+  type DsDataTableSelectionChangeDetail,
+  type DsDataTableSelectionSource,
+  type DsDataTableSortChangeDetail,
+  type DsDataTableSortDirection,
+  type DsDataTableSortFn,
+  type DsDataTableSortingState,
+} from './data-table/ds-data-table.js';

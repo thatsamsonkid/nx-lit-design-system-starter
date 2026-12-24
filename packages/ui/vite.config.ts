@@ -82,6 +82,11 @@ export default defineConfig({
         'sidebar/define': resolve(import.meta.dirname, 'src/sidebar/define.ts'),
         'carousel/ds-carousel': resolve(import.meta.dirname, 'src/carousel/ds-carousel.ts'),
         'carousel/define': resolve(import.meta.dirname, 'src/carousel/define.ts'),
+        'data-table/ds-data-table': resolve(
+          import.meta.dirname,
+          'src/data-table/ds-data-table.ts',
+        ),
+        'data-table/define': resolve(import.meta.dirname, 'src/data-table/define.ts'),
       },
       formats: ['es'],
     },
@@ -89,7 +94,7 @@ export default defineConfig({
     minify: false,
     emptyOutDir: true,
     rolldownOptions: {
-      external: [/^lit(?:\/|$)/, /^@lit(?:\/|$)/],
+      external: [/^lit(?:\/|$)/, /^@lit(?:\/|$)/, /^@tanstack(?:\/|$)/],
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',

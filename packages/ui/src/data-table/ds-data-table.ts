@@ -1,0 +1,879 @@
+import { LitElement, css, html, nothing } from 'lit';
+import { property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import {
+  TableController,
+  createSortedRowModel,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+  type ColumnDef,
+  type RowSelectionState,
+  type SortingState,
+} from '@tanstack/lit-table';
+import { createId } from '../internal/id.js';
+import { slotHasContent } from '../internal/slot.js';
+
+export type DsDataTableAlign = 'start' | 'center' | 'end';
+export type DsDataTableDensity = 'comfortable' | 'compact';
+export type DsDataTableSelectable = 'none' | 'single' | 'multi';
+export type DsDataTableSortDirection = 'asc' | 'desc' | null;
+export type DsDataTableSelectionSource = 'row' | 'select-all' | 'api';
+export type DsDataTableRow = object;
+export type DsDataTableSortingState = SortingState;
+
+export type DsDataTableSortFn<T extends DsDataTableRow = DsDataTableRow> =
+  | 'auto'
+  | 'alphanumeric'
+  | 'text'
+  | 'datetime'
+  | 'basic'
+  | ((rowA: T, rowB: T, columnId: string) => number);
+
+export interface DsDataTableColumn<T extends DsDataTableRow = DsDataTableRow> {
+  /** Stable column id. Falls back to `key`, then `accessorKey`. */
+  id?: string;
+  /** Alias for `id` when a shorter field name is preferred. */
+  key?: string;
+  /** Visible header label. */
+  header: string;
+  /** Row field read when `accessorFn` is omitted. Defaults to `key` or `id`. */
+  accessorKey?: string;
+  /** Custom value reader. Receives the original row and its source index. */
+  accessorFn?: (row: T, index: number) => unknown;
+  /** When true, the header renders a sort button. */
+  sortable?: boolean;
+  /** Horizontal alignment for header and body cells. */
+  align?: DsDataTableAlign;
+  /** Built-in TanStack sort name or a row comparator. */
+  sortFn?: DsDataTableSortFn<T>;
+  /** Optional CSS min-width applied to the column cells. */
+  minWidth?: string;
+  /**
+   * Optional text formatter. The return value is rendered as text, never HTML.
+   * Defaults to a safe string conversion of the cell value.
+   */
+  format?: (value: unknown, row: T) => string | number | null | undefined;
+}
+
+export interface DsDataTableSortChangeDetail {
+  sorting: DsDataTableSortingState;
+  columnId?: string;
+  direction?: DsDataTableSortDirection;
+}
+
+export interface DsDataTableSelectionChangeDetail<T extends DsDataTableRow = DsDataTableRow> {
+  selectedRowIds: string[];
+  selectedRows: T[];
+  lastToggledId?: string;
+  source: DsDataTableSelectionSource;
+}
+
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+    datetime: sortFn_datetime,
+    basic: sortFn_basic,
+  },
+  rowSelectionFeature,
+});
+
+const DEFAULT_LABEL = 'Data table';
+const DEFAULT_EMPTY = 'No rows to display.';
+const DEFAULT_LOADING = 'Loading table data…';
+
+function readRowField(row: object, key: string): unknown {
+  return (row as Record<string, unknown>)[key];
+}
+
+function columnId<T extends DsDataTableRow>(column: DsDataTableColumn<T>): string {
+  return column.id || column.key || column.accessorKey || column.header;
+}
+
+function formatCellText(value: unknown): string {
+  if (value == null) {
+    return '';
+  }
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  if (typeof value === 'bigint') {
+    return value.toString();
+  }
+  return '';
+}
+
+function selectionStateFromIds(ids: readonly string[]): RowSelectionState {
+  const next: RowSelectionState = {};
+  for (const id of ids) {
+    next[id] = true;
+  }
+  return next;
+}
+
+function sameStringArray(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function ariaSortValue(sorted: false | 'asc' | 'desc'): 'none' | 'ascending' | 'descending' {
+  if (sorted === 'asc') {
+    return 'ascending';
+  }
+  if (sorted === 'desc') {
+    return 'descending';
+  }
+  return 'none';
+}
+
+/**
+ * Semantic data table powered by TanStack Table for sorting and row selection.
+ *
+ * Import `@acme-ds/ui/data-table` for the class, then
+ * `@acme-ds/ui/data-table/define` to register `<ds-data-table>`.
+ * `columns` and `rows` are JavaScript properties, never JSON attributes.
+ * Row identity uses `getRowId`, then `rowIdKey`, then a row `id` field, then
+ * the source index. Compose pagination with `<ds-pagination>` rather than
+ * embedding page controls in the table.
+ *
+ * @tagname ds-data-table
+ *
+ * @slot toolbar - Optional content above the table, such as filters or actions.
+ * @slot caption - Optional rich caption. Falls back to the `caption` property.
+ * @slot empty - Empty state shown when `rows` is empty and `loading` is false.
+ * @slot loading - Loading state shown when `loading` is true.
+ *
+ * @csspart container - Outer table stack, including toolbar and status regions.
+ * @csspart toolbar - Toolbar slot container.
+ * @csspart region - Keyboard-scrollable overflow region around the table.
+ * @csspart table - Native `<table>` element.
+ * @csspart header - Native `<thead>` element.
+ * @csspart body - Native `<tbody>` element.
+ * @csspart empty - Empty-state container.
+ * @csspart loading - Loading-state container.
+ *
+ * @cssprop --ds-color-bg - Table and sticky-header background.
+ * @cssprop --ds-color-bg-subtle - Striped row, hover, and toolbar surface.
+ * @cssprop --ds-color-fg - Table text color.
+ * @cssprop --ds-color-muted - Empty, loading, and sort-indicator color.
+ * @cssprop --ds-color-border - Table and cell borders.
+ * @cssprop --ds-color-border-strong - Header border.
+ * @cssprop --ds-color-accent - Selected-row accent.
+ * @cssprop --ds-color-accent-subtle - Selected-row fill.
+ * @cssprop --ds-color-focus - Focus ring color.
+ * @cssprop --ds-space-1 - Compact cell padding.
+ * @cssprop --ds-space-2 - Default gap and compact padding.
+ * @cssprop --ds-space-3 - Comfortable cell padding.
+ * @cssprop --ds-space-4 - Empty and loading padding.
+ * @cssprop --ds-radius-md - Container radius.
+ * @cssprop --ds-font-sans - Font family.
+ * @cssprop --ds-font-size-sm - Compact and status text size.
+ * @cssprop --ds-font-size-md - Default cell size.
+ * @cssprop --ds-font-weight-semibold - Header weight.
+ * @cssprop --ds-line-height - Text line height.
+ *
+ * @fires {CustomEvent<DsDataTableSortChangeDetail>} ds-sort-change - Fired after the user changes sorting. `sorting` is the TanStack sorting state.
+ * @fires {CustomEvent<DsDataTableSelectionChangeDetail>} ds-selection-change - Fired after row selection changes. `source` is `row`, `select-all`, or `api`.
+ */
+export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitElement {
+  static override styles = css`
+    :host {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      color: var(--ds-color-fg, #111827);
+      font-family: var(--ds-font-sans, ui-sans-serif, system-ui, sans-serif);
+      font-size: var(--ds-font-size-md, 1rem);
+      line-height: var(--ds-line-height, 1.5);
+    }
+
+    :host([hidden]) {
+      display: none;
+    }
+
+    .container {
+      display: grid;
+      gap: var(--ds-space-3, 0.75rem);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .toolbar:not(.has-content) {
+      display: none;
+    }
+
+    .region {
+      min-width: 0;
+      max-width: 100%;
+      overflow: auto;
+      border: 1px solid var(--ds-color-border, #d1d5db);
+      border-radius: var(--ds-radius-md, 0.5rem);
+      background: var(--ds-color-bg, #ffffff);
+    }
+
+    .region:focus-visible {
+      outline: 2px solid var(--ds-color-focus, #2563eb);
+      outline-offset: 2px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--ds-color-bg, #ffffff);
+    }
+
+    caption {
+      caption-side: top;
+      padding: var(--ds-space-3, 0.75rem);
+      text-align: start;
+      font-weight: var(--ds-font-weight-semibold, 600);
+      color: var(--ds-color-fg, #111827);
+    }
+
+    th,
+    td {
+      padding: var(--ds-space-3, 0.75rem);
+      text-align: start;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--ds-color-border, #d1d5db);
+      background: var(--ds-color-bg, #ffffff);
+    }
+
+    th {
+      font-weight: var(--ds-font-weight-semibold, 600);
+      color: var(--ds-color-fg, #111827);
+      border-bottom-color: var(--ds-color-border-strong, #6b7280);
+      white-space: nowrap;
+    }
+
+    :host([density='compact']) th,
+    :host([density='compact']) td {
+      padding: var(--ds-space-1, 0.25rem) var(--ds-space-2, 0.5rem);
+      font-size: var(--ds-font-size-sm, 0.875rem);
+    }
+
+    :host([striped]) tbody tr:nth-child(even) td {
+      background: var(--ds-color-bg-subtle, #f3f4f6);
+    }
+
+    tbody tr[aria-selected='true'] td {
+      background: var(--ds-color-accent-subtle, #dbeafe);
+    }
+
+    :host([sticky-header]) thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--ds-color-bg, #ffffff);
+      box-shadow: inset 0 -1px 0 var(--ds-color-border-strong, #6b7280);
+    }
+
+    .align-center {
+      text-align: center;
+    }
+
+    .align-end {
+      text-align: end;
+    }
+
+    .select-cell {
+      width: 2.5rem;
+      text-align: center;
+    }
+
+    .sort-button {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ds-space-1, 0.25rem);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: inherit;
+      cursor: pointer;
+    }
+
+    .sort-button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--ds-color-focus, #2563eb);
+      outline-offset: 2px;
+    }
+
+    .sort-indicator {
+      color: var(--ds-color-muted, #4b5563);
+      font-size: var(--ds-font-size-sm, 0.875rem);
+    }
+
+    .status {
+      padding: var(--ds-space-4, 1rem);
+      color: var(--ds-color-muted, #4b5563);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    [hidden] {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .region,
+      table,
+      th,
+      td,
+      caption {
+        border-color: CanvasText;
+        background: Canvas;
+        color: CanvasText;
+      }
+
+      tbody tr[aria-selected='true'] td {
+        background: Highlight;
+        color: HighlightText;
+      }
+
+      .region:focus-visible,
+      .sort-button:focus-visible,
+      input:focus-visible {
+        outline-color: Highlight;
+      }
+
+      .sort-indicator,
+      .status {
+        color: CanvasText;
+      }
+    }
+  `;
+
+  /** Column definitions. JavaScript property only; never a JSON attribute. */
+  @property({ attribute: false })
+  columns: Array<DsDataTableColumn<T>> = [];
+
+  /** Row data. JavaScript property only; never a JSON attribute. */
+  @property({ attribute: false })
+  rows: T[] = [];
+
+  /** Controlled or initial sorting state. */
+  @property({ attribute: false })
+  sorting: DsDataTableSortingState = [];
+
+  /** Selected row ids, synced with TanStack row selection. */
+  @property({ attribute: false })
+  selectedRowIds: string[] = [];
+
+  /** Optional row field used as the stable row id. */
+  @property({ attribute: false })
+  rowIdKey?: string;
+
+  /** Optional callback that returns a stable row id. Wins over `rowIdKey`. */
+  @property({ attribute: false })
+  getRowId?: (row: T, index: number) => string;
+
+  /** Visible caption text. The `caption` slot overrides this when filled. */
+  @property()
+  caption = '';
+
+  /** Accessible name used when no caption is available. */
+  @property()
+  label = '';
+
+  /** Row selection mode. */
+  @property({ reflect: true })
+  selectable: DsDataTableSelectable = 'none';
+
+  /** Pins the header while the overflow region scrolls vertically. */
+  @property({ type: Boolean, reflect: true, attribute: 'sticky-header' })
+  stickyHeader = false;
+
+  /** Alternating row backgrounds. */
+  @property({ type: Boolean, reflect: true })
+  striped = false;
+
+  /** Cell padding density. */
+  @property({ reflect: true })
+  density: DsDataTableDensity = 'comfortable';
+
+  /** Marks the table busy and shows the loading state. */
+  @property({ type: Boolean, reflect: true })
+  loading = false;
+
+  /** When true, sorting emits `ds-sort-change` without reordering `rows`. */
+  @property({ type: Boolean, reflect: true, attribute: 'manual-sorting' })
+  manualSorting = false;
+
+  /** Fallback empty copy when the `empty` slot is unused. */
+  @property({ attribute: 'empty-text' })
+  emptyText = DEFAULT_EMPTY;
+
+  /** @internal */
+  @state()
+  private captionSlotFilled = false;
+
+  /** @internal */
+  @state()
+  private emptySlotFilled = false;
+
+  /** @internal */
+  @state()
+  private loadingSlotFilled = false;
+
+  /** @internal */
+  @state()
+  private toolbarSlotFilled = false;
+
+  /** @internal */
+  private readonly tableController = new TableController<typeof features, T>(this);
+
+  /** @internal */
+  private readonly radioGroupName = createId('ds-data-table');
+
+  /** @internal */
+  private syncingFromTable = false;
+
+  override willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (
+      changed.has('rows') ||
+      changed.has('selectedRowIds') ||
+      changed.has('selectable') ||
+      changed.has('rowIdKey') ||
+      changed.has('getRowId')
+    ) {
+      this.#pruneSelection();
+    }
+  }
+
+  override updated(): void {
+    const selectAll = this.renderRoot.querySelector<HTMLInputElement>('[data-select-all]');
+    if (selectAll) {
+      const selectableCount = this.rows.length;
+      const selectedCount = this.selectedRowIds.length;
+      selectAll.indeterminate = selectedCount > 0 && selectedCount < selectableCount;
+    }
+  }
+
+  protected override render() {
+    const table = this.tableController.table(
+      {
+        features,
+        columns: this.#tanstackColumns(),
+        data: this.rows,
+        getRowId: (row, index) => this.#resolveRowId(row, index),
+        manualSorting: this.manualSorting,
+        enableSorting: true,
+        enableSortingRemoval: true,
+        enableRowSelection: this.selectable !== 'none',
+        enableMultiRowSelection: this.selectable === 'multi',
+        state: {
+          sorting: this.sorting,
+          rowSelection: selectionStateFromIds(this.selectedRowIds),
+        },
+      },
+      (tableState) => ({
+        sorting: tableState.sorting,
+        rowSelection: tableState.rowSelection,
+      }),
+    );
+
+    const captionText = this.caption.trim();
+    const showCaption = this.captionSlotFilled || captionText.length > 0;
+    const regionLabel = captionText || this.label.trim() || DEFAULT_LABEL;
+    const tableLabel = showCaption ? undefined : this.label.trim() || DEFAULT_LABEL;
+    const showEmpty = !this.loading && this.rows.length === 0;
+    const columnCount = this.columns.length + (this.selectable === 'none' ? 0 : 1);
+
+    return html`
+      <div class="container" part="container">
+        <div
+          class="toolbar ${this.toolbarSlotFilled ? 'has-content' : ''}"
+          part="toolbar"
+          ?hidden=${!this.toolbarSlotFilled}
+        >
+          <slot name="toolbar" @slotchange=${this.#onToolbarSlotChange}></slot>
+        </div>
+
+        <div
+          class="region"
+          part="region"
+          role="region"
+          tabindex="0"
+          aria-label=${regionLabel}
+          aria-busy=${this.loading ? 'true' : 'false'}
+        >
+          <table
+            part="table"
+            aria-label=${ifDefined(tableLabel)}
+            aria-busy=${this.loading ? 'true' : 'false'}
+          >
+            ${showCaption
+              ? html`<caption>
+                  <slot name="caption" @slotchange=${this.#onCaptionSlotChange}
+                    >${captionText}</slot
+                  >
+                </caption>`
+              : html`<slot
+                  name="caption"
+                  hidden
+                  @slotchange=${this.#onCaptionSlotChange}
+                ></slot>`}
+            <thead part="header">
+              ${table.getHeaderGroups().map(
+                (headerGroup) => html`
+                  <tr>
+                    ${this.selectable === 'none'
+                      ? nothing
+                      : html`<th class="select-cell" scope="col">
+                          ${this.selectable === 'multi'
+                            ? html`<input
+                                type="checkbox"
+                                data-select-all
+                                aria-label="Select all rows"
+                                .checked=${this.rows.length > 0 && this.selectedRowIds.length === this.rows.length}
+                                ?disabled=${this.loading || this.rows.length === 0}
+                                @change=${this.#onSelectAllChange}
+                              />`
+                            : html`<span class="visually-hidden">Select row</span>`}
+                        </th>`}
+                    ${headerGroup.headers.map((header) => {
+                      const column = this.#columnById(header.column.id);
+                      const sortable = Boolean(column?.sortable) && header.column.getCanSort();
+                      const sorted = header.column.getIsSorted();
+                      const align = column?.align ?? 'start';
+                      return html`<th
+                        scope="col"
+                        class=${align === 'start' ? '' : `align-${align}`}
+                        style=${ifDefined(column?.minWidth ? `min-width: ${column.minWidth}` : undefined)}
+                        aria-sort=${ifDefined(sortable ? ariaSortValue(sorted) : undefined)}
+                      >
+                        ${sortable
+                          ? html`<button
+                              type="button"
+                              class="sort-button"
+                              aria-label=${this.#sortButtonLabel(column?.header ?? header.column.id, sorted)}
+                              @click=${() => this.#onSortClick(header.column.id)}
+                            >
+                              ${column?.header ?? header.column.id}
+                              <span class="sort-indicator" aria-hidden="true"
+                                >${sorted === 'asc' ? '▲' : sorted === 'desc' ? '▼' : '↕'}</span
+                              >
+                            </button>`
+                          : html`${column?.header ?? header.column.id}`}
+                      </th>`;
+                    })}
+                  </tr>
+                `,
+              )}
+            </thead>
+            <tbody part="body">
+              ${this.loading
+                ? html`<tr>
+                    <td class="status" colspan=${Math.max(columnCount, 1)}>
+                      <div part="loading" aria-live="polite">
+                        <slot name="loading" @slotchange=${this.#onLoadingSlotChange}
+                          >${this.loadingSlotFilled ? nothing : DEFAULT_LOADING}</slot
+                        >
+                      </div>
+                    </td>
+                  </tr>`
+                : showEmpty
+                  ? html`<tr>
+                      <td class="status" colspan=${Math.max(columnCount, 1)}>
+                        <div part="empty" aria-live="polite">
+                          <slot name="empty" @slotchange=${this.#onEmptySlotChange}
+                            >${this.emptySlotFilled ? nothing : this.emptyText}</slot
+                          >
+                        </div>
+                      </td>
+                    </tr>`
+                  : table.getRowModel().rows.map((row) => {
+                      const rowId = this.#resolveRowId(row.original, row.index);
+                      const selected = this.selectedRowIds.includes(rowId);
+                      const rowLabel = this.#rowLabel(row.original, rowId);
+                      return html`<tr aria-selected=${ifDefined(this.selectable === 'none' ? undefined : selected ? 'true' : 'false')}>
+                        ${this.selectable === 'none'
+                          ? nothing
+                          : html`<td class="select-cell">
+                              ${this.selectable === 'multi'
+                                ? html`<input
+                                    type="checkbox"
+                                    aria-label=${`Select row ${rowLabel}`}
+                                    .checked=${selected}
+                                    ?disabled=${this.loading || !row.getCanSelect()}
+                                    @change=${() => this.#onRowToggle(rowId, !selected)}
+                                  />`
+                                : html`<input
+                                    type="radio"
+                                    name=${this.radioGroupName}
+                                    aria-label=${`Select row ${rowLabel}`}
+                                    .checked=${selected}
+                                    ?disabled=${this.loading || !row.getCanSelect()}
+                                    @change=${() => this.#onRowToggle(rowId, true)}
+                                  />`}
+                            </td>`}
+                        ${row.getAllCells().map((cell) => {
+                          const column = this.#columnById(cell.column.id);
+                          const align = column?.align ?? 'start';
+                          return html`<td
+                            class=${align === 'start' ? '' : `align-${align}`}
+                            style=${ifDefined(
+                              column?.minWidth ? `min-width: ${column.minWidth}` : undefined,
+                            )}
+                          >
+                            ${this.#cellText(column, row.original, cell.getValue())}
+                          </td>`;
+                        })}
+                      </tr>`;
+                    })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  /** @internal */
+  #tanstackColumns(): Array<ColumnDef<typeof features, T>> {
+    return this.columns.map((column) => {
+      const id = columnId(column);
+      const accessorKey = column.accessorKey || column.key || column.id;
+      const sortFn = column.sortFn;
+      return {
+        id,
+        header: column.header,
+        accessorFn:
+          column.accessorFn ??
+          ((row: T) => (accessorKey ? readRowField(row, accessorKey) : undefined)),
+        enableSorting: Boolean(column.sortable),
+        sortFn:
+          typeof sortFn === 'function'
+            ? (rowA, rowB, currentColumnId) => sortFn(rowA.original, rowB.original, currentColumnId)
+            : sortFn,
+      };
+    });
+  }
+
+  /** @internal */
+  #columnById(id: string): DsDataTableColumn<T> | undefined {
+    return this.columns.find((column) => columnId(column) === id);
+  }
+
+  /** @internal */
+  #resolveRowId(row: T, index: number): string {
+    if (this.getRowId) {
+      return String(this.getRowId(row, index));
+    }
+    if (this.rowIdKey && readRowField(row, this.rowIdKey) != null) {
+      return String(readRowField(row, this.rowIdKey));
+    }
+    if (readRowField(row, 'id') != null) {
+      return String(readRowField(row, 'id'));
+    }
+    return String(index);
+  }
+
+  /** @internal */
+  #cellText(column: DsDataTableColumn<T> | undefined, row: T, value: unknown): string {
+    if (column?.format) {
+      const formatted = column.format(value, row);
+      return formatted == null ? '' : String(formatted);
+    }
+    return formatCellText(value);
+  }
+
+  /** @internal */
+  #rowLabel(row: T, rowId: string): string {
+    const first = this.columns[0];
+    if (!first) {
+      return rowId;
+    }
+    const value = first.accessorFn
+      ? first.accessorFn(row, 0)
+      : readRowField(row, first.accessorKey || first.key || first.id || '');
+    const text = this.#cellText(first, row, value).trim();
+    return text || rowId;
+  }
+
+  /** @internal */
+  #sortButtonLabel(header: string, sorted: false | 'asc' | 'desc'): string {
+    if (sorted === 'asc') {
+      return `Sort by ${header}, sorted ascending`;
+    }
+    if (sorted === 'desc') {
+      return `Sort by ${header}, sorted descending`;
+    }
+    return `Sort by ${header}`;
+  }
+
+  /** @internal */
+  #onSortClick(columnIdValue: string): void {
+    const current = this.sorting.find((entry) => entry.id === columnIdValue);
+    let next: DsDataTableSortingState;
+    if (!current) {
+      next = [{ id: columnIdValue, desc: false }];
+    } else if (!current.desc) {
+      next = [{ id: columnIdValue, desc: true }];
+    } else {
+      next = [];
+    }
+    this.#commitSorting(next, 'user');
+  }
+
+  /** @internal */
+  #commitSorting(next: DsDataTableSortingState, source: 'user' | 'api'): void {
+    this.sorting = next.map((entry) => ({ id: entry.id, desc: entry.desc }));
+    if (source !== 'user') {
+      return;
+    }
+    const primary = next[0];
+    const detail: DsDataTableSortChangeDetail = {
+      sorting: this.sorting,
+      columnId: primary?.id,
+      direction: primary ? (primary.desc ? 'desc' : 'asc') : null,
+    };
+    this.dispatchEvent(
+      new CustomEvent<DsDataTableSortChangeDetail>('ds-sort-change', {
+        detail,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  /** @internal */
+  #onSelectAllChange(event: Event): void {
+    const input = event.currentTarget;
+    if (!(input instanceof HTMLInputElement) || this.selectable !== 'multi') {
+      return;
+    }
+    const nextIds = input.checked ? this.rows.map((row, index) => this.#resolveRowId(row, index)) : [];
+    this.#commitSelection(nextIds, undefined, 'select-all');
+  }
+
+  /** @internal */
+  #onRowToggle(rowId: string, selected: boolean): void {
+    if (this.selectable === 'none' || this.loading) {
+      return;
+    }
+    let nextIds: string[];
+    if (this.selectable === 'single') {
+      nextIds = selected ? [rowId] : [];
+    } else if (selected) {
+      nextIds = this.selectedRowIds.includes(rowId)
+        ? [...this.selectedRowIds]
+        : [...this.selectedRowIds, rowId];
+    } else {
+      nextIds = this.selectedRowIds.filter((id) => id !== rowId);
+    }
+    this.#commitSelection(nextIds, rowId, 'row');
+  }
+
+  /** @internal */
+  #commitSelection(
+    nextIds: string[],
+    lastToggledId: string | undefined,
+    source: DsDataTableSelectionSource,
+  ): void {
+    const unique = [...new Set(nextIds)];
+    if (sameStringArray(unique, this.selectedRowIds) && source !== 'api') {
+      this.selectedRowIds = unique;
+      return;
+    }
+    this.syncingFromTable = true;
+    this.selectedRowIds = unique;
+    this.syncingFromTable = false;
+    const selectedRows = this.rows.filter((row, index) =>
+      unique.includes(this.#resolveRowId(row, index)),
+    );
+    this.dispatchEvent(
+      new CustomEvent<DsDataTableSelectionChangeDetail<T>>('ds-selection-change', {
+        detail: {
+          selectedRowIds: unique,
+          selectedRows,
+          lastToggledId,
+          source,
+        },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  /** @internal */
+  #pruneSelection(): void {
+    if (this.selectable === 'none') {
+      if (this.selectedRowIds.length > 0 && !this.syncingFromTable) {
+        this.selectedRowIds = [];
+      }
+      return;
+    }
+    const valid = new Set(this.rows.map((row, index) => this.#resolveRowId(row, index)));
+    const next = this.selectedRowIds.filter((id) => valid.has(id));
+    const limited = this.selectable === 'single' ? next.slice(0, 1) : next;
+    if (!sameStringArray(limited, this.selectedRowIds)) {
+      this.selectedRowIds = limited;
+    }
+  }
+
+  /** @internal */
+  #onCaptionSlotChange(event: Event): void {
+    const slot = event.target;
+    if (slot instanceof HTMLSlotElement) {
+      this.captionSlotFilled = slotHasContent(slot);
+    }
+  }
+
+  /** @internal */
+  #onEmptySlotChange(event: Event): void {
+    const slot = event.target;
+    if (slot instanceof HTMLSlotElement) {
+      this.emptySlotFilled = slotHasContent(slot);
+    }
+  }
+
+  /** @internal */
+  #onLoadingSlotChange(event: Event): void {
+    const slot = event.target;
+    if (slot instanceof HTMLSlotElement) {
+      this.loadingSlotFilled = slotHasContent(slot);
+    }
+  }
+
+  /** @internal */
+  #onToolbarSlotChange(event: Event): void {
+    const slot = event.target;
+    if (slot instanceof HTMLSlotElement) {
+      this.toolbarSlotFilled = slotHasContent(slot);
+    }
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'ds-data-table': DsDataTable;
+  }
+
+  interface HTMLElementEventMap {
+    'ds-sort-change': CustomEvent<DsDataTableSortChangeDetail>;
+    'ds-selection-change': CustomEvent<DsDataTableSelectionChangeDetail>;
+  }
+}

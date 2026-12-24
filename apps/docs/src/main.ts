@@ -27,6 +27,7 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/pagination/define');
   void import('@acme-ds/ui/sidebar/define');
   void import('@acme-ds/ui/carousel/define');
+  void import('@acme-ds/ui/data-table/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

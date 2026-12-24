@@ -3936,6 +3936,520 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/data-table/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsDataTable",
+          "declaration": {
+            "name": "DsDataTable",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableAlign",
+          "declaration": {
+            "name": "DsDataTableAlign",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableColumn",
+          "declaration": {
+            "name": "DsDataTableColumn",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableDensity",
+          "declaration": {
+            "name": "DsDataTableDensity",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableRow",
+          "declaration": {
+            "name": "DsDataTableRow",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSelectable",
+          "declaration": {
+            "name": "DsDataTableSelectable",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSelectionChangeDetail",
+          "declaration": {
+            "name": "DsDataTableSelectionChangeDetail",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSelectionSource",
+          "declaration": {
+            "name": "DsDataTableSelectionSource",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSortChangeDetail",
+          "declaration": {
+            "name": "DsDataTableSortChangeDetail",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSortDirection",
+          "declaration": {
+            "name": "DsDataTableSortDirection",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSortFn",
+          "declaration": {
+            "name": "DsDataTableSortFn",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSortingState",
+          "declaration": {
+            "name": "DsDataTableSortingState",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-data-table",
+          "declaration": {
+            "name": "DsDataTable",
+            "module": "src/data-table/ds-data-table.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/data-table/ds-data-table.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Semantic data table powered by TanStack Table for sorting and row selection.\n\nImport `@acme-ds/ui/data-table` for the class, then\n`@acme-ds/ui/data-table/define` to register `<ds-data-table>`.\n`columns` and `rows` are JavaScript properties, never JSON attributes.\nRow identity uses `getRowId`, then `rowIdKey`, then a row `id` field, then\nthe source index. Compose pagination with `<ds-pagination>` rather than\nembedding page controls in the table.",
+          "name": "DsDataTable",
+          "cssProperties": [
+            {
+              "description": "Table and sticky-header background.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Striped row, hover, and toolbar surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Table text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Empty, loading, and sort-indicator color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Table and cell borders.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Header border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Selected-row accent.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Selected-row fill.",
+              "name": "--ds-color-accent-subtle"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Compact cell padding.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default gap and compact padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable cell padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Empty and loading padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Container radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Compact and status text size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Default cell size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Header weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer table stack, including toolbar and status regions.",
+              "name": "container"
+            },
+            {
+              "description": "Toolbar slot container.",
+              "name": "toolbar"
+            },
+            {
+              "description": "Keyboard-scrollable overflow region around the table.",
+              "name": "region"
+            },
+            {
+              "description": "Native `<table>` element.",
+              "name": "table"
+            },
+            {
+              "description": "Native `<thead>` element.",
+              "name": "header"
+            },
+            {
+              "description": "Native `<tbody>` element.",
+              "name": "body"
+            },
+            {
+              "description": "Empty-state container.",
+              "name": "empty"
+            },
+            {
+              "description": "Loading-state container.",
+              "name": "loading"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Optional content above the table, such as filters or actions.",
+              "name": "toolbar"
+            },
+            {
+              "description": "Optional rich caption. Falls back to the `caption` property.",
+              "name": "caption"
+            },
+            {
+              "description": "Empty state shown when `rows` is empty and `loading` is false.",
+              "name": "empty"
+            },
+            {
+              "description": "Loading state shown when `loading` is true.",
+              "name": "loading"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "columns",
+              "type": {
+                "text": "Array<DsDataTableColumn<T>>"
+              },
+              "default": "[]",
+              "description": "Column definitions. JavaScript property only; never a JSON attribute."
+            },
+            {
+              "kind": "field",
+              "name": "rows",
+              "type": {
+                "text": "T[]"
+              },
+              "default": "[]",
+              "description": "Row data. JavaScript property only; never a JSON attribute."
+            },
+            {
+              "kind": "field",
+              "name": "sorting",
+              "type": {
+                "text": "DsDataTableSortingState"
+              },
+              "default": "[]",
+              "description": "Controlled or initial sorting state."
+            },
+            {
+              "kind": "field",
+              "name": "selectedRowIds",
+              "type": {
+                "text": "string[]"
+              },
+              "default": "[]",
+              "description": "Selected row ids, synced with TanStack row selection."
+            },
+            {
+              "kind": "field",
+              "name": "rowIdKey",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional row field used as the stable row id."
+            },
+            {
+              "kind": "field",
+              "name": "getRowId",
+              "type": {
+                "text": "(row: T, index: number) => string | undefined"
+              },
+              "description": "Optional callback that returns a stable row id. Wins over `rowIdKey`."
+            },
+            {
+              "kind": "field",
+              "name": "caption",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Visible caption text. The `caption` slot overrides this when filled.",
+              "attribute": "caption"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name used when no caption is available.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "selectable",
+              "type": {
+                "text": "DsDataTableSelectable"
+              },
+              "default": "'none'",
+              "description": "Row selection mode.",
+              "attribute": "selectable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "stickyHeader",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Pins the header while the overflow region scrolls vertically.",
+              "attribute": "sticky-header",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "striped",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Alternating row backgrounds.",
+              "attribute": "striped",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "density",
+              "type": {
+                "text": "DsDataTableDensity"
+              },
+              "default": "'comfortable'",
+              "description": "Cell padding density.",
+              "attribute": "density",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks the table busy and shows the loading state.",
+              "attribute": "loading",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "manualSorting",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When true, sorting emits `ds-sort-change` without reordering `rows`.",
+              "attribute": "manual-sorting",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "emptyText",
+              "default": "'No rows to display.'",
+              "description": "Fallback empty copy when the `empty` slot is unused.",
+              "attribute": "empty-text",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-sort-change",
+              "type": {
+                "text": "CustomEvent<DsDataTableSortChangeDetail>"
+              },
+              "description": "Fired after the user changes sorting. `sorting` is the TanStack sorting state."
+            },
+            {
+              "name": "ds-selection-change",
+              "type": {
+                "text": "CustomEvent<DsDataTableSelectionChangeDetail>"
+              },
+              "description": "Fired after row selection changes. `source` is `row`, `select-all`, or `api`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "caption",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Visible caption text. The `caption` slot overrides this when filled.",
+              "fieldName": "caption"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name used when no caption is available.",
+              "fieldName": "label"
+            },
+            {
+              "name": "selectable",
+              "type": {
+                "text": "DsDataTableSelectable"
+              },
+              "default": "'none'",
+              "description": "Row selection mode.",
+              "fieldName": "selectable"
+            },
+            {
+              "name": "sticky-header",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Pins the header while the overflow region scrolls vertically.",
+              "fieldName": "stickyHeader"
+            },
+            {
+              "name": "striped",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Alternating row backgrounds.",
+              "fieldName": "striped"
+            },
+            {
+              "name": "density",
+              "type": {
+                "text": "DsDataTableDensity"
+              },
+              "default": "'comfortable'",
+              "description": "Cell padding density.",
+              "fieldName": "density"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks the table busy and shows the loading state.",
+              "fieldName": "loading"
+            },
+            {
+              "name": "manual-sorting",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When true, sorting emits `ds-sort-change` without reordering `rows`.",
+              "fieldName": "manualSorting"
+            },
+            {
+              "name": "empty-text",
+              "default": "DEFAULT_EMPTY",
+              "description": "Fallback empty copy when the `empty` slot is unused.",
+              "fieldName": "emptyText"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-data-table",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsDataTable",
+          "declaration": {
+            "name": "DsDataTable",
+            "module": "src/data-table/ds-data-table.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/date-picker/date-utils.ts",
       "declarations": [
         {
@@ -6524,6 +7038,102 @@
           "declaration": {
             "name": "DsCarouselSlideChangeSource",
             "module": "./carousel/ds-carousel.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTable",
+          "declaration": {
+            "name": "DsDataTable",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableAlign",
+          "declaration": {
+            "name": "DsDataTableAlign",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableColumn",
+          "declaration": {
+            "name": "DsDataTableColumn",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableDensity",
+          "declaration": {
+            "name": "DsDataTableDensity",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableRow",
+          "declaration": {
+            "name": "DsDataTableRow",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSelectable",
+          "declaration": {
+            "name": "DsDataTableSelectable",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSelectionChangeDetail",
+          "declaration": {
+            "name": "DsDataTableSelectionChangeDetail",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSelectionSource",
+          "declaration": {
+            "name": "DsDataTableSelectionSource",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSortChangeDetail",
+          "declaration": {
+            "name": "DsDataTableSortChangeDetail",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSortDirection",
+          "declaration": {
+            "name": "DsDataTableSortDirection",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSortFn",
+          "declaration": {
+            "name": "DsDataTableSortFn",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableSortingState",
+          "declaration": {
+            "name": "DsDataTableSortingState",
+            "module": "./data-table/ds-data-table.js"
           }
         }
       ]

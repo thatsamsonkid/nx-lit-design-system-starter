@@ -35,7 +35,8 @@
     "./dist/calendar/define.js",
     "./dist/pagination/define.js",
     "./dist/sidebar/define.js",
-    "./dist/carousel/define.js"
+    "./dist/carousel/define.js",
+    "./dist/data-table/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -227,10 +228,22 @@
       "types": "./dist/carousel/define.d.ts",
       "default": "./dist/carousel/define.js"
     },
+    "./data-table": {
+      "types": "./dist/data-table/ds-data-table.d.ts",
+      "default": "./dist/data-table/ds-data-table.js"
+    },
+    "./data-table/define": {
+      "types": "./dist/data-table/define.d.ts",
+      "default": "./dist/data-table/define.js"
+    },
     "./custom-elements.json": "./custom-elements.json"
   },
   "peerDependencies": {
     "lit": "^3.3.3"
+  },
+  "dependencies": {
+    "@lit/context": "^1.1.6",
+    "@tanstack/lit-table": "9.3.7"
   },
   "devDependencies": {
     "@acme-ds/tokens": "workspace:*",

@@ -33,7 +33,8 @@
       ds-calendar:not(:defined),
       ds-pagination:not(:defined),
       ds-sidebar:not(:defined),
-      ds-carousel:not(:defined) {
+      ds-carousel:not(:defined),
+      ds-data-table:not(:defined) {
         visibility: hidden;
       }
     </style>
@@ -42,7 +43,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-spinner</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, <code>ds-tooltip</code>, <code>ds-select</code>, <code>ds-date-picker</code>, <code>ds-calendar</code>, <code>ds-pagination</code>, <code>ds-sidebar</code>, and <code>ds-carousel</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-spinner</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, <code>ds-tooltip</code>, <code>ds-select</code>, <code>ds-date-picker</code>, <code>ds-calendar</code>, <code>ds-pagination</code>, <code>ds-sidebar</code>, <code>ds-carousel</code>, and <code>ds-data-table</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -230,6 +231,20 @@
           months="2"
           label="Booking window"
         ></ds-calendar>
+      </section>
+
+      <section>
+        <h2>Data table</h2>
+        <ds-data-table
+          id="fixture-data-table"
+          caption="Team roster"
+          selectable="multi"
+          sticky-header
+          striped
+        ></ds-data-table>
+        <ds-pagination id="fixture-table-pagination" page="1" total-pages="3">
+          <span slot="summary">Showing 1–4 of 12</span>
+        </ds-pagination>
       </section>
 
       <section>
