@@ -9,13 +9,34 @@ import {
 import { disabled, form, FormField } from '@angular/forms/signals';
 import {
   DsCheckboxDirective,
+  DsOptionDirective,
+  DsRadioDirective,
+  DsRadioGroupDirective,
+  DsSelectDirective,
+  DsSwitchDirective,
   DsTextInputDirective,
 } from '@acme-ds/ui-angular';
 
 interface FixtureModel {
   name: string;
   subscribe: boolean;
+  notifications: boolean;
+  plan: string;
+  country: string;
 }
+
+interface ChoiceOption {
+  value: string;
+  label: string;
+}
+
+const emptyFixtureModel = (): FixtureModel => ({
+  name: '',
+  subscribe: false,
+  notifications: false,
+  plan: '',
+  country: '',
+});
 
 @Component({
   selector: 'app-root',
@@ -26,13 +47,17 @@ interface FixtureModel {
     JsonPipe,
     DsTextInputDirective,
     DsCheckboxDirective,
+    DsSwitchDirective,
+    DsRadioGroupDirective,
+    DsRadioDirective,
+    DsSelectDirective,
+    DsOptionDirective,
   ],
   template: `
     <main>
       <h1>Angular 22 fixture</h1>
       <p>
-        <code>DsTextInputDirective</code> and <code>DsCheckboxDirective</code>
-        bind <code>ds-text-input</code> and <code>ds-checkbox</code> without
+        Standalone <code>ds-*</code> directives bind form controls without
         <code>CUSTOM_ELEMENTS_SCHEMA</code>.
       </p>
 
@@ -50,6 +75,35 @@ interface FixtureModel {
           >
             Subscribe
           </ds-checkbox>
+          <ds-switch
+            data-testid="signal-notifications"
+            [formField]="signalForm.notifications"
+          >
+            Notifications
+          </ds-switch>
+          <ds-radio-group
+            data-testid="signal-plan"
+            orientation="horizontal"
+            [formField]="signalForm.plan"
+          >
+            <span slot="label">Plan</span>
+            @for (option of planOptions; track option.value) {
+              <ds-radio [value]="option.value">{{ option.label }}</ds-radio>
+            }
+          </ds-radio-group>
+          <ds-select
+            data-testid="signal-country"
+            placeholder="Choose a country"
+            [formField]="signalForm.country"
+            (ds-open)="onSelectOpen()"
+            (ds-close)="onSelectClose()"
+            (ds-change)="onSelectChange($event)"
+          >
+            <span slot="label">Country</span>
+            @for (option of countryOptions; track option.value) {
+              <ds-option [value]="option.value">{{ option.label }}</ds-option>
+            }
+          </ds-select>
         </form>
         <p data-testid="signal-value">{{ signalModel() | json }}</p>
         <p data-testid="signal-name-state">
@@ -57,6 +111,11 @@ interface FixtureModel {
             signalForm.name().touched()
           }}
           disabled={{ signalForm.name().disabled() }}
+        </p>
+        <p data-testid="signal-select-events">
+          open={{ selectOpenCount() }} close={{ selectCloseCount() }} change={{
+            selectChangeCount()
+          }}
         </p>
         <button type="button" data-testid="signal-reset" (click)="resetSignal()">
           Reset Signal Forms
@@ -81,6 +140,32 @@ interface FixtureModel {
           <ds-checkbox data-testid="reactive-subscribe" formControlName="subscribe">
             Subscribe
           </ds-checkbox>
+          <ds-switch
+            data-testid="reactive-notifications"
+            formControlName="notifications"
+          >
+            Notifications
+          </ds-switch>
+          <ds-radio-group
+            data-testid="reactive-plan"
+            orientation="horizontal"
+            formControlName="plan"
+          >
+            <span slot="label">Plan</span>
+            @for (option of planOptions; track option.value) {
+              <ds-radio [value]="option.value">{{ option.label }}</ds-radio>
+            }
+          </ds-radio-group>
+          <ds-select
+            data-testid="reactive-country"
+            placeholder="Choose a country"
+            formControlName="country"
+          >
+            <span slot="label">Country</span>
+            @for (option of countryOptions; track option.value) {
+              <ds-option [value]="option.value">{{ option.label }}</ds-option>
+            }
+          </ds-select>
         </form>
         <p data-testid="reactive-value">{{ reactiveForm.getRawValue() | json }}</p>
         <p data-testid="reactive-name-state">
@@ -92,7 +177,7 @@ interface FixtureModel {
         <button
           type="button"
           data-testid="reactive-reset"
-          (click)="reactiveForm.reset({ name: '', subscribe: false })"
+          (click)="reactiveForm.reset(emptyModel)"
         >
           Reset Reactive Forms
         </button>
@@ -123,6 +208,38 @@ interface FixtureModel {
           >
             Subscribe
           </ds-checkbox>
+          <ds-switch
+            data-testid="template-notifications"
+            name="notifications"
+            [(ngModel)]="templateModel.notifications"
+            [disabled]="templateDisabled()"
+          >
+            Notifications
+          </ds-switch>
+          <ds-radio-group
+            data-testid="template-plan"
+            orientation="horizontal"
+            name="plan"
+            [(ngModel)]="templateModel.plan"
+            [disabled]="templateDisabled()"
+          >
+            <span slot="label">Plan</span>
+            @for (option of planOptions; track option.value) {
+              <ds-radio [value]="option.value">{{ option.label }}</ds-radio>
+            }
+          </ds-radio-group>
+          <ds-select
+            data-testid="template-country"
+            placeholder="Choose a country"
+            name="country"
+            [(ngModel)]="templateModel.country"
+            [disabled]="templateDisabled()"
+          >
+            <span slot="label">Country</span>
+            @for (option of countryOptions; track option.value) {
+              <ds-option [value]="option.value">{{ option.label }}</ds-option>
+            }
+          </ds-select>
         </form>
         <p data-testid="template-value">{{ templateModel | json }}</p>
         <button
@@ -183,31 +300,88 @@ interface FixtureModel {
           }}
         </p>
       </section>
+
+      <section data-testid="attribute-section">
+        <h2>Native attributes and async options</h2>
+        <ds-switch data-testid="label-start-switch" label-position="start">
+          Start label
+        </ds-switch>
+        <ds-radio-group data-testid="static-radio-group" orientation="horizontal">
+          <ds-radio data-testid="static-radio-a" value="a">Static A</ds-radio>
+          <ds-radio data-testid="bound-radio-b" [value]="'b'">Bound B</ds-radio>
+        </ds-radio-group>
+        <ds-select
+          data-testid="async-country"
+          placeholder="Choose a country"
+          [formField]="asyncCountryForm.country"
+        >
+          <span slot="label">Async country</span>
+          @for (option of asyncCountryOptions(); track option.value) {
+            <ds-option [value]="option.value">{{ option.label }}</ds-option>
+          }
+          <ds-option data-testid="static-option" value="static">Static</ds-option>
+        </ds-select>
+        <p data-testid="async-country-value">{{ asyncCountryModel() | json }}</p>
+        <button
+          type="button"
+          data-testid="load-async-options"
+          (click)="loadAsyncCountryOptions()"
+        >
+          Load async options
+        </button>
+      </section>
     </main>
   `,
 })
 export class App {
-  readonly signalModel = signal<FixtureModel>({ name: '', subscribe: false });
+  readonly emptyModel = emptyFixtureModel();
+  readonly planOptions: ChoiceOption[] = [
+    { value: 'starter', label: 'Starter' },
+    { value: 'pro', label: 'Pro' },
+    { value: 'team', label: 'Team' },
+  ];
+  readonly countryOptions: ChoiceOption[] = [
+    { value: 'ca', label: 'Canada' },
+    { value: 'us', label: 'United States' },
+    { value: 'mx', label: 'Mexico' },
+  ];
+
+  readonly signalModel = signal<FixtureModel>(emptyFixtureModel());
   readonly signalDisabled = signal(false);
   readonly signalForm = form(this.signalModel, (path) => {
     disabled(path.name, { when: () => this.signalDisabled() });
     disabled(path.subscribe, { when: () => this.signalDisabled() });
+    disabled(path.notifications, { when: () => this.signalDisabled() });
+    disabled(path.plan, { when: () => this.signalDisabled() });
+    disabled(path.country, { when: () => this.signalDisabled() });
   });
 
   readonly reactiveForm = new FormGroup({
     name: new FormControl('', { nonNullable: true }),
     subscribe: new FormControl(false, { nonNullable: true }),
+    notifications: new FormControl(false, { nonNullable: true }),
+    plan: new FormControl('', { nonNullable: true }),
+    country: new FormControl('', { nonNullable: true }),
   });
 
-  templateModel: FixtureModel = { name: '', subscribe: false };
+  templateModel: FixtureModel = emptyFixtureModel();
   readonly templateDisabled = signal(false);
 
   indeterminateChecked = false;
   readonly checkboxIndeterminate = signal(false);
 
+  readonly selectOpenCount = signal(0);
+  readonly selectCloseCount = signal(0);
+  readonly selectChangeCount = signal(0);
+
+  readonly asyncCountryModel = signal({ country: 'us' });
+  readonly asyncCountryForm = form(this.asyncCountryModel);
+  readonly asyncCountryOptions = signal<ChoiceOption[]>([]);
+
   resetSignal(): void {
-    this.signalForm().reset({ name: '', subscribe: false });
-    this.signalModel.set({ name: '', subscribe: false });
+    const next = emptyFixtureModel();
+    this.signalForm().reset(next);
+    this.signalModel.set(next);
   }
 
   toggleSignalDisabled(): void {
@@ -223,12 +397,31 @@ export class App {
   }
 
   resetTemplate(templateForm: { resetForm: (value?: FixtureModel) => void }): void {
-    this.templateModel = { name: '', subscribe: false };
-    templateForm.resetForm({ name: '', subscribe: false });
+    const next = emptyFixtureModel();
+    this.templateModel = next;
+    templateForm.resetForm(next);
   }
 
   onIndeterminateFormReset(): void {
     this.indeterminateChecked = false;
     this.checkboxIndeterminate.set(false);
+  }
+
+  onSelectOpen(): void {
+    this.selectOpenCount.update((count) => count + 1);
+  }
+
+  onSelectClose(): void {
+    this.selectCloseCount.update((count) => count + 1);
+  }
+
+  onSelectChange(_event: Event): void {
+    this.selectChangeCount.update((count) => count + 1);
+  }
+
+  loadAsyncCountryOptions(): void {
+    setTimeout(() => {
+      this.asyncCountryOptions.set(this.countryOptions);
+    }, 0);
   }
 }

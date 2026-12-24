@@ -7,6 +7,11 @@ export {
   registerCustomElementsWhenBrowser,
 } from './register.js';
 export { DsCheckboxDirective } from './checkbox/ds-checkbox.directive.js';
+export { DsOptionDirective } from './select/ds-option.directive.js';
+export { DsRadioDirective } from './radio-group/ds-radio.directive.js';
+export { DsRadioGroupDirective } from './radio-group/ds-radio-group.directive.js';
+export { DsSelectDirective } from './select/ds-select.directive.js';
+export { DsSwitchDirective } from './switch/ds-switch.directive.js';
 export { DsTextInputDirective } from './text-input/ds-text-input.directive.js';
 export type {
   DsFormCheckboxControl,

@@ -1,13 +1,16 @@
 # `@acme-ds/ui-angular`
 
 Thin Angular 22 directives for `@acme-ds/ui` Lit custom elements. This package
-ships SSR-safe registration helpers, the Signal Forms contract, and the first
-production element-selector directives:
+ships SSR-safe registration helpers, the Signal Forms contract, and production
+element-selector directives:
 
 - `#53` `DsTextInputDirective` for `<ds-text-input>`
 - `#54` `DsCheckboxDirective` for `<ds-checkbox>`
+- `#55` `DsSwitchDirective` for `<ds-switch>`
+- `#56` `DsRadioGroupDirective` for `<ds-radio-group>` and `DsRadioDirective` for slotted `<ds-radio>`
+- `#57` `DsSelectDirective` for `<ds-select>` and `DsOptionDirective` for slotted `<ds-option>`
 
-`#55`–`#59` remain follow-ups for the remaining form-associated tags.
+`#58`–`#59` remain follow-ups for the remaining form-associated tags.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -57,12 +60,20 @@ the browser:
 ```ts
 import {
   DsCheckboxDirective,
+  DsOptionDirective,
+  DsRadioDirective,
+  DsRadioGroupDirective,
+  DsSelectDirective,
+  DsSwitchDirective,
   DsTextInputDirective,
   importDefineWhenBrowser,
 } from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/text-input/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/checkbox/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/switch/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
 ```
 
 `DsTextInputDirective` (`selector: 'ds-text-input'`) implements
@@ -77,11 +88,35 @@ committed string after `ds-input`, so the directive does not bind it.
 a user click or Space can clear mixed state without the still-true binding
 putting it back.
 
+`DsSwitchDirective` (`selector: 'ds-switch'`) implements
+`FormCheckboxControl` with `checked`, `disabled`, and `touch`. User toggles
+write `ds-change` `detail.checked` back to `checked`. `label-position` and
+`size` stay native HTML attributes.
+
+`DsRadioGroupDirective` (`selector: 'ds-radio-group'`) implements
+`FormValueControl<string>` with `value`, `disabled`, and `touch`. User
+selection writes `ds-change` `detail.value` back to `value`.
+`DsRadioDirective` (`selector: 'ds-radio'`) types slotted children so
+`@for` / `@if` templates stay free of `CUSTOM_ELEMENTS_SCHEMA`. Radio
+`value` and `disabled` assign only when the Angular input is defined, which
+keeps static attributes such as `value="a"` intact. The parent group owns
+`checked` and `tabIndex`.
+
+`DsSelectDirective` (`selector: 'ds-select'`) implements
+`FormValueControl<string>` with `value`, `disabled`, and `touch`. User
+selection writes `ds-change` `detail.value` back to `value`. `(ds-close)`
+also emits `touch`. `DsOptionDirective` (`selector: 'ds-option'`) types
+slotted children the same way as `DsRadioDirective`. Import `DsOption` from
+`@acme-ds/ui/select`; there is no separate `./option` subpath. The parent
+select owns `selected` and `data-active`. Rewriting host `value` after
+`@for` options arrive keeps the bound form value because `DsSelect`
+resyncs on `slotchange`.
+
 Optional Lit attributes such as `label`, `readonly`, `required`, `invalid`,
-and `error-message` stay on the custom element. Signal Forms binds optional
-`FormUiControl` inputs only when a directive implements them; these first
-directives keep that surface to the form-state fields the fixture already
-proved.
+`error-message`, `label-position`, `orientation`, and `placeholder` stay on
+the custom element. Signal Forms binds optional `FormUiControl` inputs only
+when a directive implements them; these directives keep that surface to the
+form-state fields the fixture already proved.
 
 ## SSR and registration
 
@@ -106,7 +141,7 @@ server. Define entries do not.
 
 ## Follow-up directives
 
-`#55`–`#59` add the remaining production element-selector directives.
+`#58`–`#59` add the remaining production element-selector directives.
 
 ## Reactive Forms dirty timing
 
