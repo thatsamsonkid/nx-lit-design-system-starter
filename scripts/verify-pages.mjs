@@ -115,6 +115,57 @@ function declarationFor(tagName) {
   throw new Error(`Missing CEM declaration for ${tagName}`);
 }
 
+function listCemTags() {
+  const tags = [];
+  for (const module of cem.modules ?? []) {
+    for (const declaration of module.declarations ?? []) {
+      if (declaration.tagName) {
+        tags.push(declaration.tagName);
+      }
+    }
+  }
+  return tags.sort((left, right) => left.localeCompare(right));
+}
+
+const CHILD_TAG_PARENT = {
+  'ds-accordion-item': 'ds-accordion',
+  'ds-list-item': 'ds-list',
+  'ds-radio': 'ds-radio-group',
+  'ds-option': 'ds-select',
+  'ds-tab': 'ds-tabs',
+  'ds-tab-panel': 'ds-tabs',
+};
+
+function listComponentPageTags() {
+  return [...new Set(listCemTags().map((tag) => CHILD_TAG_PARENT[tag] ?? tag))].sort(
+    (left, right) => left.localeCompare(right),
+  );
+}
+
+async function assertVisitOk(browser, url) {
+  const fresh = await browser.newPage();
+  const { response, consoleErrors, failedRequests } = await collectPageIssues(fresh, url);
+  assert(response && response.ok(), `Expected 200 for ${url}, got ${response?.status()}`);
+  assert(consoleErrors.length === 0, `Console errors on ${url}: ${consoleErrors.join(' | ')}`);
+  assert(
+    failedRequests.length === 0,
+    `Failed requests on ${url}: ${failedRequests.join(' | ')}`,
+  );
+  await fresh.close();
+}
+
+async function visibleThemeToggle(page) {
+  const toggles = page.locator('[data-theme-toggle]');
+  const count = await toggles.count();
+  for (let index = 0; index < count; index += 1) {
+    const toggle = toggles.nth(index);
+    if (await toggle.isVisible()) {
+      return toggle;
+    }
+  }
+  throw new Error('No visible theme toggle found.');
+}
+
 async function collectPageIssues(page, url) {
   const consoleErrors = [];
   const failedRequests = [];
@@ -141,11 +192,14 @@ async function collectPageIssues(page, url) {
 }
 
 async function main() {
+  const componentPages = listComponentPageTags();
+  const cemTags = listCemTags();
   const required = [
     '.nojekyll',
     'index.html',
     'tokens/index.html',
-    'components/ds-button/index.html',
+    'components/index.html',
+    ...componentPages.map((tag) => `components/${tag}/index.html`),
     '404.html',
     'storybook/index.html',
   ];
@@ -156,27 +210,91 @@ async function main() {
 
   const server = await servePages(pagesDir, basePath);
   const browser = await chromium.launch();
-  const page = await browser.newPage();
 
   try {
-    const routes = ['', 'tokens/', 'components/ds-button/', 'storybook/'];
+    const routes = [
+      '',
+      'tokens/',
+      'components/',
+      ...componentPages.map((tag) => `components/${tag}/`),
+      'storybook/',
+    ];
     for (const route of routes) {
-      const fresh = await browser.newPage();
-      const url = `${server.origin}${basePath}${route}`;
-      const { response, consoleErrors, failedRequests } = await collectPageIssues(fresh, url);
-      assert(response && response.ok(), `Expected 200 for ${url}, got ${response?.status()}`);
-      assert(consoleErrors.length === 0, `Console errors on ${url}: ${consoleErrors.join(' | ')}`);
-      assert(
-        failedRequests.length === 0,
-        `Failed requests on ${url}: ${failedRequests.join(' | ')}`,
-      );
-      await fresh.close();
+      await assertVisitOk(browser, `${server.origin}${basePath}${route}`);
     }
+
+    const overview = await browser.newPage();
+    const overviewUrl = `${server.origin}${basePath}`;
+    const overviewVisit = await collectPageIssues(overview, overviewUrl);
+    assert(overviewVisit.response?.ok(), `Overview failed: ${overviewVisit.response?.status()}`);
+    await overview.getByRole('heading', { name: 'Acme Design System Starter' }).waitFor();
+
+    const themeBefore = await overview.evaluate(() => document.documentElement.dataset.theme);
+    await (await visibleThemeToggle(overview)).click();
+    const themeAfter = await overview.evaluate(() => document.documentElement.dataset.theme);
+    assert(
+      themeAfter === 'light' || themeAfter === 'dark',
+      `Theme toggle did not set data-theme, got ${themeAfter}`,
+    );
+    assert(themeAfter !== themeBefore, `Theme toggle left data-theme unchanged (${themeAfter})`);
+    await (await visibleThemeToggle(overview)).click();
+    const themeRestored = await overview.evaluate(() => document.documentElement.dataset.theme);
+    assert(
+      themeRestored === themeBefore,
+      `Theme toggle did not restore ${themeBefore}, got ${themeRestored}`,
+    );
+
+    await overview.locator('docs-nav a', { hasText: 'Storybook' }).click();
+    await overview.waitForURL(`**${basePath}storybook/**`);
+    assert(
+      (await overview.title()).toLowerCase().includes('storybook'),
+      `Storybook nav from overview did not load Storybook, title=${await overview.title()}`,
+    );
+    await overview.close();
+
+    const matrix = await browser.newPage();
+    const matrixUrl = `${server.origin}${basePath}components/`;
+    const matrixVisit = await collectPageIssues(matrix, matrixUrl);
+    assert(matrixVisit.response?.ok(), `Components index failed: ${matrixVisit.response?.status()}`);
+    const renderedTags = await matrix.$$eval('[data-component-tag]', (nodes) =>
+      nodes.map((node) => node.getAttribute('data-component-tag')),
+    );
+    assert(
+      JSON.stringify(renderedTags) === JSON.stringify(cemTags),
+      `Components matrix ${JSON.stringify(renderedTags)} did not match CEM ${JSON.stringify(cemTags)}`,
+    );
+    const matrixDescriptions = await matrix.$$eval('[data-component-tag] p', (nodes) =>
+      nodes.map((node) => node.textContent ?? ''),
+    );
+    assert(
+      matrixDescriptions.every((text) => !text.includes('`')),
+      `Components matrix still shows literal backticks: ${matrixDescriptions.filter((text) => text.includes('`')).join(' | ')}`,
+    );
+    await matrix.locator('[data-component-search]').fill('checkbox');
+    const filteredTags = await matrix.$$eval('[data-component-tag]', (nodes) =>
+      nodes.map((node) => node.getAttribute('data-component-tag')),
+    );
+    assert(
+      filteredTags.includes('ds-checkbox') && !filteredTags.includes('ds-button'),
+      `Search filter failed, visible tags=${JSON.stringify(filteredTags)}`,
+    );
+    assert(
+      matrixVisit.consoleErrors.length === 0,
+      `Console errors on components index: ${matrixVisit.consoleErrors.join(' | ')}`,
+    );
+    await matrix.close();
 
     const buttonPage = await browser.newPage();
     const buttonUrl = `${server.origin}${basePath}components/ds-button/`;
     const buttonVisit = await collectPageIssues(buttonPage, buttonUrl);
     assert(buttonVisit.response?.ok(), `ds-button page failed: ${buttonVisit.response?.status()}`);
+
+    await buttonPage.getByRole('tab', { name: 'API' }).click();
+    await buttonPage.locator('#docs-tab-api[aria-selected="true"]').waitFor();
+    await buttonPage.getByRole('tab', { name: 'Usage' }).click();
+    await buttonPage.locator('#docs-tab-usage[aria-selected="true"]').waitFor();
+    await buttonPage.getByRole('tab', { name: 'Examples' }).click();
+    await buttonPage.locator('#docs-tab-examples[aria-selected="true"]').waitFor();
 
     const declaration = declarationFor('ds-button');
     const expected = {
@@ -219,20 +337,94 @@ async function main() {
     await buttonPage.keyboard.press(' ');
 
     assert(presses.length >= 3, `Expected click/keyboard ds-press events, got ${presses.length}`);
+
+    assert(
+      (await buttonPage.locator('.snippet-note').count()) === 0,
+      'Vanilla snippet tab should hide the Angular note',
+    );
+    await buttonPage.locator('[data-snippet-tab="angular"]').click();
+    await buttonPage.locator('[data-snippet-tab="angular"][aria-selected="true"]').waitFor();
+    const buttonAngular = await buttonPage.locator('[data-snippet-panel]').innerText();
+    assert(
+      buttonAngular.includes('CUSTOM_ELEMENTS_SCHEMA') &&
+        buttonAngular.includes("import('@acme-ds/ui/button/define')"),
+      'ds-button Angular snippet missing unwrapped SSR-safe pattern',
+    );
+    const buttonNote = await buttonPage.locator('.snippet-note').innerText();
+    assert(!buttonNote.includes('`'), `ds-button Angular note still has backticks: ${buttonNote}`);
+    assert(
+      (await buttonPage.locator('.lede').innerText()).includes('`') === false,
+      'ds-button summary still has literal backticks',
+    );
+    await buttonPage.locator('[data-snippet-tab="vanilla"]').click();
+    await buttonPage.locator('[data-snippet-tab="vanilla"][aria-selected="true"]').waitFor();
+    const buttonVanilla = await buttonPage.locator('[data-snippet-panel]').innerText();
+    assert(
+      buttonVanilla.includes('@acme-ds/ui/button/define'),
+      'ds-button Vanilla snippet missing define import',
+    );
+
+    await buttonPage.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await buttonPage.locator('[data-copy-snippet]').click();
+    await buttonPage.locator('[data-copy-status]', { hasText: 'Copied' }).waitFor();
+
     assert(
       buttonVisit.consoleErrors.length === 0,
       `Console errors on ds-button page: ${buttonVisit.consoleErrors.join(' | ')}`,
     );
+    await buttonPage.close();
 
-    const overview = await browser.newPage();
-    await overview.goto(`${server.origin}${basePath}`, { waitUntil: 'networkidle' });
-    await overview.locator('docs-nav a', { hasText: 'Storybook' }).click();
-    await overview.waitForURL(`**${basePath}storybook/**`);
+    const checkboxPage = await browser.newPage();
+    const checkboxUrl = `${server.origin}${basePath}components/ds-checkbox/`;
+    const checkboxVisit = await collectPageIssues(checkboxPage, checkboxUrl);
     assert(
-      (await overview.title()).toLowerCase().includes('storybook'),
-      `Storybook nav from overview did not load Storybook, title=${await overview.title()}`,
+      checkboxVisit.response?.ok(),
+      `ds-checkbox page failed: ${checkboxVisit.response?.status()}`,
     );
-    await overview.close();
+    await checkboxPage.locator('[data-snippet-tab="angular"]').click();
+    await checkboxPage.locator('[data-snippet-tab="angular"][aria-selected="true"]').waitFor();
+    const checkboxAngular = await checkboxPage.locator('[data-snippet-panel]').innerText();
+    assert(
+      checkboxAngular.includes('DsCheckboxDirective') &&
+        checkboxAngular.includes('[formField]') &&
+        checkboxAngular.includes("import('@acme-ds/ui/checkbox/define')"),
+      'ds-checkbox Angular snippet missing Signal Forms directive usage',
+    );
+    const checkboxNote = await checkboxPage.locator('.snippet-note').innerText();
+    assert(
+      !checkboxNote.includes('`'),
+      `ds-checkbox Angular note still has backticks: ${checkboxNote}`,
+    );
+    await checkboxPage.locator('[data-snippet-tab="vanilla"]').click();
+    await checkboxPage.locator('[data-snippet-tab="vanilla"][aria-selected="true"]').waitFor();
+    const checkboxVanilla = await checkboxPage.locator('[data-snippet-panel]').innerText();
+    assert(
+      checkboxVanilla.includes('@acme-ds/ui/checkbox/define'),
+      'ds-checkbox Vanilla snippet missing define import',
+    );
+    await checkboxPage.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await checkboxPage.locator('[data-copy-snippet]').click();
+    await checkboxPage.locator('[data-copy-status]', { hasText: 'Copied' }).waitFor();
+    assert(
+      checkboxVisit.consoleErrors.length === 0,
+      `Console errors on ds-checkbox page: ${checkboxVisit.consoleErrors.join(' | ')}`,
+    );
+    await checkboxPage.close();
+
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const mobileUrl = `${server.origin}${basePath}`;
+    const mobileVisit = await collectPageIssues(mobile, mobileUrl);
+    assert(mobileVisit.response?.ok(), `Mobile overview failed: ${mobileVisit.response?.status()}`);
+    await mobile.locator('[data-nav-toggle]').click();
+    await mobile.locator('#docs-sidebar.open').waitFor();
+    await mobile.locator('[data-nav-close]').waitFor();
+    await mobile.keyboard.press('Escape');
+    await mobile.locator('#docs-sidebar:not(.open)').waitFor();
+    assert(
+      await mobile.locator('[data-nav-toggle]').evaluate((button) => button === document.activeElement),
+      'Escape did not return focus to the mobile menu button',
+    );
+    await mobile.close();
 
     const storybook = await browser.newPage();
     const storybookUrl = `${server.origin}${basePath}storybook/`;

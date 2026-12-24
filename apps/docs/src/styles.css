@@ -1,5 +1,11 @@
 @import '@acme-ds/tokens/tokens.css';
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
   font-family: var(--ds-font-sans);
   line-height: var(--ds-line-height);
@@ -44,4 +50,46 @@ td {
 
 th {
   font-weight: var(--ds-font-weight-semibold);
+}
+
+.docs-page {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--ds-space-8) var(--ds-space-6);
+  display: grid;
+  gap: var(--ds-space-6);
+}
+
+.docs-page h1,
+.docs-page h2,
+.docs-page p,
+.docs-page ul,
+.docs-page ol {
+  margin: 0;
+}
+
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  align-items: start;
+}
+
+.demo.stack {
+  display: grid;
+}
+
+.demo pre,
+.docs-page pre[aria-live] {
+  margin: 0;
+  width: 100%;
+  padding: var(--ds-space-3);
+  background: var(--ds-color-bg);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: 2px;
 }

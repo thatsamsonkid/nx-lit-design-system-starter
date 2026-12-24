@@ -5,6 +5,7 @@ import angular from '@analogjs/vite-plugin-angular';
 import nitro from '@analogjs/vite-plugin-nitro';
 import { defineConfig } from 'vite';
 import { normalizeDocsBasePath } from './src/docs-base-path.ts';
+import { docsPrerenderRoutes } from './src/docs-routes.ts';
 
 const docsRoot = fileURLToPath(new URL('.', import.meta.url));
 
@@ -31,14 +32,7 @@ export default defineConfig({
       static: true,
       workspaceRoot: docsRoot,
       prerender: {
-        routes: async () => [
-          '/',
-          '/tokens',
-          '/components/ds-button',
-          '/components/ds-link',
-          '/components/ds-badge',
-          '/404.html',
-        ],
+        routes: async () => docsPrerenderRoutes(),
       },
     }),
     angular({

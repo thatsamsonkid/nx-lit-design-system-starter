@@ -5,7 +5,7 @@ import { readDesignTokens } from '../token-source';
 @Component({
   selector: 'docs-tokens',
   template: `
-    <main>
+    <main class="docs-page">
       <h1>Tokens</h1>
       <p>
         Semantic CSS custom properties from
@@ -41,19 +41,6 @@ import { readDesignTokens } from '../token-source';
     </main>
   `,
   styles: `
-    main {
-      max-width: 56rem;
-      margin: 0 auto;
-      padding: var(--ds-space-8) var(--ds-space-6);
-      display: grid;
-      gap: var(--ds-space-4);
-    }
-
-    h1,
-    p {
-      margin: 0;
-    }
-
     .swatch {
       display: inline-block;
       width: 1.5rem;
