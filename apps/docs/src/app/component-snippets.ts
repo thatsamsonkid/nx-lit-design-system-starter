@@ -1,0 +1,666 @@
+export interface ComponentSnippets {
+  vanilla: string;
+  angular: string;
+  angularNote: string;
+}
+
+const WRAPPED_NOTE =
+  'This control has a standalone Signal Forms directive from `@acme-ds/ui-angular`. Bind it with `[formField]`. Do not combine that directive with `ControlValueAccessor`.';
+
+const UNWRAPPED_NOTE =
+  'No Angular wrapper directive is required. Register the custom element in the browser with `importDefineWhenBrowser`, add `CUSTOM_ELEMENTS_SCHEMA`, and bind the native tag in the template.';
+
+export const COMPONENT_SNIPPETS: Record<string, ComponentSnippets> = {
+  'ds-accordion': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/accordion/define';
+
+<ds-accordion>
+  <ds-accordion-item heading="Shipping" open>
+    Ships in 2–3 business days.
+  </ds-accordion-item>
+  <ds-accordion-item heading="Returns">
+    Returns accepted within 30 days.
+  </ds-accordion-item>
+</ds-accordion>
+
+<script type="module">
+  document.querySelector('ds-accordion')?.addEventListener('ds-toggle', (event) => {
+    console.log(event.detail.open);
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/accordion/define'));
+
+@Component({
+  selector: 'app-faq',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-accordion (ds-toggle)="onToggle($event)">
+      <ds-accordion-item heading="Shipping" open>
+        Ships in 2–3 business days.
+      </ds-accordion-item>
+      <ds-accordion-item heading="Returns">
+        Returns accepted within 30 days.
+      </ds-accordion-item>
+    </ds-accordion>
+  \`,
+})
+export class FaqExample {
+  onToggle(event: Event): void {
+    const detail = (event as CustomEvent<{ open: boolean }>).detail;
+    console.log(detail.open);
+  }
+}`,
+  },
+  'ds-alert': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/alert/define';
+
+<ds-alert variant="info">A new version is available.</ds-alert>
+<ds-alert variant="danger" dismissible id="save-error">
+  Payment could not be processed.
+</ds-alert>
+
+<script type="module">
+  document.querySelector('#save-error')?.addEventListener('ds-dismiss', () => {
+    console.log('dismissed');
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/alert/define'));
+
+@Component({
+  selector: 'app-save-status',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-alert variant="info">A new version is available.</ds-alert>
+    <ds-alert variant="danger" dismissible (ds-dismiss)="onDismiss()">
+      Payment could not be processed.
+    </ds-alert>
+  \`,
+})
+export class SaveStatusExample {
+  onDismiss(): void {}
+}`,
+  },
+  'ds-badge': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/badge/define';
+
+<ds-badge>Neutral</ds-badge>
+<ds-badge variant="success">Success</ds-badge>
+<ds-badge variant="warning" pill>Pill warning</ds-badge>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/badge/define'));
+
+@Component({
+  selector: 'app-status-badges',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-badge>Neutral</ds-badge>
+    <ds-badge variant="success">Success</ds-badge>
+    <ds-badge variant="warning" pill>Pill warning</ds-badge>
+  \`,
+})
+export class StatusBadgesExample {}`,
+  },
+  'ds-button': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/button/define';
+
+<ds-button id="save">Press me</ds-button>
+<ds-button variant="secondary">Secondary</ds-button>
+<ds-button disabled>Disabled</ds-button>
+
+<script type="module">
+  document.querySelector('#save')?.addEventListener('ds-press', (event) => {
+    console.log(event.detail.originalEvent.type);
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
+
+@Component({
+  selector: 'app-save-action',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-button (ds-press)="onPress($event)">Press me</ds-button>
+    <ds-button variant="secondary">Secondary</ds-button>
+    <ds-button disabled>Disabled</ds-button>
+  \`,
+})
+export class SaveActionExample {
+  onPress(event: Event): void {
+    const detail = (event as CustomEvent<{ originalEvent: Event }>).detail;
+    console.log(detail.originalEvent.type);
+  }
+}`,
+  },
+  'ds-card': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/card/define';
+import '@acme-ds/ui/button/define';
+
+<ds-card>
+  <h2 slot="header">Outlined</h2>
+  Default surface with a header and body.
+</ds-card>
+<ds-card variant="subtle" interactive>
+  <h2 slot="header">Interactive</h2>
+  Hover and focus-within styles with an inner action.
+  <ds-button slot="footer">Continue</ds-button>
+</ds-card>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/card/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
+
+@Component({
+  selector: 'app-profile-card',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-card>
+      <h2 slot="header">Outlined</h2>
+      Default surface with a header and body.
+    </ds-card>
+    <ds-card variant="subtle" interactive>
+      <h2 slot="header">Interactive</h2>
+      Hover and focus-within styles with an inner action.
+      <ds-button slot="footer">Continue</ds-button>
+    </ds-card>
+  \`,
+})
+export class ProfileCardExample {}`,
+  },
+  'ds-checkbox': {
+    angularNote: WRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/checkbox/define';
+
+<ds-checkbox id="terms">Accept terms</ds-checkbox>
+<ds-checkbox checked>Already checked</ds-checkbox>
+<ds-checkbox disabled>Disabled</ds-checkbox>
+
+<script type="module">
+  document.querySelector('#terms')?.addEventListener('ds-change', (event) => {
+    console.log(event.detail.checked);
+  });
+</script>`,
+    angular: `import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import {
+  DsCheckboxDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/checkbox/define'));
+
+@Component({
+  selector: 'app-terms-field',
+  imports: [FormField, DsCheckboxDirective],
+  template: \`
+    <ds-checkbox [formField]="termsForm.accepted">Accept terms</ds-checkbox>
+  \`,
+})
+export class TermsFieldExample {
+  readonly model = signal({ accepted: false });
+  readonly termsForm = form(this.model);
+}`,
+  },
+  'ds-counter': {
+    angularNote: WRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/counter/define';
+
+<ds-counter name="qty" label="Quantity" value="2" min="0" max="9">
+  <span slot="help">Choose a quantity from 0 to 9.</span>
+</ds-counter>`,
+    angular: `import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import {
+  DsCounterDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
+
+@Component({
+  selector: 'app-quantity-field',
+  imports: [FormField, DsCounterDirective],
+  template: \`
+    <ds-counter label="Quantity" step="1" [formField]="quantityForm.quantity">
+      <span slot="help">Choose a quantity from 0 to 9.</span>
+    </ds-counter>
+  \`,
+})
+export class QuantityFieldExample {
+  readonly model = signal({ quantity: 0 as number | null });
+  readonly quantityForm = form(this.model);
+}`,
+  },
+  'ds-date-picker': {
+    angularNote: WRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/date-picker/define';
+
+<ds-date-picker name="start" value="2024-03-15" label="Start date">
+  <span slot="help">Use YYYY-MM-DD.</span>
+</ds-date-picker>
+<ds-date-picker
+  mode="range"
+  start-value="2024-04-01"
+  end-value="2024-04-05"
+  label="Trip dates"
+></ds-date-picker>`,
+    angular: `import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import {
+  DsDatePickerDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
+
+@Component({
+  selector: 'app-start-date-field',
+  imports: [FormField, DsDatePickerDirective],
+  template: \`
+    <ds-date-picker
+      label="Start date"
+      locale="en-US"
+      [formField]="dateForm.startDate"
+      (ds-change)="onDateChange($event)"
+    ></ds-date-picker>
+    <ds-date-picker
+      mode="range"
+      label="Trip"
+      locale="en-US"
+      [formField]="dateForm.dateRange"
+    ></ds-date-picker>
+  \`,
+})
+export class StartDateFieldExample {
+  readonly model = signal({ startDate: '', dateRange: '' });
+  readonly dateForm = form(this.model);
+
+  onDateChange(_event: Event): void {}
+}`,
+  },
+  'ds-link': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/link/define';
+
+<ds-link href="/docs">Default link</ds-link>
+<ds-link href="/docs" variant="subtle">Subtle</ds-link>
+<ds-link href="/docs" disabled>Disabled</ds-link>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/link/define'));
+
+@Component({
+  selector: 'app-docs-link',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-link href="/docs" (ds-press)="onPress($event)">Default link</ds-link>
+    <ds-link href="/docs" variant="subtle">Subtle</ds-link>
+    <ds-link href="/docs" disabled>Disabled</ds-link>
+  \`,
+})
+export class DocsLinkExample {
+  onPress(_event: Event): void {}
+}`,
+  },
+  'ds-list': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/list/define';
+
+<ds-list variant="divided">
+  <ds-list-item>
+    <span slot="leading">●</span>
+    Inbox
+    <span slot="description">Primary mailbox</span>
+    <span slot="trailing">12</span>
+  </ds-list-item>
+  <ds-list-item href="/sent">Sent</ds-list-item>
+  <ds-list-item interactive>Archive</ds-list-item>
+</ds-list>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/list/define'));
+
+@Component({
+  selector: 'app-mailbox-list',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-list variant="divided" (ds-item-select)="onSelect()">
+      <ds-list-item>
+        Inbox
+        <span slot="description">Primary mailbox</span>
+      </ds-list-item>
+      <ds-list-item href="/sent">Sent</ds-list-item>
+      <ds-list-item interactive>Archive</ds-list-item>
+    </ds-list>
+  \`,
+})
+export class MailboxListExample {
+  onSelect(): void {}
+}`,
+  },
+  'ds-modal': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/button/define';
+import '@acme-ds/ui/modal/define';
+
+<ds-button id="open-modal">Open modal</ds-button>
+<ds-modal id="confirm">
+  <h2 slot="header">Confirm changes</h2>
+  Save the current documentation settings?
+  <ds-button slot="footer" variant="secondary" id="cancel">Cancel</ds-button>
+  <ds-button slot="footer" id="save">Save</ds-button>
+</ds-modal>
+
+<script type="module">
+  const modal = document.querySelector('#confirm');
+  document.querySelector('#open-modal')?.addEventListener('ds-press', () => {
+    modal?.showModal();
+  });
+  document.querySelector('#cancel')?.addEventListener('ds-press', () => {
+    modal?.close();
+  });
+  document.querySelector('#save')?.addEventListener('ds-press', () => {
+    modal?.close();
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
+
+@Component({
+  selector: 'app-confirm-dialog',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-button (ds-press)="openModal()">Open modal</ds-button>
+    <ds-modal id="confirm" (ds-close)="onClose($event)">
+      <h2 slot="header">Confirm changes</h2>
+      Save the current documentation settings?
+      <ds-button slot="footer" variant="secondary" (ds-press)="closeModal()">
+        Cancel
+      </ds-button>
+      <ds-button slot="footer" (ds-press)="closeModal()">Save</ds-button>
+    </ds-modal>
+  \`,
+})
+export class ConfirmDialogExample {
+  openModal(): void {
+    const modal = document.querySelector('#confirm');
+    if (modal && 'showModal' in modal && typeof modal.showModal === 'function') {
+      modal.showModal();
+    }
+  }
+
+  closeModal(): void {
+    const modal = document.querySelector('#confirm');
+    if (modal && 'close' in modal && typeof modal.close === 'function') {
+      modal.close();
+    }
+  }
+
+  onClose(_event: Event): void {}
+}`,
+  },
+  'ds-progress': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/progress/define';
+
+<ds-progress value="42" show-value>
+  <span slot="label">Upload</span>
+</ds-progress>
+<ds-progress indeterminate>
+  <span slot="label">Loading</span>
+</ds-progress>
+<ds-progress variant="ring" value="70">
+  <span slot="label">Storage</span>
+</ds-progress>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/progress/define'));
+
+@Component({
+  selector: 'app-upload-progress',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-progress value="42" show-value>
+      <span slot="label">Upload</span>
+    </ds-progress>
+    <ds-progress indeterminate>
+      <span slot="label">Loading</span>
+    </ds-progress>
+  \`,
+})
+export class UploadProgressExample {}`,
+  },
+  'ds-radio-group': {
+    angularNote: WRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/radio-group/define';
+
+<ds-radio-group name="plan" value="starter">
+  <span slot="label">Plan</span>
+  <ds-radio value="starter">Starter</ds-radio>
+  <ds-radio value="pro">Pro</ds-radio>
+  <ds-radio value="team">Team</ds-radio>
+</ds-radio-group>`,
+    angular: `import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import {
+  DsRadioDirective,
+  DsRadioGroupDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
+
+@Component({
+  selector: 'app-plan-field',
+  imports: [FormField, DsRadioGroupDirective, DsRadioDirective],
+  template: \`
+    <ds-radio-group orientation="horizontal" [formField]="planForm.plan">
+      <span slot="label">Plan</span>
+      <ds-radio value="starter">Starter</ds-radio>
+      <ds-radio value="pro">Pro</ds-radio>
+      <ds-radio value="team">Team</ds-radio>
+    </ds-radio-group>
+  \`,
+})
+export class PlanFieldExample {
+  readonly model = signal({ plan: '' });
+  readonly planForm = form(this.model);
+}`,
+  },
+  'ds-select': {
+    angularNote: WRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/select/define';
+
+<ds-select name="fruit" value="apple" placeholder="Choose a fruit">
+  <span slot="label">Fruit</span>
+  <ds-option value="apple">Apple</ds-option>
+  <ds-option value="pear">Pear</ds-option>
+  <ds-option value="plum" disabled>Plum</ds-option>
+</ds-select>`,
+    angular: `import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import {
+  DsOptionDirective,
+  DsSelectDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
+
+@Component({
+  selector: 'app-country-field',
+  imports: [FormField, DsSelectDirective, DsOptionDirective],
+  template: \`
+    <ds-select
+      placeholder="Choose a country"
+      [formField]="countryForm.country"
+      (ds-change)="onChange($event)"
+    >
+      <span slot="label">Country</span>
+      <ds-option value="ca">Canada</ds-option>
+      <ds-option value="us">United States</ds-option>
+      <ds-option value="mx">Mexico</ds-option>
+    </ds-select>
+  \`,
+})
+export class CountryFieldExample {
+  readonly model = signal({ country: '' });
+  readonly countryForm = form(this.model);
+
+  onChange(_event: Event): void {}
+}`,
+  },
+  'ds-switch': {
+    angularNote: WRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/switch/define';
+
+<ds-switch>Airplane mode</ds-switch>
+<ds-switch checked>Already on</ds-switch>
+<ds-switch label-position="start">Label at start</ds-switch>
+<ds-switch disabled>Disabled</ds-switch>`,
+    angular: `import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import {
+  DsSwitchDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/switch/define'));
+
+@Component({
+  selector: 'app-notifications-field',
+  imports: [FormField, DsSwitchDirective],
+  template: \`
+    <ds-switch [formField]="settingsForm.notifications">Notifications</ds-switch>
+  \`,
+})
+export class NotificationsFieldExample {
+  readonly model = signal({ notifications: false });
+  readonly settingsForm = form(this.model);
+}`,
+  },
+  'ds-tabs': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/tabs/define';
+
+<ds-tabs label="Account">
+  <ds-tab slot="tab" name="profile">Profile</ds-tab>
+  <ds-tab slot="tab" name="billing">Billing</ds-tab>
+  <ds-tab-panel name="profile">Profile details for the signed-in user.</ds-tab-panel>
+  <ds-tab-panel name="billing">Billing history and payment methods.</ds-tab-panel>
+</ds-tabs>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/tabs/define'));
+
+@Component({
+  selector: 'app-account-tabs',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-tabs label="Account" (ds-tab-change)="onChange($event)">
+      <ds-tab slot="tab" name="profile">Profile</ds-tab>
+      <ds-tab slot="tab" name="billing">Billing</ds-tab>
+      <ds-tab-panel name="profile">
+        Profile details for the signed-in user.
+      </ds-tab-panel>
+      <ds-tab-panel name="billing">
+        Billing history and payment methods.
+      </ds-tab-panel>
+    </ds-tabs>
+  \`,
+})
+export class AccountTabsExample {
+  onChange(_event: Event): void {}
+}`,
+  },
+  'ds-text-input': {
+    angularNote: WRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/text-input/define';
+
+<ds-text-input label="Email" type="email" placeholder="name@example.com">
+  <span slot="help">We'll never share your email.</span>
+</ds-text-input>
+<ds-text-input label="Disabled" value="Locked" disabled></ds-text-input>`,
+    angular: `import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import {
+  DsTextInputDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/text-input/define'));
+
+@Component({
+  selector: 'app-name-field',
+  imports: [FormField, DsTextInputDirective],
+  template: \`
+    <ds-text-input label="Name" [formField]="profileForm.name"></ds-text-input>
+  \`,
+})
+export class NameFieldExample {
+  readonly model = signal({ name: '' });
+  readonly profileForm = form(this.model);
+}`,
+  },
+  'ds-tooltip': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/button/define';
+import '@acme-ds/ui/tooltip/define';
+
+<ds-tooltip content="Saves the current documentation settings">
+  <ds-button>Save</ds-button>
+</ds-tooltip>
+<ds-tooltip content="Opens below the trigger" placement="bottom">
+  <ds-button variant="secondary">More</ds-button>
+</ds-tooltip>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/tooltip/define'));
+
+@Component({
+  selector: 'app-save-tooltip',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-tooltip content="Saves the current documentation settings">
+      <ds-button>Save</ds-button>
+    </ds-tooltip>
+    <ds-tooltip content="Opens below the trigger" placement="bottom">
+      <ds-button variant="secondary">More</ds-button>
+    </ds-tooltip>
+  \`,
+})
+export class SaveTooltipExample {}`,
+  },
+};
+
+export function getComponentSnippets(tagName: string): ComponentSnippets {
+  const snippets = COMPONENT_SNIPPETS[tagName];
+  if (!snippets) {
+    throw new Error(`No documentation snippets found for <${tagName}>.`);
+  }
+  return snippets;
+}
