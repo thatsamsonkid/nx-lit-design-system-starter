@@ -29,6 +29,7 @@ import {
   DsRadioDirective,
   DsRadioGroupDirective,
   DsSelectDirective,
+  DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
 } from '@acme-ds/ui-angular';
@@ -38,6 +39,11 @@ import type {
   DsCalendarMonthChangeEventDetail,
 } from '@acme-ds/ui/calendar';
 import type { DsPageChangeDetail } from '@acme-ds/ui/pagination';
+import type {
+  DsSidebarCloseRequestEventDetail,
+  DsSidebarCollapseChangeEventDetail,
+  DsSidebarOpenChangeEventDetail,
+} from '@acme-ds/ui/sidebar';
 import { CalendarDayProbe } from './calendar-day-probe';
 
 interface FixtureModel {
@@ -106,6 +112,7 @@ const emptyFixtureModel = (): FixtureModel => ({
     DsCalendarDirective,
     DsCalendarDayDirective,
     DsPaginationDirective,
+    DsSidebarDirective,
     CalendarDayProbe,
   ],
   template: `
@@ -822,6 +829,91 @@ const emptyFixtureModel = (): FixtureModel => ({
           label="Static months"
         ></ds-date-picker>
       </section>
+
+      <section data-testid="sidebar-section">
+        <h2>Sidebar</h2>
+        <button
+          type="button"
+          data-testid="bound-sidebar-open"
+          (click)="sidebarOpen.set(true)"
+        >
+          Open drawer
+        </button>
+        <ds-sidebar
+          data-testid="bound-sidebar"
+          mode="drawer"
+          label="Bound drawer"
+          [(open)]="sidebarOpen"
+          (dsOpenChange)="onSidebarOpenChange($event)"
+        >
+          <strong slot="header">Acme</strong>
+          <a href="#sidebar-overview">Overview</a>
+        </ds-sidebar>
+        <p data-testid="bound-sidebar-open-state">{{ sidebarOpen() }}</p>
+        <p data-testid="bound-sidebar-open-detail">
+          open={{ sidebarOpenDetailOpen() }} source={{
+            sidebarOpenDetailSource()
+          }}
+        </p>
+        <ds-sidebar
+          data-testid="bound-rail"
+          collapsible
+          label="Bound rail"
+          [(collapsed)]="sidebarCollapsed"
+          (dsCollapseChange)="onSidebarCollapseChange($event)"
+        >
+          <strong slot="header">Acme</strong>
+          <a href="#sidebar-overview">Overview</a>
+        </ds-sidebar>
+        <p data-testid="bound-rail-collapsed-state">
+          {{ sidebarCollapsed() }}
+        </p>
+        <p data-testid="bound-rail-collapse-detail">
+          collapsed={{ sidebarCollapseDetailCollapsed() }} source={{
+            sidebarCollapseDetailSource()
+          }}
+        </p>
+        <button
+          type="button"
+          data-testid="bound-rail-collapse"
+          (click)="sidebarCollapsed.set(true)"
+        >
+          Collapse rail
+        </button>
+        <button
+          type="button"
+          data-testid="cancel-sidebar-open"
+          (click)="cancelSidebarOpen.set(true)"
+        >
+          Open cancelable drawer
+        </button>
+        <ds-sidebar
+          data-testid="cancel-sidebar"
+          mode="drawer"
+          label="Cancelable drawer"
+          [(open)]="cancelSidebarOpen"
+          (dsRequestClose)="onSidebarRequestClose($event)"
+        >
+          <strong slot="header">Acme</strong>
+          <a href="#sidebar-overview">Overview</a>
+        </ds-sidebar>
+        <p data-testid="cancel-sidebar-open-state">{{ cancelSidebarOpen() }}</p>
+        <p data-testid="cancel-sidebar-request-source">
+          {{ sidebarRequestCloseSource() }}
+        </p>
+        <ds-sidebar
+          data-testid="static-sidebar"
+          mode="drawer"
+          side="end"
+          collapsible
+          dismissible="false"
+          label="Static drawer"
+          close-label="Dismiss static drawer"
+        >
+          <strong slot="header">Acme</strong>
+          <a href="#sidebar-overview">Overview</a>
+        </ds-sidebar>
+      </section>
     </main>
   `,
 })
@@ -924,6 +1016,15 @@ export class App {
   readonly calendarRenderDay = (day: DsCalendarDayContext): string =>
     `R${day.day}`;
 
+  readonly sidebarOpen = signal(false);
+  readonly sidebarCollapsed = signal(false);
+  readonly cancelSidebarOpen = signal(false);
+  readonly sidebarOpenDetailOpen = signal(false);
+  readonly sidebarOpenDetailSource = signal('');
+  readonly sidebarCollapseDetailCollapsed = signal(false);
+  readonly sidebarCollapseDetailSource = signal('');
+  readonly sidebarRequestCloseSource = signal('');
+
   resetSignal(): void {
     const next = emptyFixtureModel();
     this.signalForm().reset(next);
@@ -994,5 +1095,22 @@ export class App {
 
   onCalendarMonthChange(detail: DsCalendarMonthChangeEventDetail): void {
     this.calendarMonth.set(detail.month);
+  }
+
+  onSidebarOpenChange(detail: DsSidebarOpenChangeEventDetail): void {
+    this.sidebarOpenDetailOpen.set(detail.open);
+    this.sidebarOpenDetailSource.set(detail.source);
+  }
+
+  onSidebarCollapseChange(detail: DsSidebarCollapseChangeEventDetail): void {
+    this.sidebarCollapseDetailCollapsed.set(detail.collapsed);
+    this.sidebarCollapseDetailSource.set(detail.source);
+  }
+
+  onSidebarRequestClose(
+    event: CustomEvent<DsSidebarCloseRequestEventDetail>,
+  ): void {
+    this.sidebarRequestCloseSource.set(event.detail.source);
+    event.preventDefault();
   }
 }

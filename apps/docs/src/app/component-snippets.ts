@@ -678,7 +678,8 @@ export class CountryFieldExample {
 }`,
   },
   'ds-sidebar': {
-    angularNote: `${UNWRAPPED_NOTE} An Angular wrapper is tracked in #84 and is not shipped yet.`,
+    angularNote:
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[(open)]` and `[(collapsed)]` for two-way state. `(dsOpenChange)` and `(dsCollapseChange)` emit typed detail. `(dsRequestClose)` re-emits the live cancelable event so `$event.preventDefault()` keeps the drawer open.',
     vanilla: `import '@acme-ds/ui/sidebar/define';
 
 <ds-sidebar collapsible label="Primary">
@@ -704,39 +705,64 @@ export class CountryFieldExample {
     console.log(event.detail.open, event.detail.source);
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type {
+  DsSidebarCollapseChangeEventDetail,
+  DsSidebarOpenChangeEventDetail,
+} from '@acme-ds/ui/sidebar';
+import {
+  DsSidebarDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
-await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
 
 @Component({
   selector: 'app-app-shell',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsSidebarDirective],
   template: \`
-    <ds-sidebar collapsible label="Primary" (ds-collapse-change)="onCollapse($event)">
+    <ds-sidebar
+      collapsible
+      label="Primary"
+      [(collapsed)]="collapsed"
+      (dsCollapseChange)="onCollapse($event)"
+    >
       <strong slot="header">Acme</strong>
       <a href="/overview">Overview</a>
       <a href="/tokens">Tokens</a>
       <button slot="footer" type="button">Sign out</button>
     </ds-sidebar>
 
-    <ds-button (ds-press)="openDrawer()">Open navigation</ds-button>
-    <ds-sidebar id="nav-drawer" mode="drawer" label="Primary">
+    <button type="button" (click)="drawerOpen.set(true)">Open navigation</button>
+    <ds-sidebar
+      mode="drawer"
+      label="Primary"
+      [(open)]="drawerOpen"
+      (dsOpenChange)="onOpenChange($event)"
+      (dsRequestClose)="onRequestClose($event)"
+    >
       <strong slot="header">Acme</strong>
       <a href="/overview">Overview</a>
     </ds-sidebar>
   \`,
 })
 export class AppShellExample {
-  openDrawer(): void {
-    const drawer = document.querySelector('#nav-drawer');
-    if (drawer && 'show' in drawer && typeof drawer.show === 'function') {
-      drawer.show();
-    }
+  readonly collapsed = signal(false);
+  readonly drawerOpen = signal(false);
+
+  onCollapse(detail: DsSidebarCollapseChangeEventDetail): void {
+    console.log(detail.collapsed, detail.source);
   }
 
-  onCollapse(_event: Event): void {}
+  onOpenChange(detail: DsSidebarOpenChangeEventDetail): void {
+    console.log(detail.open, detail.source);
+  }
+
+  onRequestClose(event: Event): void {
+    if (this.drawerOpen() && event instanceof CustomEvent) {
+      // Call event.preventDefault() to keep the drawer open.
+    }
+  }
 }`,
   },
   'ds-spinner': {
