@@ -22,6 +22,8 @@ import '@acme-ds/ui/calendar/define';
 import '@acme-ds/ui/pagination/define';
 import '@acme-ds/ui/sidebar/define';
 import '@acme-ds/ui/carousel/define';
+import '@acme-ds/ui/data-table/define';
+import type { DsDataTable, DsDataTableColumn } from '@acme-ds/ui/data-table';
 import './styles.css';
 
 const root = document.documentElement;
@@ -75,6 +77,30 @@ closeModal?.addEventListener('ds-press', () => {
     fixtureModal.close();
   }
 });
+
+interface FixturePerson {
+  id: string;
+  name: string;
+  role: string;
+  hours: number;
+}
+
+const fixtureTable = document.querySelector('#fixture-data-table');
+if (fixtureTable) {
+  const table = fixtureTable as DsDataTable<FixturePerson>;
+  const columns: Array<DsDataTableColumn<FixturePerson>> = [
+    { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
+    { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
+    { id: 'hours', header: 'Hours', accessorKey: 'hours', sortable: true, align: 'end' },
+  ];
+  table.columns = columns;
+  table.rows = [
+    { id: 'ada', name: 'Ada Lovelace', role: 'Analyst', hours: 32 },
+    { id: 'alan', name: 'Alan Turing', role: 'Scientist', hours: 28 },
+    { id: 'grace', name: 'Grace Hopper', role: 'Officer', hours: 36 },
+    { id: 'katherine', name: 'Katherine Johnson', role: 'Mathematician', hours: 30 },
+  ];
+}
 
 form?.addEventListener('submit', (event) => {
   event.preventDefault();

@@ -124,6 +124,25 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'ArrowUp, ArrowDown, Home, and End change the value. There is no typed text field.',
     ],
   },
+  'ds-data-table': {
+    dos: [
+      'Pass `columns` and `rows` as JavaScript properties. Do not serialize them as JSON attributes.',
+      'Give the table a `caption` or `label`, and keep sort controls as buttons inside `th` cells.',
+      'Compose pagination with `<ds-pagination>` instead of embedding page controls in the table.',
+      'Set `manual-sorting` when the host already sorted `rows` on the server, then listen for `ds-sort-change`.',
+      'Angular and React apps that need custom cell templates, virtualization, or advanced filtering can layer `@tanstack/angular-table` or `@tanstack/react-table` over the shared `--ds-*` table tokens.',
+    ],
+    donts: [
+      'Do not put HTML in cell formatters; default rendering is text-only.',
+      'Do not register `@acme-ds/ui/data-table` as a side effect of importing the class entry.',
+      'Do not expect an Angular `DsDataTableDirective` in this release; bind the custom element directly.',
+    ],
+    a11y: [
+      'The overflow wrapper is a named `role="region"` with `tabindex="0"` so keyboard users can scroll horizontally.',
+      'Sortable headers expose `aria-sort` and a native button. Multi-select uses checkboxes, including an indeterminate select-all control.',
+      '`loading` sets `aria-busy="true"` and announces the loading slot or default status text.',
+    ],
+  },
   'ds-date-picker': {
     dos: [
       'Use ISO `YYYY-MM-DD` values. Range mode uses `start-value` / `end-value` or a `YYYY-MM-DD/YYYY-MM-DD` form value.',

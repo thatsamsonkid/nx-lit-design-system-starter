@@ -295,6 +295,83 @@ export class QuantityFieldExample {
   readonly quantityForm = form(this.model);
 }`,
   },
+  'ds-data-table': {
+    angularNote:
+      'No Angular wrapper directive ships in this release. Register the custom element with `importDefineWhenBrowser`, add `CUSTOM_ELEMENTS_SCHEMA`, and assign `columns` / `rows` as properties. For custom cell templates, virtualization, or advanced filtering, layer `@tanstack/angular-table` over the shared `--ds-*` table tokens. React apps can do the same with `@tanstack/react-table`.',
+    vanilla: `import '@acme-ds/ui/data-table/define';
+import '@acme-ds/ui/pagination/define';
+
+<ds-data-table id="roster" caption="Team roster" selectable="multi" sticky-header striped></ds-data-table>
+<ds-pagination page="1" total-pages="3"></ds-pagination>
+
+<script type="module">
+  const table = document.querySelector('#roster');
+  table.columns = [
+    { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
+    { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
+  ];
+  table.rows = [
+    { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
+    { id: 'alan', name: 'Alan Turing', role: 'Scientist' },
+  ];
+  table.addEventListener('ds-sort-change', (event) => {
+    console.log(event.detail.sorting);
+  });
+  table.addEventListener('ds-selection-change', (event) => {
+    console.log(event.detail.selectedRowIds, event.detail.selectedRows);
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, afterNextRender, viewChild } from '@angular/core';
+import type { DsDataTable, DsDataTableColumn } from '@acme-ds/ui/data-table';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
+
+interface Person {
+  id: string;
+  name: string;
+  role: string;
+}
+
+@Component({
+  selector: 'app-roster-table',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-data-table
+      #table
+      caption="Team roster"
+      selectable="multi"
+      (ds-selection-change)="onSelect($event)"
+    ></ds-data-table>
+  \`,
+})
+export class RosterTableExample {
+  private readonly table = viewChild<ElementRef<DsDataTable<Person>>>('table');
+  private readonly columns: Array<DsDataTableColumn<Person>> = [
+    { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
+    { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
+  ];
+
+  constructor() {
+    afterNextRender(() => {
+      const element = this.table()?.nativeElement;
+      if (!element) {
+        return;
+      }
+      element.columns = this.columns;
+      element.rows = [
+        { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
+        { id: 'alan', name: 'Alan Turing', role: 'Scientist' },
+      ];
+    });
+  }
+
+  onSelect(event: Event): void {
+    const detail = (event as CustomEvent<{ selectedRowIds: string[] }>).detail;
+    console.log(detail.selectedRowIds);
+  }
+}`,
+  },
   'ds-date-picker': {
     angularNote: WRAPPED_NOTE,
     vanilla: `import '@acme-ds/ui/date-picker/define';

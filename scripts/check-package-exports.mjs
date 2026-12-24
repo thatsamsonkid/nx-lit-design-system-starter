@@ -90,6 +90,8 @@ const sidebarJs = readFileSync(join(uiRoot, 'dist/sidebar/ds-sidebar.js'), 'utf8
 const sidebarDefineJs = readFileSync(join(uiRoot, 'dist/sidebar/define.js'), 'utf8');
 const carouselJs = readFileSync(join(uiRoot, 'dist/carousel/ds-carousel.js'), 'utf8');
 const carouselDefineJs = readFileSync(join(uiRoot, 'dist/carousel/define.js'), 'utf8');
+const dataTableJs = readFileSync(join(uiRoot, 'dist/data-table/ds-data-table.js'), 'utf8');
+const dataTableDefineJs = readFileSync(join(uiRoot, 'dist/data-table/define.js'), 'utf8');
 const indexJs = readFileSync(join(uiRoot, 'dist/index.js'), 'utf8');
 const indexDts = readFileSync(join(uiRoot, 'dist/index.d.ts'), 'utf8');
 const buttonDts = readFileSync(join(uiRoot, 'dist/button/ds-button.d.ts'), 'utf8');
@@ -115,7 +117,8 @@ const calendarDts = readFileSync(join(uiRoot, 'dist/calendar/ds-calendar.d.ts'),
 const paginationDts = readFileSync(join(uiRoot, 'dist/pagination/ds-pagination.d.ts'), 'utf8');
 const sidebarDts = readFileSync(join(uiRoot, 'dist/sidebar/ds-sidebar.d.ts'), 'utf8');
 const carouselDts = readFileSync(join(uiRoot, 'dist/carousel/ds-carousel.d.ts'), 'utf8');
-const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${spinnerJs}\n${spinnerDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${datePickerJs}\n${datePickerDefineJs}\n${calendarJs}\n${calendarDefineJs}\n${paginationJs}\n${paginationDefineJs}\n${sidebarJs}\n${sidebarDefineJs}\n${carouselJs}\n${carouselDefineJs}\n${indexJs}`;
+const dataTableDts = readFileSync(join(uiRoot, 'dist/data-table/ds-data-table.d.ts'), 'utf8');
+const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${spinnerJs}\n${spinnerDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${datePickerJs}\n${datePickerDefineJs}\n${calendarJs}\n${calendarDefineJs}\n${paginationJs}\n${paginationDefineJs}\n${sidebarJs}\n${sidebarDefineJs}\n${carouselJs}\n${carouselDefineJs}\n${dataTableJs}\n${dataTableDefineJs}\n${indexJs}`;
 
 assert(/from\s+['"]lit(?:\/[^'"]*)?['"]/.test(distJs), 'built modules must import lit as an external');
 assert(!buttonJs.includes('customElements.define'), 'class entry must not register ds-button');
@@ -174,8 +177,18 @@ assert(!sidebarJs.includes('customElements.define'), 'class entry must not regis
 assert(sidebarDefineJs.includes('customElements.define'), 'define entry must register ds-sidebar');
 assert(!carouselJs.includes('customElements.define'), 'class entry must not register ds-carousel');
 assert(carouselDefineJs.includes('customElements.define'), 'define entry must register ds-carousel');
+assert(!dataTableJs.includes('customElements.define'), 'class entry must not register ds-data-table');
+assert(dataTableDefineJs.includes('customElements.define'), 'define entry must register ds-data-table');
+assert(
+  /from\s+['"]@tanstack\/lit-table['"]/.test(dataTableJs),
+  'data-table class entry must import @tanstack/lit-table as an external',
+);
 assert(!indexJs.includes('customElements.define'), 'root barrel must not register elements');
 assert(!distJs.includes('lit-html/lit-html.js'), 'lit must not be bundled into the library output');
+assert(
+  !distJs.includes('@tanstack/table-core'),
+  'TanStack Table internals must not be bundled into the library output',
+);
 assert(indexDts.includes('DsButton'), 'root declarations must export DsButton');
 assert(indexDts.includes('DsLink'), 'root declarations must export DsLink');
 assert(indexDts.includes('DsBadge'), 'root declarations must export DsBadge');
@@ -258,6 +271,12 @@ assert(sidebarDts.includes('DsSidebarCloseRequestEventDetail'), 'sidebar declara
 assert(carouselDts.includes('export declare class DsCarousel'), 'carousel declarations must export DsCarousel');
 assert(carouselDts.includes('DsCarouselSlideChangeEventDetail'), 'carousel declarations must export DsCarouselSlideChangeEventDetail');
 assert(carouselDts.includes('DsCarouselSlideChangeSource'), 'carousel declarations must export DsCarouselSlideChangeSource');
+assert(dataTableDts.includes('export declare class DsDataTable'), 'data-table declarations must export DsDataTable');
+assert(dataTableDts.includes('DsDataTableSortChangeDetail'), 'data-table declarations must export DsDataTableSortChangeDetail');
+assert(dataTableDts.includes('DsDataTableSelectionChangeDetail'), 'data-table declarations must export DsDataTableSelectionChangeDetail');
+assert(indexDts.includes('DsDataTable'), 'root declarations must export DsDataTable');
+assert(indexDts.includes('DsDataTableSortChangeDetail'), 'root declarations must export DsDataTableSortChangeDetail');
+assert(indexDts.includes('DsDataTableSelectionChangeDetail'), 'root declarations must export DsDataTableSelectionChangeDetail');
 
 writeFileSync(
   typecheckFile,
@@ -284,6 +303,7 @@ import type { DsCalendar, DsCalendarChangeEventDetail, DsCalendarDayContext } fr
 import type { DsPagination, DsPageChangeDetail } from '@acme-ds/ui/pagination';
 import type { DsSidebar, DsSidebarOpenChangeEventDetail } from '@acme-ds/ui/sidebar';
 import type { DsCarousel, DsCarouselSlideChangeEventDetail, DsCarouselSlideChangeSource } from '@acme-ds/ui/carousel';
+import type { DsDataTable, DsDataTableSelectionChangeDetail, DsDataTableSortChangeDetail } from '@acme-ds/ui/data-table';
 import type { DsPressEventDetail } from '@acme-ds/ui';
 export type ExportCheck =
   | DsButton
@@ -334,7 +354,10 @@ export type ExportCheck =
   | DsSidebarOpenChangeEventDetail
   | DsCarousel
   | DsCarouselSlideChangeEventDetail
-  | DsCarouselSlideChangeSource;
+  | DsCarouselSlideChangeSource
+  | DsDataTable
+  | DsDataTableSortChangeDetail
+  | DsDataTableSelectionChangeDetail;
 `,
 );
 

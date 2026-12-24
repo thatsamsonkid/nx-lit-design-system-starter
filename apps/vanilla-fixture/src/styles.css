@@ -83,7 +83,9 @@ section ds-card,
 section ds-accordion,
 section ds-list,
 section ds-tabs,
-section ds-carousel {
+section ds-carousel,
+section ds-data-table,
+section ds-pagination {
   width: 100%;
 }
 

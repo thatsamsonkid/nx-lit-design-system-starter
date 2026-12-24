@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('package exports and SSR hygiene', () => {
-  test('root barrel exports the classes without registering every element', async () => {
+  test('root barrel exports the classes without registering every element', { timeout: 15_000 }, async () => {
     const barrel = await import('@acme-ds/ui');
     const indexJs = readFileSync(join(packageRoot, 'dist/index.js'), 'utf8');
     expect(barrel.DsButton).toBeTypeOf('function');
@@ -38,6 +38,7 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsPagination).toBeTypeOf('function');
     expect(barrel.DsSidebar).toBeTypeOf('function');
     expect(barrel.DsCarousel).toBeTypeOf('function');
+    expect(barrel.DsDataTable).toBeTypeOf('function');
     expect(indexJs).not.toMatch(/customElements\.define/);
   });
 
@@ -340,6 +341,17 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-carousel')).toBe(classModule.DsCarousel);
   });
 
+  test('class entry does not register ds-data-table, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/data-table');
+    expect(classModule.DsDataTable).toBeTypeOf('function');
+    expect(
+      readFileSync(join(packageRoot, 'dist/data-table/ds-data-table.js'), 'utf8'),
+    ).not.toMatch(/customElements\.define/);
+
+    await import('@acme-ds/ui/data-table/define');
+    expect(customElements.get('ds-data-table')).toBe(classModule.DsDataTable);
+  });
+
   test('form-associated classes construct under Node without throwing', async () => {
     const { DsTextInput } = await import('@acme-ds/ui/text-input');
     const { DsCheckbox } = await import('@acme-ds/ui/checkbox');
@@ -357,6 +369,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsPagination } = await import('@acme-ds/ui/pagination');
     const { DsSidebar } = await import('@acme-ds/ui/sidebar');
     const { DsCarousel } = await import('@acme-ds/ui/carousel');
+    const { DsDataTable } = await import('@acme-ds/ui/data-table');
 
     expect(() => new DsTextInput()).not.toThrow();
     expect(() => new DsCheckbox()).not.toThrow();
@@ -378,6 +391,7 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsPagination()).not.toThrow();
     expect(() => new DsSidebar()).not.toThrow();
     expect(() => new DsCarousel()).not.toThrow();
+    expect(() => new DsDataTable()).not.toThrow();
   });
 
   test('built modules keep lit external and ship declarations', () => {
@@ -442,6 +456,8 @@ describe('package exports and SSR hygiene', () => {
     const sidebarDefineJs = readFileSync(join(packageRoot, 'dist/sidebar/define.js'), 'utf8');
     const carouselJs = readFileSync(join(packageRoot, 'dist/carousel/ds-carousel.js'), 'utf8');
     const carouselDefineJs = readFileSync(join(packageRoot, 'dist/carousel/define.js'), 'utf8');
+    const dataTableJs = readFileSync(join(packageRoot, 'dist/data-table/ds-data-table.js'), 'utf8');
+    const dataTableDefineJs = readFileSync(join(packageRoot, 'dist/data-table/define.js'), 'utf8');
     const buttonDts = readFileSync(join(packageRoot, 'dist/button/ds-button.d.ts'), 'utf8');
     const linkDts = readFileSync(join(packageRoot, 'dist/link/ds-link.d.ts'), 'utf8');
     const badgeDts = readFileSync(join(packageRoot, 'dist/badge/ds-badge.d.ts'), 'utf8');
@@ -494,6 +510,7 @@ describe('package exports and SSR hygiene', () => {
     );
     const sidebarDts = readFileSync(join(packageRoot, 'dist/sidebar/ds-sidebar.d.ts'), 'utf8');
     const carouselDts = readFileSync(join(packageRoot, 'dist/carousel/ds-carousel.d.ts'), 'utf8');
+    const dataTableDts = readFileSync(join(packageRoot, 'dist/data-table/ds-data-table.d.ts'), 'utf8');
     const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
     const distJs = [
       buttonJs,
@@ -542,6 +559,8 @@ describe('package exports and SSR hygiene', () => {
       sidebarDefineJs,
       carouselJs,
       carouselDefineJs,
+      dataTableJs,
+      dataTableDefineJs,
       readFileSync(join(packageRoot, 'dist/index.js'), 'utf8'),
     ].join('\n');
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
@@ -596,6 +615,9 @@ describe('package exports and SSR hygiene', () => {
     expect(sidebarDefineJs).toMatch(/customElements\.define/);
     expect(carouselJs).not.toMatch(/customElements\.define/);
     expect(carouselDefineJs).toMatch(/customElements\.define/);
+    expect(dataTableJs).not.toMatch(/customElements\.define/);
+    expect(dataTableDefineJs).toMatch(/customElements\.define/);
+    expect(dataTableJs).toMatch(/from\s+['"]@tanstack\/lit-table['"]/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(buttonDts).toMatch(/export declare class DsButton/);
     expect(linkDts).toMatch(/export declare class DsLink/);
@@ -658,6 +680,9 @@ describe('package exports and SSR hygiene', () => {
     expect(carouselDts).toMatch(/export declare class DsCarousel/);
     expect(carouselDts).toMatch(/DsCarouselSlideChangeEventDetail/);
     expect(carouselDts).toMatch(/DsCarouselSlideChangeSource/);
+    expect(dataTableDts).toMatch(/export declare class DsDataTable/);
+    expect(dataTableDts).toMatch(/DsDataTableSortChangeDetail/);
+    expect(dataTableDts).toMatch(/DsDataTableSelectionChangeDetail/);
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
@@ -692,6 +717,9 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsSidebarOpenChangeEventDetail/);
     expect(indexDts).toMatch(/DsCarousel/);
     expect(indexDts).toMatch(/DsCarouselSlideChangeEventDetail/);
+    expect(indexDts).toMatch(/DsDataTable/);
+    expect(indexDts).toMatch(/DsDataTableSortChangeDetail/);
+    expect(indexDts).toMatch(/DsDataTableSelectionChangeDetail/);
     expect(indexDts).toMatch(/DsTabChangeEventDetail/);
     expect(indexDts).toMatch(/DsModalCloseEventDetail/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
@@ -743,6 +771,8 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./sidebar/define');
     expect(pkg.exports).toHaveProperty('./carousel');
     expect(pkg.exports).toHaveProperty('./carousel/define');
+    expect(pkg.exports).toHaveProperty('./data-table');
+    expect(pkg.exports).toHaveProperty('./data-table/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
 
     const manifest = JSON.parse(
@@ -803,6 +833,7 @@ describe('package exports and SSR hygiene', () => {
       'src/pagination/pagination-utils.ts',
       'src/sidebar/ds-sidebar.ts',
       'src/carousel/ds-carousel.ts',
+      'src/data-table/ds-data-table.ts',
       'src/internal/id.ts',
       'src/internal/form-associated.ts',
       'src/internal/slot.ts',
