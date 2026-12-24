@@ -25,6 +25,7 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/date-picker/define');
   void import('@acme-ds/ui/calendar/define');
   void import('@acme-ds/ui/pagination/define');
+  void import('@acme-ds/ui/sidebar/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

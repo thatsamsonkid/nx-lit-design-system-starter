@@ -6032,6 +6032,78 @@
             "name": "DsPageChangeDetail",
             "module": "./pagination/ds-pagination.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebar",
+          "declaration": {
+            "name": "DsSidebar",
+            "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarCloseRequestEventDetail",
+          "declaration": {
+            "name": "DsSidebarCloseRequestEventDetail",
+            "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarCloseRequestSource",
+          "declaration": {
+            "name": "DsSidebarCloseRequestSource",
+            "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarCollapseChangeEventDetail",
+          "declaration": {
+            "name": "DsSidebarCollapseChangeEventDetail",
+            "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarCollapseChangeSource",
+          "declaration": {
+            "name": "DsSidebarCollapseChangeSource",
+            "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarMode",
+          "declaration": {
+            "name": "DsSidebarMode",
+            "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarOpenChangeEventDetail",
+          "declaration": {
+            "name": "DsSidebarOpenChangeEventDetail",
+            "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarOpenChangeSource",
+          "declaration": {
+            "name": "DsSidebarOpenChangeSource",
+            "module": "./sidebar/ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarSide",
+          "declaration": {
+            "name": "DsSidebarSide",
+            "module": "./sidebar/ds-sidebar.js"
+          }
         }
       ]
     },
@@ -9397,6 +9469,486 @@
           "declaration": {
             "name": "DsOption",
             "module": "./ds-option.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/sidebar/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSidebar",
+          "declaration": {
+            "name": "DsSidebar",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarCloseRequestEventDetail",
+          "declaration": {
+            "name": "DsSidebarCloseRequestEventDetail",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarCloseRequestSource",
+          "declaration": {
+            "name": "DsSidebarCloseRequestSource",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarCollapseChangeEventDetail",
+          "declaration": {
+            "name": "DsSidebarCollapseChangeEventDetail",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarCollapseChangeSource",
+          "declaration": {
+            "name": "DsSidebarCollapseChangeSource",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarMode",
+          "declaration": {
+            "name": "DsSidebarMode",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarOpenChangeEventDetail",
+          "declaration": {
+            "name": "DsSidebarOpenChangeEventDetail",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarOpenChangeSource",
+          "declaration": {
+            "name": "DsSidebarOpenChangeSource",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSidebarSide",
+          "declaration": {
+            "name": "DsSidebarSide",
+            "module": "./ds-sidebar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-sidebar",
+          "declaration": {
+            "name": "DsSidebar",
+            "module": "src/sidebar/ds-sidebar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/sidebar/ds-sidebar.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Navigation sidebar with a persistent collapsible rail and a modal drawer.\n\nImport `@acme-ds/ui/sidebar` for the class, then `@acme-ds/ui/sidebar/define`\nto register `<ds-sidebar>`. `mode=\"rail\"` (default) renders a landmark\n`<aside>` / `<nav>`. `mode=\"drawer\"` uses a native `<dialog>` and\n`showModal()`. Host apps own responsive breakpoint switching; this\nprimitive does not call `matchMedia`. `ds-request-close` is not added to\nthe global `HTMLElementEventMap` because `<ds-modal>` already declares\nthat event name with a different detail shape.",
+          "name": "DsSidebar",
+          "cssProperties": [
+            {
+              "description": "Sidebar surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Header, footer, and hover surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Sidebar text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Toggle and close button color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Sidebar border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Drawer overlay backdrop color.",
+              "name": "--ds-color-backdrop"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Drawer elevation.",
+              "name": "--ds-shadow-lg"
+            },
+            {
+              "description": "Nav item gap.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Compact padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Default gap.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Default padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Control radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Control size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Header weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Drawer transition duration.",
+              "name": "--ds-motion-duration-fast"
+            },
+            {
+              "description": "Drawer transition easing.",
+              "name": "--ds-motion-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Complementary landmark wrapper.",
+              "name": "sidebar"
+            },
+            {
+              "description": "Native dialog used in drawer mode.",
+              "name": "dialog"
+            },
+            {
+              "description": "Header row.",
+              "name": "header"
+            },
+            {
+              "description": "Navigation landmark.",
+              "name": "nav"
+            },
+            {
+              "description": "Footer wrapper.",
+              "name": "footer"
+            },
+            {
+              "description": "Rail collapse toggle.",
+              "name": "toggle-button"
+            },
+            {
+              "description": "Drawer dismiss button.",
+              "name": "close-button"
+            },
+            {
+              "description": "Native dialog backdrop.",
+              "name": "backdrop"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Brand or title area.",
+              "name": "header"
+            },
+            {
+              "description": "Primary navigation items.",
+              "name": ""
+            },
+            {
+              "description": "Footer actions.",
+              "name": "footer"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "DsSidebarMode"
+              },
+              "default": "'rail'",
+              "description": "Persistent rail or modal drawer. Hosts own breakpoint switching.",
+              "attribute": "mode",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "side",
+              "type": {
+                "text": "DsSidebarSide"
+              },
+              "default": "'start'",
+              "description": "Logical inline edge. `start` follows the writing direction.",
+              "attribute": "side",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Drawer open state. Ignored for layout in rail mode.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "collapsible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the built-in collapse toggle in rail mode.",
+              "attribute": "collapsible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Rail collapsed state.",
+              "attribute": "collapsed",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "default": "'Sidebar navigation'",
+              "description": "Accessible name for the nav landmark and drawer dialog.",
+              "attribute": "label",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Allows Escape, backdrop, and close-button dismissal in drawer mode.",
+              "attribute": "dismissible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close sidebar'",
+              "description": "Accessible name for the drawer close button.",
+              "attribute": "close-label"
+            },
+            {
+              "kind": "field",
+              "name": "collapseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Collapse sidebar'",
+              "description": "Accessible name used when the rail is expanded.",
+              "attribute": "collapse-label"
+            },
+            {
+              "kind": "field",
+              "name": "expandLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Expand sidebar'",
+              "description": "Accessible name used when the rail is collapsed.",
+              "attribute": "expand-label"
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens the drawer through the same path as setting `open`."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Requests close and, if allowed, closes the drawer."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-open-change",
+              "type": {
+                "text": "CustomEvent<DsSidebarOpenChangeEventDetail>"
+              },
+              "description": "Fired after the drawer `open` state changes."
+            },
+            {
+              "name": "ds-collapse-change",
+              "type": {
+                "text": "CustomEvent<DsSidebarCollapseChangeEventDetail>"
+              },
+              "description": "Fired after the rail `collapsed` state changes."
+            },
+            {
+              "type": {
+                "text": "CustomEvent<DsSidebarCloseRequestEventDetail>"
+              },
+              "description": "Fired before closing the drawer. Cancelable. `preventDefault()` keeps the drawer open.",
+              "name": "ds-request-close"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "mode",
+              "type": {
+                "text": "DsSidebarMode"
+              },
+              "default": "'rail'",
+              "description": "Persistent rail or modal drawer. Hosts own breakpoint switching.",
+              "fieldName": "mode"
+            },
+            {
+              "name": "side",
+              "type": {
+                "text": "DsSidebarSide"
+              },
+              "default": "'start'",
+              "description": "Logical inline edge. `start` follows the writing direction.",
+              "fieldName": "side"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Drawer open state. Ignored for layout in rail mode.",
+              "fieldName": "open"
+            },
+            {
+              "name": "collapsible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the built-in collapse toggle in rail mode.",
+              "fieldName": "collapsible"
+            },
+            {
+              "name": "collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Rail collapsed state.",
+              "fieldName": "collapsed"
+            },
+            {
+              "name": "label",
+              "default": "DEFAULT_LABEL",
+              "description": "Accessible name for the nav landmark and drawer dialog.",
+              "fieldName": "label"
+            },
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Allows Escape, backdrop, and close-button dismissal in drawer mode.",
+              "fieldName": "dismissible"
+            },
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close sidebar'",
+              "description": "Accessible name for the drawer close button.",
+              "fieldName": "closeLabel"
+            },
+            {
+              "name": "collapse-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Collapse sidebar'",
+              "description": "Accessible name used when the rail is expanded.",
+              "fieldName": "collapseLabel"
+            },
+            {
+              "name": "expand-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Expand sidebar'",
+              "description": "Accessible name used when the rail is collapsed.",
+              "fieldName": "expandLabel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-sidebar",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSidebar",
+          "declaration": {
+            "name": "DsSidebar",
+            "module": "src/sidebar/ds-sidebar.ts"
           }
         }
       ]

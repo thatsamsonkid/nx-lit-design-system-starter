@@ -33,7 +33,8 @@
     "./dist/select/define.js",
     "./dist/date-picker/define.js",
     "./dist/calendar/define.js",
-    "./dist/pagination/define.js"
+    "./dist/pagination/define.js",
+    "./dist/sidebar/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -208,6 +209,14 @@
     "./pagination/define": {
       "types": "./dist/pagination/define.d.ts",
       "default": "./dist/pagination/define.js"
+    },
+    "./sidebar": {
+      "types": "./dist/sidebar/ds-sidebar.d.ts",
+      "default": "./dist/sidebar/ds-sidebar.js"
+    },
+    "./sidebar/define": {
+      "types": "./dist/sidebar/define.d.ts",
+      "default": "./dist/sidebar/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },

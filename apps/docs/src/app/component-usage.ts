@@ -240,6 +240,23 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       '`ds-open`, `ds-close`, and `ds-change` report popup and value state.',
     ],
   },
+  'ds-sidebar': {
+    dos: [
+      'Slot header, navigation items, and footer actions as HTML rather than a JSON items array.',
+      'Use `mode="rail"` for a persistent collapsible landmark and `mode="drawer"` for a modal overlay.',
+      'Let the host app switch `mode` at its own breakpoint; the primitive does not auto-switch with `matchMedia`.',
+      'Call `show()` / `close()` or bind `open` for drawer state, and listen for `ds-open-change` and `ds-request-close`.',
+    ],
+    donts: [
+      'Do not hide breakpoint policy inside the sidebar; keep responsive switching in the consumer.',
+      'Do not expect an Angular wrapper yet; that work is tracked in #84.',
+    ],
+    a11y: [
+      'Rail and drawer modes expose a `<nav>` landmark named by `label`, defaulting to `Sidebar navigation`.',
+      'The collapse toggle uses `aria-expanded`. Drawer mode uses a native modal `<dialog>`, Escape dismissal, and focus return.',
+      'When `collapsed` is set, slotted labels clip inside the narrow rail; hosts that want an icon-only rail should swap compact slotted content.',
+    ],
+  },
   'ds-spinner': {
     dos: [
       'Keep the default `Loading` label or set a more specific `label`.',

@@ -86,6 +86,8 @@ const calendarJs = readFileSync(join(uiRoot, 'dist/calendar/ds-calendar.js'), 'u
 const calendarDefineJs = readFileSync(join(uiRoot, 'dist/calendar/define.js'), 'utf8');
 const paginationJs = readFileSync(join(uiRoot, 'dist/pagination/ds-pagination.js'), 'utf8');
 const paginationDefineJs = readFileSync(join(uiRoot, 'dist/pagination/define.js'), 'utf8');
+const sidebarJs = readFileSync(join(uiRoot, 'dist/sidebar/ds-sidebar.js'), 'utf8');
+const sidebarDefineJs = readFileSync(join(uiRoot, 'dist/sidebar/define.js'), 'utf8');
 const indexJs = readFileSync(join(uiRoot, 'dist/index.js'), 'utf8');
 const indexDts = readFileSync(join(uiRoot, 'dist/index.d.ts'), 'utf8');
 const buttonDts = readFileSync(join(uiRoot, 'dist/button/ds-button.d.ts'), 'utf8');
@@ -109,7 +111,8 @@ const selectDts = readFileSync(join(uiRoot, 'dist/select/index.d.ts'), 'utf8');
 const datePickerDts = readFileSync(join(uiRoot, 'dist/date-picker/ds-date-picker.d.ts'), 'utf8');
 const calendarDts = readFileSync(join(uiRoot, 'dist/calendar/ds-calendar.d.ts'), 'utf8');
 const paginationDts = readFileSync(join(uiRoot, 'dist/pagination/ds-pagination.d.ts'), 'utf8');
-const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${spinnerJs}\n${spinnerDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${datePickerJs}\n${datePickerDefineJs}\n${calendarJs}\n${calendarDefineJs}\n${paginationJs}\n${paginationDefineJs}\n${indexJs}`;
+const sidebarDts = readFileSync(join(uiRoot, 'dist/sidebar/ds-sidebar.d.ts'), 'utf8');
+const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${spinnerJs}\n${spinnerDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${datePickerJs}\n${datePickerDefineJs}\n${calendarJs}\n${calendarDefineJs}\n${paginationJs}\n${paginationDefineJs}\n${sidebarJs}\n${sidebarDefineJs}\n${indexJs}`;
 
 assert(/from\s+['"]lit(?:\/[^'"]*)?['"]/.test(distJs), 'built modules must import lit as an external');
 assert(!buttonJs.includes('customElements.define'), 'class entry must not register ds-button');
@@ -164,6 +167,8 @@ assert(!calendarJs.includes('customElements.define'), 'class entry must not regi
 assert(calendarDefineJs.includes('customElements.define'), 'define entry must register ds-calendar');
 assert(!paginationJs.includes('customElements.define'), 'class entry must not register ds-pagination');
 assert(paginationDefineJs.includes('customElements.define'), 'define entry must register ds-pagination');
+assert(!sidebarJs.includes('customElements.define'), 'class entry must not register ds-sidebar');
+assert(sidebarDefineJs.includes('customElements.define'), 'define entry must register ds-sidebar');
 assert(!indexJs.includes('customElements.define'), 'root barrel must not register elements');
 assert(!distJs.includes('lit-html/lit-html.js'), 'lit must not be bundled into the library output');
 assert(indexDts.includes('DsButton'), 'root declarations must export DsButton');
@@ -208,6 +213,8 @@ assert(indexDts.includes('DsCalendar'), 'root declarations must export DsCalenda
 assert(indexDts.includes('DsCalendarChangeEventDetail'), 'root declarations must export DsCalendarChangeEventDetail');
 assert(indexDts.includes('DsPagination'), 'root declarations must export DsPagination');
 assert(indexDts.includes('DsPageChangeDetail'), 'root declarations must export DsPageChangeDetail');
+assert(indexDts.includes('DsSidebar'), 'root declarations must export DsSidebar');
+assert(indexDts.includes('DsSidebarOpenChangeEventDetail'), 'root declarations must export DsSidebarOpenChangeEventDetail');
 assert(buttonDts.includes('export declare class DsButton'), 'button declarations must export DsButton');
 assert(linkDts.includes('export declare class DsLink'), 'link declarations must export DsLink');
 assert(badgeDts.includes('export declare class DsBadge'), 'badge declarations must export DsBadge');
@@ -237,6 +244,10 @@ assert(calendarDts.includes('export declare class DsCalendar'), 'calendar declar
 assert(calendarDts.includes('DsCalendarDayContext'), 'calendar declarations must export DsCalendarDayContext');
 assert(paginationDts.includes('export declare class DsPagination'), 'pagination declarations must export DsPagination');
 assert(paginationDts.includes('DsPageChangeDetail'), 'pagination declarations must export DsPageChangeDetail');
+assert(sidebarDts.includes('export declare class DsSidebar'), 'sidebar declarations must export DsSidebar');
+assert(sidebarDts.includes('DsSidebarOpenChangeEventDetail'), 'sidebar declarations must export DsSidebarOpenChangeEventDetail');
+assert(sidebarDts.includes('DsSidebarCollapseChangeEventDetail'), 'sidebar declarations must export DsSidebarCollapseChangeEventDetail');
+assert(sidebarDts.includes('DsSidebarCloseRequestEventDetail'), 'sidebar declarations must export DsSidebarCloseRequestEventDetail');
 
 writeFileSync(
   typecheckFile,
@@ -261,6 +272,7 @@ import type { DsOption, DsSelect, DsSelectChangeEventDetail } from '@acme-ds/ui/
 import type { DsDatePicker, DsDatePickerChangeEventDetail } from '@acme-ds/ui/date-picker';
 import type { DsCalendar, DsCalendarChangeEventDetail, DsCalendarDayContext } from '@acme-ds/ui/calendar';
 import type { DsPagination, DsPageChangeDetail } from '@acme-ds/ui/pagination';
+import type { DsSidebar, DsSidebarOpenChangeEventDetail } from '@acme-ds/ui/sidebar';
 import type { DsPressEventDetail } from '@acme-ds/ui';
 export type ExportCheck =
   | DsButton
@@ -306,7 +318,9 @@ export type ExportCheck =
   | DsCalendarChangeEventDetail
   | DsCalendarDayContext
   | DsPagination
-  | DsPageChangeDetail;
+  | DsPageChangeDetail
+  | DsSidebar
+  | DsSidebarOpenChangeEventDetail;
 `,
 );
 

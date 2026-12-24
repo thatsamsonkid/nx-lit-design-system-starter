@@ -31,7 +31,8 @@
       ds-option:not(:defined),
       ds-date-picker:not(:defined),
       ds-calendar:not(:defined),
-      ds-pagination:not(:defined) {
+      ds-pagination:not(:defined),
+      ds-sidebar:not(:defined) {
         visibility: hidden;
       }
     </style>
@@ -40,7 +41,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-spinner</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, <code>ds-tooltip</code>, <code>ds-select</code>, <code>ds-date-picker</code>, <code>ds-calendar</code>, and <code>ds-pagination</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-spinner</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, <code>ds-tooltip</code>, <code>ds-select</code>, <code>ds-date-picker</code>, <code>ds-calendar</code>, <code>ds-pagination</code>, and <code>ds-sidebar</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -241,6 +242,16 @@
           </ds-select>
         </ds-pagination>
         <ds-pagination compact page="2" total-items="80" page-size="20"></ds-pagination>
+      </section>
+
+      <section>
+        <h2>Sidebar</h2>
+        <ds-sidebar collapsible label="Fixture navigation">
+          <strong slot="header">Acme</strong>
+          <a href="#event-log">Overview</a>
+          <a href="#event-log">Tokens</a>
+          <button slot="footer" type="button">Sign out</button>
+        </ds-sidebar>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
