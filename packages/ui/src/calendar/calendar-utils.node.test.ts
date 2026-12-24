@@ -7,6 +7,8 @@ import {
   inclusiveDayCount,
   isRangeLengthAllowed,
   normalizeDayLimit,
+  normalizeDisabledDates,
+  normalizeDisabledDaysOfWeek,
   visibleMonthWindows,
 } from './calendar-utils.js';
 
@@ -42,6 +44,13 @@ describe('calendar-utils range and disabled math', () => {
     ]);
   });
 
+  test('normalizes disabled date and weekday sets once', () => {
+    expect([...normalizeDisabledDates(['2024-03-16', 'nope', '2024-03-16'])]).toEqual([
+      '2024-03-16',
+    ]);
+    expect([...normalizeDisabledDaysOfWeek([6, 6, 9, -1])]).toEqual([6]);
+  });
+
   test('marks bounds, blackout dates, weekdays, and predicates as endpoint-disabled', () => {
     const date = parseIsoDate('2024-03-16')!;
     expect(
@@ -69,6 +78,13 @@ describe('calendar-utils range and disabled math', () => {
         min: null,
         max: null,
         isDateDisabled: (iso) => iso === '2024-03-16',
+      }),
+    ).toBe('disabled-date');
+    expect(
+      getEndpointDisabledReason(date, {
+        min: null,
+        max: null,
+        disabledDateSet: new Set(['2024-03-16']),
       }),
     ).toBe('disabled-date');
   });

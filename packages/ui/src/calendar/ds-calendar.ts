@@ -34,6 +34,8 @@ import {
   getDayDisabledReason,
   isDateInVisibleMonths,
   normalizeDayLimit,
+  normalizeDisabledDates,
+  normalizeDisabledDaysOfWeek,
   visibleMonthWindows,
   type DsCalendarDisabledReason,
 } from './calendar-utils.js';
@@ -188,6 +190,7 @@ export class DsCalendar extends LitElement {
   static override styles = css`
     :host {
       display: inline-block;
+      width: max-content;
       max-width: 100%;
       color: var(--ds-color-fg, #111827);
       font-family: var(--ds-font-sans, ui-sans-serif, system-ui, sans-serif);
@@ -270,7 +273,8 @@ export class DsCalendar extends LitElement {
 
     .month {
       flex: 1 1 16rem;
-      min-width: min(100%, 16rem);
+      min-width: 16rem;
+      max-width: 100%;
     }
 
     .month-caption {
@@ -278,6 +282,10 @@ export class DsCalendar extends LitElement {
       font-size: var(--ds-font-size-sm, 0.875rem);
       font-weight: var(--ds-font-weight-semibold, 600);
       text-align: center;
+    }
+
+    .month-caption.vh {
+      margin: -1px;
     }
 
     .weekdays,
@@ -550,6 +558,12 @@ export class DsCalendar extends LitElement {
   /** @internal */
   #restoreFocus = false;
 
+  /** @internal */
+  #disabledDateSet: ReadonlySet<string> = new Set();
+
+  /** @internal */
+  #disabledWeekdaySet: ReadonlySet<number> = new Set();
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('keydown', this.#onKeyDown);
@@ -564,6 +578,8 @@ export class DsCalendar extends LitElement {
     this.months = clampMonths(this.months);
     this.minDays = normalizeDayLimit(this.minDays);
     this.maxDays = normalizeDayLimit(this.maxDays);
+    this.#disabledDateSet = normalizeDisabledDates(this.disabledDates);
+    this.#disabledWeekdaySet = normalizeDisabledDaysOfWeek(this.disabledDaysOfWeek);
     if (!this.#viewSeeded) {
       this.#seedView();
     }
@@ -583,6 +599,10 @@ export class DsCalendar extends LitElement {
       return;
     }
     this.#restoreFocus = false;
+    const active = this.shadowRoot?.activeElement;
+    if (active instanceof HTMLElement && active.classList.contains('nav')) {
+      return;
+    }
     this.#focusedDayButton()?.focus();
   }
 
@@ -621,22 +641,25 @@ export class DsCalendar extends LitElement {
           </button>
         </div>
         <div class="months">
-          ${visibleMonths.map((entry) => this.#renderMonth(entry.year, entry.month, locale))}
+          ${visibleMonths.map((entry) =>
+            this.#renderMonth(entry.year, entry.month, locale, visibleMonths.length),
+          )}
         </div>
       </div>
     `;
   }
 
   /** @internal */
-  #renderMonth(year: number, month: number, locale: string) {
+  #renderMonth(year: number, month: number, locale: string, visibleCount: number) {
     const weeks = buildMonthGrid(year, month, this.firstDayOfWeek);
     const weekdays = weekdayOrder(this.firstDayOfWeek);
     const caption = formatMonthYear(year, month, locale);
     const captionId = `${this.#captionId}-${year}-${month}`;
+    const captionClass = visibleCount === 1 ? 'month-caption vh' : 'month-caption';
 
     return html`
       <div class="month">
-        <div class="month-caption" id=${captionId}>${caption}</div>
+        <div class=${captionClass} id=${captionId}>${caption}</div>
         <div class="grid" part="grid" role="grid" aria-labelledby=${captionId}>
           <div class="weekdays" role="row">
             ${weekdays.map(
@@ -803,6 +826,8 @@ export class DsCalendar extends LitElement {
       max: this.#maxDate(),
       disabledDates: this.disabledDates,
       disabledDaysOfWeek: this.disabledDaysOfWeek,
+      disabledDateSet: this.#disabledDateSet,
+      disabledWeekdaySet: this.#disabledWeekdaySet,
       isDateDisabled: this.isDateDisabled,
       pendingStart: this.#pendingStart,
       minDays: this.minDays,
@@ -940,7 +965,6 @@ export class DsCalendar extends LitElement {
     this.#focused = focusedMonth;
     this.#ensureVisible(this.#focused);
     this.#syncPublicViewState();
-    this.#restoreFocus = true;
     this.#dispatchMonthChange();
     this.requestUpdate();
   }
@@ -1083,7 +1107,6 @@ export class DsCalendar extends LitElement {
     }
     if (this.#rangeSelecting) {
       this.#previewDate = date;
-      this.#restoreFocus = true;
       this.requestUpdate();
     }
   }
@@ -1094,7 +1117,6 @@ export class DsCalendar extends LitElement {
       return;
     }
     this.#previewDate = date;
-    this.#restoreFocus = Boolean(this.shadowRoot?.activeElement);
     this.requestUpdate();
   }
 

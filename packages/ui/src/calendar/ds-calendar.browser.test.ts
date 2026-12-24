@@ -50,6 +50,9 @@ describe('ds-calendar', () => {
     );
     expect(dayOf(calendar, '2024-03-15').getAttribute('aria-current')).toBeNull();
     expect(dayOf(calendar, '2024-03-15').classList.contains('is-selected')).toBe(true);
+    const monthCaption = calendar.shadowRoot?.querySelector('.month-caption');
+    expect(monthCaption?.classList.contains('vh')).toBe(true);
+    expect(calendar.shadowRoot?.querySelector('.caption')?.textContent?.trim()).toBe('March 2024');
   });
 
   test('selects a single date and fires ds-change', async () => {
@@ -136,6 +139,71 @@ describe('ds-calendar', () => {
       { year: 2024, month: 4 },
       { year: 2024, month: 5 },
     ]);
+    const visibleCaptions = [...(calendar.shadowRoot?.querySelectorAll('.month-caption') ?? [])].filter(
+      (node) => !node.classList.contains('vh'),
+    );
+    expect(visibleCaptions).toHaveLength(2);
+  });
+
+  test('keeps focus on Previous and Next month buttons after activation', async () => {
+    const calendar = await mount(html`
+      <ds-calendar value="2024-03-15" label="Nav focus"></ds-calendar>
+    `);
+    const next = calendar.shadowRoot?.querySelector('[aria-label="Next month"]');
+    const prev = calendar.shadowRoot?.querySelector('[aria-label="Previous month"]');
+    if (!(next instanceof HTMLButtonElement) || !(prev instanceof HTMLButtonElement)) {
+      throw new Error('month navigation buttons missing');
+    }
+
+    next.focus();
+    next.click();
+    await calendar.updateComplete;
+    await calendar.updateComplete;
+    expect(calendar.displayMonth).toBe('2024-04');
+    expect(calendar.shadowRoot?.activeElement).toBe(next);
+
+    next.focus();
+    await userEvent.keyboard('{Enter}');
+    await calendar.updateComplete;
+    await calendar.updateComplete;
+    expect(calendar.displayMonth).toBe('2024-05');
+    expect(calendar.shadowRoot?.activeElement).toBe(next);
+
+    prev.focus();
+    await userEvent.keyboard(' ');
+    await calendar.updateComplete;
+    await calendar.updateComplete;
+    expect(calendar.displayMonth).toBe('2024-04');
+    expect(calendar.shadowRoot?.activeElement).toBe(prev);
+  });
+
+  test('hover preview during range selection does not steal focus from a nav button', async () => {
+    const calendar = await mount(html`
+      <ds-calendar
+        mode="range"
+        start-value="2024-03-01"
+        label="Range hover"
+      ></ds-calendar>
+    `);
+    dayOf(calendar, '2024-03-10').click();
+    await calendar.updateComplete;
+    await calendar.updateComplete;
+
+    const next = calendar.shadowRoot?.querySelector('[aria-label="Next month"]');
+    if (!(next instanceof HTMLButtonElement)) {
+      throw new Error('next month button missing');
+    }
+    next.focus();
+    await calendar.updateComplete;
+    expect(calendar.shadowRoot?.activeElement).toBe(next);
+
+    dayOf(calendar, '2024-03-14').dispatchEvent(
+      new PointerEvent('pointerenter', { bubbles: true }),
+    );
+    await calendar.updateComplete;
+    await calendar.updateComplete;
+    expect(calendar.shadowRoot?.activeElement).toBe(next);
+    expect(dayOf(calendar, '2024-03-14').classList.contains('is-preview')).toBe(true);
   });
 
   test('disables days outside min and max', async () => {

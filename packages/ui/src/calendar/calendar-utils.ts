@@ -21,6 +21,8 @@ export interface CalendarDisableOptions {
   disabledDates?: readonly string[];
   disabledDaysOfWeek?: readonly number[];
   isDateDisabled?: (isoDate: string) => boolean;
+  disabledDateSet?: ReadonlySet<string>;
+  disabledWeekdaySet?: ReadonlySet<number>;
 }
 
 /** Inclusive civil-day count. Same day = 1; consecutive days = 2. */
@@ -97,7 +99,9 @@ export function isDateInVisibleMonths(
   return current >= start && current <= end;
 }
 
-function disabledDateSet(disabledDates: readonly string[] | undefined): Set<string> {
+export function normalizeDisabledDates(
+  disabledDates: readonly string[] | undefined,
+): Set<string> {
   const values = new Set<string>();
   for (const value of disabledDates ?? []) {
     const parsed = parseIsoDate(value);
@@ -108,7 +112,9 @@ function disabledDateSet(disabledDates: readonly string[] | undefined): Set<stri
   return values;
 }
 
-function disabledWeekdaySet(disabledDaysOfWeek: readonly number[] | undefined): Set<number> {
+export function normalizeDisabledDaysOfWeek(
+  disabledDaysOfWeek: readonly number[] | undefined,
+): Set<number> {
   const values = new Set<number>();
   for (const value of disabledDaysOfWeek ?? []) {
     if (Number.isInteger(value) && value >= 0 && value <= 6) {
@@ -130,10 +136,13 @@ export function getEndpointDisabledReason(
     return 'bounds';
   }
   const iso = formatIsoDate(date);
-  if (disabledDateSet(options.disabledDates).has(iso)) {
+  const disabledDates = options.disabledDateSet ?? normalizeDisabledDates(options.disabledDates);
+  if (disabledDates.has(iso)) {
     return 'disabled-date';
   }
-  if (disabledWeekdaySet(options.disabledDaysOfWeek).has(weekday(date))) {
+  const disabledWeekdays =
+    options.disabledWeekdaySet ?? normalizeDisabledDaysOfWeek(options.disabledDaysOfWeek);
+  if (disabledWeekdays.has(weekday(date))) {
     return 'disabled-date';
   }
   if (options.isDateDisabled?.(iso)) {

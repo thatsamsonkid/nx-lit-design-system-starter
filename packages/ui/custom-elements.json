@@ -1553,6 +1553,40 @@
         },
         {
           "kind": "function",
+          "name": "normalizeDisabledDates",
+          "return": {
+            "type": {
+              "text": "Set<string>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "disabledDates",
+              "type": {
+                "text": "readonly string[] | undefined"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "normalizeDisabledDaysOfWeek",
+          "return": {
+            "type": {
+              "text": "Set<number>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "disabledDaysOfWeek",
+              "type": {
+                "text": "readonly number[] | undefined"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
           "name": "getEndpointDisabledReason",
           "return": {
             "type": {
@@ -1688,6 +1722,22 @@
           "name": "isDateInVisibleMonths",
           "declaration": {
             "name": "isDateInVisibleMonths",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "normalizeDisabledDates",
+          "declaration": {
+            "name": "normalizeDisabledDates",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "normalizeDisabledDaysOfWeek",
+          "declaration": {
+            "name": "normalizeDisabledDaysOfWeek",
             "module": "src/calendar/calendar-utils.ts"
           }
         },
