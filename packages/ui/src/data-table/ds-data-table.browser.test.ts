@@ -315,6 +315,65 @@ describe('ds-data-table', () => {
     expect(checked?.checked).toBe(true);
   });
 
+  test('keeps selected backgrounds on striped odd and even rows', async () => {
+    const element = await configuredTable({
+      selectable: 'multi',
+      striped: true,
+      selectedRowIds: ['ada', 'alan'],
+    });
+    const selectedRows = Array.from(
+      element.shadowRoot?.querySelectorAll('tbody tr[aria-selected="true"]') ?? [],
+    );
+    expect(selectedRows).toHaveLength(2);
+
+    const probe = document.createElement('div');
+    probe.style.background = 'var(--ds-color-accent-subtle)';
+    document.body.append(probe);
+    const selectedColor = getComputedStyle(probe).backgroundColor;
+    probe.style.background = 'var(--ds-color-bg-subtle)';
+    const stripeColor = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+
+    expect(selectedColor).not.toBe(stripeColor);
+    for (const row of selectedRows) {
+      const cell = row.querySelector('td');
+      expect(cell).toBeTruthy();
+      expect(getComputedStyle(cell!).backgroundColor).toBe(selectedColor);
+    }
+  });
+
+  test('passes TanStack row.index into accessorFn for selection labels and keeps row.id aligned with getRowId', async () => {
+    const indexedColumns: Array<DsDataTableColumn<Person>> = [
+      {
+        id: 'name',
+        header: 'Name',
+        accessorFn: (row, index) => `${row.name}#${index}`,
+      },
+      { id: 'role', header: 'Role', accessorKey: 'role' },
+    ];
+    const element = await configuredTable({
+      columns: indexedColumns,
+      selectable: 'multi',
+      getRowId: (row) => `person-${row.id}`,
+    });
+
+    const labels = Array.from(
+      element.shadowRoot?.querySelectorAll('tbody input[type="checkbox"]') ?? [],
+    ).map((input) => input.getAttribute('aria-label'));
+    expect(labels).toEqual([
+      'Select row Ada Lovelace#0',
+      'Select row Alan Turing#1',
+      'Select row Grace Hopper#2',
+    ]);
+
+    const first = element.shadowRoot?.querySelector<HTMLInputElement>(
+      'tbody input[type="checkbox"]',
+    );
+    first?.click();
+    await element.updateComplete;
+    expect(element.selectedRowIds).toEqual(['person-ada']);
+  });
+
   test('applies sticky header, compact density, striped rows, empty, and loading states', async () => {
     const element = await configuredTable({
       stickyHeader: true,

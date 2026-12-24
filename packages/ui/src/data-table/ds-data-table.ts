@@ -266,6 +266,7 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
       background: var(--ds-color-bg-subtle, #f3f4f6);
     }
 
+    :host([striped]) tbody tr[aria-selected='true']:nth-child(even) td,
     tbody tr[aria-selected='true'] td {
       background: var(--ds-color-accent-subtle, #dbeafe);
     }
@@ -451,7 +452,22 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   /** @internal */
   private syncingFromTable = false;
 
+  /** @internal */
+  private rowIdentityVersion = 0;
+
+  /** @internal */
+  private cachedTableRows: T[] = [];
+
+  /** @internal */
+  private cachedTableRowsRef: T[] | null = null;
+
+  /** @internal */
+  private cachedRowIdentityVersion = -1;
+
   override willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has('getRowId') || changed.has('rowIdKey')) {
+      this.rowIdentityVersion += 1;
+    }
     if (
       changed.has('rows') ||
       changed.has('selectedRowIds') ||
@@ -477,7 +493,7 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
       {
         features,
         columns: this.#tanstackColumns(),
-        data: this.rows,
+        data: this.#dataForTable(),
         getRowId: (row, index) => this.#resolveRowId(row, index),
         manualSorting: this.manualSorting,
         enableSorting: true,
@@ -606,9 +622,9 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                       </td>
                     </tr>`
                   : table.getRowModel().rows.map((row) => {
-                      const rowId = this.#resolveRowId(row.original, row.index);
+                      const rowId = row.id;
                       const selected = this.selectedRowIds.includes(rowId);
-                      const rowLabel = this.#rowLabel(row.original, rowId);
+                      const rowLabel = this.#rowLabel(row.original, rowId, row.index);
                       return html`<tr aria-selected=${ifDefined(this.selectable === 'none' ? undefined : selected ? 'true' : 'false')}>
                         ${this.selectable === 'none'
                           ? nothing
@@ -649,6 +665,23 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
         </div>
       </div>
     `;
+  }
+
+  /**
+   * TanStack memoizes the core row model on `data` identity only, so a
+   * `getRowId` / `rowIdKey` change must present a new array or `row.id` stays stale.
+   * @internal
+   */
+  #dataForTable(): T[] {
+    if (
+      this.cachedTableRowsRef !== this.rows ||
+      this.cachedRowIdentityVersion !== this.rowIdentityVersion
+    ) {
+      this.cachedTableRowsRef = this.rows;
+      this.cachedRowIdentityVersion = this.rowIdentityVersion;
+      this.cachedTableRows = this.rows.slice();
+    }
+    return this.cachedTableRows;
   }
 
   /** @internal */
@@ -701,13 +734,13 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   }
 
   /** @internal */
-  #rowLabel(row: T, rowId: string): string {
+  #rowLabel(row: T, rowId: string, rowIndex: number): string {
     const first = this.columns[0];
     if (!first) {
       return rowId;
     }
     const value = first.accessorFn
-      ? first.accessorFn(row, 0)
+      ? first.accessorFn(row, rowIndex)
       : readRowField(row, first.accessorKey || first.key || first.id || '');
     const text = this.#cellText(first, row, value).trim();
     return text || rowId;
@@ -801,8 +834,9 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     this.syncingFromTable = true;
     this.selectedRowIds = unique;
     this.syncingFromTable = false;
+    const selectedSet = new Set(unique);
     const selectedRows = this.rows.filter((row, index) =>
-      unique.includes(this.#resolveRowId(row, index)),
+      selectedSet.has(this.#resolveRowId(row, index)),
     );
     this.dispatchEvent(
       new CustomEvent<DsDataTableSelectionChangeDetail<T>>('ds-selection-change', {
