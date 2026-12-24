@@ -280,6 +280,129 @@ describe('ds-carousel', () => {
     expect(input.selectionStart).toBe(4);
   });
 
+  test('snaps the active slide to the track start inside a padded positioned wrapper', async () => {
+    const element = await mount(html`
+      <div style="position: relative; padding-left: 120px;">
+        <ds-carousel label="Padded">
+          <div>Slide A</div>
+          <div>Slide B</div>
+          <div>Slide C</div>
+        </ds-carousel>
+      </div>
+    `);
+    const scroller = track(element);
+
+    const expectAligned = (index: number) => {
+      const slide = slides(element)[index];
+      if (!slide) {
+        throw new Error(`missing slide ${index}`);
+      }
+      expect(Math.abs(slide.getBoundingClientRect().left - scroller.getBoundingClientRect().left)).toBeLessThanOrEqual(
+        2,
+      );
+    };
+
+    nextButton(element).click();
+    await element.updateComplete;
+    await waitForScrollSettle();
+    expect(element.activeIndex).toBe(1);
+    expectAligned(1);
+
+    prevButton(element).click();
+    await element.updateComplete;
+    await waitForScrollSettle();
+    expect(element.activeIndex).toBe(0);
+    expectAligned(0);
+  });
+
+  test('advances to the inline-start edge in RTL with buttons and keyboard', async () => {
+    const element = await mount(html`
+      <ds-carousel label="RTL" dir="rtl" style="direction: rtl;">
+        <div>Slide A</div>
+        <div>Slide B</div>
+        <div>Slide C</div>
+      </ds-carousel>
+    `);
+    const scroller = track(element);
+    expect(getComputedStyle(element).direction).toBe('rtl');
+
+    const expectRtlAligned = (index: number) => {
+      const slide = slides(element)[index];
+      if (!slide) {
+        throw new Error(`missing slide ${index}`);
+      }
+      expect(
+        Math.abs(slide.getBoundingClientRect().right - scroller.getBoundingClientRect().right),
+      ).toBeLessThanOrEqual(2);
+    };
+
+    nextButton(element).click();
+    await element.updateComplete;
+    await waitForScrollSettle();
+    expect(element.activeIndex).toBe(1);
+    expectRtlAligned(1);
+
+    prevButton(element).click();
+    await element.updateComplete;
+    await waitForScrollSettle();
+    expect(element.activeIndex).toBe(0);
+    expectRtlAligned(0);
+
+    scroller.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await element.updateComplete;
+    await waitForScrollSettle();
+    expect(element.activeIndex).toBe(1);
+    expectRtlAligned(1);
+
+    await userEvent.keyboard('{ArrowRight}');
+    await element.updateComplete;
+    await waitForScrollSettle();
+    expect(element.activeIndex).toBe(0);
+    expectRtlAligned(0);
+  });
+
+  test('does not hijack keys inside a slotted custom element shadow input', async () => {
+    const element = await mount(html`
+      <ds-carousel>
+        <div>
+          <ds-text-input id="carousel-shadow-input" label="Name" value="hello"></ds-text-input>
+        </div>
+        <div>Second</div>
+        <div>Third</div>
+      </ds-carousel>
+    `);
+    const field = element.querySelector('#carousel-shadow-input');
+    if (!(field instanceof HTMLElement)) {
+      throw new Error('slotted ds-text-input missing');
+    }
+    await (field as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete;
+    const input = field.shadowRoot?.querySelector('input');
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error('shadow input missing');
+    }
+    input.focus();
+    input.setSelectionRange(5, 5);
+
+    for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      });
+      input.dispatchEvent(event);
+      await element.updateComplete;
+      expect(event.defaultPrevented).toBe(false);
+      expect(element.activeIndex).toBe(0);
+    }
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await element.updateComplete;
+    expect(element.activeIndex).toBe(0);
+    expect(input.selectionStart).toBe(4);
+  });
+
   test('recomputes slide semantics after dynamic add and remove', async () => {
     const element = await mount(html`
       <ds-carousel>

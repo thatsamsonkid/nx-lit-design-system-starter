@@ -583,9 +583,7 @@ export class DsCarousel extends LitElement {
       return;
     }
     this.#programmaticScroll = true;
-    const left = this.#isRtl()
-      ? slide.offsetLeft - track.clientWidth + slide.offsetWidth
-      : slide.offsetLeft;
+    const left = this.#scrollLeftForSlide(track, slide);
     const behavior = instant || this.#prefersReducedMotion() ? 'auto' : 'smooth';
     track.scrollTo({ left, behavior });
     if (this.#programmaticTimer !== null) {
@@ -598,6 +596,16 @@ export class DsCarousel extends LitElement {
   }
 
   /** @internal */
+  #scrollLeftForSlide(track: HTMLElement, slide: HTMLElement): number {
+    const trackRect = track.getBoundingClientRect();
+    const slideRect = slide.getBoundingClientRect();
+    if (this.#isRtl()) {
+      return track.scrollLeft + (slideRect.right - trackRect.right);
+    }
+    return track.scrollLeft + (slideRect.left - trackRect.left);
+  }
+
+  /** @internal */
   #indexFromScroll(): number {
     const track = this.#track ?? this.#queryTrack();
     const slides = this.#slides();
@@ -605,11 +613,14 @@ export class DsCarousel extends LitElement {
       return 0;
     }
     const trackRect = track.getBoundingClientRect();
+    const rtl = this.#isRtl();
     let bestIndex = 0;
     let bestDistance = Number.POSITIVE_INFINITY;
     slides.forEach((slide, index) => {
       const rect = slide.getBoundingClientRect();
-      const distance = Math.abs(rect.left - trackRect.left);
+      const distance = rtl
+        ? Math.abs(rect.right - trackRect.right)
+        : Math.abs(rect.left - trackRect.left);
       if (distance < bestDistance) {
         bestDistance = distance;
         bestIndex = index;
@@ -731,6 +742,19 @@ export class DsCarousel extends LitElement {
   }
 
   /** @internal */
+  #pathHasEditableTarget(event: KeyboardEvent): boolean {
+    for (const node of event.composedPath()) {
+      if (node === this) {
+        break;
+      }
+      if (this.#isEditableTarget(node)) {
+        return true;
+      }
+    }
+    return this.#isEditableTarget(event.target);
+  }
+
+  /** @internal */
   #onSlotChange = (): void => {
     this.#syncSlides();
     this.#scrollToActive(true);
@@ -751,7 +775,7 @@ export class DsCarousel extends LitElement {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
-    if (this.#isEditableTarget(event.target)) {
+    if (this.#pathHasEditableTarget(event)) {
       return;
     }
 
