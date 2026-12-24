@@ -28,7 +28,8 @@
     "./dist/list/define.js",
     "./dist/tabs/define.js",
     "./dist/modal/define.js",
-    "./dist/tooltip/define.js"
+    "./dist/tooltip/define.js",
+    "./dist/select/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -163,6 +164,14 @@
     "./tooltip/define": {
       "types": "./dist/tooltip/define.d.ts",
       "default": "./dist/tooltip/define.js"
+    },
+    "./select": {
+      "types": "./dist/select/index.d.ts",
+      "default": "./dist/select/index.js"
+    },
+    "./select/define": {
+      "types": "./dist/select/define.d.ts",
+      "default": "./dist/select/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },

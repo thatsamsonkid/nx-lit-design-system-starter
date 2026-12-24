@@ -20,6 +20,7 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/tabs/define');
   void import('@acme-ds/ui/modal/define');
   void import('@acme-ds/ui/tooltip/define');
+  void import('@acme-ds/ui/select/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

@@ -89,6 +89,45 @@ describe('ds-list', () => {
     );
   });
 
+  test('applies compact density, divided and bordered separators, and ordered markers without parent selectors', async () => {
+    render(html`
+      <ds-list id="compact-divided" density="compact" variant="divided">
+        <ds-list-item>Inbox</ds-list-item>
+        <ds-list-item>Drafts</ds-list-item>
+      </ds-list>
+      <ds-list id="bordered-comfortable" variant="bordered">
+        <ds-list-item>First</ds-list-item>
+        <ds-list-item>Second</ds-list-item>
+      </ds-list>
+    `);
+    const compact = document.querySelector('#compact-divided') as DsList;
+    const bordered = document.querySelector('#bordered-comfortable') as DsList;
+    await compact.updateComplete;
+    await bordered.updateComplete;
+    const compactItems = queryItems(compact);
+    const borderedItems = queryItems(bordered);
+    await Promise.all(
+      [...compactItems, ...borderedItems].map((item) => item.updateComplete),
+    );
+
+    const compactBase = compactItems[0]?.shadowRoot?.querySelector('.base');
+    if (!(compactBase instanceof HTMLElement)) {
+      throw new Error('compact row missing');
+    }
+    expect(getComputedStyle(compactBase).paddingTop).toBe('8px');
+    expect(getComputedStyle(compactBase).paddingLeft).toBe('12px');
+    expect(getComputedStyle(compactItems[0]!).borderBottomWidth).toBe('1px');
+    expect(getComputedStyle(compactItems[1]!).borderBottomWidth).toBe('0px');
+
+    expect(getComputedStyle(borderedItems[0]!).borderBottomWidth).toBe('1px');
+    const comfortableBase = borderedItems[0]?.shadowRoot?.querySelector('.base');
+    if (!(comfortableBase instanceof HTMLElement)) {
+      throw new Error('comfortable row missing');
+    }
+    expect(getComputedStyle(comfortableBase).paddingTop).toBe('12px');
+    expect(getComputedStyle(comfortableBase).paddingLeft).toBe('16px');
+  });
+
   test('renders numbered markers when ordered', async () => {
     const list = await mount(html`
       <ds-list ordered>

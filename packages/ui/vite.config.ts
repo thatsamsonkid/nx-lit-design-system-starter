@@ -62,6 +62,8 @@ export default defineConfig({
         'modal/define': resolve(import.meta.dirname, 'src/modal/define.ts'),
         'tooltip/ds-tooltip': resolve(import.meta.dirname, 'src/tooltip/ds-tooltip.ts'),
         'tooltip/define': resolve(import.meta.dirname, 'src/tooltip/define.ts'),
+        'select/index': resolve(import.meta.dirname, 'src/select/index.ts'),
+        'select/define': resolve(import.meta.dirname, 'src/select/define.ts'),
       },
       formats: ['es'],
     },

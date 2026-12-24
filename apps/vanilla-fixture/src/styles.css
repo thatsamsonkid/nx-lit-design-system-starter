@@ -68,7 +68,8 @@ p {
   justify-items: start;
 }
 
-#fixture-form ds-text-input {
+#fixture-form ds-text-input,
+#fixture-form ds-select {
   width: min(100%, 24rem);
 }
 

@@ -84,3 +84,9 @@ export {
   type DsModalSize,
 } from './modal/ds-modal.js';
 export { DsTooltip, type DsTooltipPlacement } from './tooltip/ds-tooltip.js';
+export {
+  DsOption,
+  DsSelect,
+  type DsSelectChangeEventDetail,
+  type DsSelectSize,
+} from './select/index.js';
