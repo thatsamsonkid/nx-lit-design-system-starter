@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { FormAssociatedController } from '../internal/form-associated.js';
 import { createId } from '../internal/id.js';
+import { slotHasContent } from '../internal/slot.js';
 
 export type DsCheckboxSize = 'sm' | 'md';
 
@@ -10,16 +11,6 @@ export interface DsCheckboxChangeEventDetail {
   checked: boolean;
   indeterminate: boolean;
   originalEvent: Event;
-}
-
-/** @internal */
-function slotHasContent(slot: HTMLSlotElement): boolean {
-  return slot.assignedNodes({ flatten: true }).some((node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return Boolean(node.textContent?.trim());
-    }
-    return true;
-  });
 }
 
 /**
@@ -90,7 +81,8 @@ export class DsCheckbox extends LitElement {
       display: none;
     }
 
-    :host([disabled]) {
+    :host([disabled]),
+    :host(:state(--disabled)) {
       opacity: var(--ds-opacity-disabled, 0.5);
     }
 
@@ -101,7 +93,9 @@ export class DsCheckbox extends LitElement {
       cursor: pointer;
     }
 
-    :host([disabled]) .base {
+    :host([disabled]) .base,
+    :host(:state(--disabled)) .base,
+    .base.is-disabled {
       cursor: not-allowed;
     }
 
@@ -311,6 +305,7 @@ export class DsCheckbox extends LitElement {
     if (input) {
       input.indeterminate = this.indeterminate;
     }
+    this.#syncDisabledState();
     this.#syncFormState();
     this.#hasRendered = true;
   }
@@ -328,7 +323,11 @@ export class DsCheckbox extends LitElement {
       .join(' ');
 
     return html`
-      <label class="base" part="base" for=${this.#inputId}>
+      <label
+        class="base ${this.#isDisabled ? 'is-disabled' : ''}"
+        part="base"
+        for=${this.#inputId}
+      >
         <span class="control" part="control">
           <input
             id=${this.#inputId}
@@ -403,6 +402,7 @@ export class DsCheckbox extends LitElement {
     this.indeterminate = false;
     this.#userValidated = false;
     this.#announceError = false;
+    this.#form.setCustomValidity('');
     this.#syncFormState();
   }
 
@@ -416,7 +416,13 @@ export class DsCheckbox extends LitElement {
   /** @internal */
   formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    this.#syncDisabledState();
     this.requestUpdate();
+  }
+
+  /** @internal */
+  #syncDisabledState(): void {
+    this.#form.setCustomState('--disabled', this.#isDisabled);
   }
 
   /** @internal */
@@ -434,7 +440,7 @@ export class DsCheckbox extends LitElement {
     if (this.#defaultChecked !== undefined) {
       return;
     }
-    this.#defaultChecked = this.hasAttribute('checked') || this.checked;
+    this.#defaultChecked = this.hasAttribute('checked');
     if (this.hasAttribute('checked')) {
       this.checked = true;
     }

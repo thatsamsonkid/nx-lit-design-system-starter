@@ -43,7 +43,7 @@ After `cem` / `build`, read `packages/ui/custom-elements.json` and confirm each 
 - documented events, slots, CSS parts, and `--ds-*` CSS properties
 - no missing class-only entry caused by omitting `@tagname`
 
-The `custom-element-definition` export may record a leading-slash `module` such as `/src/button/ds-button.js`. That analyzer quirk is already present for `ds-button`; do not treat it as a new regression unless the path is otherwise wrong.
+The `custom-element-definition` export `declaration.module` should be package-root relative, such as `src/button/ds-button.js`. A leading slash is a regression; `packages/ui/custom-elements-manifest.config.mjs` strips it after analysis.
 
 ## Browser behavior and accessibility
 

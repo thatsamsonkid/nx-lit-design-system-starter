@@ -80,6 +80,22 @@ export class FormAssociatedController {
   }
 
   /**
+   * Toggles a dashed custom state on the host so Shadow CSS can match
+   * `:host(:state(--name))` without mutating author-owned attributes.
+   */
+  setCustomState(name: string, enabled: boolean): void {
+    const states = this.#internals?.states;
+    if (!states) {
+      return;
+    }
+    if (enabled) {
+      states.add(name);
+    } else {
+      states.delete(name);
+    }
+  }
+
+  /**
    * Records native constraint flags and reapplies them together with any
    * active custom validity message.
    */

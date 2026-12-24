@@ -25,6 +25,7 @@ export interface DsPressEventDetail {
  * @cssprop --ds-color-accent-hover - Primary hover fill color.
  * @cssprop --ds-color-on-accent - Text color on the primary fill.
  * @cssprop --ds-color-bg - Secondary background color.
+ * @cssprop --ds-color-bg-subtle - Secondary hover background color.
  * @cssprop --ds-color-fg - Default foreground color.
  * @cssprop --ds-color-border - Secondary border color.
  * @cssprop --ds-color-muted - Ghost and disabled foreground color.
@@ -101,7 +102,7 @@ export class DsButton extends LitElement {
     }
 
     :host([variant='secondary']) button:hover:not(:disabled) {
-      background: var(--ds-color-bg, #ffffff);
+      background: var(--ds-color-bg-subtle, #f3f4f6);
       color: var(--ds-color-fg, #111827);
     }
 

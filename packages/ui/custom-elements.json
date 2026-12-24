@@ -4,213 +4,6 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "src/index.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "DsButton",
-          "declaration": {
-            "name": "DsButton",
-            "module": "./button/ds-button.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsButtonSize",
-          "declaration": {
-            "name": "DsButtonSize",
-            "module": "./button/ds-button.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsButtonType",
-          "declaration": {
-            "name": "DsButtonType",
-            "module": "./button/ds-button.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsButtonVariant",
-          "declaration": {
-            "name": "DsButtonVariant",
-            "module": "./button/ds-button.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsPressEventDetail",
-          "declaration": {
-            "name": "DsPressEventDetail",
-            "module": "./button/ds-button.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsLink",
-          "declaration": {
-            "name": "DsLink",
-            "module": "./link/ds-link.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsLinkPressEventDetail",
-          "declaration": {
-            "name": "DsLinkPressEventDetail",
-            "module": "./link/ds-link.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsLinkSize",
-          "declaration": {
-            "name": "DsLinkSize",
-            "module": "./link/ds-link.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsLinkTarget",
-          "declaration": {
-            "name": "DsLinkTarget",
-            "module": "./link/ds-link.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsLinkUnderline",
-          "declaration": {
-            "name": "DsLinkUnderline",
-            "module": "./link/ds-link.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsLinkVariant",
-          "declaration": {
-            "name": "DsLinkVariant",
-            "module": "./link/ds-link.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsBadge",
-          "declaration": {
-            "name": "DsBadge",
-            "module": "./badge/ds-badge.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsBadgeSize",
-          "declaration": {
-            "name": "DsBadgeSize",
-            "module": "./badge/ds-badge.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsBadgeVariant",
-          "declaration": {
-            "name": "DsBadgeVariant",
-            "module": "./badge/ds-badge.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsTextInput",
-          "declaration": {
-            "name": "DsTextInput",
-            "module": "./text-input/ds-text-input.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsTextInputEventDetail",
-          "declaration": {
-            "name": "DsTextInputEventDetail",
-            "module": "./text-input/ds-text-input.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsTextInputSize",
-          "declaration": {
-            "name": "DsTextInputSize",
-            "module": "./text-input/ds-text-input.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsTextInputType",
-          "declaration": {
-            "name": "DsTextInputType",
-            "module": "./text-input/ds-text-input.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsCheckbox",
-          "declaration": {
-            "name": "DsCheckbox",
-            "module": "./checkbox/ds-checkbox.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsCheckboxChangeEventDetail",
-          "declaration": {
-            "name": "DsCheckboxChangeEventDetail",
-            "module": "./checkbox/ds-checkbox.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsCheckboxSize",
-          "declaration": {
-            "name": "DsCheckboxSize",
-            "module": "./checkbox/ds-checkbox.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsSwitch",
-          "declaration": {
-            "name": "DsSwitch",
-            "module": "./switch/ds-switch.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsSwitchChangeEventDetail",
-          "declaration": {
-            "name": "DsSwitchChangeEventDetail",
-            "module": "./switch/ds-switch.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsSwitchLabelPosition",
-          "declaration": {
-            "name": "DsSwitchLabelPosition",
-            "module": "./switch/ds-switch.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DsSwitchSize",
-          "declaration": {
-            "name": "DsSwitchSize",
-            "module": "./switch/ds-switch.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/badge/define.ts",
       "declarations": [],
       "exports": [
@@ -243,7 +36,7 @@
           "name": "ds-badge",
           "declaration": {
             "name": "DsBadge",
-            "module": "/src/badge/ds-badge.js"
+            "module": "src/badge/ds-badge.js"
           }
         }
       ]
@@ -535,7 +328,7 @@
           "name": "ds-button",
           "declaration": {
             "name": "DsButton",
-            "module": "/src/button/ds-button.js"
+            "module": "src/button/ds-button.js"
           }
         }
       ]
@@ -564,6 +357,10 @@
             {
               "description": "Secondary background color.",
               "name": "--ds-color-bg"
+            },
+            {
+              "description": "Secondary hover background color.",
+              "name": "--ds-color-bg-subtle"
             },
             {
               "description": "Default foreground color.",
@@ -788,7 +585,7 @@
           "name": "ds-checkbox",
           "declaration": {
             "name": "DsCheckbox",
-            "module": "/src/checkbox/ds-checkbox.js"
+            "module": "src/checkbox/ds-checkbox.js"
           }
         }
       ]
@@ -1159,6 +956,213 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsButton",
+          "declaration": {
+            "name": "DsButton",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonSize",
+          "declaration": {
+            "name": "DsButtonSize",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonType",
+          "declaration": {
+            "name": "DsButtonType",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsButtonVariant",
+          "declaration": {
+            "name": "DsButtonVariant",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsPressEventDetail",
+          "declaration": {
+            "name": "DsPressEventDetail",
+            "module": "./button/ds-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLink",
+          "declaration": {
+            "name": "DsLink",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkPressEventDetail",
+          "declaration": {
+            "name": "DsLinkPressEventDetail",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkSize",
+          "declaration": {
+            "name": "DsLinkSize",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkTarget",
+          "declaration": {
+            "name": "DsLinkTarget",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkUnderline",
+          "declaration": {
+            "name": "DsLinkUnderline",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsLinkVariant",
+          "declaration": {
+            "name": "DsLinkVariant",
+            "module": "./link/ds-link.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsBadge",
+          "declaration": {
+            "name": "DsBadge",
+            "module": "./badge/ds-badge.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsBadgeSize",
+          "declaration": {
+            "name": "DsBadgeSize",
+            "module": "./badge/ds-badge.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsBadgeVariant",
+          "declaration": {
+            "name": "DsBadgeVariant",
+            "module": "./badge/ds-badge.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInput",
+          "declaration": {
+            "name": "DsTextInput",
+            "module": "./text-input/ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputEventDetail",
+          "declaration": {
+            "name": "DsTextInputEventDetail",
+            "module": "./text-input/ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputSize",
+          "declaration": {
+            "name": "DsTextInputSize",
+            "module": "./text-input/ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextInputType",
+          "declaration": {
+            "name": "DsTextInputType",
+            "module": "./text-input/ds-text-input.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCheckbox",
+          "declaration": {
+            "name": "DsCheckbox",
+            "module": "./checkbox/ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCheckboxChangeEventDetail",
+          "declaration": {
+            "name": "DsCheckboxChangeEventDetail",
+            "module": "./checkbox/ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCheckboxSize",
+          "declaration": {
+            "name": "DsCheckboxSize",
+            "module": "./checkbox/ds-checkbox.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitch",
+          "declaration": {
+            "name": "DsSwitch",
+            "module": "./switch/ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchChangeEventDetail",
+          "declaration": {
+            "name": "DsSwitchChangeEventDetail",
+            "module": "./switch/ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchLabelPosition",
+          "declaration": {
+            "name": "DsSwitchLabelPosition",
+            "module": "./switch/ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSwitchSize",
+          "declaration": {
+            "name": "DsSwitchSize",
+            "module": "./switch/ds-switch.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/link/define.ts",
       "declarations": [],
       "exports": [
@@ -1215,7 +1219,7 @@
           "name": "ds-link",
           "declaration": {
             "name": "DsLink",
-            "module": "/src/link/ds-link.js"
+            "module": "src/link/ds-link.js"
           }
         }
       ]
@@ -1538,7 +1542,7 @@
           "name": "ds-switch",
           "declaration": {
             "name": "DsSwitch",
-            "module": "/src/switch/ds-switch.js"
+            "module": "src/switch/ds-switch.js"
           }
         }
       ]
@@ -1944,7 +1948,7 @@
           "name": "ds-text-input",
           "declaration": {
             "name": "DsTextInput",
-            "module": "/src/text-input/ds-text-input.js"
+            "module": "src/text-input/ds-text-input.js"
           }
         }
       ]

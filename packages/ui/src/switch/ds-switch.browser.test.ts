@@ -202,6 +202,42 @@ describe('ds-switch', () => {
     });
     innerButton(element).click();
     expect(changes).toBe(0);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    applyTheme('light');
+    expect(getComputedStyle(element).opacity).toBe('0.5');
+    expect(getComputedStyle(innerButton(element)).cursor).toBe('not-allowed');
+  });
+
+  test('resets to the HTML attribute default after a pre-connect property write', async () => {
+    const form = document.createElement('form');
+    const element = document.createElement('ds-switch');
+    element.checked = true;
+    form.append(element);
+    document.body.append(form);
+    await element.updateComplete;
+
+    expect(element.checked).toBe(true);
+    form.reset();
+    await element.updateComplete;
+    expect(element.checked).toBe(false);
+    form.remove();
+  });
+
+  test('clears custom validity on form reset', async () => {
+    render(html`
+      <form id="switch-reset-validity">
+        <ds-switch name="alerts" checked>Alerts</ds-switch>
+      </form>
+    `);
+    const element = document.querySelector('ds-switch') as DsSwitch;
+    const form = document.querySelector('#switch-reset-validity') as HTMLFormElement;
+    await element.updateComplete;
+
+    element.setCustomValidity('msg');
+    expect(element.validity.customError).toBe(true);
+    form.reset();
+    await element.updateComplete;
+    expect(element.validity.customError).toBe(false);
   });
 
   test('reflects label-position and disables thumb motion when requested', async () => {

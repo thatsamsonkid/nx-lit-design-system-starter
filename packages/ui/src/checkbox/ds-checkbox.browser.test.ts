@@ -43,12 +43,7 @@ describe('ds-checkbox', () => {
     element.indeterminate = true;
     await element.updateComplete;
     expect(innerInput(element).indeterminate).toBe(true);
-    expect(innerInput(element).getAttribute('aria-checked') ?? 'mixed').toBeTruthy();
-    expect(innerInput(element).indeterminate).toBe(true);
-    expect(
-      innerInput(element).matches(':indeterminate') ||
-        innerInput(element).indeterminate,
-    ).toBe(true);
+    expect(innerInput(element).matches(':indeterminate')).toBe(true);
   });
 
   test('Space clears indeterminate and toggles, Enter does not toggle', async () => {
@@ -132,6 +127,46 @@ describe('ds-checkbox', () => {
     });
     innerInput(element).click();
     expect(changes).toBe(0);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    applyTheme('light');
+    expect(getComputedStyle(element).opacity).toBe('0.5');
+    const base = element.shadowRoot?.querySelector('.base');
+    if (!(base instanceof HTMLElement)) {
+      throw new Error('checkbox base missing');
+    }
+    expect(getComputedStyle(base).cursor).toBe('not-allowed');
+  });
+
+  test('resets to the HTML attribute default after a pre-connect property write', async () => {
+    const form = document.createElement('form');
+    const element = document.createElement('ds-checkbox');
+    element.checked = true;
+    form.append(element);
+    document.body.append(form);
+    await element.updateComplete;
+
+    expect(element.checked).toBe(true);
+    form.reset();
+    await element.updateComplete;
+    expect(element.checked).toBe(false);
+    form.remove();
+  });
+
+  test('clears custom validity on form reset', async () => {
+    render(html`
+      <form id="check-reset-validity">
+        <ds-checkbox name="agree" checked>Agree</ds-checkbox>
+      </form>
+    `);
+    const element = document.querySelector('ds-checkbox') as DsCheckbox;
+    const form = document.querySelector('#check-reset-validity') as HTMLFormElement;
+    await element.updateComplete;
+
+    element.setCustomValidity('msg');
+    expect(element.validity.customError).toBe(true);
+    form.reset();
+    await element.updateComplete;
+    expect(element.validity.customError).toBe(false);
   });
 
   test('delegates focus to the native checkbox', async () => {
