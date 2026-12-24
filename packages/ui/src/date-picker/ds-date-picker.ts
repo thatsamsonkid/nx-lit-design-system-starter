@@ -275,19 +275,24 @@ export class DsDatePicker extends LitElement {
       z-index: 1;
       box-sizing: border-box;
       width: max-content;
-      max-width: none;
+      /* Match FloatingSession's 8px viewport padding on each edge. */
+      max-width: calc(100vw - 1rem);
+      max-width: calc(100dvw - 1rem);
       margin: 0;
       padding: 0;
       border: 0;
-      overflow: visible;
+      overflow-x: auto;
+      overflow-y: visible;
       background: transparent;
       color: inherit;
     }
 
     .popover[popover] {
-      overflow: visible;
+      overflow-x: auto;
+      overflow-y: visible;
       width: max-content;
-      max-width: none;
+      max-width: calc(100vw - 1rem);
+      max-width: calc(100dvw - 1rem);
     }
 
     .popover:not(:popover-open):not([data-open]) {
@@ -297,15 +302,17 @@ export class DsDatePicker extends LitElement {
     .calendar {
       box-sizing: border-box;
       width: max-content;
-      max-width: none;
+      max-width: 100%;
       overflow: visible;
     }
 
     ds-calendar {
       display: block;
+      box-sizing: border-box;
       width: max-content;
-      max-width: none;
-      --ds-calendar-max-width: none;
+      max-width: min(100%, calc(100vw - 1rem));
+      max-width: min(100%, calc(100dvw - 1rem));
+      --ds-calendar-max-width: min(100%, calc(100dvw - 1rem));
     }
 
     .help,
