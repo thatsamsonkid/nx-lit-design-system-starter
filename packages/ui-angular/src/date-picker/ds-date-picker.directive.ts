@@ -6,12 +6,14 @@ import {
   input,
   model,
   output,
+  type InputSignalWithTransform,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import type { DsDatePickerChangeEventDetail } from '@acme-ds/ui/date-picker';
 import {
   applyOptionalBoolean,
   optionalBooleanAttribute,
+  readFormUiBoolean,
 } from '../internal/attributes.js';
 
 interface DsDatePickerHost extends HTMLElement {
@@ -65,9 +67,15 @@ interface DsDatePickerHost extends HTMLElement {
 export class DsDatePickerDirective implements FormValueControl<string> {
   readonly value = model('');
   readonly disabled = input(false);
-  readonly required = input(undefined, { transform: optionalBooleanAttribute });
-  readonly readonly = input(undefined, { transform: optionalBooleanAttribute });
-  readonly invalid = input(undefined, { transform: optionalBooleanAttribute });
+  readonly required = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly readonly = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly invalid = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsDatePickerHost>>(ElementRef);
@@ -76,13 +84,13 @@ export class DsDatePickerDirective implements FormValueControl<string> {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
       element.disabled = this.disabled();
-      applyOptionalBoolean(this.required(), (required) => {
+      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
       });
-      applyOptionalBoolean(this.readonly(), (readonly) => {
+      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
         element.readonly = readonly;
       });
-      applyOptionalBoolean(this.invalid(), (invalid) => {
+      applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
         element.invalid = invalid;
       });
       const next = asDatePickerValue(this.value());

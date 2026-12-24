@@ -6,12 +6,14 @@ import {
   input,
   model,
   output,
+  type InputSignalWithTransform,
 } from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
 import type { DsCheckboxChangeEventDetail } from '@acme-ds/ui/checkbox';
 import {
   applyOptionalBoolean,
   optionalBooleanAttribute,
+  readFormUiBoolean,
 } from '../internal/attributes.js';
 
 interface DsCheckboxHost extends HTMLElement {
@@ -53,8 +55,12 @@ export class DsCheckboxDirective implements FormCheckboxControl {
   readonly checked = model(false);
   readonly disabled = input(false);
   readonly indeterminate = model(false);
-  readonly required = input(undefined, { transform: optionalBooleanAttribute });
-  readonly invalid = input(undefined, { transform: optionalBooleanAttribute });
+  readonly required = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly invalid = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsCheckboxHost>>(ElementRef);
@@ -65,10 +71,10 @@ export class DsCheckboxDirective implements FormCheckboxControl {
       const element = this.#host.nativeElement;
       element.checked = this.checked();
       element.disabled = this.disabled();
-      applyOptionalBoolean(this.required(), (required) => {
+      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
       });
-      applyOptionalBoolean(this.invalid(), (invalid) => {
+      applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
         element.invalid = invalid;
       });
       const indeterminate = this.indeterminate();

@@ -6,6 +6,7 @@ import {
   input,
   model,
   output,
+  type InputSignalWithTransform,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import type { DsCounterChangeEventDetail } from '@acme-ds/ui/counter';
@@ -13,6 +14,7 @@ import {
   applyOptionalBoolean,
   applyOptionalValue,
   optionalBooleanAttribute,
+  readFormUiBoolean,
 } from '../internal/attributes.js';
 
 interface DsCounterHost extends HTMLElement {
@@ -58,8 +60,12 @@ interface DsCounterHost extends HTMLElement {
 export class DsCounterDirective implements FormValueControl<number | null> {
   readonly value = model<number | null>(0);
   readonly disabled = input(false);
-  readonly required = input(undefined, { transform: optionalBooleanAttribute });
-  readonly readonly = input(undefined, { transform: optionalBooleanAttribute });
+  readonly required = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly readonly = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly min = input<number | undefined>(undefined);
   readonly max = input<number | undefined>(undefined);
   readonly touch = output<void>();
@@ -70,10 +76,10 @@ export class DsCounterDirective implements FormValueControl<number | null> {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
       const next = this.value();
-      applyOptionalBoolean(this.required(), (required) => {
+      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
       });
-      applyOptionalBoolean(this.readonly(), (readonly) => {
+      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
         element.readonly = readonly;
       });
       applyOptionalValue(this.min(), (min) => {

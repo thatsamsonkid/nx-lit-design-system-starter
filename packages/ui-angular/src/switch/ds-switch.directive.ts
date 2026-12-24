@@ -6,12 +6,14 @@ import {
   input,
   model,
   output,
+  type InputSignalWithTransform,
 } from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
 import type { DsSwitchChangeEventDetail } from '@acme-ds/ui/switch';
 import {
   applyOptionalBoolean,
   optionalBooleanAttribute,
+  readFormUiBoolean,
 } from '../internal/attributes.js';
 
 interface DsSwitchHost extends HTMLElement {
@@ -44,7 +46,9 @@ interface DsSwitchHost extends HTMLElement {
 export class DsSwitchDirective implements FormCheckboxControl {
   readonly checked = model(false);
   readonly disabled = input(false);
-  readonly required = input(undefined, { transform: optionalBooleanAttribute });
+  readonly required = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsSwitchHost>>(ElementRef);
@@ -54,7 +58,7 @@ export class DsSwitchDirective implements FormCheckboxControl {
       const element = this.#host.nativeElement;
       element.checked = this.checked();
       element.disabled = this.disabled();
-      applyOptionalBoolean(this.required(), (required) => {
+      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
       });
     });

@@ -14,6 +14,25 @@ export function optionalBooleanAttribute(
   return booleanAttribute(value);
 }
 
+/** Reads a FormUiControl boolean input that may be unbound at runtime. */
+export function readFormUiBoolean(value: boolean): boolean | undefined {
+  return value as boolean | undefined;
+}
+
+/** Reads a FormUiControl pattern input that may be unbound at runtime. */
+export function readFormUiPattern(
+  value: readonly RegExp[],
+): readonly RegExp[] | undefined {
+  return value as readonly RegExp[] | undefined;
+}
+
+/** Reads a FormUiControl errors input that may be unbound at runtime. */
+export function readFormUiErrors(
+  value: readonly FormUiError[],
+): readonly FormUiError[] | undefined {
+  return value as readonly FormUiError[] | undefined;
+}
+
 /** Writes a boolean host property only when the Angular input is defined. */
 export function applyOptionalBoolean(
   value: boolean | undefined,

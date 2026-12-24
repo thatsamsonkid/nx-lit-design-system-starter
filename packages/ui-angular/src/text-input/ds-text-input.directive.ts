@@ -6,6 +6,8 @@ import {
   input,
   model,
   output,
+  type InputSignal,
+  type InputSignalWithTransform,
 } from '@angular/core';
 import type {
   FormValueControl,
@@ -18,6 +20,9 @@ import {
   applyOptionalValue,
   htmlPatternFromSignal,
   optionalBooleanAttribute,
+  readFormUiBoolean,
+  readFormUiErrors,
+  readFormUiPattern,
 } from '../internal/attributes.js';
 
 interface DsTextInputHost extends HTMLElement {
@@ -55,15 +60,25 @@ interface DsTextInputHost extends HTMLElement {
 export class DsTextInputDirective implements FormValueControl<string> {
   readonly value = model('');
   readonly disabled = input(false);
-  readonly required = input(undefined, { transform: optionalBooleanAttribute });
-  readonly readonly = input(undefined, { transform: optionalBooleanAttribute });
-  readonly invalid = input(undefined, { transform: optionalBooleanAttribute });
+  readonly required = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly readonly = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly invalid = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly minLength = input<number | undefined>(undefined);
   readonly maxLength = input<number | undefined>(undefined);
-  readonly pattern = input<readonly RegExp[] | undefined>(undefined);
+  readonly pattern = input<readonly RegExp[] | undefined>(
+    undefined,
+  ) as unknown as InputSignal<readonly RegExp[]>;
   readonly errors = input<
     readonly ValidationError.WithOptionalFieldTree[] | undefined
-  >(undefined);
+  >(undefined) as unknown as InputSignal<
+    readonly ValidationError.WithOptionalFieldTree[]
+  >;
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsTextInputHost>>(ElementRef);
@@ -74,13 +89,13 @@ export class DsTextInputDirective implements FormValueControl<string> {
       const element = this.#host.nativeElement;
       element.value = this.value();
       element.disabled = this.disabled();
-      applyOptionalBoolean(this.required(), (required) => {
+      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
       });
-      applyOptionalBoolean(this.readonly(), (readonly) => {
+      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
         element.readonly = readonly;
       });
-      applyOptionalBoolean(this.invalid(), (invalid) => {
+      applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
         element.invalid = invalid;
       });
       applyOptionalValue(this.minLength(), (minLength) => {
@@ -89,11 +104,11 @@ export class DsTextInputDirective implements FormValueControl<string> {
       applyOptionalValue(this.maxLength(), (maxLength) => {
         element.maxlength = maxLength;
       });
-      const pattern = htmlPatternFromSignal(this.pattern());
+      const pattern = htmlPatternFromSignal(readFormUiPattern(this.pattern()));
       if (pattern !== undefined) {
         element.pattern = pattern.length > 0 ? pattern : undefined;
       }
-      this.#errorMessage.apply(element, this.errors());
+      this.#errorMessage.apply(element, readFormUiErrors(this.errors()));
     });
   }
 

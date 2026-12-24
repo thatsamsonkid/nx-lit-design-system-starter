@@ -939,7 +939,6 @@ describe('Angular 22 fixture forms', () => {
     expect(counterHost('reactive-quantity').min).toBe(0);
     expect(counterHost('reactive-quantity').max).toBe(10);
   });
-});
 
   test('ds-switch reads, writes, toggles, disables, and resets across form APIs', async () => {
     const mounted = await mountApp();
