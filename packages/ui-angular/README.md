@@ -9,8 +9,10 @@ element-selector directives:
 - `#55` `DsSwitchDirective` for `<ds-switch>`
 - `#56` `DsRadioGroupDirective` for `<ds-radio-group>` and `DsRadioDirective` for slotted `<ds-radio>`
 - `#57` `DsSelectDirective` for `<ds-select>` and `DsOptionDirective` for slotted `<ds-option>`
+- `#58` `DsCounterDirective` for `<ds-counter>`
+- `#59` `DsDatePickerDirective` for `<ds-date-picker>`
 
-`#58`–`#59` remain follow-ups for the remaining form-associated tags.
+`#53`–`#59` all ship in this package.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -60,6 +62,8 @@ the browser:
 ```ts
 import {
   DsCheckboxDirective,
+  DsCounterDirective,
+  DsDatePickerDirective,
   DsOptionDirective,
   DsRadioDirective,
   DsRadioGroupDirective,
@@ -74,6 +78,8 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/checkbox/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/switch/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
 ```
 
 `DsTextInputDirective` (`selector: 'ds-text-input'`) implements
@@ -112,11 +118,39 @@ select owns `selected` and `data-active`. Rewriting host `value` after
 `@for` options arrive keeps the bound form value because `DsSelect`
 resyncs on `slotchange`.
 
+`DsCounterDirective` (`selector: 'ds-counter'`) implements
+`FormValueControl<number | null>` with `value`, `disabled`, and `touch`.
+Angular 22.3.2 documents numeric Signal Forms controls as
+`FormValueControl<number | null>` (`NumberInput` in `@angular/forms/signals`).
+`[formField]` binds that contract to a `number | null` model, which also
+lets `FormControl<number | null>` reset to `null` without `NaN`. A
+non-nullable `number` model is a different field type; keep the model
+nullable. `DsCounter.value` itself is a non-nullable `number`. When the
+form value is `null` or non-finite, the directive writes `element.min`
+(or `0` when `min` is not finite) to the host. User steps write `ds-change`
+`detail.value` back to `value`. `<ds-counter>` is spinbutton-only: decrement
+and increment buttons plus `ArrowUp` / `ArrowDown` / `Home` / `End`. There
+is no typed `<input>`.
+
+`DsDatePickerDirective` (`selector: 'ds-date-picker'`) implements
+`FormValueControl<string>` with `value`, `disabled`, and `touch`.
+`mode="single"` maps `value` to `YYYY-MM-DD` on `element.value`.
+`mode="range"` maps `YYYY-MM-DD/YYYY-MM-DD` onto `element.startValue` and
+`element.endValue` because range mode ignores `element.value`. Empty `value`
+clears both endpoints. Incomplete or malformed range strings leave the
+current host range unchanged. User commits write `ds-change` back to
+`value`. `(ds-close)` also emits `touch`. `startValue` and `endValue` are
+not directive inputs: `value` is the single source of truth so Signal,
+Reactive, and Template-Driven forms cannot diverge from a second pair of
+bindings.
+
 Optional Lit attributes such as `label`, `readonly`, `required`, `invalid`,
-`error-message`, `label-position`, `orientation`, and `placeholder` stay on
-the custom element. Signal Forms binds optional `FormUiControl` inputs only
-when a directive implements them; these directives keep that surface to the
-form-state fields the fixture already proved.
+`error-message`, `label-position`, `orientation`, `placeholder`, `min`,
+`max`, `step`, `size`, `decrement-label`, `increment-label`, `mode`,
+`locale`, and `first-day-of-week` stay on the custom element. Signal Forms
+binds optional `FormUiControl` inputs only when a directive implements them;
+these directives keep that surface to the form-state fields the fixture
+already proved.
 
 ## SSR and registration
 
@@ -138,10 +172,6 @@ injectable so server renders skip registration even if a DOM shim is present.
 
 Class entries such as `@acme-ds/ui/text-input` stay safe to import on the
 server. Define entries do not.
-
-## Follow-up directives
-
-`#58`–`#59` add the remaining production element-selector directives.
 
 ## Reactive Forms dirty timing
 

@@ -14,6 +14,8 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/switch/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
   await customElements.whenDefined('ds-text-input');
   await customElements.whenDefined('ds-checkbox');
   await customElements.whenDefined('ds-switch');
@@ -21,6 +23,8 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-radio');
   await customElements.whenDefined('ds-select');
   await customElements.whenDefined('ds-option');
+  await customElements.whenDefined('ds-counter');
+  await customElements.whenDefined('ds-date-picker');
 }
 
 async function mountApp(): Promise<{ appRef: ApplicationRef; app: App }> {
@@ -273,12 +277,193 @@ function expectRadioGroupDisabled(testIds: string[], disabled: boolean): void {
   }
 }
 
+function counterHost(testId: string): HTMLElement & {
+  value: number;
+  min: number;
+  max: number | undefined;
+  step: number;
+  disabled: boolean;
+} {
+  return host(testId) as HTMLElement & {
+    value: number;
+    min: number;
+    max: number | undefined;
+    step: number;
+    disabled: boolean;
+  };
+}
+
+function counterPart<T extends Element>(testId: string, name: string): T {
+  const node = host(testId).shadowRoot?.querySelector(`[part="${name}"]`);
+  if (!node) {
+    throw new Error(`missing part="${name}" for ${testId}`);
+  }
+  return node as T;
+}
+
+async function clickCounter(
+  appRef: ApplicationRef,
+  testId: string,
+  part: 'increment' | 'decrement',
+): Promise<void> {
+  counterPart<HTMLButtonElement>(testId, part).click();
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+}
+
+async function stepCounterWithKey(
+  appRef: ApplicationRef,
+  testId: string,
+  key: '{ArrowUp}' | '{ArrowDown}',
+): Promise<void> {
+  counterPart<HTMLElement>(testId, 'value').focus();
+  await userEvent.keyboard(key);
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+}
+
+function expectCounterDisabled(testIds: string[], disabled: boolean): void {
+  for (const testId of testIds) {
+    expect(counterHost(testId).disabled).toBe(disabled);
+    expect(host(testId).hasAttribute('disabled')).toBe(disabled);
+    expect(counterPart<HTMLButtonElement>(testId, 'increment').disabled).toBe(
+      disabled,
+    );
+    expect(counterPart<HTMLButtonElement>(testId, 'decrement').disabled).toBe(
+      disabled || counterHost(testId).value <= counterHost(testId).min,
+    );
+    expect(
+      counterPart<HTMLElement>(testId, 'value').getAttribute('aria-disabled'),
+    ).toBe(disabled ? 'true' : 'false');
+  }
+}
+
+function datePickerHost(testId: string): HTMLElement & {
+  mode: string;
+  value: string;
+  startValue: string;
+  endValue: string;
+  disabled: boolean;
+  open: boolean;
+} {
+  return host(testId) as HTMLElement & {
+    mode: string;
+    value: string;
+    startValue: string;
+    endValue: string;
+    disabled: boolean;
+    open: boolean;
+  };
+}
+
+function dateInput(testId: string): HTMLInputElement {
+  const input = host(testId).shadowRoot?.querySelector('[part="input"]');
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error(`missing date input for ${testId}`);
+  }
+  return input;
+}
+
+function dateToggle(testId: string): HTMLButtonElement {
+  const toggle = host(testId).shadowRoot?.querySelector('[part="toggle"]');
+  if (!(toggle instanceof HTMLButtonElement)) {
+    throw new Error(`missing date toggle for ${testId}`);
+  }
+  return toggle;
+}
+
+function dateDay(testId: string, iso: string): HTMLButtonElement {
+  const day = host(testId).shadowRoot?.querySelector(
+    `[part="day"][data-iso="${iso}"]`,
+  );
+  if (!(day instanceof HTMLButtonElement)) {
+    throw new Error(`missing day ${iso} for ${testId}`);
+  }
+  return day;
+}
+
+async function typeDateValue(
+  appRef: ApplicationRef,
+  testId: string,
+  value: string,
+): Promise<void> {
+  const input = dateInput(testId);
+  input.focus();
+  await userEvent.clear(input);
+  if (value.length > 0) {
+    await userEvent.type(input, value);
+  }
+  await userEvent.keyboard('{Enter}');
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+}
+
+async function clearDateValue(
+  appRef: ApplicationRef,
+  testId: string,
+): Promise<void> {
+  const input = dateInput(testId);
+  input.focus();
+  await userEvent.clear(input);
+  await userEvent.keyboard('{Enter}');
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+}
+
+async function openDatePicker(
+  appRef: ApplicationRef,
+  testId: string,
+): Promise<void> {
+  dateToggle(testId).click();
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+  await waitForHostUpdate(testId);
+}
+
+async function pickDate(
+  appRef: ApplicationRef,
+  testId: string,
+  iso: string,
+): Promise<void> {
+  await openDatePicker(appRef, testId);
+  dateDay(testId, iso).click();
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+}
+
+async function pickRange(
+  appRef: ApplicationRef,
+  testId: string,
+  start: string,
+  end: string,
+): Promise<void> {
+  await openDatePicker(appRef, testId);
+  dateDay(testId, start).click();
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+  dateDay(testId, end).click();
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+}
+
+function expectDatePickerDisabled(testIds: string[], disabled: boolean): void {
+  for (const testId of testIds) {
+    expect(datePickerHost(testId).disabled).toBe(disabled);
+    expect(host(testId).hasAttribute('disabled')).toBe(disabled);
+    expect(dateInput(testId).disabled).toBe(disabled);
+    expect(dateToggle(testId).disabled).toBe(disabled);
+  }
+}
+
 const emptyModel = {
   name: '',
   subscribe: false,
   notifications: false,
   plan: '',
   country: '',
+  quantity: 0,
+  startDate: '',
+  dateRange: '',
 };
 
 describe('Angular 22 fixture forms', () => {
@@ -300,6 +485,8 @@ describe('Angular 22 fixture forms', () => {
     expect(document.querySelector('ds-radio')).toBeTruthy();
     expect(document.querySelector('ds-select')).toBeTruthy();
     expect(document.querySelector('ds-option')).toBeTruthy();
+    expect(document.querySelector('ds-counter')).toBeTruthy();
+    expect(document.querySelector('ds-date-picker')).toBeTruthy();
     expect(innerInput('signal-name')).toBeTruthy();
   });
 
@@ -716,5 +903,266 @@ describe('Angular 22 fixture forms', () => {
     expect(valueHost('signal-country').value).toBe('');
     expect(valueHost('reactive-country').value).toBe('');
     expect(valueHost('template-country').value).toBe('');
+  });
+
+  test('ds-counter reads, writes, steps, disables, and resets across form APIs', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    const counters = [
+      'signal-quantity',
+      'reactive-quantity',
+      'template-quantity',
+    ];
+
+    expect(host('signal-quantity').getAttribute('min')).toBe('0');
+    expect(host('signal-quantity').getAttribute('max')).toBe('10');
+    expect(host('signal-quantity').getAttribute('step')).toBe('1');
+    expect(counterHost('static-counter').min).toBe(2);
+    expect(counterHost('static-counter').max).toBe(8);
+    expect(counterHost('static-counter').step).toBe(2);
+    expect(host('static-counter').getAttribute('min')).toBe('2');
+    expect(host('static-counter').getAttribute('max')).toBe('8');
+    expect(host('static-counter').getAttribute('step')).toBe('2');
+
+    const changes: number[] = [];
+    host('signal-quantity').addEventListener('ds-change', (event) => {
+      changes.push((event as CustomEvent<{ value: number }>).detail.value);
+    });
+
+    await clickCounter(appRef, 'signal-quantity', 'increment');
+    await clickCounter(appRef, 'signal-quantity', 'increment');
+    await clickCounter(appRef, 'signal-quantity', 'decrement');
+    await stepCounterWithKey(appRef, 'reactive-quantity', '{ArrowUp}');
+    await stepCounterWithKey(appRef, 'reactive-quantity', '{ArrowUp}');
+    await stepCounterWithKey(appRef, 'template-quantity', '{ArrowUp}');
+    await clickCounter(appRef, 'template-quantity', 'increment');
+
+    expect(changes).toEqual([1, 2, 1]);
+    expect(app.signalModel().quantity).toBe(1);
+    expect(app.reactiveForm.controls.quantity.value).toBe(2);
+    expect(app.templateModel.quantity).toBe(2);
+    expect(counterHost('signal-quantity').value).toBe(1);
+    expect(counterHost('reactive-quantity').value).toBe(2);
+    expect(counterHost('template-quantity').value).toBe(2);
+    expect(Number.isNaN(counterHost('signal-quantity').value)).toBe(false);
+    expectCounterDisabled(counters, false);
+
+    app.signalForm.quantity().value.set(10);
+    await waitForControls(appRef, ['signal-quantity']);
+    expect(counterHost('signal-quantity').value).toBe(10);
+    expect(
+      counterPart<HTMLButtonElement>('signal-quantity', 'increment').disabled,
+    ).toBe(true);
+    await clickCounter(appRef, 'signal-quantity', 'increment');
+    expect(app.signalModel().quantity).toBe(10);
+    expect(counterHost('signal-quantity').value).toBe(10);
+
+    app.reactiveForm.controls.quantity.setValue(0);
+    await waitForControls(appRef, ['reactive-quantity']);
+    expect(counterHost('reactive-quantity').value).toBe(0);
+    expect(
+      counterPart<HTMLButtonElement>('reactive-quantity', 'decrement').disabled,
+    ).toBe(true);
+    await clickCounter(appRef, 'reactive-quantity', 'decrement');
+    expect(app.reactiveForm.controls.quantity.value).toBe(0);
+
+    app.toggleSignalDisabled();
+    app.toggleReactiveDisabled();
+    app.templateDisabled.set(true);
+    await waitForControls(appRef, counters);
+    expectCounterDisabled(counters, true);
+
+    await clickCounter(appRef, 'signal-quantity', 'decrement');
+    expect(app.signalModel().quantity).toBe(10);
+
+    app.toggleSignalDisabled();
+    app.toggleReactiveDisabled();
+    app.templateDisabled.set(false);
+    await waitForControls(appRef, counters);
+    expect(counterHost('signal-quantity').disabled).toBe(false);
+    expect(host('signal-quantity').hasAttribute('disabled')).toBe(false);
+    expect(
+      counterPart<HTMLElement>('signal-quantity', 'value').getAttribute(
+        'aria-disabled',
+      ),
+    ).toBe('false');
+    expect(
+      counterPart<HTMLButtonElement>('signal-quantity', 'decrement').disabled,
+    ).toBe(false);
+
+    app.resetSignal();
+    app.reactiveForm.reset(emptyModel);
+    const reset = document.querySelector('[data-testid="template-reset"]');
+    if (!(reset instanceof HTMLButtonElement)) {
+      throw new Error('missing template reset button');
+    }
+    reset.click();
+    await waitForControls(appRef, counters);
+    expect(app.signalModel().quantity).toBe(0);
+    expect(app.reactiveForm.controls.quantity.value).toBe(0);
+    expect(app.templateModel.quantity).toBe(0);
+    expect(counterHost('signal-quantity').value).toBe(0);
+    expect(counterHost('reactive-quantity').value).toBe(0);
+    expect(counterHost('template-quantity').value).toBe(0);
+
+    app.reactiveForm.controls.quantity.setValue(4);
+    await waitForControls(appRef, ['reactive-quantity']);
+    expect(counterHost('reactive-quantity').value).toBe(4);
+    app.reactiveForm.controls.quantity.reset(null);
+    await waitForControls(appRef, ['reactive-quantity']);
+    expect(app.reactiveForm.controls.quantity.value).toBeNull();
+    expect(counterHost('reactive-quantity').value).toBe(
+      counterHost('reactive-quantity').min,
+    );
+    expect(Number.isNaN(counterHost('reactive-quantity').value)).toBe(false);
+    expect(String(counterHost('reactive-quantity').value)).not.toBe('NaN');
+    expect(
+      counterPart<HTMLElement>('reactive-quantity', 'value').textContent?.trim(),
+    ).not.toBe('NaN');
+  });
+
+  test('ds-date-picker reads, writes, opens, disables, and resets across form APIs', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    const pickers = [
+      'signal-start-date',
+      'reactive-start-date',
+      'template-start-date',
+      'signal-date-range',
+      'reactive-date-range',
+      'template-date-range',
+    ];
+
+    expect(host('signal-date-range').getAttribute('mode')).toBe('range');
+    expect(host('static-date-picker').getAttribute('mode')).toBe('range');
+    expect(host('static-date-picker').getAttribute('first-day-of-week')).toBe(
+      '1',
+    );
+    expect(datePickerHost('static-date-picker').mode).toBe('range');
+
+    await typeDateValue(appRef, 'signal-start-date', '2024-03-15');
+    expect(app.dateChangeCount()).toBe(1);
+    await pickDate(appRef, 'signal-start-date', '2024-03-20');
+    expect(app.dateOpenCount()).toBeGreaterThan(0);
+    expect(app.dateCloseCount()).toBeGreaterThan(0);
+    expect(app.dateChangeCount()).toBe(2);
+    expect(app.signalModel().startDate).toBe('2024-03-20');
+    expect(datePickerHost('signal-start-date').value).toBe('2024-03-20');
+
+    await typeDateValue(appRef, 'reactive-start-date', '2024-04-02');
+    expect(app.reactiveForm.controls.startDate.value).toBe('2024-04-02');
+    expect(datePickerHost('reactive-start-date').value).toBe('2024-04-02');
+
+    await typeDateValue(appRef, 'template-start-date', '2024-05-09');
+    expect(app.templateModel.startDate).toBe('2024-05-09');
+    expect(datePickerHost('template-start-date').value).toBe('2024-05-09');
+
+    await typeDateValue(
+      appRef,
+      'signal-date-range',
+      '2024-03-01/2024-03-05',
+    );
+    expect(app.signalModel().dateRange).toBe('2024-03-01/2024-03-05');
+    expect(datePickerHost('signal-date-range').startValue).toBe('2024-03-01');
+    expect(datePickerHost('signal-date-range').endValue).toBe('2024-03-05');
+
+    await pickRange(appRef, 'signal-date-range', '2024-03-10', '2024-03-20');
+    expect(app.signalModel().dateRange).toBe('2024-03-10/2024-03-20');
+    expect(datePickerHost('signal-date-range').startValue).toBe('2024-03-10');
+    expect(datePickerHost('signal-date-range').endValue).toBe('2024-03-20');
+
+    await typeDateValue(
+      appRef,
+      'reactive-date-range',
+      '2024-06-01/2024-06-08',
+    );
+    expect(app.reactiveForm.controls.dateRange.value).toBe(
+      '2024-06-01/2024-06-08',
+    );
+    expect(datePickerHost('reactive-date-range').startValue).toBe('2024-06-01');
+    expect(datePickerHost('reactive-date-range').endValue).toBe('2024-06-08');
+
+    await typeDateValue(
+      appRef,
+      'template-date-range',
+      '2024-07-04/2024-07-10',
+    );
+    expect(app.templateModel.dateRange).toBe('2024-07-04/2024-07-10');
+    expect(datePickerHost('template-date-range').startValue).toBe('2024-07-04');
+    expect(datePickerHost('template-date-range').endValue).toBe('2024-07-10');
+
+    await clearDateValue(appRef, 'signal-start-date');
+    expect(app.signalModel().startDate).toBe('');
+    expect(datePickerHost('signal-start-date').value).toBe('');
+    await clearDateValue(appRef, 'signal-date-range');
+    expect(app.signalModel().dateRange).toBe('');
+    expect(datePickerHost('signal-date-range').startValue).toBe('');
+    expect(datePickerHost('signal-date-range').endValue).toBe('');
+
+    app.signalForm.startDate().value.set('2024-08-12');
+    app.signalForm.dateRange().value.set('2024-08-01/2024-08-04');
+    app.reactiveForm.controls.startDate.setValue('2024-09-01');
+    app.reactiveForm.controls.dateRange.setValue('2024-09-02/2024-09-06');
+    await typeDateValue(appRef, 'template-start-date', '2024-10-10');
+    await typeDateValue(
+      appRef,
+      'template-date-range',
+      '2024-10-11/2024-10-15',
+    );
+    await waitForControls(appRef, pickers);
+    expect(datePickerHost('signal-start-date').value).toBe('2024-08-12');
+    expect(datePickerHost('signal-date-range').startValue).toBe('2024-08-01');
+    expect(datePickerHost('signal-date-range').endValue).toBe('2024-08-04');
+    expect(datePickerHost('reactive-start-date').value).toBe('2024-09-01');
+    expect(datePickerHost('reactive-date-range').startValue).toBe('2024-09-02');
+    expect(datePickerHost('reactive-date-range').endValue).toBe('2024-09-06');
+    expect(datePickerHost('template-start-date').value).toBe('2024-10-10');
+    expect(datePickerHost('template-date-range').startValue).toBe('2024-10-11');
+    expect(datePickerHost('template-date-range').endValue).toBe('2024-10-15');
+
+    expectDatePickerDisabled(pickers, false);
+
+    app.toggleSignalDisabled();
+    app.toggleReactiveDisabled();
+    app.templateDisabled.set(true);
+    await waitForControls(appRef, pickers);
+    expectDatePickerDisabled(pickers, true);
+
+    dateToggle('signal-start-date').click();
+    await appRef.whenStable();
+    expect(app.signalModel().startDate).toBe('2024-08-12');
+    expect(datePickerHost('signal-start-date').open).toBe(false);
+
+    app.toggleSignalDisabled();
+    app.toggleReactiveDisabled();
+    app.templateDisabled.set(false);
+    await waitForControls(appRef, pickers);
+    expectDatePickerDisabled(pickers, false);
+
+    app.resetSignal();
+    app.reactiveForm.reset(emptyModel);
+    const reset = document.querySelector('[data-testid="template-reset"]');
+    if (!(reset instanceof HTMLButtonElement)) {
+      throw new Error('missing template reset button');
+    }
+    reset.click();
+    await waitForControls(appRef, pickers);
+    expect(app.signalModel().startDate).toBe('');
+    expect(app.signalModel().dateRange).toBe('');
+    expect(app.reactiveForm.controls.startDate.value).toBe('');
+    expect(app.reactiveForm.controls.dateRange.value).toBe('');
+    expect(app.templateModel.startDate).toBe('');
+    expect(app.templateModel.dateRange).toBe('');
+    expect(datePickerHost('signal-start-date').value).toBe('');
+    expect(datePickerHost('reactive-start-date').value).toBe('');
+    expect(datePickerHost('template-start-date').value).toBe('');
+    expect(datePickerHost('signal-date-range').startValue).toBe('');
+    expect(datePickerHost('signal-date-range').endValue).toBe('');
+    expect(datePickerHost('reactive-date-range').startValue).toBe('');
+    expect(datePickerHost('reactive-date-range').endValue).toBe('');
+    expect(datePickerHost('template-date-range').startValue).toBe('');
+    expect(datePickerHost('template-date-range').endValue).toBe('');
   });
 });

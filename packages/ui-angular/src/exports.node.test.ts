@@ -35,6 +35,8 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(api.DsRadioDirective).toBeTypeOf('function');
     expect(api.DsSelectDirective).toBeTypeOf('function');
     expect(api.DsOptionDirective).toBeTypeOf('function');
+    expect(api.DsCounterDirective).toBeTypeOf('function');
+    expect(api.DsDatePickerDirective).toBeTypeOf('function');
     expect(api.isCustomElementsAvailable()).toBe(false);
   });
 
@@ -58,5 +60,7 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('DsRadioDirective');
     expect(indexDts).toContain('DsSelectDirective');
     expect(indexDts).toContain('DsOptionDirective');
+    expect(indexDts).toContain('DsCounterDirective');
+    expect(indexDts).toContain('DsDatePickerDirective');
   });
 });

@@ -9,6 +9,8 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/checkbox/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/switch/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {
   console.error(error);
