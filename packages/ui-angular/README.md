@@ -182,8 +182,14 @@ The directive records whether it wrote `errorMessage`, leaves a consumer's
 existing static `error-message` in place, and restores that original value
 when it did write and the errors later clear. `min` / `max` / `pattern`
 inputs coerce static HTML attribute strings so unbound and non-Signal
-hosts keep working. Other controls surface errors through the `error` slot
-and native `ElementInternals` `validationMessage`.
+hosts keep working. A single Signal Forms pattern is forwarded to
+`<ds-text-input>`; an empty pattern list clears a previously written
+value. Multiple patterns are not joined with `|`, because Signal Forms
+requires every pattern to match while native `pattern` would accept any
+match. Those schemas stay enforced by Signal Forms, and the directive
+leaves `element.pattern` unset. Invalid static pattern strings are ignored
+rather than throwing during template setup. Other controls surface errors
+through the `error` slot and native `ElementInternals` `validationMessage`.
 
 ## SSR and registration
 

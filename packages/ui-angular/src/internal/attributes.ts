@@ -30,7 +30,9 @@ export function optionalNumberAttribute(
 
 /**
  * Accepts Signal Forms `RegExp[]` or a static HTML `pattern` string.
- * Omitted values stay `undefined`.
+ * Omitted values stay `undefined`. Invalid regex strings also stay
+ * `undefined` so template setup does not throw; native `<input pattern>`
+ * ignores those values instead of crashing.
  */
 export function optionalPatternAttribute(
   value: unknown,
@@ -42,7 +44,17 @@ export function optionalPatternAttribute(
     return value as readonly RegExp[];
   }
   if (typeof value === 'string') {
-    return value.length > 0 ? [new RegExp(value)] : [];
+    if (value.length === 0) {
+      return [];
+    }
+    try {
+      return [new RegExp(value)];
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        return undefined;
+      }
+      throw error;
+    }
   }
   return undefined;
 }
@@ -117,6 +129,13 @@ export function hostHasErrorSlot(element: HTMLElement): boolean {
 /**
  * Converts Signal Forms `pattern: readonly RegExp[]` into the string
  * `pattern` property used by `<ds-text-input>`.
+ *
+ * A single pattern is forwarded. An empty array clears a previously written
+ * value. Multiple patterns return `undefined` so the directive skips the
+ * host write: Signal Forms AND-combines those rules, while native
+ * `<input pattern>` would treat a `|` join as OR. Multi-pattern schemas
+ * stay enforced by Signal Forms. Leaving the host unset is enough because
+ * Signal Forms does not mutate pattern lists dynamically.
  */
 export function htmlPatternFromSignal(
   patterns: readonly RegExp[] | undefined,
@@ -133,7 +152,7 @@ export function htmlPatternFromSignal(
   if (patterns.length === 1) {
     return patterns[0]?.source ?? '';
   }
-  return patterns.map((pattern) => `(?:${pattern.source})`).join('|');
+  return undefined;
 }
 
 /**

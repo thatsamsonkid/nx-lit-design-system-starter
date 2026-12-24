@@ -30,7 +30,7 @@ describe('optional form attribute helpers', () => {
     expect(htmlPatternFromSignal(undefined)).toBeUndefined();
     expect(htmlPatternFromSignal([])).toBe('');
     expect(htmlPatternFromSignal([/^[A-Za-z]+$/])).toBe('^[A-Za-z]+$');
-    expect(htmlPatternFromSignal([/abc/, /def/])).toBe('(?:abc)|(?:def)');
+    expect(htmlPatternFromSignal([/abc/, /def/])).toBeUndefined();
   });
 
   test('optionalNumberAttribute coerces static min/max strings', () => {
@@ -43,5 +43,13 @@ describe('optional form attribute helpers', () => {
     expect(optionalPatternAttribute(undefined)).toBeUndefined();
     expect(optionalPatternAttribute('[A-Z]+')?.[0]?.source).toBe('[A-Z]+');
     expect(optionalPatternAttribute([/abc/])?.[0]?.source).toBe('abc');
+  });
+
+  test('optionalPatternAttribute ignores invalid regex strings without throwing', () => {
+    expect(() => optionalPatternAttribute('[')).not.toThrow();
+    expect(optionalPatternAttribute('[')).toBeUndefined();
+    expect(optionalPatternAttribute('(?<name>a)')?.[0]?.source).toBe(
+      '(?<name>a)',
+    );
   });
 });
