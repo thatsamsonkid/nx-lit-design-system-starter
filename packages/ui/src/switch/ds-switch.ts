@@ -471,9 +471,11 @@ export class DsSwitch extends LitElement {
 
   /** @internal */
   #shouldShowError(): boolean {
-    return this.#userValidated && !this.validity.valid
-      ? this.#hasError || this.validationMessage.length > 0
-      : this.#hasError;
+    return (
+      this.#userValidated &&
+      !this.validity.valid &&
+      (this.#hasError || this.validationMessage.length > 0)
+    );
   }
 
   /** @internal */

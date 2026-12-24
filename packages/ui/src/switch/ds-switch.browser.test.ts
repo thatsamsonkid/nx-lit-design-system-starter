@@ -133,6 +133,57 @@ describe('ds-switch', () => {
     expect(element.checkValidity()).toBe(true);
   });
 
+  test('hides slotted error until reportValidity fails and after the switch becomes valid', async () => {
+    render(html`
+      <form id="switch-error-form">
+        <ds-switch required>
+          Enable alerts
+          <span slot="error">Must enable</span>
+        </ds-switch>
+      </form>
+    `);
+    const element = document.querySelector('ds-switch') as DsSwitch;
+    const form = document.querySelector('#switch-error-form') as HTMLFormElement;
+    await element.updateComplete;
+
+    const error = element.shadowRoot?.querySelector('.error');
+    if (!(error instanceof HTMLElement)) {
+      throw new Error('switch error container missing');
+    }
+    const button = innerButton(element);
+
+    expect(error.hidden).toBe(true);
+    expect(element.textContent).toContain('Must enable');
+    expect(button.getAttribute('aria-describedby') ?? '').not.toContain(error.id);
+
+    expect(element.reportValidity()).toBe(false);
+    await element.updateComplete;
+    expect(error.hidden).toBe(false);
+    expect(button.getAttribute('aria-describedby')?.split(' ')).toContain(error.id);
+
+    button.click();
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+    expect(error.hidden).toBe(true);
+    expect(button.getAttribute('aria-describedby') ?? '').not.toContain(error.id);
+
+    button.click();
+    await element.updateComplete;
+    expect(element.reportValidity()).toBe(false);
+    await element.updateComplete;
+    expect(error.hidden).toBe(false);
+
+    button.click();
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+
+    form.reset();
+    await element.updateComplete;
+    expect(element.checked).toBe(false);
+    expect(error.hidden).toBe(true);
+    expect(innerButton(element).getAttribute('aria-describedby') ?? '').not.toContain(error.id);
+  });
+
   test('honors formDisabledCallback from a disabled fieldset', async () => {
     render(html`
       <form>
