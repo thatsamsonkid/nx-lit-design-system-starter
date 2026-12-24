@@ -30,6 +30,11 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(api.importDefineWhenBrowser).toBeTypeOf('function');
     expect(api.DsTextInputDirective).toBeTypeOf('function');
     expect(api.DsCheckboxDirective).toBeTypeOf('function');
+    expect(api.DsSwitchDirective).toBeTypeOf('function');
+    expect(api.DsRadioGroupDirective).toBeTypeOf('function');
+    expect(api.DsRadioDirective).toBeTypeOf('function');
+    expect(api.DsSelectDirective).toBeTypeOf('function');
+    expect(api.DsOptionDirective).toBeTypeOf('function');
     expect(api.isCustomElementsAvailable()).toBe(false);
   });
 
@@ -48,5 +53,10 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('FormCheckboxControl');
     expect(indexDts).toContain('DsTextInputDirective');
     expect(indexDts).toContain('DsCheckboxDirective');
+    expect(indexDts).toContain('DsSwitchDirective');
+    expect(indexDts).toContain('DsRadioGroupDirective');
+    expect(indexDts).toContain('DsRadioDirective');
+    expect(indexDts).toContain('DsSelectDirective');
+    expect(indexDts).toContain('DsOptionDirective');
   });
 });

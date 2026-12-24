@@ -331,6 +331,26 @@ assert(
   'ui-angular declarations must export DsCheckboxDirective',
 );
 assert(
+  uiAngularDts.includes('DsSwitchDirective'),
+  'ui-angular declarations must export DsSwitchDirective',
+);
+assert(
+  uiAngularDts.includes('DsRadioGroupDirective'),
+  'ui-angular declarations must export DsRadioGroupDirective',
+);
+assert(
+  uiAngularDts.includes('DsRadioDirective'),
+  'ui-angular declarations must export DsRadioDirective',
+);
+assert(
+  uiAngularDts.includes('DsSelectDirective'),
+  'ui-angular declarations must export DsSelectDirective',
+);
+assert(
+  uiAngularDts.includes('DsOptionDirective'),
+  'ui-angular declarations must export DsOptionDirective',
+);
+assert(
   angularFixtureSources.includes('"strictTemplates": true'),
   'apps/angular-fixture must enable strictTemplates',
 );
@@ -346,6 +366,11 @@ writeFileSync(
   DsCheckboxDirective,
   DsFormCheckboxControl,
   DsFormValueControl,
+  DsOptionDirective,
+  DsRadioDirective,
+  DsRadioGroupDirective,
+  DsSelectDirective,
+  DsSwitchDirective,
   DsTextInputDirective,
   FormCheckboxControl,
   FormValueControl,
@@ -363,7 +388,12 @@ export type AngularExportCheck =
   | DsFormValueControl<string>
   | DsFormCheckboxControl
   | DsTextInputDirective
-  | DsCheckboxDirective;
+  | DsCheckboxDirective
+  | DsSwitchDirective
+  | DsRadioGroupDirective
+  | DsRadioDirective
+  | DsSelectDirective
+  | DsOptionDirective;
 
 export const angularExportFns = {
   canRegisterCustomElements,
