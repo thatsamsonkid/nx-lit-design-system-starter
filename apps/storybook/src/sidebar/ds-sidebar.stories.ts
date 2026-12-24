@@ -25,17 +25,19 @@ const meta = {
   title: 'Components/Sidebar',
   component: 'ds-sidebar',
   render: (args) => html`
-    <ds-sidebar
-      mode=${args.mode ?? 'rail'}
-      side=${args.side ?? 'start'}
-      label=${args.label ?? 'Sidebar navigation'}
-      dismissible=${args.dismissible === false ? 'false' : 'true'}
-      ?open=${Boolean(args.open)}
-      ?collapsible=${Boolean(args.collapsible)}
-      ?collapsed=${Boolean(args.collapsed)}
-    >
-      ${navItems}
-    </ds-sidebar>
+    <div style="min-height: 100vh; display: flex; background: var(--ds-color-bg);">
+      <ds-sidebar
+        mode=${args.mode ?? 'rail'}
+        side=${args.side ?? 'start'}
+        label=${args.label ?? 'Sidebar navigation'}
+        dismissible=${args.dismissible === false ? 'false' : 'true'}
+        ?open=${Boolean(args.open)}
+        ?collapsible=${Boolean(args.collapsible)}
+        ?collapsed=${Boolean(args.collapsed)}
+      >
+        ${navItems}
+      </ds-sidebar>
+    </div>
   `,
   args: {
     mode: 'rail',

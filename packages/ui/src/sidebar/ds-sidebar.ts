@@ -80,13 +80,14 @@ function deepActiveElement(root: DocumentOrShadowRoot): HTMLElement | null {
  * @csspart backdrop - Native dialog backdrop.
  *
  * @cssprop --ds-color-bg - Sidebar surface.
- * @cssprop --ds-color-bg-subtle - Header and footer surface.
+ * @cssprop --ds-color-bg-subtle - Header, footer, and hover surface.
  * @cssprop --ds-color-fg - Sidebar text color.
  * @cssprop --ds-color-muted - Toggle and close button color.
  * @cssprop --ds-color-border - Sidebar border.
  * @cssprop --ds-color-backdrop - Drawer overlay backdrop color.
  * @cssprop --ds-color-focus - Focus ring color.
  * @cssprop --ds-shadow-lg - Drawer elevation.
+ * @cssprop --ds-space-1 - Nav item gap.
  * @cssprop --ds-space-2 - Compact padding.
  * @cssprop --ds-space-3 - Default gap.
  * @cssprop --ds-space-4 - Default padding.
@@ -120,6 +121,7 @@ export class DsSidebar extends LitElement {
       width: 16rem;
       max-width: 100%;
       height: 100%;
+      overflow: hidden;
     }
 
     :host([mode='rail'][collapsed]) {
@@ -134,8 +136,11 @@ export class DsSidebar extends LitElement {
       display: grid;
       grid-template-rows: auto 1fr auto;
       box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
       height: 100%;
       min-height: 16rem;
+      overflow: hidden;
       background: var(--ds-color-bg, #ffffff);
       color: inherit;
     }
@@ -154,6 +159,7 @@ export class DsSidebar extends LitElement {
       display: flex;
       align-items: center;
       gap: var(--ds-space-2, 0.5rem);
+      min-width: 0;
       padding: var(--ds-space-3, 0.75rem) var(--ds-space-4, 1rem);
       background: var(--ds-color-bg-subtle, #f3f4f6);
     }
@@ -170,14 +176,43 @@ export class DsSidebar extends LitElement {
     }
 
     .nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ds-space-1, 0.25rem);
       overflow: auto;
       padding: var(--ds-space-3, 0.75rem) var(--ds-space-4, 1rem);
+    }
+
+    .nav ::slotted(a),
+    .nav ::slotted(button) {
+      display: block;
+      padding: var(--ds-space-2, 0.5rem);
+      border-radius: var(--ds-radius-md, 0.5rem);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .nav ::slotted(a:hover),
+    .nav ::slotted(button:hover) {
+      background: var(--ds-color-bg-subtle, #f3f4f6);
+    }
+
+    :host([collapsed]) .header,
+    :host([collapsed]) .footer,
+    :host([collapsed]) .nav {
+      padding-inline: var(--ds-space-2, 0.5rem);
     }
 
     :host([collapsed]) .header-content,
     :host([collapsed]) .footer-content,
     :host([collapsed]) .nav {
       overflow: hidden;
+    }
+
+    :host([collapsed]) .nav ::slotted(*) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .toggle-button,

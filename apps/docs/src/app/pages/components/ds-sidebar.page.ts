@@ -9,7 +9,7 @@ import { ComponentDocLayout } from '../../component-doc-layout';
   template: `
     <docs-component-doc-layout tagName="ds-sidebar">
       <div class="demo stack">
-        <ds-sidebar collapsible label="Primary">
+        <ds-sidebar collapsible label="Primary" style="min-height: 16rem">
           <strong slot="header">Acme</strong>
           <a href="#docs-sidebar-log">Overview</a>
           <a href="#docs-sidebar-log">Tokens</a>
@@ -23,7 +23,9 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           <strong slot="header">Acme</strong>
           <a href="#docs-sidebar-log">Overview</a>
         </ds-sidebar>
-        <ds-button id="docs-open-sidebar" (ds-press)="openDrawer()">Open drawer</ds-button>
+        <div>
+          <ds-button id="docs-open-sidebar" (ds-press)="openDrawer()">Open drawer</ds-button>
+        </div>
         <ds-sidebar
           id="docs-demo-sidebar"
           mode="drawer"

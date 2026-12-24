@@ -100,6 +100,22 @@ describe('ds-sidebar', () => {
     expect(details.at(-1)).toEqual({ collapsed: false, source: 'api' });
   });
 
+  test('keeps collapsed rail content inside the host width', async () => {
+    const sidebar = await mount(html`
+      <ds-sidebar collapsible collapsed label="Primary">
+        <strong slot="header">Acme</strong>
+        <a href="#overview">Overview</a>
+        <button slot="footer" type="button">Sign out</button>
+      </ds-sidebar>
+    `);
+    const hostBox = sidebar.getBoundingClientRect();
+    const header = sidebar.shadowRoot?.querySelector('[part="header"]');
+    const nav = sidebar.shadowRoot?.querySelector('[part="nav"]');
+    expect(hostBox.width).toBeLessThanOrEqual(80);
+    expect(header?.getBoundingClientRect().width).toBeLessThanOrEqual(hostBox.width + 1);
+    expect(nav?.getBoundingClientRect().width).toBeLessThanOrEqual(hostBox.width + 1);
+  });
+
   test('reflects side="end" for host styling', async () => {
     const sidebar = await mount(html`
       <ds-sidebar side="end" label="Primary">

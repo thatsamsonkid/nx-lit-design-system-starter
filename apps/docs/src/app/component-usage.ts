@@ -254,6 +254,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     a11y: [
       'Rail and drawer modes expose a `<nav>` landmark named by `label`, defaulting to `Sidebar navigation`.',
       'The collapse toggle uses `aria-expanded`. Drawer mode uses a native modal `<dialog>`, Escape dismissal, and focus return.',
+      'When `collapsed` is set, slotted labels clip inside the narrow rail; hosts that want an icon-only rail should swap compact slotted content.',
     ],
   },
   'ds-spinner': {
