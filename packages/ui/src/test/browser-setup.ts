@@ -13,3 +13,6 @@ import '../progress/define.js';
 import '../counter/define.js';
 import '../accordion/define.js';
 import '../list/define.js';
+import '../tabs/define.js';
+import '../modal/define.js';
+import '../tooltip/define.js';

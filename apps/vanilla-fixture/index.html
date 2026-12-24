@@ -20,7 +20,12 @@
       ds-accordion:not(:defined),
       ds-accordion-item:not(:defined),
       ds-list:not(:defined),
-      ds-list-item:not(:defined) {
+      ds-list-item:not(:defined),
+      ds-tabs:not(:defined),
+      ds-tab:not(:defined),
+      ds-tab-panel:not(:defined),
+      ds-modal:not(:defined),
+      ds-tooltip:not(:defined) {
         visibility: hidden;
       }
     </style>
@@ -29,7 +34,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-counter</code>, <code>ds-accordion</code>, and <code>ds-list</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, and <code>ds-tooltip</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -153,6 +158,33 @@
           <ds-list-item href="#fixture-form">Open form</ds-list-item>
           <ds-list-item interactive>Archive</ds-list-item>
         </ds-list>
+      </section>
+
+      <section>
+        <h2>Tabs</h2>
+        <ds-tabs label="Account" id="fixture-tabs">
+          <ds-tab slot="tab" name="profile">Profile</ds-tab>
+          <ds-tab slot="tab" name="billing">Billing</ds-tab>
+          <ds-tab-panel name="profile">Profile details for the signed-in user.</ds-tab-panel>
+          <ds-tab-panel name="billing">Billing history and payment methods.</ds-tab-panel>
+        </ds-tabs>
+      </section>
+
+      <section>
+        <h2>Modal</h2>
+        <ds-button id="fixture-open-modal">Open modal</ds-button>
+        <ds-modal id="fixture-modal">
+          <h2 slot="header">Confirm changes</h2>
+          Save the current fixture settings?
+          <ds-button slot="footer" id="fixture-close-modal">Close</ds-button>
+        </ds-modal>
+      </section>
+
+      <section>
+        <h2>Tooltip</h2>
+        <ds-tooltip content="Saves the current fixture settings">
+          <ds-button>Save</ds-button>
+        </ds-tooltip>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

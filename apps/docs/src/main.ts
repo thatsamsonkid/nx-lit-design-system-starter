@@ -17,6 +17,9 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/counter/define');
   void import('@acme-ds/ui/accordion/define');
   void import('@acme-ds/ui/list/define');
+  void import('@acme-ds/ui/tabs/define');
+  void import('@acme-ds/ui/modal/define');
+  void import('@acme-ds/ui/tooltip/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {
