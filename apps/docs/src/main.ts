@@ -20,6 +20,7 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/list/define');
   void import('@acme-ds/ui/tabs/define');
   void import('@acme-ds/ui/modal/define');
+  void import('@acme-ds/ui/drawer/define');
   void import('@acme-ds/ui/tooltip/define');
   void import('@acme-ds/ui/select/define');
   void import('@acme-ds/ui/date-picker/define');

@@ -515,6 +515,102 @@ export class StayCalendarExample {
   }
 }`,
   },
+  'ds-drawer': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/button/define';
+import '@acme-ds/ui/drawer/define';
+import '@acme-ds/ui/modal/define';
+
+<ds-button id="open-filters">Open filters</ds-button>
+<ds-drawer id="filters" placement="end">
+  <h2 slot="header">Filters</h2>
+  Narrow the current results.
+  <ds-button slot="footer" variant="secondary" id="cancel-filters">Cancel</ds-button>
+  <ds-button slot="footer" id="apply-filters">Apply</ds-button>
+</ds-drawer>
+<ds-modal id="filters-modal">
+  <h2 slot="header">Filters</h2>
+  Narrow the current results.
+  <ds-button slot="footer" variant="secondary" id="cancel-modal">Cancel</ds-button>
+  <ds-button slot="footer" id="apply-modal">Apply</ds-button>
+</ds-modal>
+
+<script type="module">
+  const drawer = document.querySelector('#filters');
+  const modal = document.querySelector('#filters-modal');
+  const compact = window.matchMedia('(max-width: 48rem)');
+
+  document.querySelector('#open-filters')?.addEventListener('ds-press', () => {
+    if (compact.matches) {
+      drawer?.showModal();
+      return;
+    }
+    modal?.showModal();
+  });
+  document.querySelector('#cancel-filters')?.addEventListener('ds-press', () => {
+    drawer?.close();
+  });
+  document.querySelector('#apply-filters')?.addEventListener('ds-press', () => {
+    drawer?.close();
+  });
+  document.querySelector('#cancel-modal')?.addEventListener('ds-press', () => {
+    modal?.close();
+  });
+  document.querySelector('#apply-modal')?.addEventListener('ds-press', () => {
+    modal?.close();
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/drawer/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
+
+@Component({
+  selector: 'app-filters-overlay',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-button (ds-press)="openFilters()">Open filters</ds-button>
+    <ds-drawer id="filters" placement="bottom" (ds-close)="onClose($event)">
+      <h2 slot="header">Filters</h2>
+      Narrow the current results.
+      <ds-button slot="footer" variant="secondary" (ds-press)="closeFilters()">
+        Cancel
+      </ds-button>
+      <ds-button slot="footer" (ds-press)="closeFilters()">Apply</ds-button>
+    </ds-drawer>
+    <ds-modal id="filters-modal" (ds-close)="onClose($event)">
+      <h2 slot="header">Filters</h2>
+      Narrow the current results.
+      <ds-button slot="footer" variant="secondary" (ds-press)="closeFilters()">
+        Cancel
+      </ds-button>
+      <ds-button slot="footer" (ds-press)="closeFilters()">Apply</ds-button>
+    </ds-modal>
+  \`,
+})
+export class FiltersOverlayExample {
+  openFilters(): void {
+    const compact = window.matchMedia('(max-width: 48rem)').matches;
+    const overlay = document.querySelector(compact ? '#filters' : '#filters-modal');
+    if (overlay && 'showModal' in overlay && typeof overlay.showModal === 'function') {
+      overlay.showModal();
+    }
+  }
+
+  closeFilters(): void {
+    for (const selector of ['#filters', '#filters-modal']) {
+      const overlay = document.querySelector(selector);
+      if (overlay && 'close' in overlay && typeof overlay.close === 'function') {
+        overlay.close();
+      }
+    }
+  }
+
+  onClose(_event: Event): void {}
+}`,
+  },
   'ds-link': {
     angularNote: UNWRAPPED_NOTE,
     vanilla: `import '@acme-ds/ui/link/define';

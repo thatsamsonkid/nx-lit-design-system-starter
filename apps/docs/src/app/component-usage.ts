@@ -124,6 +124,24 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'ArrowUp, ArrowDown, Home, and End change the value. There is no typed text field.',
     ],
   },
+  'ds-drawer': {
+    dos: [
+      'Call `showModal()` to open and `close()` to dismiss.',
+      'Set `placement` to `end`, `start`, or `bottom`. The default is `end`.',
+      'Slot `header` and `footer` content, and keep a visible title.',
+      'Let the host app choose `<ds-drawer>` or `<ds-modal>` at its own breakpoint with CSS or `matchMedia`. The primitive does not switch automatically.',
+    ],
+    donts: [
+      'Do not open the drawer during SSR; `showModal()` is a browser API.',
+      'Do not expect `<ds-drawer>` to swap itself for `<ds-modal>` at a viewport width.',
+      'Do not add drag-to-dismiss in v1; close with Escape, the backdrop, the close button, or `close()`.',
+    ],
+    a11y: [
+      'The host uses the native `<dialog>` element and `showModal()`.',
+      '`ds-close` includes the dialog `returnValue`. Escape closes the drawer when `dismissible` is true.',
+      'Focus is trapped inside the open drawer and returns to the opener on close.',
+    ],
+  },
   'ds-data-table': {
     dos: [
       'Pass `columns` and `rows` as JavaScript properties. Do not serialize them as JSON attributes.',

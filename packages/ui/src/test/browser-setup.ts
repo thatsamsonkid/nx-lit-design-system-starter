@@ -16,6 +16,7 @@ import '../accordion/define.js';
 import '../list/define.js';
 import '../tabs/define.js';
 import '../modal/define.js';
+import '../drawer/define.js';
 import '../tooltip/define.js';
 import '../select/define.js';
 import '../date-picker/define.js';

@@ -6245,6 +6245,436 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/drawer/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsDrawer",
+          "declaration": {
+            "name": "DsDrawer",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerCloseEventDetail",
+          "declaration": {
+            "name": "DsDrawerCloseEventDetail",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerClosedEventDetail",
+          "declaration": {
+            "name": "DsDrawerClosedEventDetail",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerCloseSource",
+          "declaration": {
+            "name": "DsDrawerCloseSource",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerPlacement",
+          "declaration": {
+            "name": "DsDrawerPlacement",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerRole",
+          "declaration": {
+            "name": "DsDrawerRole",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-drawer",
+          "declaration": {
+            "name": "DsDrawer",
+            "module": "src/drawer/ds-drawer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/drawer/ds-drawer.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A modal drawer / sheet built on the native `<dialog>` element and\n`showModal()`. Host apps choose when to render `<ds-drawer>` versus\n`<ds-modal>`; this primitive does not switch at a breakpoint.\n\nImport `@acme-ds/ui/drawer` for the class, then `@acme-ds/ui/drawer/define`\nto register `<ds-drawer>`. Default instances keep the native `dialog` role.\nSet `dialog-role=\"alertdialog\"` for urgent or destructive confirmations.\nPair `dialog-role=\"alertdialog\"` with `dismissible=\"false\"` when the user\nmust choose an action; `dismissible` stays independent of the role.\n\n`ds-request-close` is not added to the global `HTMLElementEventMap` because\n`<ds-modal>` already declares that event name with a different detail type.",
+          "name": "DsDrawer",
+          "cssProperties": [
+            {
+              "description": "Drawer surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Drawer text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Close button color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Drawer border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Overlay backdrop color.",
+              "name": "--ds-color-backdrop"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Drawer elevation.",
+              "name": "--ds-shadow-lg"
+            },
+            {
+              "description": "Compact padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Default padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Comfortable padding.",
+              "name": "--ds-space-6"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-lg"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Title size.",
+              "name": "--ds-font-size-lg"
+            },
+            {
+              "description": "Title weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Open transition duration.",
+              "name": "--ds-motion-duration-fast"
+            },
+            {
+              "description": "Open transition easing.",
+              "name": "--ds-motion-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Native dialog element.",
+              "name": "dialog"
+            },
+            {
+              "description": "Native dialog backdrop.",
+              "name": "backdrop"
+            },
+            {
+              "description": "Header row.",
+              "name": "header"
+            },
+            {
+              "description": "Title wrapper used for `aria-labelledby`.",
+              "name": "title"
+            },
+            {
+              "description": "Dismiss button.",
+              "name": "close-button"
+            },
+            {
+              "description": "Body content wrapper.",
+              "name": "body"
+            },
+            {
+              "description": "Footer wrapper.",
+              "name": "footer"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Drawer title or heading. Used as the accessible name.",
+              "name": "header"
+            },
+            {
+              "description": "Body content.",
+              "name": ""
+            },
+            {
+              "description": "Action buttons.",
+              "name": "footer"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Opens or closes the native modal drawer.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "DsDrawerPlacement"
+              },
+              "default": "'end'",
+              "description": "Dock edge. `end` and `start` follow the writing direction.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name used when the `header` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Allows Escape, backdrop, and close-button dismissal.",
+              "attribute": "dismissible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dialogRole",
+              "type": {
+                "text": "DsDrawerRole"
+              },
+              "default": "'dialog'",
+              "description": "Accessible role applied to the inner native `<dialog>`. Defaults to the\nnative `dialog` role. Set `alertdialog` for urgent confirmations. Pair\n`dialog-role=\"alertdialog\"` with `dismissible=\"false\"` for required\nconfirmations; dismissal is not changed automatically.",
+              "attribute": "dialog-role",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close drawer'",
+              "description": "Accessible name for the close button.",
+              "attribute": "close-label"
+            },
+            {
+              "kind": "method",
+              "name": "showModal",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens the drawer through the same path as setting `open`."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "returnValue",
+                  "default": "''"
+                }
+              ],
+              "description": "Requests close and, if allowed, closes the drawer."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-open",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Fired after the drawer opens."
+            },
+            {
+              "name": "ds-close",
+              "type": {
+                "text": "CustomEvent<DsDrawerClosedEventDetail>"
+              },
+              "description": "Fired after the drawer closes."
+            },
+            {
+              "type": {
+                "text": "CustomEvent<DsDrawerCloseEventDetail>"
+              },
+              "description": "Fired before closing. Cancelable. `preventDefault()` keeps the drawer open.",
+              "name": "ds-request-close"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Opens or closes the native modal drawer.",
+              "fieldName": "open"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "DsDrawerPlacement"
+              },
+              "default": "'end'",
+              "description": "Dock edge. `end` and `start` follow the writing direction.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name used when the `header` slot is empty.",
+              "fieldName": "label"
+            },
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Allows Escape, backdrop, and close-button dismissal.",
+              "fieldName": "dismissible"
+            },
+            {
+              "name": "dialog-role",
+              "type": {
+                "text": "DsDrawerRole"
+              },
+              "default": "'dialog'",
+              "description": "Accessible role applied to the inner native `<dialog>`. Defaults to the\nnative `dialog` role. Set `alertdialog` for urgent confirmations. Pair\n`dialog-role=\"alertdialog\"` with `dismissible=\"false\"` for required\nconfirmations; dismissal is not changed automatically.",
+              "fieldName": "dialogRole"
+            },
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close drawer'",
+              "description": "Accessible name for the close button.",
+              "fieldName": "closeLabel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-drawer",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsDrawer",
+          "declaration": {
+            "name": "DsDrawer",
+            "module": "src/drawer/ds-drawer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/drawer/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsDrawer",
+          "declaration": {
+            "name": "DsDrawer",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerCloseEventDetail",
+          "declaration": {
+            "name": "DsDrawerCloseEventDetail",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerClosedEventDetail",
+          "declaration": {
+            "name": "DsDrawerClosedEventDetail",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerCloseSource",
+          "declaration": {
+            "name": "DsDrawerCloseSource",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerPlacement",
+          "declaration": {
+            "name": "DsDrawerPlacement",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerRole",
+          "declaration": {
+            "name": "DsDrawerRole",
+            "module": "./ds-drawer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/index.ts",
       "declarations": [],
       "exports": [
@@ -6774,6 +7204,46 @@
           "declaration": {
             "name": "DsModalSize",
             "module": "./modal/ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawer",
+          "declaration": {
+            "name": "DsDrawer",
+            "module": "./drawer/ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerCloseEventDetail",
+          "declaration": {
+            "name": "DsDrawerCloseEventDetail",
+            "module": "./drawer/ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerClosedEventDetail",
+          "declaration": {
+            "name": "DsDrawerClosedEventDetail",
+            "module": "./drawer/ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerCloseSource",
+          "declaration": {
+            "name": "DsDrawerCloseSource",
+            "module": "./drawer/ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerPlacement",
+          "declaration": {
+            "name": "DsDrawerPlacement",
+            "module": "./drawer/ds-drawer.js"
           }
         },
         {

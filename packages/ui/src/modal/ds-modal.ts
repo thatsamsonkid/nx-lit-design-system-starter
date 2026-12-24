@@ -1,6 +1,13 @@
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import {
+  applyDialogClosedBy,
+  deepActiveElement,
+  dismissibleConverter,
+  handleDialogTabKey,
+  type DialogWithClosedBy,
+} from '../internal/dialog-overlay.js';
 import { createId } from '../internal/id.js';
 import { slotHasContent } from '../internal/slot.js';
 
@@ -15,35 +22,6 @@ export interface DsModalCloseEventDetail {
 
 export interface DsModalClosedEventDetail {
   returnValue: string;
-}
-
-/**
- * Lit boolean attributes treat a missing attribute as `false`. `dismissible`
- * defaults to `true`, so absence must stay true and `dismissible="false"`
- * blocks user dismissal.
- */
-const dismissibleConverter = {
-  fromAttribute(value: string | null): boolean {
-    return value !== 'false';
-  },
-  toAttribute(value: boolean): string | null {
-    return value ? null : 'false';
-  },
-};
-
-type DialogWithClosedBy = HTMLDialogElement & {
-  closedBy?: string;
-};
-
-/**
- * Walks nested shadow roots to find the currently focused element.
- */
-function deepActiveElement(root: DocumentOrShadowRoot): HTMLElement | null {
-  let active = root.activeElement;
-  while (active instanceof HTMLElement && active.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement;
-  }
-  return active instanceof HTMLElement ? active : null;
 }
 
 /**
@@ -351,7 +329,7 @@ export class DsModal extends LitElement {
       return;
     }
 
-    this.#applyClosedBy(dialog);
+    applyDialogClosedBy(dialog, this.dismissible);
 
     if (this.open && !dialog.open) {
       if (typeof dialog.showModal !== 'function') {
@@ -376,15 +354,6 @@ export class DsModal extends LitElement {
       dialog.close(this.#returnValue);
       this.#emitClose();
     }
-  }
-
-  /** @internal */
-  #applyClosedBy(dialog: DialogWithClosedBy): void {
-    if (!('closedBy' in dialog)) {
-      return;
-    }
-    dialog.closedBy = this.dismissible ? 'any' : 'none';
-    dialog.setAttribute('closedby', this.dismissible ? 'any' : 'none');
   }
 
   /** @internal */
@@ -471,105 +440,12 @@ export class DsModal extends LitElement {
   };
 
   /** @internal */
-  #focusableElements(): HTMLElement[] {
-    const dialog = this.#dialog();
-    if (!dialog) {
-      return [];
-    }
-    const items: HTMLElement[] = [];
-    this.#collectFocusable(dialog, items);
-    return items;
-  }
-
-  /** @internal */
-  #collectFocusable(root: ParentNode, items: HTMLElement[]): void {
-    for (const child of Array.from(root.children)) {
-      this.#visitFocusable(child, items);
-    }
-  }
-
-  /** @internal */
-  #visitFocusable(node: Element, items: HTMLElement[]): void {
-    if (node instanceof HTMLSlotElement) {
-      for (const assigned of node.assignedElements({ flatten: true })) {
-        this.#visitFocusable(assigned, items);
-      }
-      return;
-    }
-    if (!(node instanceof HTMLElement) || node.hasAttribute('hidden') || this.#isDisabledElement(node)) {
-      return;
-    }
-    if (this.#isTabStop(node)) {
-      items.push(node);
-      return;
-    }
-    if (node.shadowRoot) {
-      this.#collectFocusable(node.shadowRoot, items);
-    }
-    this.#collectFocusable(node, items);
-  }
-
-  /** @internal */
-  #isDisabledElement(element: HTMLElement): boolean {
-    return (
-      element.hasAttribute('disabled') ||
-      element.getAttribute('aria-disabled') === 'true' ||
-      ('disabled' in element && Boolean((element as HTMLButtonElement).disabled))
-    );
-  }
-
-  /** @internal */
-  #isTabStop(element: HTMLElement): boolean {
-    if (element.shadowRoot?.delegatesFocus) {
-      return true;
-    }
-    if (element.hasAttribute('tabindex') && element.tabIndex >= 0) {
-      return true;
-    }
-    const tag = element.localName;
-    if (tag === 'a') {
-      return element.hasAttribute('href');
-    }
-    if (tag === 'button' || tag === 'select' || tag === 'textarea' || tag === 'summary') {
-      return true;
-    }
-    return tag === 'input' && (element as HTMLInputElement).type !== 'hidden';
-  }
-
-  /** @internal */
-  #focusableIndex(items: HTMLElement[], active: HTMLElement | null): number {
-    if (!active) {
-      return -1;
-    }
-    return items.findIndex(
-      (item) =>
-        item === active || item.contains(active) || Boolean(item.shadowRoot?.contains(active)),
-    );
-  }
-
-  /** @internal */
   #onDialogKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Tab' || !this.open) {
-      return;
-    }
-    const items = this.#focusableElements();
-    if (items.length === 0) {
-      return;
-    }
-    const active = deepActiveElement(this.ownerDocument);
-    const currentIndex = this.#focusableIndex(items, active);
-    const lastIndex = items.length - 1;
-    if (event.shiftKey) {
-      if (currentIndex <= 0) {
-        event.preventDefault();
-        items[lastIndex]?.focus();
-      }
-      return;
-    }
-    if (currentIndex === -1 || currentIndex === lastIndex) {
-      event.preventDefault();
-      items[0]?.focus();
-    }
+    handleDialogTabKey(event, {
+      open: this.open,
+      dialog: this.#dialog(),
+      ownerDocument: this.ownerDocument,
+    });
   };
 
   /** @internal */

@@ -30,6 +30,7 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsTab).toBeTypeOf('function');
     expect(barrel.DsTabPanel).toBeTypeOf('function');
     expect(barrel.DsModal).toBeTypeOf('function');
+    expect(barrel.DsDrawer).toBeTypeOf('function');
     expect(barrel.DsTooltip).toBeTypeOf('function');
     expect(barrel.DsSelect).toBeTypeOf('function');
     expect(barrel.DsOption).toBeTypeOf('function');
@@ -255,6 +256,17 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-modal')).toBe(classModule.DsModal);
   });
 
+  test('class entry does not register ds-drawer, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/drawer');
+    expect(classModule.DsDrawer).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/drawer/ds-drawer.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/drawer/define');
+    expect(customElements.get('ds-drawer')).toBe(classModule.DsDrawer);
+  });
+
   test('class entry does not register ds-tooltip, define entry does', async () => {
     const classModule = await import('@acme-ds/ui/tooltip');
     expect(classModule.DsTooltip).toBeTypeOf('function');
@@ -362,6 +374,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsCounter } = await import('@acme-ds/ui/counter');
     const { DsTabs, DsTab, DsTabPanel } = await import('@acme-ds/ui/tabs');
     const { DsModal } = await import('@acme-ds/ui/modal');
+    const { DsDrawer } = await import('@acme-ds/ui/drawer');
     const { DsTooltip } = await import('@acme-ds/ui/tooltip');
     const { DsSelect, DsOption } = await import('@acme-ds/ui/select');
     const { DsDatePicker } = await import('@acme-ds/ui/date-picker');
@@ -383,6 +396,7 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsTab()).not.toThrow();
     expect(() => new DsTabPanel()).not.toThrow();
     expect(() => new DsModal()).not.toThrow();
+    expect(() => new DsDrawer()).not.toThrow();
     expect(() => new DsTooltip()).not.toThrow();
     expect(() => new DsSelect()).not.toThrow();
     expect(() => new DsOption()).not.toThrow();
@@ -430,6 +444,8 @@ describe('package exports and SSR hygiene', () => {
     const tabsDefineJs = readFileSync(join(packageRoot, 'dist/tabs/define.js'), 'utf8');
     const modalJs = readFileSync(join(packageRoot, 'dist/modal/ds-modal.js'), 'utf8');
     const modalDefineJs = readFileSync(join(packageRoot, 'dist/modal/define.js'), 'utf8');
+    const drawerJs = readFileSync(join(packageRoot, 'dist/drawer/ds-drawer.js'), 'utf8');
+    const drawerDefineJs = readFileSync(join(packageRoot, 'dist/drawer/define.js'), 'utf8');
     const tooltipJs = readFileSync(join(packageRoot, 'dist/tooltip/ds-tooltip.js'), 'utf8');
     const tooltipDefineJs = readFileSync(join(packageRoot, 'dist/tooltip/define.js'), 'utf8');
     const selectJs = readFileSync(join(packageRoot, 'dist/select/index.js'), 'utf8');
@@ -495,6 +511,7 @@ describe('package exports and SSR hygiene', () => {
     const tabDts = readFileSync(join(packageRoot, 'dist/tabs/ds-tab.d.ts'), 'utf8');
     const tabPanelDts = readFileSync(join(packageRoot, 'dist/tabs/ds-tab-panel.d.ts'), 'utf8');
     const modalDts = readFileSync(join(packageRoot, 'dist/modal/ds-modal.d.ts'), 'utf8');
+    const drawerDts = readFileSync(join(packageRoot, 'dist/drawer/ds-drawer.d.ts'), 'utf8');
     const tooltipDts = readFileSync(join(packageRoot, 'dist/tooltip/ds-tooltip.d.ts'), 'utf8');
     const selectDts = readFileSync(join(packageRoot, 'dist/select/index.d.ts'), 'utf8');
     const selectClassDts = readFileSync(join(packageRoot, 'dist/select/ds-select.d.ts'), 'utf8');
@@ -545,6 +562,8 @@ describe('package exports and SSR hygiene', () => {
       tabsDefineJs,
       modalJs,
       modalDefineJs,
+      drawerJs,
+      drawerDefineJs,
       tooltipJs,
       tooltipDefineJs,
       selectJs,
@@ -601,6 +620,8 @@ describe('package exports and SSR hygiene', () => {
     expect(tabsDefineJs).toMatch(/customElements\.define/);
     expect(modalJs).not.toMatch(/customElements\.define/);
     expect(modalDefineJs).toMatch(/customElements\.define/);
+    expect(drawerJs).not.toMatch(/customElements\.define/);
+    expect(drawerDefineJs).toMatch(/customElements\.define/);
     expect(tooltipJs).not.toMatch(/customElements\.define/);
     expect(tooltipDefineJs).toMatch(/customElements\.define/);
     expect(selectJs).not.toMatch(/customElements\.define/);
@@ -660,6 +681,8 @@ describe('package exports and SSR hygiene', () => {
     expect(tabPanelDts).toMatch(/export declare class DsTabPanel/);
     expect(modalDts).toMatch(/export declare class DsModal/);
     expect(modalDts).toMatch(/DsModalCloseEventDetail/);
+    expect(drawerDts).toMatch(/export declare class DsDrawer/);
+    expect(drawerDts).toMatch(/DsDrawerCloseEventDetail/);
     expect(tooltipDts).toMatch(/export declare class DsTooltip/);
     expect(selectDts).toMatch(/DsSelect/);
     expect(selectDts).toMatch(/DsOption/);
@@ -703,6 +726,7 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsTab/);
     expect(indexDts).toMatch(/DsTabPanel/);
     expect(indexDts).toMatch(/DsModal/);
+    expect(indexDts).toMatch(/DsDrawer/);
     expect(indexDts).toMatch(/DsTooltip/);
     expect(indexDts).toMatch(/DsSelect/);
     expect(indexDts).toMatch(/DsOption/);
@@ -722,6 +746,7 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsDataTableSelectionChangeDetail/);
     expect(indexDts).toMatch(/DsTabChangeEventDetail/);
     expect(indexDts).toMatch(/DsModalCloseEventDetail/);
+    expect(indexDts).toMatch(/DsDrawerCloseEventDetail/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
     expect(indexDts).toMatch(/DsAlertDismissEventDetail/);
     expect(pkg.peerDependencies?.lit).toBe('^3.3.3');
@@ -757,6 +782,8 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./tabs/define');
     expect(pkg.exports).toHaveProperty('./modal');
     expect(pkg.exports).toHaveProperty('./modal/define');
+    expect(pkg.exports).toHaveProperty('./drawer');
+    expect(pkg.exports).toHaveProperty('./drawer/define');
     expect(pkg.exports).toHaveProperty('./tooltip');
     expect(pkg.exports).toHaveProperty('./tooltip/define');
     expect(pkg.exports).toHaveProperty('./select');
@@ -822,6 +849,7 @@ describe('package exports and SSR hygiene', () => {
       'src/tabs/ds-tab.ts',
       'src/tabs/ds-tab-panel.ts',
       'src/modal/ds-modal.ts',
+      'src/drawer/ds-drawer.ts',
       'src/tooltip/ds-tooltip.ts',
       'src/select/ds-select.ts',
       'src/select/ds-option.ts',
@@ -839,6 +867,7 @@ describe('package exports and SSR hygiene', () => {
       'src/internal/slot.ts',
       'src/internal/roving-tabindex.ts',
       'src/internal/floating.ts',
+      'src/internal/dialog-overlay.ts',
     ]) {
       const source = readFileSync(join(packageRoot, relative), 'utf8');
       expect(source).not.toMatch(/\bwindow\b/);

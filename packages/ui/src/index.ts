@@ -84,6 +84,13 @@ export {
   type DsModalCloseSource,
   type DsModalSize,
 } from './modal/ds-modal.js';
+export {
+  DsDrawer,
+  type DsDrawerCloseEventDetail,
+  type DsDrawerClosedEventDetail,
+  type DsDrawerCloseSource,
+  type DsDrawerPlacement,
+} from './drawer/ds-drawer.js';
 export { DsTooltip, type DsTooltipPlacement } from './tooltip/ds-tooltip.js';
 export {
   DsOption,
