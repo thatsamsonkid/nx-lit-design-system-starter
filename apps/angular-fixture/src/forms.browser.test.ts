@@ -26,6 +26,7 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-option');
   await customElements.whenDefined('ds-counter');
   await customElements.whenDefined('ds-date-picker');
+  await customElements.whenDefined('ds-calendar');
   await customElements.whenDefined('ds-pagination');
 }
 
@@ -375,7 +376,8 @@ function dateToggle(testId: string): HTMLButtonElement {
 }
 
 function dateDay(testId: string, iso: string): HTMLButtonElement {
-  const day = host(testId).shadowRoot?.querySelector(
+  const calendar = host(testId).shadowRoot?.querySelector('ds-calendar');
+  const day = calendar?.shadowRoot?.querySelector(
     `[part="day"][data-iso="${iso}"]`,
   );
   if (!(day instanceof HTMLButtonElement)) {

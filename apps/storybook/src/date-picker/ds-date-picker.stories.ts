@@ -1,16 +1,28 @@
 import { html } from 'lit';
 import { expect } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import type { DsDatePicker } from '@acme-ds/ui/date-picker';
+import type { DsDatePicker, DsDatePickerDayContext } from '@acme-ds/ui/date-picker';
 
 interface DatePickerArgs {
   value: string;
   mode: 'single' | 'range';
   startValue: string;
   endValue: string;
+  months: number;
+  minDays: number | undefined;
+  maxDays: number | undefined;
   disabled: boolean;
   required: boolean;
   invalid: boolean;
+}
+
+function dayOf(host: DsDatePicker, iso: string): HTMLElement {
+  const calendar = host.shadowRoot?.querySelector('ds-calendar');
+  const day = calendar?.shadowRoot?.querySelector(`[part="day"][data-iso="${iso}"]`);
+  if (!(day instanceof HTMLElement)) {
+    throw new Error(`day ${iso} missing`);
+  }
+  return day;
 }
 
 const meta = {
@@ -23,6 +35,9 @@ const meta = {
       value=${args.value ?? ''}
       start-value=${args.startValue ?? ''}
       end-value=${args.endValue ?? ''}
+      months=${args.months ?? 1}
+      min-days=${args.minDays ?? ''}
+      max-days=${args.maxDays ?? ''}
       label="Start date"
       ?disabled=${Boolean(args.disabled)}
       ?required=${Boolean(args.required)}
@@ -36,6 +51,9 @@ const meta = {
     mode: 'single',
     startValue: '',
     endValue: '',
+    months: 1,
+    minDays: undefined,
+    maxDays: undefined,
     disabled: false,
     required: false,
     invalid: false,
@@ -57,10 +75,8 @@ export const Default: Story = {
     }
     await userEvent.click(toggle);
     await expect(host.open).toBe(true);
-    const day = host.shadowRoot?.querySelector('[part="day"][data-iso="2024-03-20"]');
-    if (!(day instanceof HTMLElement)) {
-      throw new Error('day missing');
-    }
+    await host.updateComplete;
+    const day = dayOf(host, '2024-03-20');
     await userEvent.click(day);
     await expect(host.value).toBe('2024-03-20');
     await expect(host.open).toBe(false);
@@ -174,5 +190,153 @@ export const DarkThemeOpen: Story = {
     }
     await userEvent.click(toggle);
     await expect(host.open).toBe(true);
+  },
+};
+
+export const MultiMonthOpen: Story = {
+  args: {
+    mode: 'range',
+    value: '',
+    startValue: '2024-03-10',
+    endValue: '2024-03-16',
+    months: 2,
+  },
+  render: () => html`
+    <ds-date-picker
+      name="trip"
+      mode="range"
+      start-value="2024-03-10"
+      end-value="2024-03-16"
+      months="2"
+      label="Trip dates"
+      .disabledDates=${['2024-03-12', '2024-03-13']}
+    ></ds-date-picker>
+  `,
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('ds-date-picker') as DsDatePicker | null;
+    if (!host) {
+      throw new Error('ds-date-picker did not render');
+    }
+    const toggle = host.shadowRoot?.querySelector('[part="toggle"]');
+    if (!(toggle instanceof HTMLElement)) {
+      throw new Error('calendar toggle missing');
+    }
+    await userEvent.click(toggle);
+    await expect(host.open).toBe(true);
+    const calendar = host.shadowRoot?.querySelector('ds-calendar');
+    await expect(calendar?.shadowRoot?.querySelectorAll('[part="grid"]').length).toBe(2);
+    const blackout = dayOf(host, '2024-03-12');
+    await expect(blackout.getAttribute('aria-disabled')).toBe('true');
+  },
+};
+
+export const RangeLimits: Story = {
+  args: {
+    mode: 'range',
+    value: '',
+    startValue: '2024-03-10',
+    endValue: '2024-03-14',
+    minDays: 3,
+    maxDays: 7,
+  },
+  render: () => html`
+    <ds-date-picker
+      name="trip"
+      mode="range"
+      start-value="2024-03-10"
+      end-value="2024-03-14"
+      min-days="3"
+      max-days="7"
+      label="Stay length"
+    ></ds-date-picker>
+  `,
+};
+
+export const BlackoutDatesSpannedByRange: Story = {
+  args: {
+    mode: 'range',
+    value: '',
+    startValue: '2024-03-10',
+    endValue: '2024-03-16',
+  },
+  render: () => html`
+    <ds-date-picker
+      name="trip"
+      mode="range"
+      start-value="2024-03-10"
+      end-value="2024-03-16"
+      label="Booking window"
+      .disabledDates=${['2024-03-12', '2024-03-13']}
+    ></ds-date-picker>
+  `,
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('ds-date-picker') as DsDatePicker | null;
+    if (!host) {
+      throw new Error('ds-date-picker did not render');
+    }
+    const toggle = host.shadowRoot?.querySelector('[part="toggle"]');
+    if (!(toggle instanceof HTMLElement)) {
+      throw new Error('calendar toggle missing');
+    }
+    await userEvent.click(toggle);
+    await expect(host.open).toBe(true);
+    const blackout = dayOf(host, '2024-03-12');
+    await expect(blackout.getAttribute('aria-disabled')).toBe('true');
+    await expect(blackout.classList.contains('is-in-range')).toBe(true);
+  },
+};
+
+export const NamedDaySlots: Story = {
+  render: () => html`
+    <ds-date-picker value="2024-03-15" label="Stay dates">
+      <span slot="day-2024-03-15">★ 15</span>
+      <span slot="day-2024-03-20">Hold</span>
+    </ds-date-picker>
+  `,
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('ds-date-picker') as DsDatePicker | null;
+    if (!host) {
+      throw new Error('ds-date-picker did not render');
+    }
+    const toggle = host.shadowRoot?.querySelector('[part="toggle"]');
+    if (!(toggle instanceof HTMLElement)) {
+      throw new Error('calendar toggle missing');
+    }
+    await userEvent.click(toggle);
+    await expect(host.open).toBe(true);
+    await host.updateComplete;
+    const calendar = host.shadowRoot?.querySelector('ds-calendar');
+    if (calendar instanceof HTMLElement) {
+      await (calendar as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+    }
+    const slot = dayOf(host, '2024-03-15').querySelector('slot[name="day-2024-03-15"]');
+    const assigned = slot instanceof HTMLSlotElement ? slot.assignedNodes({ flatten: true }) : [];
+    await expect(assigned.some((node) => node.textContent?.includes('★ 15'))).toBe(true);
+  },
+};
+
+export const RenderDayCallback: Story = {
+  render: () => html`
+    <ds-date-picker
+      value="2024-03-15"
+      label="Nightly rates"
+      .renderDay=${(ctx: DsDatePickerDayContext) => html`
+        <span>${ctx.day}</span>
+        <span>$${80 + ctx.day}</span>
+      `}
+    ></ds-date-picker>
+  `,
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('ds-date-picker') as DsDatePicker | null;
+    if (!host) {
+      throw new Error('ds-date-picker did not render');
+    }
+    const toggle = host.shadowRoot?.querySelector('[part="toggle"]');
+    if (!(toggle instanceof HTMLElement)) {
+      throw new Error('calendar toggle missing');
+    }
+    await userEvent.click(toggle);
+    await expect(host.open).toBe(true);
+    await expect(dayOf(host, '2024-03-15').textContent).toContain('$95');
   },
 };

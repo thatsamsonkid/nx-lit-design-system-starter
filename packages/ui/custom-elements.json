@@ -1848,6 +1848,10 @@
           "name": "DsCalendar",
           "cssProperties": [
             {
+              "description": "Host max width. Defaults to `100%`.",
+              "name": "--ds-calendar-max-width"
+            },
+            {
               "description": "Calendar surface.",
               "name": "--ds-color-bg"
             },
@@ -2160,6 +2164,44 @@
               },
               "default": "''",
               "description": "ISO `YYYY-MM` of the first visible month."
+            },
+            {
+              "kind": "field",
+              "name": "rangeSelecting",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether a range start is chosen and the end date is still pending.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "pendingStartValue",
+              "type": {
+                "text": "string"
+              },
+              "description": "ISO date of the pending range start, or an empty string.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "discardPendingSelection",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Clears an in-progress range selection without changing the committed\n`startValue` / `endValue`. Used by composing controls such as\n`<ds-date-picker>` when the popover closes or the form resets."
+            },
+            {
+              "kind": "method",
+              "name": "revealSelection",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Moves the visible months and roving focus to the current selection,\n`min`, or today. Used when a composing control opens the calendar."
             }
           ],
           "events": [
@@ -4560,6 +4602,22 @@
         },
         {
           "kind": "js",
+          "name": "DsDatePickerDayContext",
+          "declaration": {
+            "name": "DsDatePickerDayContext",
+            "module": "./ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerDayRenderResult",
+          "declaration": {
+            "name": "DsDatePickerDayRenderResult",
+            "module": "./ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsDatePickerFirstDayOfWeek",
           "declaration": {
             "name": "DsDatePickerFirstDayOfWeek",
@@ -4572,6 +4630,14 @@
           "declaration": {
             "name": "DsDatePickerMode",
             "module": "./ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-calendar",
+          "declaration": {
+            "name": "DsCalendar",
+            "module": "src/calendar/define.js"
           }
         },
         {
@@ -4590,7 +4656,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated date picker with a typed ISO field and a one-month\ncalendar dialog. `mode=\"single\"` submits `YYYY-MM-DD`. `mode=\"range\"`\nsubmits `YYYY-MM-DD/YYYY-MM-DD` when both endpoints are set.\n\nImport `@acme-ds/ui/date-picker` for the class, then\n`@acme-ds/ui/date-picker/define` to register `<ds-date-picker>`.\nHTML `value`, `start-value`, and `end-value` attributes seed reset\ndefaults; live edits update properties without rewriting those attributes.\n`ds-change` and `ds-close` are not added to the global\n`HTMLElementEventMap` because other controls emit different detail shapes.",
+          "description": "A form-associated date picker with a typed ISO field and a calendar\ndialog composed from `<ds-calendar>`. `mode=\"single\"` submits\n`YYYY-MM-DD`. `mode=\"range\"` submits `YYYY-MM-DD/YYYY-MM-DD` when both\nendpoints are set.\n\nImport `@acme-ds/ui/date-picker` for the class, then\n`@acme-ds/ui/date-picker/define` to register `<ds-date-picker>` and\n`<ds-calendar>`. HTML `value`, `start-value`, and `end-value` attributes\nseed reset defaults; live edits update properties without rewriting those\nattributes. `ds-change` and `ds-close` are not added to the global\n`HTMLElementEventMap` because other controls emit different detail shapes.\n\nCalendar grid rendering, range selection, keyboard navigation, and day\nmath live on the inner `<ds-calendar>`. Forwarded calendar capabilities\ninclude `months`, `min` / `max`, `min-days` / `max-days`, blackout dates,\n`renderDay`, and `day-YYYY-MM-DD` named slots.",
           "name": "DsDatePicker",
           "cssProperties": [
             {
@@ -4598,40 +4664,24 @@
               "name": "--ds-color-bg"
             },
             {
-              "description": "Disabled field surface and weekday header.",
+              "description": "Disabled field surface.",
               "name": "--ds-color-bg-subtle"
             },
             {
-              "description": "Label, input, and day text color.",
+              "description": "Label and input text color.",
               "name": "--ds-color-fg"
             },
             {
-              "description": "Placeholder, help, and outside-month day color.",
+              "description": "Placeholder and help text color.",
               "name": "--ds-color-muted"
             },
             {
-              "description": "Field and calendar border.",
+              "description": "Field border.",
               "name": "--ds-color-border"
             },
             {
               "description": "Hover field border.",
               "name": "--ds-color-border-strong"
-            },
-            {
-              "description": "Selected day fill and today marker.",
-              "name": "--ds-color-accent"
-            },
-            {
-              "description": "Selected day hover fill.",
-              "name": "--ds-color-accent-hover"
-            },
-            {
-              "description": "In-range day surface.",
-              "name": "--ds-color-accent-subtle"
-            },
-            {
-              "description": "Selected day text color.",
-              "name": "--ds-color-on-accent"
             },
             {
               "description": "Focus ring color.",
@@ -4642,15 +4692,11 @@
               "name": "--ds-color-danger"
             },
             {
-              "description": "Calendar elevation.",
-              "name": "--ds-shadow-md"
-            },
-            {
-              "description": "Compact label, help, and day gap.",
+              "description": "Compact label and help gap.",
               "name": "--ds-space-1"
             },
             {
-              "description": "Default field padding and calendar gap.",
+              "description": "Default field padding.",
               "name": "--ds-space-2"
             },
             {
@@ -4658,27 +4704,19 @@
               "name": "--ds-space-3"
             },
             {
-              "description": "Calendar padding.",
-              "name": "--ds-space-4"
-            },
-            {
-              "description": "Day corner radius.",
+              "description": "Toggle corner radius.",
               "name": "--ds-radius-sm"
             },
             {
-              "description": "Field and calendar corner radius.",
+              "description": "Field corner radius.",
               "name": "--ds-radius-md"
-            },
-            {
-              "description": "Today marker radius.",
-              "name": "--ds-radius-full"
             },
             {
               "description": "Font family.",
               "name": "--ds-font-sans"
             },
             {
-              "description": "Label, help, weekday, and day text size.",
+              "description": "Label and help text size.",
               "name": "--ds-font-size-sm"
             },
             {
@@ -4688,10 +4726,6 @@
             {
               "description": "Label weight.",
               "name": "--ds-font-weight-medium"
-            },
-            {
-              "description": "Caption and selected day weight.",
-              "name": "--ds-font-weight-semibold"
             },
             {
               "description": "Text line height.",
@@ -4728,18 +4762,6 @@
               "name": "calendar"
             },
             {
-              "description": "Month caption and previous/next controls.",
-              "name": "header"
-            },
-            {
-              "description": "Calendar `role=\"grid\"`.",
-              "name": "grid"
-            },
-            {
-              "description": "Day button inside a grid cell.",
-              "name": "day"
-            },
-            {
               "description": "Helper text container.",
               "name": "help"
             },
@@ -4760,6 +4782,10 @@
             {
               "description": "Validation error text.",
               "name": "error"
+            },
+            {
+              "description": "Optional custom content for one ISO day cell, forwarded into the inner calendar.",
+              "name": "day-YYYY-MM-DD"
             }
           ],
           "members": [
@@ -4845,6 +4871,39 @@
               "default": "''",
               "description": "Inclusive maximum ISO date. Days after this value are disabled.",
               "attribute": "max",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "minDays",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional minimum range length as an inclusive civil-day count.\nA same-day range is 1 day; consecutive days are 2 days.",
+              "attribute": "min-days",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "maxDays",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional maximum range length as an inclusive civil-day count.\nA same-day range is 1 day; consecutive days are 2 days.",
+              "attribute": "max-days",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "months",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Number of months rendered side by side in the popover.",
+              "attribute": "months",
               "reflects": true
             },
             {
@@ -4944,6 +5003,42 @@
               "description": "Input placeholder. Empty uses an ISO hint for the current mode.",
               "attribute": "placeholder",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabledDates",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "default": "undefined",
+              "description": "ISO `YYYY-MM-DD` dates that cannot be chosen as a start, end, or single\nvalue. Ranges may still span these dates."
+            },
+            {
+              "kind": "field",
+              "name": "disabledDaysOfWeek",
+              "type": {
+                "text": "readonly number[] | undefined"
+              },
+              "default": "undefined",
+              "description": "Weekdays that cannot be chosen as endpoints. Sunday = 0 through\nSaturday = 6. Ranges may still span these weekdays."
+            },
+            {
+              "kind": "field",
+              "name": "isDateDisabled",
+              "type": {
+                "text": "((isoDate: string) => boolean) | undefined"
+              },
+              "default": "undefined",
+              "description": "Predicate that marks ISO dates as blackout endpoints. Ranges may still\nspan dates for which this returns `true`."
+            },
+            {
+              "kind": "field",
+              "name": "renderDay",
+              "type": {
+                "text": "| ((ctx: DsDatePickerDayContext) => DsDatePickerDayRenderResult)\n    | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional day-cell renderer forwarded to the inner calendar. Return a Lit\n`TemplateResult`, `Node`, or string. Return `null` or `undefined` to fall\nback to the named `day-YYYY-MM-DD` slot."
             },
             {
               "kind": "field",
@@ -5108,6 +5203,33 @@
               "default": "''",
               "description": "Inclusive maximum ISO date. Days after this value are disabled.",
               "fieldName": "max"
+            },
+            {
+              "name": "min-days",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional minimum range length as an inclusive civil-day count.\nA same-day range is 1 day; consecutive days are 2 days.",
+              "fieldName": "minDays"
+            },
+            {
+              "name": "max-days",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional maximum range length as an inclusive civil-day count.\nA same-day range is 1 day; consecutive days are 2 days.",
+              "fieldName": "maxDays"
+            },
+            {
+              "name": "months",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Number of months rendered side by side in the popover.",
+              "fieldName": "months"
             },
             {
               "name": "locale",
@@ -5804,6 +5926,22 @@
           "name": "DsDatePickerChangeEventDetail",
           "declaration": {
             "name": "DsDatePickerChangeEventDetail",
+            "module": "./date-picker/ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerDayContext",
+          "declaration": {
+            "name": "DsDatePickerDayContext",
+            "module": "./date-picker/ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDatePickerDayRenderResult",
+          "declaration": {
+            "name": "DsDatePickerDayRenderResult",
             "module": "./date-picker/ds-date-picker.js"
           }
         },

@@ -156,6 +156,10 @@ assert(selectDefineJs.includes('customElements.define'), 'define entry must regi
 assert(selectDefineJs.includes('ds-option'), 'define entry must register ds-option');
 assert(!datePickerJs.includes('customElements.define'), 'class entry must not register ds-date-picker');
 assert(datePickerDefineJs.includes('customElements.define'), 'define entry must register ds-date-picker');
+assert(
+  datePickerDefineJs.includes('ds-calendar'),
+  'date-picker define entry must register ds-calendar',
+);
 assert(!calendarJs.includes('customElements.define'), 'class entry must not register ds-calendar');
 assert(calendarDefineJs.includes('customElements.define'), 'define entry must register ds-calendar');
 assert(!paginationJs.includes('customElements.define'), 'class entry must not register ds-pagination');
