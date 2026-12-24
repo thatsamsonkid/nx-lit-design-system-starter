@@ -1,4 +1,11 @@
-import { afterNextRender, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { listComponentPageTags } from './cem';
@@ -39,7 +46,11 @@ if (groupedTags.join() !== pageTags.join()) {
   selector: 'docs-nav',
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <div class="mobile-bar">
+    <div
+      class="mobile-bar"
+      [attr.inert]="menuOpen() ? '' : null"
+      [attr.aria-hidden]="menuOpen() ? 'true' : null"
+    >
       <a routerLink="/" class="brand">Acme DS</a>
       <div class="mobile-actions">
         <button
@@ -59,7 +70,7 @@ if (groupedTags.join() !== pageTags.join()) {
           aria-controls="docs-sidebar"
           (click)="toggleMenu()"
         >
-          {{ menuOpen() ? 'Close menu' : 'Menu' }}
+          Menu
         </button>
       </div>
     </div>
@@ -69,7 +80,7 @@ if (groupedTags.join() !== pageTags.join()) {
         type="button"
         class="backdrop"
         aria-label="Close navigation"
-        (click)="closeMenu()"
+        (click)="closeMenuAndRestoreFocus()"
       ></button>
     }
 
@@ -94,7 +105,7 @@ if (groupedTags.join() !== pageTags.join()) {
           type="button"
           class="menu-toggle drawer-close"
           data-nav-close
-          (click)="closeMenu()"
+          (click)="closeMenuAndRestoreFocus()"
         >
           Close
         </button>
@@ -291,6 +302,7 @@ export class DocsNav {
   protected readonly menuOpen = signal(false);
   protected readonly theme = signal<'light' | 'dark'>('light');
   readonly #destroyRef = inject(DestroyRef);
+  readonly #injector = inject(Injector);
 
   constructor() {
     afterNextRender(() => {
@@ -303,12 +315,17 @@ export class DocsNav {
       }
 
       const onKeydown = (event: KeyboardEvent) => {
-        if (event.key !== 'Escape' || !this.menuOpen()) {
+        if (!this.menuOpen()) {
           return;
         }
-        event.preventDefault();
-        this.closeMenu();
-        document.querySelector<HTMLButtonElement>('[data-nav-toggle]')?.focus();
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          this.closeMenuAndRestoreFocus();
+          return;
+        }
+        if (event.key === 'Tab') {
+          this.trapDrawerFocus(event);
+        }
       };
       document.addEventListener('keydown', onKeydown);
       this.#destroyRef.onDestroy(() => {
@@ -318,11 +335,57 @@ export class DocsNav {
   }
 
   protected toggleMenu(): void {
-    this.menuOpen.update((open) => !open);
+    if (this.menuOpen()) {
+      this.closeMenuAndRestoreFocus();
+      return;
+    }
+    this.menuOpen.set(true);
+    this.focusAfterRender('[data-nav-close]');
   }
 
   protected closeMenu(): void {
     this.menuOpen.set(false);
+  }
+
+  protected closeMenuAndRestoreFocus(): void {
+    this.closeMenu();
+    this.focusAfterRender('[data-nav-toggle]');
+  }
+
+  private focusAfterRender(selector: string): void {
+    afterNextRender(
+      () => {
+        requestAnimationFrame(() => {
+          document.querySelector<HTMLElement>(selector)?.focus();
+        });
+      },
+      { injector: this.#injector },
+    );
+  }
+
+  private trapDrawerFocus(event: KeyboardEvent): void {
+    const sidebar = document.getElementById('docs-sidebar');
+    if (!sidebar) {
+      return;
+    }
+    const focusable = [
+      ...sidebar.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter((element) => element.getClientRects().length > 0);
+    if (focusable.length === 0) {
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !sidebar.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !sidebar.contains(active))) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   protected toggleTheme(): void {

@@ -411,19 +411,96 @@ async function main() {
     );
     await checkboxPage.close();
 
+    const prerenderHtml = readFileSync(join(pagesDir, 'index.html'), 'utf8');
+    const prerenderMobileBar = prerenderHtml.match(/<div[^>]*class="mobile-bar"[^>]*>/);
+    assert(prerenderMobileBar, 'Prerendered overview HTML is missing .mobile-bar');
+    assert(
+      !/\binert\b/.test(prerenderMobileBar[0]),
+      `Prerendered closed .mobile-bar should not include inert: ${prerenderMobileBar[0]}`,
+    );
+    assert(
+      !/aria-hidden\s*=\s*["']true["']/.test(prerenderMobileBar[0]),
+      `Prerendered closed .mobile-bar should not include aria-hidden="true": ${prerenderMobileBar[0]}`,
+    );
+
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const mobileUrl = `${server.origin}${basePath}`;
     const mobileVisit = await collectPageIssues(mobile, mobileUrl);
     assert(mobileVisit.response?.ok(), `Mobile overview failed: ${mobileVisit.response?.status()}`);
-    await mobile.locator('[data-nav-toggle]').click();
-    await mobile.locator('#docs-sidebar.open').waitFor();
-    await mobile.locator('[data-nav-close]').waitFor();
+
+    const navToggle = mobile.locator('[data-nav-toggle]');
+    const navClose = mobile.locator('[data-nav-close]');
+    const mobileBar = mobile.locator('.mobile-bar');
+
+    async function assertDrawerOpen() {
+      await mobile.locator('#docs-sidebar.open').waitFor();
+      await navClose.waitFor();
+      assert(
+        ((await navToggle.innerText()) ?? '').trim() === 'Menu',
+        `Open drawer left [data-nav-toggle] labeled ${JSON.stringify(await navToggle.innerText())}`,
+      );
+      assert(
+        await mobileBar.evaluate((bar) => bar.hasAttribute('inert')),
+        'Open drawer did not set inert on .mobile-bar',
+      );
+      assert(
+        (await mobileBar.getAttribute('aria-hidden')) === 'true',
+        `Open drawer did not set aria-hidden="true" on .mobile-bar, got ${await mobileBar.getAttribute('aria-hidden')}`,
+      );
+      const closeControls = await mobile.evaluate(() => {
+        const visibleClose = [...document.querySelectorAll('button')].filter((button) => {
+          const label = (button.textContent ?? '').trim();
+          const style = getComputedStyle(button);
+          return (
+            (label === 'Close' || label === 'Close menu') &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden' &&
+            !button.closest('[inert], [aria-hidden="true"]')
+          );
+        });
+        return visibleClose.map((button) => ({
+          label: (button.textContent ?? '').trim(),
+          close: button.hasAttribute('data-nav-close'),
+        }));
+      });
+      assert(
+        closeControls.length === 1 && closeControls[0]?.close === true,
+        `Expected only [data-nav-close] as the exposed close control, got ${JSON.stringify(closeControls)}`,
+      );
+      await mobile.waitForFunction(
+        () => document.activeElement?.hasAttribute('data-nav-close') === true,
+      );
+    }
+
+    async function assertDrawerClosed(reason) {
+      await mobile.locator('#docs-sidebar:not(.open)').waitFor();
+      assert(
+        !(await mobileBar.evaluate((bar) => bar.hasAttribute('inert'))),
+        `${reason} did not clear inert on .mobile-bar`,
+      );
+      assert(
+        (await mobileBar.getAttribute('aria-hidden')) !== 'true',
+        `${reason} did not clear aria-hidden on .mobile-bar`,
+      );
+      await mobile.waitForFunction(
+        () => document.activeElement?.hasAttribute('data-nav-toggle') === true,
+      );
+    }
+
+    await navToggle.click();
+    await assertDrawerOpen();
     await mobile.keyboard.press('Escape');
-    await mobile.locator('#docs-sidebar:not(.open)').waitFor();
-    assert(
-      await mobile.locator('[data-nav-toggle]').evaluate((button) => button === document.activeElement),
-      'Escape did not return focus to the mobile menu button',
-    );
+    await assertDrawerClosed('Escape');
+
+    await navToggle.click();
+    await assertDrawerOpen();
+    await navClose.click();
+    await assertDrawerClosed('Close button');
+
+    await navToggle.click();
+    await assertDrawerOpen();
+    await mobile.locator('.backdrop').click({ position: { x: 360, y: 400 } });
+    await assertDrawerClosed('Backdrop');
     await mobile.close();
 
     const storybook = await browser.newPage();
