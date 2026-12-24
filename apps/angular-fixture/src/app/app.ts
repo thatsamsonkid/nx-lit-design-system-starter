@@ -9,6 +9,8 @@ import {
 import { disabled, form, FormField } from '@angular/forms/signals';
 import {
   DsCheckboxDirective,
+  DsCounterDirective,
+  DsDatePickerDirective,
   DsOptionDirective,
   DsRadioDirective,
   DsRadioGroupDirective,
@@ -23,6 +25,9 @@ interface FixtureModel {
   notifications: boolean;
   plan: string;
   country: string;
+  quantity: number | null;
+  startDate: string;
+  dateRange: string;
 }
 
 interface ChoiceOption {
@@ -36,6 +41,9 @@ const emptyFixtureModel = (): FixtureModel => ({
   notifications: false,
   plan: '',
   country: '',
+  quantity: 0,
+  startDate: '',
+  dateRange: '',
 });
 
 @Component({
@@ -52,6 +60,8 @@ const emptyFixtureModel = (): FixtureModel => ({
     DsRadioDirective,
     DsSelectDirective,
     DsOptionDirective,
+    DsCounterDirective,
+    DsDatePickerDirective,
   ],
   template: `
     <main>
@@ -104,6 +114,28 @@ const emptyFixtureModel = (): FixtureModel => ({
               <ds-option [value]="option.value">{{ option.label }}</ds-option>
             }
           </ds-select>
+          <ds-counter
+            data-testid="signal-quantity"
+            label="Quantity"
+            step="1"
+            [formField]="signalForm.quantity"
+          ></ds-counter>
+          <ds-date-picker
+            data-testid="signal-start-date"
+            label="Start date"
+            locale="en-US"
+            [formField]="signalForm.startDate"
+            (ds-open)="onDateOpen()"
+            (ds-close)="onDateClose()"
+            (ds-change)="onDateChange($event)"
+          ></ds-date-picker>
+          <ds-date-picker
+            data-testid="signal-date-range"
+            mode="range"
+            label="Trip"
+            locale="en-US"
+            [formField]="signalForm.dateRange"
+          ></ds-date-picker>
         </form>
         <p data-testid="signal-value">{{ signalModel() | json }}</p>
         <p data-testid="signal-name-state">
@@ -115,6 +147,11 @@ const emptyFixtureModel = (): FixtureModel => ({
         <p data-testid="signal-select-events">
           open={{ selectOpenCount() }} close={{ selectCloseCount() }} change={{
             selectChangeCount()
+          }}
+        </p>
+        <p data-testid="signal-date-events">
+          open={{ dateOpenCount() }} close={{ dateCloseCount() }} change={{
+            dateChangeCount()
           }}
         </p>
         <button type="button" data-testid="signal-reset" (click)="resetSignal()">
@@ -166,6 +203,27 @@ const emptyFixtureModel = (): FixtureModel => ({
               <ds-option [value]="option.value">{{ option.label }}</ds-option>
             }
           </ds-select>
+          <ds-counter
+            data-testid="reactive-quantity"
+            label="Quantity"
+            min="0"
+            max="10"
+            step="1"
+            formControlName="quantity"
+          ></ds-counter>
+          <ds-date-picker
+            data-testid="reactive-start-date"
+            label="Start date"
+            locale="en-US"
+            formControlName="startDate"
+          ></ds-date-picker>
+          <ds-date-picker
+            data-testid="reactive-date-range"
+            mode="range"
+            label="Trip"
+            locale="en-US"
+            formControlName="dateRange"
+          ></ds-date-picker>
         </form>
         <p data-testid="reactive-value">{{ reactiveForm.getRawValue() | json }}</p>
         <p data-testid="reactive-name-state">
@@ -240,6 +298,33 @@ const emptyFixtureModel = (): FixtureModel => ({
               <ds-option [value]="option.value">{{ option.label }}</ds-option>
             }
           </ds-select>
+          <ds-counter
+            data-testid="template-quantity"
+            label="Quantity"
+            min="0"
+            max="10"
+            step="1"
+            name="quantity"
+            [(ngModel)]="templateModel.quantity"
+            [disabled]="templateDisabled()"
+          ></ds-counter>
+          <ds-date-picker
+            data-testid="template-start-date"
+            label="Start date"
+            locale="en-US"
+            name="startDate"
+            [(ngModel)]="templateModel.startDate"
+            [disabled]="templateDisabled()"
+          ></ds-date-picker>
+          <ds-date-picker
+            data-testid="template-date-range"
+            mode="range"
+            label="Trip"
+            locale="en-US"
+            name="dateRange"
+            [(ngModel)]="templateModel.dateRange"
+            [disabled]="templateDisabled()"
+          ></ds-date-picker>
         </form>
         <p data-testid="template-value">{{ templateModel | json }}</p>
         <button
@@ -329,6 +414,20 @@ const emptyFixtureModel = (): FixtureModel => ({
         >
           Load async options
         </button>
+        <ds-counter
+          data-testid="static-counter"
+          label="Static quantity"
+          min="2"
+          max="8"
+          step="2"
+        ></ds-counter>
+        <ds-date-picker
+          data-testid="static-date-picker"
+          mode="range"
+          locale="en-US"
+          first-day-of-week="1"
+          placeholder="YYYY-MM-DD/YYYY-MM-DD"
+        ></ds-date-picker>
       </section>
     </main>
   `,
@@ -354,6 +453,9 @@ export class App {
     disabled(path.notifications, { when: () => this.signalDisabled() });
     disabled(path.plan, { when: () => this.signalDisabled() });
     disabled(path.country, { when: () => this.signalDisabled() });
+    disabled(path.quantity, { when: () => this.signalDisabled() });
+    disabled(path.startDate, { when: () => this.signalDisabled() });
+    disabled(path.dateRange, { when: () => this.signalDisabled() });
   });
 
   readonly reactiveForm = new FormGroup({
@@ -362,6 +464,9 @@ export class App {
     notifications: new FormControl(false, { nonNullable: true }),
     plan: new FormControl('', { nonNullable: true }),
     country: new FormControl('', { nonNullable: true }),
+    quantity: new FormControl<number | null>(0),
+    startDate: new FormControl('', { nonNullable: true }),
+    dateRange: new FormControl('', { nonNullable: true }),
   });
 
   templateModel: FixtureModel = emptyFixtureModel();
@@ -373,6 +478,10 @@ export class App {
   readonly selectOpenCount = signal(0);
   readonly selectCloseCount = signal(0);
   readonly selectChangeCount = signal(0);
+
+  readonly dateOpenCount = signal(0);
+  readonly dateCloseCount = signal(0);
+  readonly dateChangeCount = signal(0);
 
   readonly asyncCountryModel = signal({ country: 'us' });
   readonly asyncCountryForm = form(this.asyncCountryModel);
@@ -417,6 +526,18 @@ export class App {
 
   onSelectChange(_event: Event): void {
     this.selectChangeCount.update((count) => count + 1);
+  }
+
+  onDateOpen(): void {
+    this.dateOpenCount.update((count) => count + 1);
+  }
+
+  onDateClose(): void {
+    this.dateCloseCount.update((count) => count + 1);
+  }
+
+  onDateChange(_event: Event): void {
+    this.dateChangeCount.update((count) => count + 1);
   }
 
   loadAsyncCountryOptions(): void {

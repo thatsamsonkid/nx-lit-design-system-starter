@@ -23,6 +23,9 @@ describe('Angular SSR', () => {
     expect(html).toContain('<ds-radio');
     expect(html).toContain('<ds-select');
     expect(html).toContain('<ds-option');
+    expect(html).toContain('<ds-counter');
+    expect(html).toContain('<ds-date-picker');
+    expect(html).not.toContain('NaN');
     expect(html).toContain('Signal Forms');
     expect(html).toContain('Reactive Forms');
     expect(html).toContain('Template-Driven Forms');

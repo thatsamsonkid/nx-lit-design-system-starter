@@ -351,6 +351,14 @@ assert(
   'ui-angular declarations must export DsOptionDirective',
 );
 assert(
+  uiAngularDts.includes('DsCounterDirective'),
+  'ui-angular declarations must export DsCounterDirective',
+);
+assert(
+  uiAngularDts.includes('DsDatePickerDirective'),
+  'ui-angular declarations must export DsDatePickerDirective',
+);
+assert(
   angularFixtureSources.includes('"strictTemplates": true'),
   'apps/angular-fixture must enable strictTemplates',
 );
@@ -364,6 +372,8 @@ writeFileSync(
   angularTypecheckFile,
   `import type {
   DsCheckboxDirective,
+  DsCounterDirective,
+  DsDatePickerDirective,
   DsFormCheckboxControl,
   DsFormValueControl,
   DsOptionDirective,
@@ -393,7 +403,9 @@ export type AngularExportCheck =
   | DsRadioGroupDirective
   | DsRadioDirective
   | DsSelectDirective
-  | DsOptionDirective;
+  | DsOptionDirective
+  | DsCounterDirective
+  | DsDatePickerDirective;
 
 export const angularExportFns = {
   canRegisterCustomElements,
