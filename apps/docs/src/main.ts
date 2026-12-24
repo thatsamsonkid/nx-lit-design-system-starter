@@ -26,6 +26,7 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/calendar/define');
   void import('@acme-ds/ui/pagination/define');
   void import('@acme-ds/ui/sidebar/define');
+  void import('@acme-ds/ui/carousel/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

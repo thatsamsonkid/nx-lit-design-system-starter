@@ -34,7 +34,8 @@
     "./dist/date-picker/define.js",
     "./dist/calendar/define.js",
     "./dist/pagination/define.js",
-    "./dist/sidebar/define.js"
+    "./dist/sidebar/define.js",
+    "./dist/carousel/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -217,6 +218,14 @@
     "./sidebar/define": {
       "types": "./dist/sidebar/define.d.ts",
       "default": "./dist/sidebar/define.js"
+    },
+    "./carousel": {
+      "types": "./dist/carousel/ds-carousel.d.ts",
+      "default": "./dist/carousel/ds-carousel.js"
+    },
+    "./carousel/define": {
+      "types": "./dist/carousel/define.d.ts",
+      "default": "./dist/carousel/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },

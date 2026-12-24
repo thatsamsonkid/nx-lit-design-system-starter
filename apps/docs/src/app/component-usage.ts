@@ -63,6 +63,24 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Enter and Space activate the button and fire `ds-press`.',
     ],
   },
+  'ds-carousel': {
+    dos: [
+      'Slot slide elements as HTML children rather than a JSON slides array.',
+      'Give the carousel a `label`, and listen for composed `ds-slide-change` when the host owns `activeIndex`.',
+      'Keep navigation manual. Use `loop` only when wrapping from the last slide to the first is intended.',
+      'Call `next()`, `prev()`, or `goTo(index)` from the host when custom controls are needed.',
+    ],
+    donts: [
+      'Do not autoplay slides; this primitive is manual by default.',
+      'Do not expect an Angular wrapper yet; that work is tracked in #85.',
+      'Do not hijack arrow keys when focus is inside a slotted `input`, `textarea`, `select`, or contenteditable field.',
+    ],
+    a11y: [
+      'The host exposes `role="region"` with `aria-roledescription="carousel"` and a name from `label`, defaulting to `Carousel`.',
+      'Slides receive `role="group"`, `aria-roledescription="slide"`, and an `n of total` label unless the author already provided those attributes.',
+      'A polite live region announces `Slide n of total` after the active slide changes. Arrow keys, Home, and End move slides when focus is inside the carousel.',
+    ],
+  },
   'ds-card': {
     dos: [
       'Use `header`, default, `footer`, and `media` slots for structured content.',
