@@ -209,7 +209,28 @@ export class DsSidebar extends LitElement {
       overflow: hidden;
     }
 
+    .nav ::slotted(*) {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+
     :host([collapsed]) .nav ::slotted(*) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    :host([mode='rail'][collapsed]) .header,
+    :host([mode='rail'][collapsed]) .footer {
+      justify-content: center;
+    }
+
+    :host([mode='rail'][collapsed]) .header-content {
+      display: none;
+    }
+
+    .footer ::slotted(*) {
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -485,13 +506,13 @@ export class DsSidebar extends LitElement {
         @pointerdown=${this.#onPointerDown}
         @click=${this.#onClick}
       >
-        <aside class="sidebar" part="sidebar">
+        <div class="sidebar" part="sidebar">
           ${this.#renderHeader(false, true)}
           <nav class="nav" part="nav" aria-label=${this.#accessibleLabel()}>
             <slot></slot>
           </nav>
           ${this.#renderFooter()}
-        </aside>
+        </div>
       </dialog>
     `;
   }
@@ -499,11 +520,17 @@ export class DsSidebar extends LitElement {
   /** @internal */
   #renderHeader(showToggle: boolean, showClose: boolean) {
     const toggleLabel = this.collapsed ? this.expandLabel : this.collapseLabel;
+    const hideCollapsedRailHeader =
+      this.mode === 'rail' &&
+      this.collapsed &&
+      !showToggle &&
+      !(showClose && this.dismissible);
     return html`
       <div
         class="header"
         part="header"
-        ?hidden=${!this.#hasHeader && !showToggle && !(showClose && this.dismissible)}
+        ?hidden=${hideCollapsedRailHeader ||
+        (!this.#hasHeader && !showToggle && !(showClose && this.dismissible))}
       >
         <div class="header-content" ?hidden=${!this.#hasHeader}>
           <slot name="header" @slotchange=${this.#onHeaderSlotChange}></slot>

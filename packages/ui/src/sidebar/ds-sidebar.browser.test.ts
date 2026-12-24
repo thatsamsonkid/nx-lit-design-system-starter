@@ -110,10 +110,55 @@ describe('ds-sidebar', () => {
     `);
     const hostBox = sidebar.getBoundingClientRect();
     const header = sidebar.shadowRoot?.querySelector('[part="header"]');
+    const headerContent = sidebar.shadowRoot?.querySelector('.header-content');
+    const toggle = sidebar.shadowRoot?.querySelector('[part="toggle-button"]');
     const nav = sidebar.shadowRoot?.querySelector('[part="nav"]');
     expect(hostBox.width).toBeLessThanOrEqual(80);
     expect(header?.getBoundingClientRect().width).toBeLessThanOrEqual(hostBox.width + 1);
     expect(nav?.getBoundingClientRect().width).toBeLessThanOrEqual(hostBox.width + 1);
+    expect(headerContent).toBeTruthy();
+    expect(getComputedStyle(headerContent as Element).display).toBe('none');
+    expect(headerContent?.getBoundingClientRect().width ?? 0).toBe(0);
+    if (!(toggle instanceof HTMLElement) || !(header instanceof HTMLElement)) {
+      throw new Error('collapsed header controls missing');
+    }
+    const toggleBox = toggle.getBoundingClientRect();
+    const headerBox = header.getBoundingClientRect();
+    expect(toggleBox.left).toBeGreaterThanOrEqual(headerBox.left - 1);
+    expect(toggleBox.right).toBeLessThanOrEqual(headerBox.right + 1);
+    expect(toggleBox.width).toBeGreaterThan(0);
+  });
+
+  test('hides an empty collapsed rail header when the rail is not collapsible', async () => {
+    const sidebar = await mount(html`
+      <ds-sidebar collapsed label="Primary">
+        <strong slot="header">Acme</strong>
+        <a href="#overview">Overview</a>
+      </ds-sidebar>
+    `);
+    const header = sidebar.shadowRoot?.querySelector('[part="header"]');
+    expect(header?.hasAttribute('hidden')).toBe(true);
+  });
+
+  test('uses a complementary landmark in rail mode and a dialog landmark in drawer mode', async () => {
+    const rail = await mount(html`
+      <ds-sidebar label="Primary">
+        <a href="#overview">Overview</a>
+      </ds-sidebar>
+    `);
+    expect(rail.shadowRoot?.querySelector('aside[part="sidebar"]')).toBeTruthy();
+
+    render(html`
+      <ds-sidebar mode="drawer" open label="Primary">
+        <a href="#tokens">Tokens</a>
+      </ds-sidebar>
+    `);
+    const drawer = document.querySelector('ds-sidebar[mode="drawer"]') as DsSidebar;
+    await drawer.updateComplete;
+    expect(drawer.shadowRoot?.querySelector('aside')).toBeNull();
+    expect(drawer.shadowRoot?.querySelector('div[part="sidebar"]')).toBeTruthy();
+    expect(dialogOf(drawer).open).toBe(true);
+    drawer.close();
   });
 
   test('reflects side="end" for host styling', async () => {
