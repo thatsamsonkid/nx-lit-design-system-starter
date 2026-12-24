@@ -50,6 +50,7 @@
   --text-ds-lg: var(--ds-font-size-lg);
 
   --duration-ds-fast: var(--ds-motion-duration-fast);
+  --duration-ds-normal: var(--ds-motion-duration-normal);
   --ease-ds: var(--ds-motion-easing);
 
   --shadow-ds-sm: var(--ds-shadow-sm);

@@ -12,7 +12,10 @@
       ds-checkbox:not(:defined),
       ds-switch:not(:defined),
       ds-alert:not(:defined),
-      ds-card:not(:defined) {
+      ds-card:not(:defined),
+      ds-radio-group:not(:defined),
+      ds-radio:not(:defined),
+      ds-progress:not(:defined) {
         visibility: hidden;
       }
     </style>
@@ -21,7 +24,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, and <code>ds-card</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, and <code>ds-progress</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -84,6 +87,14 @@
           <ds-checkbox name="terms" value="yes">Accept terms</ds-checkbox>
           <ds-switch name="alerts" value="yes">Email alerts</ds-switch>
           <ds-switch name="start-label" label-position="start">Label at start</ds-switch>
+          <ds-radio-group name="plan" value="starter">
+            <span slot="label">Plan</span>
+            <ds-radio value="starter">Starter</ds-radio>
+            <ds-radio value="pro">Pro</ds-radio>
+          </ds-radio-group>
+          <ds-progress value="42" show-value>
+            <span slot="label">Upload</span>
+          </ds-progress>
           <button type="submit" id="fixture-submit">Submit fixture form</button>
         </form>
         <pre id="form-log" aria-live="polite">No form events yet.</pre>

@@ -7,6 +7,8 @@ import '@acme-ds/ui/checkbox/define';
 import '@acme-ds/ui/switch/define';
 import '@acme-ds/ui/alert/define';
 import '@acme-ds/ui/card/define';
+import '@acme-ds/ui/radio-group/define';
+import '@acme-ds/ui/progress/define';
 import './styles.css';
 
 const root = document.documentElement;

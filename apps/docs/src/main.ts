@@ -12,6 +12,8 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/switch/define');
   void import('@acme-ds/ui/alert/define');
   void import('@acme-ds/ui/card/define');
+  void import('@acme-ds/ui/radio-group/define');
+  void import('@acme-ds/ui/progress/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {
