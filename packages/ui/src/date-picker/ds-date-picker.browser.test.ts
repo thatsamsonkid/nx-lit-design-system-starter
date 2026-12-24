@@ -1,6 +1,6 @@
 import { html } from 'lit';
 import { render } from 'vitest-browser-lit';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { describe, expect, test } from 'vitest';
 import axe from 'axe-core';
 import type { DsCalendar, DsCalendarDayContext } from '../calendar/ds-calendar.js';
@@ -531,34 +531,89 @@ describe('ds-date-picker', () => {
   });
 
   test('renders months="2" side by side inside the popover without clipping', async () => {
-    const picker = await mount(html`
-      <ds-date-picker
-        mode="range"
-        start-value="2024-03-10"
-        end-value="2024-03-14"
-        months="2"
-        label="Trip dates"
-      ></ds-date-picker>
-    `);
-    await openPicker(picker);
+    const previousViewport = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(1280, 800);
+    try {
+      const picker = await mount(html`
+        <ds-date-picker
+          mode="range"
+          start-value="2024-03-10"
+          end-value="2024-03-14"
+          months="2"
+          label="Trip dates"
+        ></ds-date-picker>
+      `);
+      await openPicker(picker);
 
-    const calendar = calendarOf(picker);
-    const grids = calendar.shadowRoot?.querySelectorAll('[part="grid"]') ?? [];
-    expect(grids).toHaveLength(2);
-    expect(dayOf(picker, '2024-03-10')).toBeTruthy();
-    expect(dayOf(picker, '2024-04-02')).toBeTruthy();
+      const calendar = calendarOf(picker);
+      const grids = calendar.shadowRoot?.querySelectorAll('[part="grid"]') ?? [];
+      expect(grids).toHaveLength(2);
+      expect(dayOf(picker, '2024-03-10')).toBeTruthy();
+      expect(dayOf(picker, '2024-04-02')).toBeTruthy();
 
-    const first = grids[0]?.getBoundingClientRect();
-    const second = grids[1]?.getBoundingClientRect();
-    const popover = picker.shadowRoot?.querySelector('[part="popover"]');
-    if (!first || !second || !(popover instanceof HTMLElement)) {
-      throw new Error('multi-month layout missing');
+      const first = grids[0]?.getBoundingClientRect();
+      const second = grids[1]?.getBoundingClientRect();
+      const popover = picker.shadowRoot?.querySelector('[part="popover"]');
+      if (!first || !second || !(popover instanceof HTMLElement)) {
+        throw new Error('multi-month layout missing');
+      }
+      expect(second.left).toBeGreaterThanOrEqual(first.right - 1);
+      const popoverBox = popover.getBoundingClientRect();
+      expect(second.right).toBeLessThanOrEqual(popoverBox.right + 1);
+      expect(first.left).toBeGreaterThanOrEqual(popoverBox.left - 1);
+      expect(popover.scrollWidth).toBeLessThanOrEqual(popover.clientWidth + 1);
+      expect(popoverBox.left).toBeGreaterThanOrEqual(0);
+      expect(popoverBox.right).toBeLessThanOrEqual(window.innerWidth);
+    } finally {
+      await page.viewport(previousViewport.width, previousViewport.height);
     }
-    expect(second.left).toBeGreaterThanOrEqual(first.right - 1);
-    const popoverBox = popover.getBoundingClientRect();
-    expect(second.right).toBeLessThanOrEqual(popoverBox.right + 1);
-    expect(first.left).toBeGreaterThanOrEqual(popoverBox.left - 1);
-    expect(popover.scrollWidth).toBeLessThanOrEqual(popover.clientWidth + 1);
+  });
+
+  test('keeps an open months="2" popover inside a 375px viewport', async () => {
+    const previousViewport = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(375, 720);
+    try {
+      const picker = await mount(html`
+        <ds-date-picker
+          value="2024-03-15"
+          months="2"
+          label="Start date"
+        ></ds-date-picker>
+      `);
+      await openPicker(picker);
+
+      const popover = picker.shadowRoot?.querySelector('[part="popover"]');
+      const field = picker.shadowRoot?.querySelector('[part="field"]');
+      if (!(popover instanceof HTMLElement) || !(field instanceof HTMLElement)) {
+        throw new Error('open popover or field missing');
+      }
+
+      const popoverRect = popover.getBoundingClientRect();
+      const fieldRect = field.getBoundingClientRect();
+      expect(window.innerWidth).toBe(375);
+      expect(popoverRect.left).toBeGreaterThanOrEqual(0);
+      expect(popoverRect.right).toBeLessThanOrEqual(window.innerWidth);
+      expect(popoverRect.left).toBeGreaterThanOrEqual(8 - 1);
+      expect(popoverRect.right).toBeLessThanOrEqual(window.innerWidth - 8 + 1);
+      expect(
+        popoverRect.top >= fieldRect.bottom - 1 || popoverRect.bottom <= fieldRect.top + 1,
+      ).toBe(true);
+
+      const secondMonthDay = dayOf(picker, '2024-04-02');
+      secondMonthDay.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const dayRect = secondMonthDay.getBoundingClientRect();
+      expect(dayRect.left).toBeGreaterThanOrEqual(0);
+      expect(dayRect.right).toBeLessThanOrEqual(window.innerWidth);
+      expect(dayRect.width).toBeGreaterThan(0);
+      expect(dayRect.height).toBeGreaterThan(0);
+
+      secondMonthDay.click();
+      await picker.updateComplete;
+      expect(picker.value).toBe('2024-04-02');
+      expect(picker.open).toBe(false);
+    } finally {
+      await page.viewport(previousViewport.width, previousViewport.height);
+    }
   });
 
   test('enforces min-days and max-days through the composed calendar', async () => {
