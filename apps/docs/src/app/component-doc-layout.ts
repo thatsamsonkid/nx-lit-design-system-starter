@@ -9,6 +9,7 @@ import {
 } from './cem';
 import { getComponentSnippets } from './component-snippets';
 import { getComponentUsage } from './component-usage';
+import { DocsInlineCode } from './inline-code';
 
 type DocTab = 'examples' | 'api' | 'usage';
 type SnippetKind = 'vanilla' | 'angular';
@@ -21,11 +22,12 @@ interface ChildApiTable {
 
 @Component({
   selector: 'docs-component-doc-layout',
+  imports: [DocsInlineCode],
   template: `
     <main class="doc docs-page">
       <p class="eyebrow">Component</p>
       <h1>&lt;{{ tagName() }}&gt;</h1>
-      <p class="lede">{{ summary }}</p>
+      <p class="lede"><docs-inline-code [text]="summary" /></p>
       <p class="import-note">
         Import <code>@acme-ds/ui/{{ packageName }}</code> for the class, then
         <code>@acme-ds/ui/{{ packageName }}/define</code> to register the
@@ -104,14 +106,18 @@ interface ChildApiTable {
                 Angular
               </button>
             </div>
-            <button type="button" class="copy" data-copy-snippet (click)="copySnippet()">
-              Copy
-            </button>
-            <span class="copy-status" data-copy-status aria-live="polite">{{
-              copyStatus()
-            }}</span>
+            <div class="copy-actions">
+              <button type="button" class="copy" data-copy-snippet (click)="copySnippet()">
+                Copy
+              </button>
+              <span class="copy-status" data-copy-status aria-live="polite">{{
+                copyStatus()
+              }}</span>
+            </div>
           </div>
-          <p class="snippet-note">{{ snippets.angularNote }}</p>
+          @if (snippetKind() === 'angular') {
+            <p class="snippet-note"><docs-inline-code [text]="snippets.angularNote" /></p>
+          }
           <pre
             id="docs-snippet-panel"
             role="tabpanel"
@@ -155,7 +161,7 @@ interface ChildApiTable {
                 <td><code>{{ attribute.name }}</code></td>
                 <td><code>{{ attribute.type?.text ?? '' }}</code></td>
                 <td><code>{{ attribute.default ?? '' }}</code></td>
-                <td>{{ attribute.description ?? '' }}</td>
+                <td><docs-inline-code [text]="attribute.description ?? ''" /></td>
               </tr>
             }
           </tbody>
@@ -179,7 +185,7 @@ interface ChildApiTable {
                 <td><code>{{ property.attribute ?? '' }}</code></td>
                 <td><code>{{ property.type?.text ?? '' }}</code></td>
                 <td><code>{{ property.default ?? '' }}</code></td>
-                <td>{{ property.description ?? '' }}</td>
+                <td><docs-inline-code [text]="property.description ?? ''" /></td>
               </tr>
             }
           </tbody>
@@ -199,7 +205,7 @@ interface ChildApiTable {
               <tr [attr.data-name]="event.name">
                 <td><code>{{ event.name }}</code></td>
                 <td><code>{{ event.type?.text ?? '' }}</code></td>
-                <td>{{ event.description ?? '' }}</td>
+                <td><docs-inline-code [text]="event.description ?? ''" /></td>
               </tr>
             }
           </tbody>
@@ -217,7 +223,7 @@ interface ChildApiTable {
             @for (slot of declaration.slots ?? []; track slot.name) {
               <tr [attr.data-name]="slot.name === '' ? '(default)' : slot.name">
                 <td><code>{{ slot.name === '' ? '(default)' : slot.name }}</code></td>
-                <td>{{ slot.description ?? '' }}</td>
+                <td><docs-inline-code [text]="slot.description ?? ''" /></td>
               </tr>
             }
           </tbody>
@@ -235,7 +241,7 @@ interface ChildApiTable {
             @for (part of declaration.cssParts ?? []; track part.name) {
               <tr [attr.data-name]="part.name">
                 <td><code>{{ part.name }}</code></td>
-                <td>{{ part.description ?? '' }}</td>
+                <td><docs-inline-code [text]="part.description ?? ''" /></td>
               </tr>
             }
           </tbody>
@@ -253,7 +259,7 @@ interface ChildApiTable {
             @for (property of declaration.cssProperties ?? []; track property.name) {
               <tr [attr.data-name]="property.name">
                 <td><code>{{ property.name }}</code></td>
-                <td>{{ property.description ?? '' }}</td>
+                <td><docs-inline-code [text]="property.description ?? ''" /></td>
               </tr>
             }
           </tbody>
@@ -276,7 +282,7 @@ interface ChildApiTable {
                   <td><code>{{ attribute.name }}</code></td>
                   <td><code>{{ attribute.type?.text ?? '' }}</code></td>
                   <td><code>{{ attribute.default ?? '' }}</code></td>
-                  <td>{{ attribute.description ?? '' }}</td>
+                  <td><docs-inline-code [text]="attribute.description ?? ''" /></td>
                 </tr>
               }
             </tbody>
@@ -297,7 +303,7 @@ interface ChildApiTable {
                   <tr [attr.data-name]="event.name">
                     <td><code>{{ event.name }}</code></td>
                     <td><code>{{ event.type?.text ?? '' }}</code></td>
-                    <td>{{ event.description ?? '' }}</td>
+                    <td><docs-inline-code [text]="event.description ?? ''" /></td>
                   </tr>
                 }
               </tbody>
@@ -319,7 +325,7 @@ interface ChildApiTable {
                     <td>
                       <code>{{ slot.name === '' ? '(default)' : slot.name }}</code>
                     </td>
-                    <td>{{ slot.description ?? '' }}</td>
+                    <td><docs-inline-code [text]="slot.description ?? ''" /></td>
                   </tr>
                 }
               </tbody>
@@ -337,19 +343,19 @@ interface ChildApiTable {
         <h2>Do</h2>
         <ul>
           @for (item of usage.dos; track item) {
-            <li>{{ item }}</li>
+            <li><docs-inline-code [text]="item" /></li>
           }
         </ul>
         <h2>Don't</h2>
         <ul>
           @for (item of usage.donts; track item) {
-            <li>{{ item }}</li>
+            <li><docs-inline-code [text]="item" /></li>
           }
         </ul>
         <h2>Accessibility</h2>
         <ul>
           @for (item of usage.a11y; track item) {
-            <li>{{ item }}</li>
+            <li><docs-inline-code [text]="item" /></li>
           }
         </ul>
       </section>
@@ -450,10 +456,19 @@ interface ChildApiTable {
       flex-wrap: wrap;
       gap: var(--ds-space-3);
       align-items: center;
+      width: 100%;
+      border-bottom: 1px solid var(--ds-color-border);
     }
 
     .snippet-tabs {
       border-bottom: 0;
+    }
+
+    .copy-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--ds-space-2);
+      margin-left: auto;
     }
 
     .copy {

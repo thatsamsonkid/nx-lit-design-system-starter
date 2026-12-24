@@ -1,4 +1,4 @@
-import { afterNextRender, Component, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { listComponentPageTags } from './cem';
@@ -89,6 +89,14 @@ if (groupedTags.join() !== pageTags.join()) {
           (click)="toggleTheme()"
         >
           {{ theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
+        </button>
+        <button
+          type="button"
+          class="menu-toggle drawer-close"
+          data-nav-close
+          (click)="closeMenu()"
+        >
+          Close
         </button>
       </div>
 
@@ -206,6 +214,10 @@ if (groupedTags.join() !== pageTags.join()) {
       cursor: pointer;
     }
 
+    .drawer-close {
+      display: none;
+    }
+
     .theme-toggle:focus-visible,
     .menu-toggle:focus-visible,
     nav a:focus-visible,
@@ -232,9 +244,12 @@ if (groupedTags.join() !== pageTags.join()) {
         background: var(--ds-color-bg);
       }
 
-      .desktop-theme,
-      .sidebar-header {
+      .desktop-theme {
         display: none;
+      }
+
+      .drawer-close {
+        display: inline-flex;
       }
 
       .sidebar {
@@ -242,6 +257,8 @@ if (groupedTags.join() !== pageTags.join()) {
         top: 0;
         left: 0;
         z-index: 30;
+        height: 100vh;
+        overflow: hidden;
         transform: translateX(-105%);
         transition: transform var(--ds-motion-duration-fast) var(--ds-motion-easing);
         box-shadow: var(--ds-shadow-lg);
@@ -249,6 +266,12 @@ if (groupedTags.join() !== pageTags.join()) {
 
       .sidebar.open {
         transform: translateX(0);
+      }
+
+      .sidebar nav {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
       }
 
       .backdrop {
@@ -267,16 +290,30 @@ export class DocsNav {
   protected readonly groups = NAV_GROUPS;
   protected readonly menuOpen = signal(false);
   protected readonly theme = signal<'light' | 'dark'>('light');
+  readonly #destroyRef = inject(DestroyRef);
 
   constructor() {
     afterNextRender(() => {
       const current = document.documentElement.dataset['theme'];
       if (current === 'dark' || current === 'light') {
         this.theme.set(current);
-        return;
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        this.theme.set(prefersDark ? 'dark' : 'light');
       }
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      this.theme.set(prefersDark ? 'dark' : 'light');
+
+      const onKeydown = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape' || !this.menuOpen()) {
+          return;
+        }
+        event.preventDefault();
+        this.closeMenu();
+        document.querySelector<HTMLButtonElement>('[data-nav-toggle]')?.focus();
+      };
+      document.addEventListener('keydown', onKeydown);
+      this.#destroyRef.onDestroy(() => {
+        document.removeEventListener('keydown', onKeydown);
+      });
     });
   }
 

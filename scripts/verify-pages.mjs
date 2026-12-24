@@ -263,6 +263,13 @@ async function main() {
       JSON.stringify(renderedTags) === JSON.stringify(cemTags),
       `Components matrix ${JSON.stringify(renderedTags)} did not match CEM ${JSON.stringify(cemTags)}`,
     );
+    const matrixDescriptions = await matrix.$$eval('[data-component-tag] p', (nodes) =>
+      nodes.map((node) => node.textContent ?? ''),
+    );
+    assert(
+      matrixDescriptions.every((text) => !text.includes('`')),
+      `Components matrix still shows literal backticks: ${matrixDescriptions.filter((text) => text.includes('`')).join(' | ')}`,
+    );
     await matrix.locator('[data-component-search]').fill('checkbox');
     const filteredTags = await matrix.$$eval('[data-component-tag]', (nodes) =>
       nodes.map((node) => node.getAttribute('data-component-tag')),
@@ -331,6 +338,10 @@ async function main() {
 
     assert(presses.length >= 3, `Expected click/keyboard ds-press events, got ${presses.length}`);
 
+    assert(
+      (await buttonPage.locator('.snippet-note').count()) === 0,
+      'Vanilla snippet tab should hide the Angular note',
+    );
     await buttonPage.locator('[data-snippet-tab="angular"]').click();
     await buttonPage.locator('[data-snippet-tab="angular"][aria-selected="true"]').waitFor();
     const buttonAngular = await buttonPage.locator('[data-snippet-panel]').innerText();
@@ -338,6 +349,12 @@ async function main() {
       buttonAngular.includes('CUSTOM_ELEMENTS_SCHEMA') &&
         buttonAngular.includes("import('@acme-ds/ui/button/define')"),
       'ds-button Angular snippet missing unwrapped SSR-safe pattern',
+    );
+    const buttonNote = await buttonPage.locator('.snippet-note').innerText();
+    assert(!buttonNote.includes('`'), `ds-button Angular note still has backticks: ${buttonNote}`);
+    assert(
+      (await buttonPage.locator('.lede').innerText()).includes('`') === false,
+      'ds-button summary still has literal backticks',
     );
     await buttonPage.locator('[data-snippet-tab="vanilla"]').click();
     await buttonPage.locator('[data-snippet-tab="vanilla"][aria-selected="true"]').waitFor();
@@ -373,6 +390,11 @@ async function main() {
         checkboxAngular.includes("import('@acme-ds/ui/checkbox/define')"),
       'ds-checkbox Angular snippet missing Signal Forms directive usage',
     );
+    const checkboxNote = await checkboxPage.locator('.snippet-note').innerText();
+    assert(
+      !checkboxNote.includes('`'),
+      `ds-checkbox Angular note still has backticks: ${checkboxNote}`,
+    );
     await checkboxPage.locator('[data-snippet-tab="vanilla"]').click();
     await checkboxPage.locator('[data-snippet-tab="vanilla"][aria-selected="true"]').waitFor();
     const checkboxVanilla = await checkboxPage.locator('[data-snippet-panel]').innerText();
@@ -388,6 +410,21 @@ async function main() {
       `Console errors on ds-checkbox page: ${checkboxVisit.consoleErrors.join(' | ')}`,
     );
     await checkboxPage.close();
+
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const mobileUrl = `${server.origin}${basePath}`;
+    const mobileVisit = await collectPageIssues(mobile, mobileUrl);
+    assert(mobileVisit.response?.ok(), `Mobile overview failed: ${mobileVisit.response?.status()}`);
+    await mobile.locator('[data-nav-toggle]').click();
+    await mobile.locator('#docs-sidebar.open').waitFor();
+    await mobile.locator('[data-nav-close]').waitFor();
+    await mobile.keyboard.press('Escape');
+    await mobile.locator('#docs-sidebar:not(.open)').waitFor();
+    assert(
+      await mobile.locator('[data-nav-toggle]').evaluate((button) => button === document.activeElement),
+      'Escape did not return focus to the mobile menu button',
+    );
+    await mobile.close();
 
     const storybook = await browser.newPage();
     const storybookUrl = `${server.origin}${basePath}storybook/`;

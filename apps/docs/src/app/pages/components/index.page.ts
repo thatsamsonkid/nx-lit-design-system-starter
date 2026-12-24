@@ -7,10 +7,11 @@ import {
   firstSentence,
   listCustomElementDeclarations,
 } from '../../cem';
+import { DocsInlineCode } from '../../inline-code';
 
 @Component({
   selector: 'docs-components-index',
-  imports: [RouterLink],
+  imports: [RouterLink, DocsInlineCode],
   template: `
     <main class="docs-page">
       <h1>Components</h1>
@@ -44,7 +45,7 @@ import {
                 item.status
               }}</span>
             </header>
-            <p>{{ item.description }}</p>
+            <p><docs-inline-code [text]="item.description" /></p>
             <dl>
               <div>
                 <dt>Attributes</dt>
