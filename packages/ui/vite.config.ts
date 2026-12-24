@@ -62,6 +62,8 @@ export default defineConfig({
         'tabs/define': resolve(import.meta.dirname, 'src/tabs/define.ts'),
         'modal/ds-modal': resolve(import.meta.dirname, 'src/modal/ds-modal.ts'),
         'modal/define': resolve(import.meta.dirname, 'src/modal/define.ts'),
+        'drawer/ds-drawer': resolve(import.meta.dirname, 'src/drawer/ds-drawer.ts'),
+        'drawer/define': resolve(import.meta.dirname, 'src/drawer/define.ts'),
         'tooltip/ds-tooltip': resolve(import.meta.dirname, 'src/tooltip/ds-tooltip.ts'),
         'tooltip/define': resolve(import.meta.dirname, 'src/tooltip/define.ts'),
         'select/index': resolve(import.meta.dirname, 'src/select/index.ts'),

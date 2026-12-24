@@ -29,6 +29,7 @@
     "./dist/list/define.js",
     "./dist/tabs/define.js",
     "./dist/modal/define.js",
+    "./dist/drawer/define.js",
     "./dist/tooltip/define.js",
     "./dist/select/define.js",
     "./dist/date-picker/define.js",
@@ -171,6 +172,14 @@
     "./modal/define": {
       "types": "./dist/modal/define.d.ts",
       "default": "./dist/modal/define.js"
+    },
+    "./drawer": {
+      "types": "./dist/drawer/ds-drawer.d.ts",
+      "default": "./dist/drawer/ds-drawer.js"
+    },
+    "./drawer/define": {
+      "types": "./dist/drawer/define.d.ts",
+      "default": "./dist/drawer/define.js"
     },
     "./tooltip": {
       "types": "./dist/tooltip/ds-tooltip.d.ts",

@@ -15,6 +15,7 @@ import '@acme-ds/ui/accordion/define';
 import '@acme-ds/ui/list/define';
 import '@acme-ds/ui/tabs/define';
 import '@acme-ds/ui/modal/define';
+import '@acme-ds/ui/drawer/define';
 import '@acme-ds/ui/tooltip/define';
 import '@acme-ds/ui/select/define';
 import '@acme-ds/ui/date-picker/define';
@@ -75,6 +76,22 @@ openModal?.addEventListener('ds-press', () => {
 closeModal?.addEventListener('ds-press', () => {
   if (fixtureModal && 'close' in fixtureModal && typeof fixtureModal.close === 'function') {
     fixtureModal.close();
+  }
+});
+
+const openDrawer = document.querySelector('#fixture-open-drawer');
+const fixtureDrawer = document.querySelector('#fixture-drawer');
+const closeDrawer = document.querySelector('#fixture-close-drawer');
+
+openDrawer?.addEventListener('ds-press', () => {
+  if (fixtureDrawer && 'showModal' in fixtureDrawer && typeof fixtureDrawer.showModal === 'function') {
+    fixtureDrawer.showModal();
+  }
+});
+
+closeDrawer?.addEventListener('ds-press', () => {
+  if (fixtureDrawer && 'close' in fixtureDrawer && typeof fixtureDrawer.close === 'function') {
+    fixtureDrawer.close();
   }
 });
 
