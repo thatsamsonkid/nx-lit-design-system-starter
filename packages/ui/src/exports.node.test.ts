@@ -36,6 +36,7 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsDatePicker).toBeTypeOf('function');
     expect(barrel.DsCalendar).toBeTypeOf('function');
     expect(barrel.DsPagination).toBeTypeOf('function');
+    expect(barrel.DsSidebar).toBeTypeOf('function');
     expect(indexJs).not.toMatch(/customElements\.define/);
   });
 
@@ -316,6 +317,17 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-pagination')).toBe(classModule.DsPagination);
   });
 
+  test('class entry does not register ds-sidebar, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/sidebar');
+    expect(classModule.DsSidebar).toBeTypeOf('function');
+    expect(
+      readFileSync(join(packageRoot, 'dist/sidebar/ds-sidebar.js'), 'utf8'),
+    ).not.toMatch(/customElements\.define/);
+
+    await import('@acme-ds/ui/sidebar/define');
+    expect(customElements.get('ds-sidebar')).toBe(classModule.DsSidebar);
+  });
+
   test('form-associated classes construct under Node without throwing', async () => {
     const { DsTextInput } = await import('@acme-ds/ui/text-input');
     const { DsCheckbox } = await import('@acme-ds/ui/checkbox');
@@ -331,6 +343,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsDatePicker } = await import('@acme-ds/ui/date-picker');
     const { DsCalendar } = await import('@acme-ds/ui/calendar');
     const { DsPagination } = await import('@acme-ds/ui/pagination');
+    const { DsSidebar } = await import('@acme-ds/ui/sidebar');
 
     expect(() => new DsTextInput()).not.toThrow();
     expect(() => new DsCheckbox()).not.toThrow();
@@ -350,6 +363,7 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsDatePicker()).not.toThrow();
     expect(() => new DsCalendar()).not.toThrow();
     expect(() => new DsPagination()).not.toThrow();
+    expect(() => new DsSidebar()).not.toThrow();
   });
 
   test('built modules keep lit external and ship declarations', () => {
@@ -410,6 +424,8 @@ describe('package exports and SSR hygiene', () => {
       join(packageRoot, 'dist/pagination/define.js'),
       'utf8',
     );
+    const sidebarJs = readFileSync(join(packageRoot, 'dist/sidebar/ds-sidebar.js'), 'utf8');
+    const sidebarDefineJs = readFileSync(join(packageRoot, 'dist/sidebar/define.js'), 'utf8');
     const buttonDts = readFileSync(join(packageRoot, 'dist/button/ds-button.d.ts'), 'utf8');
     const linkDts = readFileSync(join(packageRoot, 'dist/link/ds-link.d.ts'), 'utf8');
     const badgeDts = readFileSync(join(packageRoot, 'dist/badge/ds-badge.d.ts'), 'utf8');
@@ -460,6 +476,7 @@ describe('package exports and SSR hygiene', () => {
       join(packageRoot, 'dist/pagination/ds-pagination.d.ts'),
       'utf8',
     );
+    const sidebarDts = readFileSync(join(packageRoot, 'dist/sidebar/ds-sidebar.d.ts'), 'utf8');
     const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
     const distJs = [
       buttonJs,
@@ -504,6 +521,8 @@ describe('package exports and SSR hygiene', () => {
       calendarDefineJs,
       paginationJs,
       paginationDefineJs,
+      sidebarJs,
+      sidebarDefineJs,
       readFileSync(join(packageRoot, 'dist/index.js'), 'utf8'),
     ].join('\n');
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
@@ -554,6 +573,8 @@ describe('package exports and SSR hygiene', () => {
     expect(calendarDefineJs).toMatch(/customElements\.define/);
     expect(paginationJs).not.toMatch(/customElements\.define/);
     expect(paginationDefineJs).toMatch(/customElements\.define/);
+    expect(sidebarJs).not.toMatch(/customElements\.define/);
+    expect(sidebarDefineJs).toMatch(/customElements\.define/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(buttonDts).toMatch(/export declare class DsButton/);
     expect(linkDts).toMatch(/export declare class DsLink/);
@@ -609,6 +630,10 @@ describe('package exports and SSR hygiene', () => {
     expect(calendarDts).toMatch(/DsCalendarDayContext/);
     expect(paginationDts).toMatch(/export declare class DsPagination/);
     expect(paginationDts).toMatch(/DsPageChangeDetail/);
+    expect(sidebarDts).toMatch(/export declare class DsSidebar/);
+    expect(sidebarDts).toMatch(/DsSidebarOpenChangeEventDetail/);
+    expect(sidebarDts).toMatch(/DsSidebarCollapseChangeEventDetail/);
+    expect(sidebarDts).toMatch(/DsSidebarCloseRequestEventDetail/);
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
@@ -639,6 +664,8 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsCalendarChangeEventDetail/);
     expect(indexDts).toMatch(/DsPagination/);
     expect(indexDts).toMatch(/DsPageChangeDetail/);
+    expect(indexDts).toMatch(/DsSidebar/);
+    expect(indexDts).toMatch(/DsSidebarOpenChangeEventDetail/);
     expect(indexDts).toMatch(/DsTabChangeEventDetail/);
     expect(indexDts).toMatch(/DsModalCloseEventDetail/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
@@ -686,6 +713,8 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./calendar/define');
     expect(pkg.exports).toHaveProperty('./pagination');
     expect(pkg.exports).toHaveProperty('./pagination/define');
+    expect(pkg.exports).toHaveProperty('./sidebar');
+    expect(pkg.exports).toHaveProperty('./sidebar/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
 
     const manifest = JSON.parse(
@@ -744,6 +773,7 @@ describe('package exports and SSR hygiene', () => {
       'src/calendar/calendar-utils.ts',
       'src/pagination/ds-pagination.ts',
       'src/pagination/pagination-utils.ts',
+      'src/sidebar/ds-sidebar.ts',
       'src/internal/id.ts',
       'src/internal/form-associated.ts',
       'src/internal/slot.ts',

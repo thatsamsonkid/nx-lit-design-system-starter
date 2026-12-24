@@ -109,3 +109,14 @@ export {
   type DsCalendarMonthChangeEventDetail,
 } from './calendar/ds-calendar.js';
 export { DsPagination, type DsPageChangeDetail } from './pagination/ds-pagination.js';
+export {
+  DsSidebar,
+  type DsSidebarCloseRequestEventDetail,
+  type DsSidebarCloseRequestSource,
+  type DsSidebarCollapseChangeEventDetail,
+  type DsSidebarCollapseChangeSource,
+  type DsSidebarMode,
+  type DsSidebarOpenChangeEventDetail,
+  type DsSidebarOpenChangeSource,
+  type DsSidebarSide,
+} from './sidebar/ds-sidebar.js';

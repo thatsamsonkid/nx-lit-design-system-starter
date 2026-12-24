@@ -677,6 +677,68 @@ export class CountryFieldExample {
   onChange(_event: Event): void {}
 }`,
   },
+  'ds-sidebar': {
+    angularNote: `${UNWRAPPED_NOTE} An Angular wrapper is tracked in #84 and is not shipped yet.`,
+    vanilla: `import '@acme-ds/ui/sidebar/define';
+
+<ds-sidebar collapsible label="Primary">
+  <strong slot="header">Acme</strong>
+  <a href="/overview">Overview</a>
+  <a href="/tokens">Tokens</a>
+  <button slot="footer" type="button">Sign out</button>
+</ds-sidebar>
+
+<ds-button id="open-nav">Open navigation</ds-button>
+<ds-sidebar id="nav-drawer" mode="drawer" label="Primary">
+  <strong slot="header">Acme</strong>
+  <a href="/overview">Overview</a>
+  <a href="/tokens">Tokens</a>
+</ds-sidebar>
+
+<script type="module">
+  const drawer = document.querySelector('#nav-drawer');
+  document.querySelector('#open-nav')?.addEventListener('ds-press', () => {
+    drawer?.show();
+  });
+  drawer?.addEventListener('ds-open-change', (event) => {
+    console.log(event.detail.open, event.detail.source);
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
+
+@Component({
+  selector: 'app-app-shell',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-sidebar collapsible label="Primary" (ds-collapse-change)="onCollapse($event)">
+      <strong slot="header">Acme</strong>
+      <a href="/overview">Overview</a>
+      <a href="/tokens">Tokens</a>
+      <button slot="footer" type="button">Sign out</button>
+    </ds-sidebar>
+
+    <ds-button (ds-press)="openDrawer()">Open navigation</ds-button>
+    <ds-sidebar id="nav-drawer" mode="drawer" label="Primary">
+      <strong slot="header">Acme</strong>
+      <a href="/overview">Overview</a>
+    </ds-sidebar>
+  \`,
+})
+export class AppShellExample {
+  openDrawer(): void {
+    const drawer = document.querySelector('#nav-drawer');
+    if (drawer && 'show' in drawer && typeof drawer.show === 'function') {
+      drawer.show();
+    }
+  }
+
+  onCollapse(_event: Event): void {}
+}`,
+  },
   'ds-spinner': {
     angularNote: UNWRAPPED_NOTE,
     vanilla: `import '@acme-ds/ui/spinner/define';

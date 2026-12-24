@@ -78,6 +78,8 @@ export default defineConfig({
           'src/pagination/ds-pagination.ts',
         ),
         'pagination/define': resolve(import.meta.dirname, 'src/pagination/define.ts'),
+        'sidebar/ds-sidebar': resolve(import.meta.dirname, 'src/sidebar/ds-sidebar.ts'),
+        'sidebar/define': resolve(import.meta.dirname, 'src/sidebar/define.ts'),
       },
       formats: ['es'],
     },
