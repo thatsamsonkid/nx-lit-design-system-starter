@@ -322,6 +322,11 @@ export class DsSwitch extends LitElement {
 
   override willUpdate(): void {
     this.#captureDefaultChecked();
+    // Reflect before render so FACE `formDisabledCallback` updates
+    // `#formDisabled` before the inner control is rendered. Lit's default
+    // reflection runs after `render()`, which left the inner control stale
+    // after `disabled` flipped back to `false`.
+    this.toggleAttribute('disabled', this.disabled);
   }
 
   override updated(): void {

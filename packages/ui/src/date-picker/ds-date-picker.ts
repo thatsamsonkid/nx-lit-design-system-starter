@@ -648,6 +648,11 @@ export class DsDatePicker extends LitElement {
     if (!this.#viewSeeded) {
       this.#seedView();
     }
+    // Reflect before render so FACE `formDisabledCallback` updates
+    // `#formDisabled` before the inner control is rendered. Lit's default
+    // reflection runs after `render()`, which left the inner control stale
+    // after `disabled` flipped back to `false`.
+    this.toggleAttribute('disabled', this.disabled);
   }
 
   override firstUpdated(): void {

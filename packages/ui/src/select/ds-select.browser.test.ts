@@ -268,6 +268,57 @@ describe('ds-select', () => {
     await expect.element(page.getByRole('combobox', { name: /Fruit/ })).toBeVisible();
   });
 
+  test('re-enables the trigger after disabled flips true to false', async () => {
+    const select = await mount(html`
+      <form>
+        <ds-select value="apple">
+          <span slot="label">Fruit</span>
+          <ds-option value="apple">Apple</ds-option>
+          <ds-option value="pear">Pear</ds-option>
+        </ds-select>
+      </form>
+    `);
+
+    select.disabled = true;
+    await select.updateComplete;
+    expect(triggerOf(select).disabled).toBe(true);
+
+    select.disabled = false;
+    await select.updateComplete;
+    expect(select.disabled).toBe(false);
+    expect(select.hasAttribute('disabled')).toBe(false);
+    expect(triggerOf(select).disabled).toBe(false);
+  });
+
+  test('keeps the trigger disabled when host disabled flips inside a disabled fieldset', async () => {
+    render(html`
+      <form>
+        <fieldset disabled>
+          <ds-select name="fruit" value="apple">
+            <span slot="label">Fruit</span>
+            <ds-option value="apple">Apple</ds-option>
+            <ds-option value="pear">Pear</ds-option>
+          </ds-select>
+        </fieldset>
+      </form>
+    `);
+    const select = document.querySelector('ds-select') as DsSelect;
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+    await select.updateComplete;
+    expect(triggerOf(select).disabled).toBe(true);
+
+    select.disabled = true;
+    await select.updateComplete;
+    expect(triggerOf(select).disabled).toBe(true);
+
+    select.disabled = false;
+    await select.updateComplete;
+    expect(select.disabled).toBe(false);
+    expect(select.hasAttribute('disabled')).toBe(false);
+    expect(triggerOf(select).disabled).toBe(true);
+  });
+
   test('does not open or fire events when disabled', async () => {
     const select = await mount(html`
       <ds-select disabled value="apple">

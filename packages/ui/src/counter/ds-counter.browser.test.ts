@@ -116,6 +116,61 @@ describe('ds-counter', () => {
     expect(element.value).toBe(5);
   });
 
+  test('re-enables the inner controls after disabled flips true to false', async () => {
+    const element = await mount(html`
+      <form>
+        <ds-counter label="Quantity" value="2" min="0" max="9"></ds-counter>
+      </form>
+    `);
+    const spinbutton = part<HTMLElement>(element, 'value');
+
+    element.disabled = true;
+    await element.updateComplete;
+    expect(part<HTMLButtonElement>(element, 'decrement').disabled).toBe(true);
+    expect(part<HTMLButtonElement>(element, 'increment').disabled).toBe(true);
+    expect(spinbutton.getAttribute('aria-disabled')).toBe('true');
+    expect(spinbutton.tabIndex).toBe(-1);
+
+    element.disabled = false;
+    await element.updateComplete;
+    expect(element.disabled).toBe(false);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    expect(part<HTMLButtonElement>(element, 'decrement').disabled).toBe(false);
+    expect(part<HTMLButtonElement>(element, 'increment').disabled).toBe(false);
+    expect(spinbutton.getAttribute('aria-disabled')).toBe('false');
+    expect(spinbutton.tabIndex).toBe(0);
+  });
+
+  test('keeps the inner controls disabled when host disabled flips inside a disabled fieldset', async () => {
+    render(html`
+      <form>
+        <fieldset disabled>
+          <ds-counter name="qty" label="Quantity" value="2" min="0" max="9"></ds-counter>
+        </fieldset>
+      </form>
+    `);
+    const element = document.querySelector('ds-counter') as DsCounter;
+    await element.updateComplete;
+    const spinbutton = part<HTMLElement>(element, 'value');
+    expect(part<HTMLButtonElement>(element, 'decrement').disabled).toBe(true);
+    expect(part<HTMLButtonElement>(element, 'increment').disabled).toBe(true);
+    expect(spinbutton.getAttribute('aria-disabled')).toBe('true');
+
+    element.disabled = true;
+    await element.updateComplete;
+    expect(part<HTMLButtonElement>(element, 'decrement').disabled).toBe(true);
+    expect(part<HTMLButtonElement>(element, 'increment').disabled).toBe(true);
+
+    element.disabled = false;
+    await element.updateComplete;
+    expect(element.disabled).toBe(false);
+    expect(element.hasAttribute('disabled')).toBe(false);
+    expect(part<HTMLButtonElement>(element, 'decrement').disabled).toBe(true);
+    expect(part<HTMLButtonElement>(element, 'increment').disabled).toBe(true);
+    expect(spinbutton.getAttribute('aria-disabled')).toBe('true');
+    expect(spinbutton.tabIndex).toBe(-1);
+  });
+
   test('does not dispatch ds-change when disabled or readonly', async () => {
     const disabled = await mount(html`
       <ds-counter label="Disabled" value="1" disabled></ds-counter>

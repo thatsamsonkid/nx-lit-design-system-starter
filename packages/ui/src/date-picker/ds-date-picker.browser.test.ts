@@ -410,6 +410,52 @@ describe('ds-date-picker', () => {
     expect(range.endValue).toBe('2024-05-10');
   });
 
+  test('re-enables the input and toggle after disabled flips true to false', async () => {
+    const picker = await mount(html`
+      <form>
+        <ds-date-picker value="2024-03-15" label="Start date"></ds-date-picker>
+      </form>
+    `);
+
+    picker.disabled = true;
+    await picker.updateComplete;
+    expect(inputOf(picker).disabled).toBe(true);
+    expect(toggleOf(picker).disabled).toBe(true);
+
+    picker.disabled = false;
+    await picker.updateComplete;
+    expect(picker.disabled).toBe(false);
+    expect(picker.hasAttribute('disabled')).toBe(false);
+    expect(inputOf(picker).disabled).toBe(false);
+    expect(toggleOf(picker).disabled).toBe(false);
+  });
+
+  test('keeps the input and toggle disabled when host disabled flips inside a disabled fieldset', async () => {
+    render(html`
+      <form>
+        <fieldset disabled>
+          <ds-date-picker name="start" value="2024-03-15" label="Start date"></ds-date-picker>
+        </fieldset>
+      </form>
+    `);
+    const picker = document.querySelector('ds-date-picker') as DsDatePicker;
+    await picker.updateComplete;
+    expect(inputOf(picker).disabled).toBe(true);
+    expect(toggleOf(picker).disabled).toBe(true);
+
+    picker.disabled = true;
+    await picker.updateComplete;
+    expect(inputOf(picker).disabled).toBe(true);
+    expect(toggleOf(picker).disabled).toBe(true);
+
+    picker.disabled = false;
+    await picker.updateComplete;
+    expect(picker.disabled).toBe(false);
+    expect(picker.hasAttribute('disabled')).toBe(false);
+    expect(inputOf(picker).disabled).toBe(true);
+    expect(toggleOf(picker).disabled).toBe(true);
+  });
+
   test('does not open or fire events when disabled', async () => {
     const picker = await mount(html`
       <ds-date-picker disabled value="2024-03-15" label="Start date"></ds-date-picker>
