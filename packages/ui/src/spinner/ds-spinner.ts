@@ -29,7 +29,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
  *
  * @cssprop --ds-color-bg-subtle - Track stroke for named tones.
  * @cssprop --ds-color-accent - Accent indicator stroke.
- * @cssprop --ds-color-muted - Muted indicator stroke and reduced-motion cue.
+ * @cssprop --ds-color-muted - Muted indicator stroke.
  * @cssprop --ds-color-success - Success indicator stroke.
  * @cssprop --ds-color-warning - Warning indicator stroke.
  * @cssprop --ds-color-danger - Danger indicator stroke.
@@ -140,6 +140,7 @@ export class DsSpinner extends LitElement {
       margin: -1px;
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
       white-space: nowrap;
       border: 0;
     }

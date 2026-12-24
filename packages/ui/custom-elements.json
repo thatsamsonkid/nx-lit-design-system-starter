@@ -8306,7 +8306,7 @@
               "name": "--ds-color-accent"
             },
             {
-              "description": "Muted indicator stroke and reduced-motion cue.",
+              "description": "Muted indicator stroke.",
               "name": "--ds-color-muted"
             },
             {
