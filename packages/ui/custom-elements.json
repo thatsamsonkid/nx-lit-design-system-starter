@@ -1772,6 +1772,70 @@
             "name": "DsCardVariant",
             "module": "./card/ds-card.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadio",
+          "declaration": {
+            "name": "DsRadio",
+            "module": "./radio-group/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadioGroup",
+          "declaration": {
+            "name": "DsRadioGroup",
+            "module": "./radio-group/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadioGroupChangeEventDetail",
+          "declaration": {
+            "name": "DsRadioGroupChangeEventDetail",
+            "module": "./radio-group/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadioGroupOrientation",
+          "declaration": {
+            "name": "DsRadioGroupOrientation",
+            "module": "./radio-group/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsProgress",
+          "declaration": {
+            "name": "DsProgress",
+            "module": "./progress/ds-progress.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsProgressSize",
+          "declaration": {
+            "name": "DsProgressSize",
+            "module": "./progress/ds-progress.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsProgressTone",
+          "declaration": {
+            "name": "DsProgressTone",
+            "module": "./progress/ds-progress.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsProgressVariant",
+          "declaration": {
+            "name": "DsProgressVariant",
+            "module": "./progress/ds-progress.js"
+          }
         }
       ]
     },
@@ -2110,6 +2174,944 @@
           "declaration": {
             "name": "DsLink",
             "module": "src/link/ds-link.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/progress/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsProgress",
+          "declaration": {
+            "name": "DsProgress",
+            "module": "./ds-progress.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsProgressSize",
+          "declaration": {
+            "name": "DsProgressSize",
+            "module": "./ds-progress.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsProgressTone",
+          "declaration": {
+            "name": "DsProgressTone",
+            "module": "./ds-progress.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsProgressVariant",
+          "declaration": {
+            "name": "DsProgressVariant",
+            "module": "./ds-progress.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-progress",
+          "declaration": {
+            "name": "DsProgress",
+            "module": "src/progress/ds-progress.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/progress/ds-progress.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Determinate and indeterminate progress indicator with bar and ring variants.\n\nImport `@acme-ds/ui/progress` for the class, then\n`@acme-ds/ui/progress/define` to register `<ds-progress>`. Unlabeled\nprogress bars fail `axe-core`; provide the `label` slot or `label` property.",
+          "name": "DsProgress",
+          "cssProperties": [
+            {
+              "description": "Track fill.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Label and value text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Reduced-motion indeterminate cue.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Accent indicator fill.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Success indicator fill.",
+              "name": "--ds-color-success"
+            },
+            {
+              "description": "Warning indicator fill.",
+              "name": "--ds-color-warning"
+            },
+            {
+              "description": "Danger indicator fill.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Gap between the label, indicator, and value.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Bar track corner radius.",
+              "name": "--ds-radius-full"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Label and value size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Determinate fill transition duration.",
+              "name": "--ds-motion-duration-normal"
+            },
+            {
+              "description": "Determinate fill transition easing.",
+              "name": "--ds-motion-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer progress wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "Visible label container.",
+              "name": "label"
+            },
+            {
+              "description": "Background track for the bar or ring.",
+              "name": "track"
+            },
+            {
+              "description": "Filled bar or ring arc.",
+              "name": "indicator"
+            },
+            {
+              "description": "Determinate percentage text.",
+              "name": "value"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Visible label linked inside the shadow root.",
+              "name": "label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Current progress. Omit or set `undefined` to enter indeterminate mode.\nDeterminate values are clamped to `[min, max]` for display and ARIA.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Lower bound for determinate progress.",
+              "attribute": "min",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Upper bound for determinate progress.",
+              "attribute": "max",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Forces indeterminate mode even when `value` is set.",
+              "attribute": "indeterminate",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "DsProgressVariant"
+              },
+              "default": "'bar'",
+              "description": "Linear bar or circular ring.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsProgressSize"
+              },
+              "default": "'md'",
+              "description": "Bar thickness or ring diameter.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "DsProgressTone"
+              },
+              "default": "'accent'",
+              "description": "Indicator fill color.",
+              "attribute": "tone",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name fallback when the `label` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "showValue",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows percentage text in determinate mode.",
+              "attribute": "show-value",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Current progress. Omit or set `undefined` to enter indeterminate mode.\nDeterminate values are clamped to `[min, max]` for display and ARIA.",
+              "fieldName": "value"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Lower bound for determinate progress.",
+              "fieldName": "min"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Upper bound for determinate progress.",
+              "fieldName": "max"
+            },
+            {
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Forces indeterminate mode even when `value` is set.",
+              "fieldName": "indeterminate"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "DsProgressVariant"
+              },
+              "default": "'bar'",
+              "description": "Linear bar or circular ring.",
+              "fieldName": "variant"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsProgressSize"
+              },
+              "default": "'md'",
+              "description": "Bar thickness or ring diameter.",
+              "fieldName": "size"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "DsProgressTone"
+              },
+              "default": "'accent'",
+              "description": "Indicator fill color.",
+              "fieldName": "tone"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name fallback when the `label` slot is empty.",
+              "fieldName": "label"
+            },
+            {
+              "name": "show-value",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows percentage text in determinate mode.",
+              "fieldName": "showValue"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-progress",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsProgress",
+          "declaration": {
+            "name": "DsProgress",
+            "module": "src/progress/ds-progress.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/radio-group/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsRadioGroup",
+          "declaration": {
+            "name": "DsRadioGroup",
+            "module": "./ds-radio-group.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadioGroupChangeEventDetail",
+          "declaration": {
+            "name": "DsRadioGroupChangeEventDetail",
+            "module": "./ds-radio-group.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadioGroupOrientation",
+          "declaration": {
+            "name": "DsRadioGroupOrientation",
+            "module": "./ds-radio-group.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadio",
+          "declaration": {
+            "name": "DsRadio",
+            "module": "./ds-radio.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-radio",
+          "declaration": {
+            "name": "DsRadio",
+            "module": "src/radio-group/ds-radio.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-radio-group",
+          "declaration": {
+            "name": "DsRadioGroup",
+            "module": "src/radio-group/ds-radio-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/radio-group/ds-radio-group.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A form-associated radio group that owns slotted `<ds-radio>` options.\n\nImport `@acme-ds/ui/radio-group` for the classes, then\n`@acme-ds/ui/radio-group/define` to register `<ds-radio-group>` and\n`<ds-radio>`. The HTML `value` attribute seeds the reset default; live\nselection updates the property without reflecting back to the attribute.",
+          "name": "DsRadioGroup",
+          "cssProperties": [
+            {
+              "description": "Label and option text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Help text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Invalid legend and error text color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Compact stack gap.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default option gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Horizontal option gap.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Help and error size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Legend size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Legend weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer group wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "Group label container.",
+              "name": "legend"
+            },
+            {
+              "description": "Radiogroup container wrapping the default slot.",
+              "name": "group"
+            },
+            {
+              "description": "Helper text container.",
+              "name": "help"
+            },
+            {
+              "description": "Error text container.",
+              "name": "error"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Slotted `<ds-radio>` options.",
+              "name": ""
+            },
+            {
+              "description": "Group legend associated with the radiogroup.",
+              "name": "label"
+            },
+            {
+              "description": "Helper description associated with the group.",
+              "name": "help"
+            },
+            {
+              "description": "Validation error text.",
+              "name": "error"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Selected option value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user changes selection.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "DsRadioGroupOrientation"
+              },
+              "default": "'vertical'",
+              "description": "Layout axis for the slotted radios. Arrow keys work on both axes.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables every child radio and suppresses `ds-change`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires a selected value before submit.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "attribute": "invalid",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "Current constraint validation state from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "Current validation message from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control satisfies its constraints."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reports validity and focuses the tabbable radio when invalid."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message. An empty string restores native\nconstraint validation."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsRadioGroupChangeEventDetail>"
+              },
+              "description": "Fired when the user selects a different option. Not fired when `disabled` or when re-selecting the current value."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Selected option value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user changes selection.",
+              "fieldName": "value"
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "DsRadioGroupOrientation"
+              },
+              "default": "'vertical'",
+              "description": "Layout axis for the slotted radios. Arrow keys work on both axes.",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables every child radio and suppresses `ds-change`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires a selected value before submit.",
+              "fieldName": "required"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "fieldName": "invalid"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-radio-group",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsRadioGroup",
+          "declaration": {
+            "name": "DsRadioGroup",
+            "module": "src/radio-group/ds-radio-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/radio-group/ds-radio.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A single option inside `<ds-radio-group>`. The host is the `role=\"radio\"`\ncontrol so slotted children participate in the group's accessibility tree.\n\nImport `@acme-ds/ui/radio-group` for the class, then\n`@acme-ds/ui/radio-group/define` to register `<ds-radio>` and\n`<ds-radio-group>`. Individual radios do not submit form values.",
+          "name": "DsRadio",
+          "cssProperties": [
+            {
+              "description": "Unchecked control fill.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Label text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Disabled text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Unchecked control border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover control border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Checked control fill and border.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Checked hover fill.",
+              "name": "--ds-color-accent-hover"
+            },
+            {
+              "description": "Checked indicator mark color.",
+              "name": "--ds-color-on-accent"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Gap between the control and label.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Control corner radius.",
+              "name": "--ds-radius-full"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Label size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Label line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Wrapper around the control and label.",
+              "name": "base"
+            },
+            {
+              "description": "The circular radio indicator.",
+              "name": "control"
+            },
+            {
+              "description": "The default-slot label text.",
+              "name": "label"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Option label.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Option value submitted by the parent group when this radio is selected.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Selected state. Managed by the parent `ds-radio-group`.",
+              "attribute": "checked",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables this option without affecting sibling radios.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "effectivelyDisabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether this radio currently ignores pointer and keyboard selection.",
+              "readonly": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Option value submitted by the parent group when this radio is selected.",
+              "fieldName": "value"
+            },
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Selected state. Managed by the parent `ds-radio-group`.",
+              "fieldName": "checked"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables this option without affecting sibling radios.",
+              "fieldName": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-radio",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsRadio",
+          "declaration": {
+            "name": "DsRadio",
+            "module": "src/radio-group/ds-radio.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/radio-group/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsRadioGroup",
+          "declaration": {
+            "name": "DsRadioGroup",
+            "module": "./ds-radio-group.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadioGroupChangeEventDetail",
+          "declaration": {
+            "name": "DsRadioGroupChangeEventDetail",
+            "module": "./ds-radio-group.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadioGroupOrientation",
+          "declaration": {
+            "name": "DsRadioGroupOrientation",
+            "module": "./ds-radio-group.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsRadio",
+          "declaration": {
+            "name": "DsRadio",
+            "module": "./ds-radio.js"
           }
         }
       ]

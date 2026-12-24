@@ -38,3 +38,15 @@ export {
   type DsAlertVariant,
 } from './alert/ds-alert.js';
 export { DsCard, type DsCardPadding, type DsCardVariant } from './card/ds-card.js';
+export {
+  DsRadio,
+  DsRadioGroup,
+  type DsRadioGroupChangeEventDetail,
+  type DsRadioGroupOrientation,
+} from './radio-group/index.js';
+export {
+  DsProgress,
+  type DsProgressSize,
+  type DsProgressTone,
+  type DsProgressVariant,
+} from './progress/ds-progress.js';

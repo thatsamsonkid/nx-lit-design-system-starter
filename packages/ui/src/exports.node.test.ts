@@ -17,6 +17,9 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsSwitch).toBeTypeOf('function');
     expect(barrel.DsAlert).toBeTypeOf('function');
     expect(barrel.DsCard).toBeTypeOf('function');
+    expect(barrel.DsRadioGroup).toBeTypeOf('function');
+    expect(barrel.DsRadio).toBeTypeOf('function');
+    expect(barrel.DsProgress).toBeTypeOf('function');
     expect(indexJs).not.toMatch(/customElements\.define/);
   });
 
@@ -108,14 +111,49 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-card')).toBe(classModule.DsCard);
   });
 
+  test('class entry does not register ds-radio-group or ds-radio, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/radio-group');
+    expect(classModule.DsRadioGroup).toBeTypeOf('function');
+    expect(classModule.DsRadio).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/radio-group/index.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+    expect(
+      readFileSync(join(packageRoot, 'dist/radio-group/ds-radio-group.js'), 'utf8'),
+    ).not.toMatch(/customElements\.define/);
+    expect(readFileSync(join(packageRoot, 'dist/radio-group/ds-radio.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/radio-group/define');
+    expect(customElements.get('ds-radio-group')).toBe(classModule.DsRadioGroup);
+    expect(customElements.get('ds-radio')).toBe(classModule.DsRadio);
+  });
+
+  test('class entry does not register ds-progress, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/progress');
+    expect(classModule.DsProgress).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/progress/ds-progress.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/progress/define');
+    expect(customElements.get('ds-progress')).toBe(classModule.DsProgress);
+  });
+
   test('form-associated classes construct under Node without throwing', async () => {
     const { DsTextInput } = await import('@acme-ds/ui/text-input');
     const { DsCheckbox } = await import('@acme-ds/ui/checkbox');
     const { DsSwitch } = await import('@acme-ds/ui/switch');
+    const { DsRadioGroup, DsRadio } = await import('@acme-ds/ui/radio-group');
+    const { DsProgress } = await import('@acme-ds/ui/progress');
 
     expect(() => new DsTextInput()).not.toThrow();
     expect(() => new DsCheckbox()).not.toThrow();
     expect(() => new DsSwitch()).not.toThrow();
+    expect(() => new DsRadioGroup()).not.toThrow();
+    expect(() => new DsRadio()).not.toThrow();
+    expect(() => new DsProgress()).not.toThrow();
   });
 
   test('built modules keep lit external and ship declarations', () => {
@@ -138,6 +176,10 @@ describe('package exports and SSR hygiene', () => {
     const alertDefineJs = readFileSync(join(packageRoot, 'dist/alert/define.js'), 'utf8');
     const cardJs = readFileSync(join(packageRoot, 'dist/card/ds-card.js'), 'utf8');
     const cardDefineJs = readFileSync(join(packageRoot, 'dist/card/define.js'), 'utf8');
+    const radioGroupJs = readFileSync(join(packageRoot, 'dist/radio-group/index.js'), 'utf8');
+    const radioGroupDefineJs = readFileSync(join(packageRoot, 'dist/radio-group/define.js'), 'utf8');
+    const progressJs = readFileSync(join(packageRoot, 'dist/progress/ds-progress.js'), 'utf8');
+    const progressDefineJs = readFileSync(join(packageRoot, 'dist/progress/define.js'), 'utf8');
     const buttonDts = readFileSync(join(packageRoot, 'dist/button/ds-button.d.ts'), 'utf8');
     const linkDts = readFileSync(join(packageRoot, 'dist/link/ds-link.d.ts'), 'utf8');
     const badgeDts = readFileSync(join(packageRoot, 'dist/badge/ds-badge.d.ts'), 'utf8');
@@ -149,6 +191,13 @@ describe('package exports and SSR hygiene', () => {
     const switchDts = readFileSync(join(packageRoot, 'dist/switch/ds-switch.d.ts'), 'utf8');
     const alertDts = readFileSync(join(packageRoot, 'dist/alert/ds-alert.d.ts'), 'utf8');
     const cardDts = readFileSync(join(packageRoot, 'dist/card/ds-card.d.ts'), 'utf8');
+    const radioGroupDts = readFileSync(join(packageRoot, 'dist/radio-group/index.d.ts'), 'utf8');
+    const radioGroupClassDts = readFileSync(
+      join(packageRoot, 'dist/radio-group/ds-radio-group.d.ts'),
+      'utf8',
+    );
+    const radioDts = readFileSync(join(packageRoot, 'dist/radio-group/ds-radio.d.ts'), 'utf8');
+    const progressDts = readFileSync(join(packageRoot, 'dist/progress/ds-progress.d.ts'), 'utf8');
     const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
     const distJs = [
       buttonJs,
@@ -167,6 +216,10 @@ describe('package exports and SSR hygiene', () => {
       alertDefineJs,
       cardJs,
       cardDefineJs,
+      radioGroupJs,
+      radioGroupDefineJs,
+      progressJs,
+      progressDefineJs,
       readFileSync(join(packageRoot, 'dist/index.js'), 'utf8'),
     ].join('\n');
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
@@ -191,6 +244,10 @@ describe('package exports and SSR hygiene', () => {
     expect(alertDefineJs).toMatch(/customElements\.define/);
     expect(cardJs).not.toMatch(/customElements\.define/);
     expect(cardDefineJs).toMatch(/customElements\.define/);
+    expect(radioGroupJs).not.toMatch(/customElements\.define/);
+    expect(radioGroupDefineJs).toMatch(/customElements\.define/);
+    expect(progressJs).not.toMatch(/customElements\.define/);
+    expect(progressDefineJs).toMatch(/customElements\.define/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(buttonDts).toMatch(/export declare class DsButton/);
     expect(linkDts).toMatch(/export declare class DsLink/);
@@ -205,6 +262,12 @@ describe('package exports and SSR hygiene', () => {
     expect(alertDts).toMatch(/export declare class DsAlert/);
     expect(alertDts).toMatch(/DsAlertDismissEventDetail/);
     expect(cardDts).toMatch(/export declare class DsCard/);
+    expect(radioGroupDts).toMatch(/DsRadioGroup/);
+    expect(radioGroupDts).toMatch(/DsRadio/);
+    expect(radioGroupClassDts).toMatch(/export declare class DsRadioGroup/);
+    expect(radioGroupClassDts).toMatch(/DsRadioGroupChangeEventDetail/);
+    expect(radioDts).toMatch(/export declare class DsRadio/);
+    expect(progressDts).toMatch(/export declare class DsProgress/);
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
@@ -212,6 +275,9 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsSwitch/);
     expect(indexDts).toMatch(/DsAlert/);
     expect(indexDts).toMatch(/DsCard/);
+    expect(indexDts).toMatch(/DsRadioGroup/);
+    expect(indexDts).toMatch(/DsRadio/);
+    expect(indexDts).toMatch(/DsProgress/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
     expect(indexDts).toMatch(/DsAlertDismissEventDetail/);
     expect(pkg.peerDependencies?.lit).toBe('^3.3.3');
@@ -231,6 +297,10 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./alert/define');
     expect(pkg.exports).toHaveProperty('./card');
     expect(pkg.exports).toHaveProperty('./card/define');
+    expect(pkg.exports).toHaveProperty('./radio-group');
+    expect(pkg.exports).toHaveProperty('./radio-group/define');
+    expect(pkg.exports).toHaveProperty('./progress');
+    expect(pkg.exports).toHaveProperty('./progress/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
 
     const manifest = JSON.parse(
@@ -267,9 +337,13 @@ describe('package exports and SSR hygiene', () => {
       'src/switch/ds-switch.ts',
       'src/alert/ds-alert.ts',
       'src/card/ds-card.ts',
+      'src/radio-group/ds-radio-group.ts',
+      'src/radio-group/ds-radio.ts',
+      'src/progress/ds-progress.ts',
       'src/internal/id.ts',
       'src/internal/form-associated.ts',
       'src/internal/slot.ts',
+      'src/internal/roving-tabindex.ts',
     ]) {
       const source = readFileSync(join(packageRoot, relative), 'utf8');
       expect(source).not.toMatch(/\bwindow\b/);

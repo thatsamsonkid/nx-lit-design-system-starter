@@ -8,3 +8,5 @@ import '../checkbox/define.js';
 import '../switch/define.js';
 import '../alert/define.js';
 import '../card/define.js';
+import '../radio-group/define.js';
+import '../progress/define.js';

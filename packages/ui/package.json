@@ -20,7 +20,9 @@
     "./dist/checkbox/define.js",
     "./dist/switch/define.js",
     "./dist/alert/define.js",
-    "./dist/card/define.js"
+    "./dist/card/define.js",
+    "./dist/radio-group/define.js",
+    "./dist/progress/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -91,6 +93,22 @@
     "./card/define": {
       "types": "./dist/card/define.d.ts",
       "default": "./dist/card/define.js"
+    },
+    "./radio-group": {
+      "types": "./dist/radio-group/index.d.ts",
+      "default": "./dist/radio-group/index.js"
+    },
+    "./radio-group/define": {
+      "types": "./dist/radio-group/define.d.ts",
+      "default": "./dist/radio-group/define.js"
+    },
+    "./progress": {
+      "types": "./dist/progress/ds-progress.d.ts",
+      "default": "./dist/progress/ds-progress.js"
+    },
+    "./progress/define": {
+      "types": "./dist/progress/define.d.ts",
+      "default": "./dist/progress/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },
