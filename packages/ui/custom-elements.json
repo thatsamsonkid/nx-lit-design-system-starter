@@ -4579,6 +4579,30 @@
         },
         {
           "kind": "js",
+          "name": "DsSpinner",
+          "declaration": {
+            "name": "DsSpinner",
+            "module": "./spinner/ds-spinner.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSpinnerSize",
+          "declaration": {
+            "name": "DsSpinnerSize",
+            "module": "./spinner/ds-spinner.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSpinnerTone",
+          "declaration": {
+            "name": "DsSpinnerTone",
+            "module": "./spinner/ds-spinner.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsCounter",
           "declaration": {
             "name": "DsCounter",
@@ -7659,6 +7683,171 @@
           "declaration": {
             "name": "DsOption",
             "module": "./ds-option.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/spinner/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSpinner",
+          "declaration": {
+            "name": "DsSpinner",
+            "module": "./ds-spinner.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSpinnerSize",
+          "declaration": {
+            "name": "DsSpinnerSize",
+            "module": "./ds-spinner.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSpinnerTone",
+          "declaration": {
+            "name": "DsSpinnerTone",
+            "module": "./ds-spinner.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-spinner",
+          "declaration": {
+            "name": "DsSpinner",
+            "module": "src/spinner/ds-spinner.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/spinner/ds-spinner.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Compact loading indicator announced as a polite status.\n\nImport `@acme-ds/ui/spinner` for the class, then\n`@acme-ds/ui/spinner/define` to register `<ds-spinner>`. The default\naccessible name is `Loading`. Override it with the `label` property.\nUse `size=\"xs\"` for inline placement in buttons or text, and\n`tone=\"current\"` so the ring inherits the surrounding `color`.",
+          "name": "DsSpinner",
+          "cssProperties": [
+            {
+              "description": "Track stroke for named tones.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Accent indicator stroke.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Muted indicator stroke and reduced-motion cue.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Success indicator stroke.",
+              "name": "--ds-color-success"
+            },
+            {
+              "description": "Warning indicator stroke.",
+              "name": "--ds-color-warning"
+            },
+            {
+              "description": "Danger indicator stroke.",
+              "name": "--ds-color-danger"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer status wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "Spinning ring.",
+              "name": "indicator"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsSpinnerSize"
+              },
+              "default": "'md'",
+              "description": "Ring diameter. `xs` is `1em` so the spinner can sit inline.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "DsSpinnerTone"
+              },
+              "default": "'current'",
+              "description": "Indicator color. `current` inherits the surrounding `color`.",
+              "attribute": "tone",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Loading'",
+              "description": "Accessible name announced by the status region.",
+              "attribute": "label"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "size",
+              "type": {
+                "text": "DsSpinnerSize"
+              },
+              "default": "'md'",
+              "description": "Ring diameter. `xs` is `1em` so the spinner can sit inline.",
+              "fieldName": "size"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "DsSpinnerTone"
+              },
+              "default": "'current'",
+              "description": "Indicator color. `current` inherits the surrounding `color`.",
+              "fieldName": "tone"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Loading'",
+              "description": "Accessible name announced by the status region.",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-spinner",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSpinner",
+          "declaration": {
+            "name": "DsSpinner",
+            "module": "src/spinner/ds-spinner.ts"
           }
         }
       ]
