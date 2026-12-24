@@ -82,6 +82,8 @@ const selectJs = readFileSync(join(uiRoot, 'dist/select/index.js'), 'utf8');
 const selectDefineJs = readFileSync(join(uiRoot, 'dist/select/define.js'), 'utf8');
 const datePickerJs = readFileSync(join(uiRoot, 'dist/date-picker/ds-date-picker.js'), 'utf8');
 const datePickerDefineJs = readFileSync(join(uiRoot, 'dist/date-picker/define.js'), 'utf8');
+const paginationJs = readFileSync(join(uiRoot, 'dist/pagination/ds-pagination.js'), 'utf8');
+const paginationDefineJs = readFileSync(join(uiRoot, 'dist/pagination/define.js'), 'utf8');
 const indexJs = readFileSync(join(uiRoot, 'dist/index.js'), 'utf8');
 const indexDts = readFileSync(join(uiRoot, 'dist/index.d.ts'), 'utf8');
 const buttonDts = readFileSync(join(uiRoot, 'dist/button/ds-button.d.ts'), 'utf8');
@@ -103,7 +105,8 @@ const modalDts = readFileSync(join(uiRoot, 'dist/modal/ds-modal.d.ts'), 'utf8');
 const tooltipDts = readFileSync(join(uiRoot, 'dist/tooltip/ds-tooltip.d.ts'), 'utf8');
 const selectDts = readFileSync(join(uiRoot, 'dist/select/index.d.ts'), 'utf8');
 const datePickerDts = readFileSync(join(uiRoot, 'dist/date-picker/ds-date-picker.d.ts'), 'utf8');
-const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${spinnerJs}\n${spinnerDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${datePickerJs}\n${datePickerDefineJs}\n${indexJs}`;
+const paginationDts = readFileSync(join(uiRoot, 'dist/pagination/ds-pagination.d.ts'), 'utf8');
+const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${spinnerJs}\n${spinnerDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${datePickerJs}\n${datePickerDefineJs}\n${paginationJs}\n${paginationDefineJs}\n${indexJs}`;
 
 assert(/from\s+['"]lit(?:\/[^'"]*)?['"]/.test(distJs), 'built modules must import lit as an external');
 assert(!buttonJs.includes('customElements.define'), 'class entry must not register ds-button');
@@ -150,6 +153,8 @@ assert(selectDefineJs.includes('customElements.define'), 'define entry must regi
 assert(selectDefineJs.includes('ds-option'), 'define entry must register ds-option');
 assert(!datePickerJs.includes('customElements.define'), 'class entry must not register ds-date-picker');
 assert(datePickerDefineJs.includes('customElements.define'), 'define entry must register ds-date-picker');
+assert(!paginationJs.includes('customElements.define'), 'class entry must not register ds-pagination');
+assert(paginationDefineJs.includes('customElements.define'), 'define entry must register ds-pagination');
 assert(!indexJs.includes('customElements.define'), 'root barrel must not register elements');
 assert(!distJs.includes('lit-html/lit-html.js'), 'lit must not be bundled into the library output');
 assert(indexDts.includes('DsButton'), 'root declarations must export DsButton');
@@ -190,6 +195,8 @@ assert(indexDts.includes('DsOption'), 'root declarations must export DsOption');
 assert(indexDts.includes('DsSelectChangeEventDetail'), 'root declarations must export DsSelectChangeEventDetail');
 assert(indexDts.includes('DsDatePicker'), 'root declarations must export DsDatePicker');
 assert(indexDts.includes('DsDatePickerChangeEventDetail'), 'root declarations must export DsDatePickerChangeEventDetail');
+assert(indexDts.includes('DsPagination'), 'root declarations must export DsPagination');
+assert(indexDts.includes('DsPageChangeDetail'), 'root declarations must export DsPageChangeDetail');
 assert(buttonDts.includes('export declare class DsButton'), 'button declarations must export DsButton');
 assert(linkDts.includes('export declare class DsLink'), 'link declarations must export DsLink');
 assert(badgeDts.includes('export declare class DsBadge'), 'badge declarations must export DsBadge');
@@ -215,6 +222,8 @@ assert(tooltipDts.includes('export declare class DsTooltip'), 'tooltip declarati
 assert(selectDts.includes('DsSelect'), 'select declarations must export DsSelect');
 assert(selectDts.includes('DsOption'), 'select declarations must export DsOption');
 assert(datePickerDts.includes('export declare class DsDatePicker'), 'date-picker declarations must export DsDatePicker');
+assert(paginationDts.includes('export declare class DsPagination'), 'pagination declarations must export DsPagination');
+assert(paginationDts.includes('DsPageChangeDetail'), 'pagination declarations must export DsPageChangeDetail');
 
 writeFileSync(
   typecheckFile,
@@ -237,6 +246,7 @@ import type { DsModal, DsModalCloseEventDetail } from '@acme-ds/ui/modal';
 import type { DsTooltip } from '@acme-ds/ui/tooltip';
 import type { DsOption, DsSelect, DsSelectChangeEventDetail } from '@acme-ds/ui/select';
 import type { DsDatePicker, DsDatePickerChangeEventDetail } from '@acme-ds/ui/date-picker';
+import type { DsPagination, DsPageChangeDetail } from '@acme-ds/ui/pagination';
 import type { DsPressEventDetail } from '@acme-ds/ui';
 export type ExportCheck =
   | DsButton
@@ -277,7 +287,9 @@ export type ExportCheck =
   | DsOption
   | DsSelectChangeEventDetail
   | DsDatePicker
-  | DsDatePickerChangeEventDetail;
+  | DsDatePickerChangeEventDetail
+  | DsPagination
+  | DsPageChangeDetail;
 `,
 );
 

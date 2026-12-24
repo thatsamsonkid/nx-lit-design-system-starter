@@ -97,3 +97,4 @@ export {
   type DsDatePickerFirstDayOfWeek,
   type DsDatePickerMode,
 } from './date-picker/ds-date-picker.js';
+export { DsPagination, type DsPageChangeDetail } from './pagination/ds-pagination.js';

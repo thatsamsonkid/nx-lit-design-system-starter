@@ -18,6 +18,7 @@ import '@acme-ds/ui/modal/define';
 import '@acme-ds/ui/tooltip/define';
 import '@acme-ds/ui/select/define';
 import '@acme-ds/ui/date-picker/define';
+import '@acme-ds/ui/pagination/define';
 import './styles.css';
 
 const root = document.documentElement;

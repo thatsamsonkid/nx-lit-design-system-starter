@@ -71,6 +71,11 @@ export default defineConfig({
           'src/date-picker/ds-date-picker.ts',
         ),
         'date-picker/define': resolve(import.meta.dirname, 'src/date-picker/define.ts'),
+        'pagination/ds-pagination': resolve(
+          import.meta.dirname,
+          'src/pagination/ds-pagination.ts',
+        ),
+        'pagination/define': resolve(import.meta.dirname, 'src/pagination/define.ts'),
       },
       formats: ['es'],
     },
