@@ -3017,6 +3017,38 @@
             "name": "DsTooltipPlacement",
             "module": "./tooltip/ds-tooltip.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "DsOption",
+          "declaration": {
+            "name": "DsOption",
+            "module": "./select/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSelect",
+          "declaration": {
+            "name": "DsSelect",
+            "module": "./select/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSelectChangeEventDetail",
+          "declaration": {
+            "name": "DsSelectChangeEventDetail",
+            "module": "./select/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSelectSize",
+          "declaration": {
+            "name": "DsSelectSize",
+            "module": "./select/index.js"
+          }
         }
       ]
     },
@@ -3464,15 +3496,15 @@
               "name": "--ds-color-focus"
             },
             {
-              "description": "Compact padding and gap.",
+              "description": "Compact padding fallback and gap.",
               "name": "--ds-space-2"
             },
             {
-              "description": "Comfortable padding.",
+              "description": "Comfortable padding fallback.",
               "name": "--ds-space-3"
             },
             {
-              "description": "Comfortable horizontal padding.",
+              "description": "Comfortable horizontal padding fallback.",
               "name": "--ds-space-4"
             },
             {
@@ -3650,7 +3682,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A structured vertical list that owns slotted `<ds-list-item>` rows.\n\nImport `@acme-ds/ui/list` for the classes, then `@acme-ds/ui/list/define`\nto register `<ds-list>` and `<ds-list-item>`. There is no separate\n`./list-item` subpath. The shadow container uses `role=\"list\"` so list\nsemantics survive across Shadow DOM.",
+          "description": "A structured vertical list that owns slotted `<ds-list-item>` rows.\n\nImport `@acme-ds/ui/list` for the classes, then `@acme-ds/ui/list/define`\nto register `<ds-list>` and `<ds-list-item>`. There is no separate\n`./list-item` subpath. The shadow container uses `role=\"list\"` so list\nsemantics survive across Shadow DOM. Density, variant, and ordered styling\nreach slotted items through inherited `--ds-list-*` custom properties so\nthe list stays portable across browsers.",
           "name": "DsList",
           "cssProperties": [
             {
@@ -3672,6 +3704,18 @@
             {
               "description": "Text line height.",
               "name": "--ds-line-height"
+            },
+            {
+              "description": "Compact item padding block.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable item padding block and compact inline padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Comfortable item padding inline.",
+              "name": "--ds-space-4"
             }
           ],
           "cssParts": [
@@ -5097,6 +5141,705 @@
           "declaration": {
             "name": "DsRadio",
             "module": "./ds-radio.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/select/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSelect",
+          "declaration": {
+            "name": "DsSelect",
+            "module": "./ds-select.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSelectChangeEventDetail",
+          "declaration": {
+            "name": "DsSelectChangeEventDetail",
+            "module": "./ds-select.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSelectSize",
+          "declaration": {
+            "name": "DsSelectSize",
+            "module": "./ds-select.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsOption",
+          "declaration": {
+            "name": "DsOption",
+            "module": "./ds-option.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-option",
+          "declaration": {
+            "name": "DsOption",
+            "module": "src/select/ds-option.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-select",
+          "declaration": {
+            "name": "DsSelect",
+            "module": "src/select/ds-select.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/select/ds-option.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A single option inside `<ds-select>`. The host is the `role=\"option\"`\ncontrol so slotted labels participate in the listbox accessibility tree.\n\nImport `@acme-ds/ui/select` for the class, then `@acme-ds/ui/select/define`\nto register `<ds-option>` and `<ds-select>`. There is no separate\n`./option` subpath.",
+          "name": "DsOption",
+          "cssProperties": [
+            {
+              "description": "Option surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Hover surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Label text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Disabled text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Selected and active surface.",
+              "name": "--ds-color-accent-subtle"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Compact padding and gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Default padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Label size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Label line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Row surface wrapping the icon and label.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Option label.",
+              "name": ""
+            },
+            {
+              "description": "Optional leading icon.",
+              "name": "icon-start"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value submitted by the parent select when this option is chosen.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents selection and skips the option in keyboard navigation.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Selected state. Managed by the parent `ds-select`.",
+              "attribute": "selected",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value submitted by the parent select when this option is chosen.",
+              "fieldName": "value"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents selection and skips the option in keyboard navigation.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Selected state. Managed by the parent `ds-select`.",
+              "fieldName": "selected"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-option",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsOption",
+          "declaration": {
+            "name": "DsOption",
+            "module": "src/select/ds-option.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/select/ds-select.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A form-associated select-only combobox that owns slotted `<ds-option>`\nchildren and opens a Popover API listbox.\n\nImport `@acme-ds/ui/select` for the classes, then `@acme-ds/ui/select/define`\nto register `<ds-select>` and `<ds-option>`. There is no separate\n`./option` subpath. The HTML `value` attribute seeds the reset default;\nlive selection updates the property without reflecting back to the\nattribute. Active option focus uses roving tabindex on the light-DOM\noption hosts because `aria-activedescendant` cannot cross shadow roots.",
+          "name": "DsSelect",
+          "cssProperties": [
+            {
+              "description": "Trigger and listbox surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Disabled trigger surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Label, value, and option text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Placeholder and help text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Trigger and listbox border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover trigger border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Invalid border and error text color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Listbox elevation.",
+              "name": "--ds-shadow-md"
+            },
+            {
+              "description": "Compact label and help spacing.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default trigger padding and stack gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable trigger padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Large trigger padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Trigger and listbox corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small trigger and help text size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Medium trigger text size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Large trigger text size.",
+              "name": "--ds-font-size-lg"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The field label.",
+              "name": "label"
+            },
+            {
+              "description": "Combobox button that opens the listbox.",
+              "name": "trigger"
+            },
+            {
+              "description": "Selected option text or placeholder.",
+              "name": "value"
+            },
+            {
+              "description": "Popover listbox wrapping the default slot.",
+              "name": "listbox"
+            },
+            {
+              "description": "Helper text container.",
+              "name": "help"
+            },
+            {
+              "description": "Error text container.",
+              "name": "error"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Visible field label. Takes precedence over the `label` property.",
+              "name": "label"
+            },
+            {
+              "description": "Slotted `<ds-option>` elements.",
+              "name": ""
+            },
+            {
+              "description": "Helper description associated with the combobox.",
+              "name": "help"
+            },
+            {
+              "description": "Validation error text.",
+              "name": "error"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Selected option value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user changes selection.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the listbox is open.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Placeholder shown when no option is selected.",
+              "attribute": "placeholder",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsSelectSize"
+              },
+              "default": "'md'",
+              "description": "Control scale.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the trigger and suppresses `ds-change`, `ds-open`, and `ds-close`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires a selected value before submit.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "attribute": "invalid",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "Current constraint validation state from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "Current validation message from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens the listbox."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Closes the listbox and returns focus to the trigger."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control satisfies its constraints."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reports validity and focuses the trigger when invalid."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message. An empty string restores native\nconstraint validation."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-open",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Fired after the listbox opens. Not fired when `disabled`."
+            },
+            {
+              "name": "ds-close",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Fired after the listbox closes. Not fired when `disabled`."
+            },
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsSelectChangeEventDetail>"
+              },
+              "description": "Fired when the user commits a different option. Not fired when `disabled` or when re-selecting the current value."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Selected option value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user changes selection.",
+              "fieldName": "value"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the listbox is open.",
+              "fieldName": "open"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Placeholder shown when no option is selected.",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsSelectSize"
+              },
+              "default": "'md'",
+              "description": "Control scale.",
+              "fieldName": "size"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the trigger and suppresses `ds-change`, `ds-open`, and `ds-close`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires a selected value before submit.",
+              "fieldName": "required"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "fieldName": "invalid"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-select",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSelect",
+          "declaration": {
+            "name": "DsSelect",
+            "module": "src/select/ds-select.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/select/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsSelect",
+          "declaration": {
+            "name": "DsSelect",
+            "module": "./ds-select.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSelectChangeEventDetail",
+          "declaration": {
+            "name": "DsSelectChangeEventDetail",
+            "module": "./ds-select.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsSelectSize",
+          "declaration": {
+            "name": "DsSelectSize",
+            "module": "./ds-select.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsOption",
+          "declaration": {
+            "name": "DsOption",
+            "module": "./ds-option.js"
           }
         }
       ]

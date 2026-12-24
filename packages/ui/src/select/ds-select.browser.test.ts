@@ -1,0 +1,466 @@
+import { html } from 'lit';
+import { render } from 'vitest-browser-lit';
+import { page, userEvent } from 'vitest/browser';
+import { describe, expect, test } from 'vitest';
+import axe from 'axe-core';
+import type { DsOption } from './ds-option.js';
+import type { DsSelect, DsSelectChangeEventDetail } from './ds-select.js';
+
+async function mount(template: ReturnType<typeof html>) {
+  render(template);
+  const element = document.querySelector('ds-select');
+  if (!(element instanceof HTMLElement)) {
+    throw new Error('ds-select did not render');
+  }
+  await (element as DsSelect).updateComplete;
+  const options = queryOptions(element as DsSelect);
+  await Promise.all(options.map((option) => option.updateComplete));
+  await (element as DsSelect).updateComplete;
+  return element as DsSelect;
+}
+
+function queryOptions(select: DsSelect): DsOption[] {
+  return Array.from(select.querySelectorAll('ds-option')) as DsOption[];
+}
+
+function triggerOf(select: DsSelect): HTMLButtonElement {
+  const trigger = select.shadowRoot?.querySelector('[part="trigger"]');
+  if (!(trigger instanceof HTMLButtonElement)) {
+    throw new Error('combobox trigger missing');
+  }
+  return trigger;
+}
+
+function listboxOf(select: DsSelect): HTMLElement {
+  const listbox = select.shadowRoot?.querySelector('[part="listbox"]');
+  if (!(listbox instanceof HTMLElement)) {
+    throw new Error('listbox missing');
+  }
+  return listbox;
+}
+
+function applyTheme(theme: 'light' | 'dark') {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.body.style.background = 'var(--ds-color-bg)';
+  document.body.style.color = 'var(--ds-color-fg)';
+}
+
+async function openWith(select: DsSelect, action: () => Promise<void> | void) {
+  triggerOf(select).focus();
+  await action();
+  await select.updateComplete;
+  await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+}
+
+describe('ds-select', () => {
+  test('opens and closes from click, Enter, Space, ArrowDown, and ArrowUp', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+      </ds-select>
+    `);
+    const opened: Event[] = [];
+    const closed: Event[] = [];
+    select.addEventListener('ds-open', (event) => opened.push(event));
+    select.addEventListener('ds-close', (event) => closed.push(event));
+
+    triggerOf(select).click();
+    await select.updateComplete;
+    expect(select.open).toBe(true);
+    expect(triggerOf(select).getAttribute('aria-expanded')).toBe('true');
+    expect(opened).toHaveLength(1);
+
+    triggerOf(select).click();
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+    expect(closed).toHaveLength(1);
+
+    await openWith(select, () => userEvent.keyboard('{Enter}'));
+    expect(select.open).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+
+    await openWith(select, () => userEvent.keyboard(' '));
+    expect(select.open).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await select.updateComplete;
+
+    await openWith(select, () => userEvent.keyboard('{ArrowDown}'));
+    expect(select.open).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await select.updateComplete;
+
+    await openWith(select, () => userEvent.keyboard('{ArrowUp}'));
+    expect(select.open).toBe(true);
+  });
+
+  test('Home and End open to the first and last enabled options', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple" disabled>Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+        <ds-option value="plum">Plum</ds-option>
+        <ds-option value="fig" disabled>Fig</ds-option>
+      </ds-select>
+    `);
+    const options = queryOptions(select);
+
+    await openWith(select, () => userEvent.keyboard('{Home}'));
+    expect(select.open).toBe(true);
+    expect(document.activeElement).toBe(options[1]);
+
+    await userEvent.keyboard('{Escape}');
+    await select.updateComplete;
+
+    await openWith(select, () => userEvent.keyboard('{End}'));
+    expect(document.activeElement).toBe(options[2]);
+  });
+
+  test('moves the active option with arrows, skipping disabled items', async () => {
+    const select = await mount(html`
+      <ds-select value="pear">
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+        <ds-option value="plum" disabled>Plum</ds-option>
+        <ds-option value="fig">Fig</ds-option>
+      </ds-select>
+    `);
+    const options = queryOptions(select);
+    await openWith(select, () => userEvent.keyboard('{ArrowDown}'));
+    expect(document.activeElement).toBe(options[1]);
+
+    await userEvent.keyboard('{ArrowDown}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[3]);
+
+    await userEvent.keyboard('{ArrowUp}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[1]);
+
+    await userEvent.keyboard('{Home}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[0]);
+
+    await userEvent.keyboard('{End}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[3]);
+  });
+
+  test('commits with Enter and restores trigger focus', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+      </ds-select>
+    `);
+    const events: DsSelectChangeEventDetail[] = [];
+    select.addEventListener('ds-change', (event) => {
+      events.push((event as CustomEvent<DsSelectChangeEventDetail>).detail);
+    });
+
+    await openWith(select, () => userEvent.keyboard('{Enter}'));
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('{Enter}');
+    await select.updateComplete;
+
+    expect(select.value).toBe('pear');
+    expect(select.open).toBe(false);
+    expect(events).toHaveLength(1);
+    expect(events[0]?.value).toBe('pear');
+    expect(select.shadowRoot?.activeElement).toBe(triggerOf(select));
+  });
+
+  test('Escape cancels without changing value and restores trigger focus', async () => {
+    const select = await mount(html`
+      <ds-select value="apple">
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+      </ds-select>
+    `);
+    let changes = 0;
+    select.addEventListener('ds-change', () => {
+      changes += 1;
+    });
+
+    await openWith(select, () => userEvent.keyboard('{Enter}'));
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('{Escape}');
+    await select.updateComplete;
+
+    expect(select.value).toBe('apple');
+    expect(select.open).toBe(false);
+    expect(changes).toBe(0);
+    expect(select.shadowRoot?.activeElement).toBe(triggerOf(select));
+  });
+
+  test('Tab closes the listbox', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+      </ds-select>
+    `);
+    await openWith(select, () => userEvent.keyboard('{Enter}'));
+    expect(select.open).toBe(true);
+    await userEvent.keyboard('{Tab}');
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+  });
+
+  test('typeahead selects a match while closed and moves while open', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+        <ds-option value="plum">Plum</ds-option>
+      </ds-select>
+    `);
+    const options = queryOptions(select);
+    triggerOf(select).focus();
+    await userEvent.keyboard('p');
+    await select.updateComplete;
+    expect(select.value).toBe('pear');
+    expect(select.open).toBe(false);
+
+    await userEvent.keyboard('{Enter}');
+    await select.updateComplete;
+    await userEvent.keyboard('p');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[2]);
+  });
+
+  test('selects a clicked option and skips disabled options', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear" disabled>Pear</ds-option>
+        <ds-option value="plum">Plum</ds-option>
+      </ds-select>
+    `);
+    const options = queryOptions(select);
+    const events: DsSelectChangeEventDetail[] = [];
+    select.addEventListener('ds-change', (event) => {
+      events.push((event as CustomEvent<DsSelectChangeEventDetail>).detail);
+    });
+
+    select.show();
+    await select.updateComplete;
+    options[1]?.click();
+    expect(select.value).toBe('');
+    expect(events).toHaveLength(0);
+
+    options[2]?.click();
+    await select.updateComplete;
+    expect(select.value).toBe('plum');
+    expect(select.open).toBe(false);
+    expect(events[0]?.value).toBe('plum');
+    expect(events[0]?.originalEvent).toBeInstanceOf(Event);
+    await expect.element(page.getByRole('combobox', { name: /Fruit/ })).toBeVisible();
+  });
+
+  test('does not open or fire events when disabled', async () => {
+    const select = await mount(html`
+      <ds-select disabled value="apple">
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+      </ds-select>
+    `);
+    let opens = 0;
+    let changes = 0;
+    select.addEventListener('ds-open', () => {
+      opens += 1;
+    });
+    select.addEventListener('ds-change', () => {
+      changes += 1;
+    });
+
+    select.show();
+    triggerOf(select).click();
+    queryOptions(select)[1]?.click();
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+    expect(opens).toBe(0);
+    expect(changes).toBe(0);
+    expect(select.value).toBe('apple');
+  });
+
+  test('submits the selected value in FormData and resets to the attribute default', async () => {
+    render(html`
+      <form id="select-form">
+        <ds-select name="fruit" value="pear">
+          <span slot="label">Fruit</span>
+          <ds-option value="apple">Apple</ds-option>
+          <ds-option value="pear">Pear</ds-option>
+        </ds-select>
+      </form>
+    `);
+    const select = document.querySelector('ds-select') as DsSelect;
+    const form = document.querySelector('#select-form') as HTMLFormElement;
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+    await select.updateComplete;
+
+    expect(new FormData(form).get('fruit')).toBe('pear');
+
+    select.show();
+    await select.updateComplete;
+    queryOptions(select)[0]?.click();
+    await select.updateComplete;
+    expect(select.getAttribute('value')).toBe('pear');
+    expect(new FormData(form).get('fruit')).toBe('apple');
+
+    form.reset();
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+    expect(select.value).toBe('pear');
+    expect(new FormData(form).get('fruit')).toBe('pear');
+  });
+
+  test('closes on outside click without stealing focus from the clicked control', async () => {
+    render(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+      </ds-select>
+      <input id="after-select" />
+    `);
+    const select = document.querySelector('ds-select') as DsSelect;
+    const input = document.querySelector('#after-select') as HTMLInputElement;
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+
+    select.show();
+    await select.updateComplete;
+    expect(select.open).toBe(true);
+
+    await userEvent.click(input);
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+    expect(document.activeElement).toBe(input);
+    expect(select.shadowRoot?.activeElement).not.toBe(triggerOf(select));
+  });
+
+  test('preserves and clears a custom validity message across checkValidity', async () => {
+    const select = await mount(html`
+      <ds-select value="apple">
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+      </ds-select>
+    `);
+
+    select.setCustomValidity('Custom error');
+    expect(select.checkValidity()).toBe(false);
+    expect(select.validity.customError).toBe(true);
+    expect(select.validationMessage).toBe('Custom error');
+
+    select.setCustomValidity('');
+    expect(select.validity.customError).toBe(false);
+    expect(select.checkValidity()).toBe(true);
+    expect(select.validationMessage).toBe('');
+  });
+
+  test('fails required validation until a value is selected', async () => {
+    const select = await mount(html`
+      <ds-select required>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+      </ds-select>
+    `);
+    expect(select.checkValidity()).toBe(false);
+    expect(select.validity.valueMissing).toBe(true);
+    expect(select.reportValidity()).toBe(false);
+
+    select.show();
+    await select.updateComplete;
+    queryOptions(select)[0]?.click();
+    await select.updateComplete;
+    expect(select.checkValidity()).toBe(true);
+  });
+
+  test('delegates focus to the combobox trigger', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+      </ds-select>
+    `);
+    select.focus();
+    expect(select.shadowRoot?.activeElement).toBe(triggerOf(select));
+    expect(select.shadowRoot?.delegatesFocus).toBe(true);
+  });
+
+  test('exposes combobox and listbox semantics', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+      </ds-select>
+    `);
+    const trigger = triggerOf(select);
+    const listbox = listboxOf(select);
+    expect(trigger.getAttribute('role')).toBe('combobox');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(trigger.getAttribute('aria-controls')).toBe(listbox.id);
+    expect(listbox.getAttribute('role')).toBe('listbox');
+    expect(listbox.getAttribute('popover')).toBe('auto');
+    for (const option of queryOptions(select)) {
+      expect(option.getAttribute('role')).toBe('option');
+    }
+  });
+
+  test('matches the trigger width while open', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+      </ds-select>
+    `);
+    select.show();
+    await select.updateComplete;
+    const triggerWidth = triggerOf(select).getBoundingClientRect().width;
+    const listboxWidth = listboxOf(select).getBoundingClientRect().width;
+    expect(Math.abs(listboxWidth - triggerWidth)).toBeLessThan(2);
+  });
+
+  test('has no axe-core violations in light and dark themes, closed and open', async () => {
+    const select = await mount(html`
+      <ds-select value="apple">
+        <span slot="label">Accessible fruit</span>
+        <span slot="help">Choose one option</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="pear">Pear</ds-option>
+        <ds-option value="plum" disabled>Plum</ds-option>
+      </ds-select>
+    `);
+
+    applyTheme('light');
+    expect((await axe.run(select)).violations).toEqual([]);
+
+    select.show();
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+    expect((await axe.run(select)).violations).toEqual([]);
+
+    applyTheme('dark');
+    await select.updateComplete;
+    expect((await axe.run(select)).violations).toEqual([]);
+
+    select.hide();
+    await select.updateComplete;
+    expect((await axe.run(select)).violations).toEqual([]);
+    applyTheme('light');
+  });
+});

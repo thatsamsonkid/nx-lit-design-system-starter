@@ -55,6 +55,8 @@ const modalJs = readFileSync(join(uiRoot, 'dist/modal/ds-modal.js'), 'utf8');
 const modalDefineJs = readFileSync(join(uiRoot, 'dist/modal/define.js'), 'utf8');
 const tooltipJs = readFileSync(join(uiRoot, 'dist/tooltip/ds-tooltip.js'), 'utf8');
 const tooltipDefineJs = readFileSync(join(uiRoot, 'dist/tooltip/define.js'), 'utf8');
+const selectJs = readFileSync(join(uiRoot, 'dist/select/index.js'), 'utf8');
+const selectDefineJs = readFileSync(join(uiRoot, 'dist/select/define.js'), 'utf8');
 const indexJs = readFileSync(join(uiRoot, 'dist/index.js'), 'utf8');
 const indexDts = readFileSync(join(uiRoot, 'dist/index.d.ts'), 'utf8');
 const buttonDts = readFileSync(join(uiRoot, 'dist/button/ds-button.d.ts'), 'utf8');
@@ -73,7 +75,8 @@ const listDts = readFileSync(join(uiRoot, 'dist/list/index.d.ts'), 'utf8');
 const tabsDts = readFileSync(join(uiRoot, 'dist/tabs/index.d.ts'), 'utf8');
 const modalDts = readFileSync(join(uiRoot, 'dist/modal/ds-modal.d.ts'), 'utf8');
 const tooltipDts = readFileSync(join(uiRoot, 'dist/tooltip/ds-tooltip.d.ts'), 'utf8');
-const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${indexJs}`;
+const selectDts = readFileSync(join(uiRoot, 'dist/select/index.d.ts'), 'utf8');
+const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${indexJs}`;
 
 assert(/from\s+['"]lit(?:\/[^'"]*)?['"]/.test(distJs), 'built modules must import lit as an external');
 assert(!buttonJs.includes('customElements.define'), 'class entry must not register ds-button');
@@ -113,6 +116,9 @@ assert(!modalJs.includes('customElements.define'), 'class entry must not registe
 assert(modalDefineJs.includes('customElements.define'), 'define entry must register ds-modal');
 assert(!tooltipJs.includes('customElements.define'), 'class entry must not register ds-tooltip');
 assert(tooltipDefineJs.includes('customElements.define'), 'define entry must register ds-tooltip');
+assert(!selectJs.includes('customElements.define'), 'class entry must not register ds-select');
+assert(selectDefineJs.includes('customElements.define'), 'define entry must register ds-select');
+assert(selectDefineJs.includes('ds-option'), 'define entry must register ds-option');
 assert(!indexJs.includes('customElements.define'), 'root barrel must not register elements');
 assert(!distJs.includes('lit-html/lit-html.js'), 'lit must not be bundled into the library output');
 assert(indexDts.includes('DsButton'), 'root declarations must export DsButton');
@@ -147,6 +153,9 @@ assert(indexDts.includes('DsTabChangeEventDetail'), 'root declarations must expo
 assert(indexDts.includes('DsModal'), 'root declarations must export DsModal');
 assert(indexDts.includes('DsModalCloseEventDetail'), 'root declarations must export DsModalCloseEventDetail');
 assert(indexDts.includes('DsTooltip'), 'root declarations must export DsTooltip');
+assert(indexDts.includes('DsSelect'), 'root declarations must export DsSelect');
+assert(indexDts.includes('DsOption'), 'root declarations must export DsOption');
+assert(indexDts.includes('DsSelectChangeEventDetail'), 'root declarations must export DsSelectChangeEventDetail');
 assert(buttonDts.includes('export declare class DsButton'), 'button declarations must export DsButton');
 assert(linkDts.includes('export declare class DsLink'), 'link declarations must export DsLink');
 assert(badgeDts.includes('export declare class DsBadge'), 'badge declarations must export DsBadge');
@@ -168,6 +177,8 @@ assert(tabsDts.includes('DsTab'), 'tabs declarations must export DsTab');
 assert(tabsDts.includes('DsTabPanel'), 'tabs declarations must export DsTabPanel');
 assert(modalDts.includes('export declare class DsModal'), 'modal declarations must export DsModal');
 assert(tooltipDts.includes('export declare class DsTooltip'), 'tooltip declarations must export DsTooltip');
+assert(selectDts.includes('DsSelect'), 'select declarations must export DsSelect');
+assert(selectDts.includes('DsOption'), 'select declarations must export DsOption');
 
 writeFileSync(
   typecheckFile,
@@ -187,6 +198,7 @@ import type { DsList, DsListItem, DsListItemSelectEventDetail } from '@acme-ds/u
 import type { DsTab, DsTabChangeEventDetail, DsTabPanel, DsTabs } from '@acme-ds/ui/tabs';
 import type { DsModal, DsModalCloseEventDetail } from '@acme-ds/ui/modal';
 import type { DsTooltip } from '@acme-ds/ui/tooltip';
+import type { DsOption, DsSelect, DsSelectChangeEventDetail } from '@acme-ds/ui/select';
 import type { DsPressEventDetail } from '@acme-ds/ui';
 export type ExportCheck =
   | DsButton
@@ -221,7 +233,10 @@ export type ExportCheck =
   | DsTabChangeEventDetail
   | DsModal
   | DsModalCloseEventDetail
-  | DsTooltip;
+  | DsTooltip
+  | DsSelect
+  | DsOption
+  | DsSelectChangeEventDetail;
 `,
 );
 

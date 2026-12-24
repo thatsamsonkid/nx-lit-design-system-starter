@@ -16,3 +16,4 @@ import '../list/define.js';
 import '../tabs/define.js';
 import '../modal/define.js';
 import '../tooltip/define.js';
+import '../select/define.js';

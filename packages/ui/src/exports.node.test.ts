@@ -30,6 +30,8 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsTabPanel).toBeTypeOf('function');
     expect(barrel.DsModal).toBeTypeOf('function');
     expect(barrel.DsTooltip).toBeTypeOf('function');
+    expect(barrel.DsSelect).toBeTypeOf('function');
+    expect(barrel.DsOption).toBeTypeOf('function');
     expect(indexJs).not.toMatch(/customElements\.define/);
   });
 
@@ -246,6 +248,25 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-tooltip')).toBe(classModule.DsTooltip);
   });
 
+  test('class entry does not register ds-select or ds-option, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/select');
+    expect(classModule.DsSelect).toBeTypeOf('function');
+    expect(classModule.DsOption).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/select/index.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+    expect(readFileSync(join(packageRoot, 'dist/select/ds-select.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+    expect(readFileSync(join(packageRoot, 'dist/select/ds-option.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/select/define');
+    expect(customElements.get('ds-select')).toBe(classModule.DsSelect);
+    expect(customElements.get('ds-option')).toBe(classModule.DsOption);
+  });
+
   test('form-associated classes construct under Node without throwing', async () => {
     const { DsTextInput } = await import('@acme-ds/ui/text-input');
     const { DsCheckbox } = await import('@acme-ds/ui/checkbox');
@@ -256,6 +277,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsTabs, DsTab, DsTabPanel } = await import('@acme-ds/ui/tabs');
     const { DsModal } = await import('@acme-ds/ui/modal');
     const { DsTooltip } = await import('@acme-ds/ui/tooltip');
+    const { DsSelect, DsOption } = await import('@acme-ds/ui/select');
 
     expect(() => new DsTextInput()).not.toThrow();
     expect(() => new DsCheckbox()).not.toThrow();
@@ -269,6 +291,8 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsTabPanel()).not.toThrow();
     expect(() => new DsModal()).not.toThrow();
     expect(() => new DsTooltip()).not.toThrow();
+    expect(() => new DsSelect()).not.toThrow();
+    expect(() => new DsOption()).not.toThrow();
   });
 
   test('built modules keep lit external and ship declarations', () => {
@@ -307,6 +331,8 @@ describe('package exports and SSR hygiene', () => {
     const modalDefineJs = readFileSync(join(packageRoot, 'dist/modal/define.js'), 'utf8');
     const tooltipJs = readFileSync(join(packageRoot, 'dist/tooltip/ds-tooltip.js'), 'utf8');
     const tooltipDefineJs = readFileSync(join(packageRoot, 'dist/tooltip/define.js'), 'utf8');
+    const selectJs = readFileSync(join(packageRoot, 'dist/select/index.js'), 'utf8');
+    const selectDefineJs = readFileSync(join(packageRoot, 'dist/select/define.js'), 'utf8');
     const buttonDts = readFileSync(join(packageRoot, 'dist/button/ds-button.d.ts'), 'utf8');
     const linkDts = readFileSync(join(packageRoot, 'dist/link/ds-link.d.ts'), 'utf8');
     const badgeDts = readFileSync(join(packageRoot, 'dist/badge/ds-badge.d.ts'), 'utf8');
@@ -344,6 +370,9 @@ describe('package exports and SSR hygiene', () => {
     const tabPanelDts = readFileSync(join(packageRoot, 'dist/tabs/ds-tab-panel.d.ts'), 'utf8');
     const modalDts = readFileSync(join(packageRoot, 'dist/modal/ds-modal.d.ts'), 'utf8');
     const tooltipDts = readFileSync(join(packageRoot, 'dist/tooltip/ds-tooltip.d.ts'), 'utf8');
+    const selectDts = readFileSync(join(packageRoot, 'dist/select/index.d.ts'), 'utf8');
+    const selectClassDts = readFileSync(join(packageRoot, 'dist/select/ds-select.d.ts'), 'utf8');
+    const optionDts = readFileSync(join(packageRoot, 'dist/select/ds-option.d.ts'), 'utf8');
     const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
     const distJs = [
       buttonJs,
@@ -378,6 +407,8 @@ describe('package exports and SSR hygiene', () => {
       modalDefineJs,
       tooltipJs,
       tooltipDefineJs,
+      selectJs,
+      selectDefineJs,
       readFileSync(join(packageRoot, 'dist/index.js'), 'utf8'),
     ].join('\n');
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
@@ -418,6 +449,8 @@ describe('package exports and SSR hygiene', () => {
     expect(modalDefineJs).toMatch(/customElements\.define/);
     expect(tooltipJs).not.toMatch(/customElements\.define/);
     expect(tooltipDefineJs).toMatch(/customElements\.define/);
+    expect(selectJs).not.toMatch(/customElements\.define/);
+    expect(selectDefineJs).toMatch(/customElements\.define/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(buttonDts).toMatch(/export declare class DsButton/);
     expect(linkDts).toMatch(/export declare class DsLink/);
@@ -460,6 +493,11 @@ describe('package exports and SSR hygiene', () => {
     expect(modalDts).toMatch(/export declare class DsModal/);
     expect(modalDts).toMatch(/DsModalCloseEventDetail/);
     expect(tooltipDts).toMatch(/export declare class DsTooltip/);
+    expect(selectDts).toMatch(/DsSelect/);
+    expect(selectDts).toMatch(/DsOption/);
+    expect(selectClassDts).toMatch(/export declare class DsSelect/);
+    expect(selectClassDts).toMatch(/DsSelectChangeEventDetail/);
+    expect(optionDts).toMatch(/export declare class DsOption/);
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
@@ -480,6 +518,9 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsTabPanel/);
     expect(indexDts).toMatch(/DsModal/);
     expect(indexDts).toMatch(/DsTooltip/);
+    expect(indexDts).toMatch(/DsSelect/);
+    expect(indexDts).toMatch(/DsOption/);
+    expect(indexDts).toMatch(/DsSelectChangeEventDetail/);
     expect(indexDts).toMatch(/DsTabChangeEventDetail/);
     expect(indexDts).toMatch(/DsModalCloseEventDetail/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
@@ -517,6 +558,8 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./modal/define');
     expect(pkg.exports).toHaveProperty('./tooltip');
     expect(pkg.exports).toHaveProperty('./tooltip/define');
+    expect(pkg.exports).toHaveProperty('./select');
+    expect(pkg.exports).toHaveProperty('./select/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
 
     const manifest = JSON.parse(
@@ -566,6 +609,8 @@ describe('package exports and SSR hygiene', () => {
       'src/tabs/ds-tab-panel.ts',
       'src/modal/ds-modal.ts',
       'src/tooltip/ds-tooltip.ts',
+      'src/select/ds-select.ts',
+      'src/select/ds-option.ts',
       'src/internal/id.ts',
       'src/internal/form-associated.ts',
       'src/internal/slot.ts',

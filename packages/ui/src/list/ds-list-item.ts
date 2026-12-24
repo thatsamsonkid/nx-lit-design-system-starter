@@ -36,9 +36,9 @@ export interface DsListItemSelectEventDetail {
  * @cssprop --ds-color-accent - Selected accent.
  * @cssprop --ds-color-accent-subtle - Selected surface.
  * @cssprop --ds-color-focus - Focus ring color.
- * @cssprop --ds-space-2 - Compact padding and gap.
- * @cssprop --ds-space-3 - Comfortable padding.
- * @cssprop --ds-space-4 - Comfortable horizontal padding.
+ * @cssprop --ds-space-2 - Compact padding fallback and gap.
+ * @cssprop --ds-space-3 - Comfortable padding fallback.
+ * @cssprop --ds-space-4 - Comfortable horizontal padding fallback.
  * @cssprop --ds-font-sans - Font family.
  * @cssprop --ds-font-size-sm - Description size.
  * @cssprop --ds-font-size-md - Primary text size.
@@ -55,6 +55,7 @@ export class DsListItem extends LitElement {
       font-family: var(--ds-font-sans, ui-sans-serif, system-ui, sans-serif);
       line-height: var(--ds-line-height, 1.5);
       counter-increment: ds-list;
+      border-bottom: var(--ds-list-item-separator, 0 solid transparent);
     }
 
     :host([hidden]) {
@@ -74,7 +75,8 @@ export class DsListItem extends LitElement {
       width: 100%;
       margin: 0;
       border: 0;
-      padding: var(--ds-space-3, 0.75rem) var(--ds-space-4, 1rem);
+      padding: var(--ds-list-item-padding-block, var(--ds-space-3, 0.75rem))
+        var(--ds-list-item-padding-inline, var(--ds-space-4, 1rem));
       background: var(--ds-color-bg, #ffffff);
       color: inherit;
       font: inherit;
@@ -82,28 +84,15 @@ export class DsListItem extends LitElement {
       text-decoration: none;
     }
 
-    :host-context(ds-list[density='compact']) .base {
-      padding: var(--ds-space-2, 0.5rem) var(--ds-space-3, 0.75rem);
-    }
-
-    :host-context(ds-list[variant='divided']),
-    :host-context(ds-list[variant='bordered']) {
-      border-bottom: 1px solid var(--ds-color-border, #d1d5db);
-    }
-
     :host(:last-child) {
       border-bottom: 0;
     }
 
     .marker {
-      display: none;
+      display: var(--ds-list-marker-display, none);
       min-width: 1.25rem;
       color: var(--ds-color-muted, #4b5563);
       font-variant-numeric: tabular-nums;
-    }
-
-    :host-context(ds-list[ordered]) .marker {
-      display: inline;
     }
 
     .marker::before {
