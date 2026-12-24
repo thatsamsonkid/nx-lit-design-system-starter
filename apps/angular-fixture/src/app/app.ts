@@ -7,9 +7,10 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { disabled, form, FormField } from '@angular/forms/signals';
-
-import { FixtureDsCheckboxDirective } from './fixture-ds-checkbox.directive';
-import { FixtureDsTextInputDirective } from './fixture-ds-text-input.directive';
+import {
+  DsCheckboxDirective,
+  DsTextInputDirective,
+} from '@acme-ds/ui-angular';
 
 interface FixtureModel {
   name: string;
@@ -23,15 +24,16 @@ interface FixtureModel {
     FormsModule,
     ReactiveFormsModule,
     JsonPipe,
-    FixtureDsTextInputDirective,
-    FixtureDsCheckboxDirective,
+    DsTextInputDirective,
+    DsCheckboxDirective,
   ],
   template: `
     <main>
       <h1>Angular 22 fixture</h1>
       <p>
-        Fixture-only directives bind <code>ds-text-input</code> and
-        <code>ds-checkbox</code> without <code>CUSTOM_ELEMENTS_SCHEMA</code>.
+        <code>DsTextInputDirective</code> and <code>DsCheckboxDirective</code>
+        bind <code>ds-text-input</code> and <code>ds-checkbox</code> without
+        <code>CUSTOM_ELEMENTS_SCHEMA</code>.
       </p>
 
       <section data-testid="signal-section">
@@ -141,6 +143,46 @@ interface FixtureModel {
           <p data-testid="template-disabled-note">Template controls disabled</p>
         }
       </section>
+
+      <section data-testid="indeterminate-section">
+        <h2>Checkbox indeterminate</h2>
+        <form
+          data-testid="indeterminate-form"
+          novalidate
+          (reset)="onIndeterminateFormReset()"
+        >
+          <ds-checkbox
+            data-testid="indeterminate-checkbox"
+            name="mixed"
+            [(ngModel)]="indeterminateChecked"
+            [indeterminate]="checkboxIndeterminate()"
+          >
+            Mixed
+          </ds-checkbox>
+          <button
+            type="button"
+            data-testid="indeterminate-set"
+            (click)="checkboxIndeterminate.set(true)"
+          >
+            Set indeterminate
+          </button>
+          <button
+            type="button"
+            data-testid="indeterminate-clear"
+            (click)="checkboxIndeterminate.set(false)"
+          >
+            Clear indeterminate
+          </button>
+          <button type="reset" data-testid="indeterminate-reset">
+            Reset mixed checkbox
+          </button>
+        </form>
+        <p data-testid="indeterminate-state">
+          checked={{ indeterminateChecked }} indeterminate={{
+            checkboxIndeterminate()
+          }}
+        </p>
+      </section>
     </main>
   `,
 })
@@ -159,6 +201,9 @@ export class App {
 
   templateModel: FixtureModel = { name: '', subscribe: false };
   readonly templateDisabled = signal(false);
+
+  indeterminateChecked = false;
+  readonly checkboxIndeterminate = signal(false);
 
   resetSignal(): void {
     this.signalForm().reset({ name: '', subscribe: false });
@@ -180,5 +225,10 @@ export class App {
   resetTemplate(templateForm: { resetForm: (value?: FixtureModel) => void }): void {
     this.templateModel = { name: '', subscribe: false };
     templateForm.resetForm({ name: '', subscribe: false });
+  }
+
+  onIndeterminateFormReset(): void {
+    this.indeterminateChecked = false;
+    this.checkboxIndeterminate.set(false);
   }
 }

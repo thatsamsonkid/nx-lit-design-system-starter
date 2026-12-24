@@ -64,6 +64,31 @@ async function toggleCheckbox(
   await appRef.whenStable();
 }
 
+async function toggleCheckboxWithSpace(
+  appRef: ApplicationRef,
+  testId: string,
+): Promise<void> {
+  const input = innerInput(testId);
+  input.focus();
+  input.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: ' ',
+      code: 'Space',
+      bubbles: true,
+      composed: true,
+    }),
+  );
+  input.dispatchEvent(
+    new KeyboardEvent('keyup', {
+      key: ' ',
+      code: 'Space',
+      bubbles: true,
+      composed: true,
+    }),
+  );
+  await appRef.whenStable();
+}
+
 async function waitForHostUpdate(testId: string): Promise<void> {
   const element = host(testId) as HTMLElement & {
     updateComplete?: Promise<unknown>;
@@ -87,6 +112,16 @@ function expectInnerDisabled(testIds: string[], disabled: boolean): void {
     ).toBe(disabled);
     expect(host(testId).hasAttribute('disabled')).toBe(disabled);
   }
+}
+
+function checkboxHost(testId: string): HTMLElement & {
+  checked: boolean;
+  indeterminate: boolean;
+} {
+  return host(testId) as HTMLElement & {
+    checked: boolean;
+    indeterminate: boolean;
+  };
 }
 
 describe('Angular 22 fixture forms', () => {
@@ -216,5 +251,78 @@ describe('Angular 22 fixture forms', () => {
     await appRef.whenStable();
     expect(app.templateModel).toEqual({ name: '', subscribe: false });
     expect(innerInput('template-name').value).toBe('');
+  });
+
+  test('checkbox Space toggles Signal, Reactive, and Template-Driven controls', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+
+    await toggleCheckboxWithSpace(appRef, 'signal-subscribe');
+    await toggleCheckboxWithSpace(appRef, 'reactive-subscribe');
+    await toggleCheckboxWithSpace(appRef, 'template-subscribe');
+
+    expect(app.signalModel().subscribe).toBe(true);
+    expect(app.reactiveForm.controls.subscribe.value).toBe(true);
+    expect(app.templateModel.subscribe).toBe(true);
+    expect(checkboxHost('signal-subscribe').checked).toBe(true);
+    expect(checkboxHost('reactive-subscribe').checked).toBe(true);
+    expect(checkboxHost('template-subscribe').checked).toBe(true);
+  });
+
+  test('ds-checkbox [indeterminate] binds, toggles, and survives form reset', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    const mixed = checkboxHost('indeterminate-checkbox');
+
+    const setMixed = document.querySelector('[data-testid="indeterminate-set"]');
+    if (!(setMixed instanceof HTMLButtonElement)) {
+      throw new Error('missing indeterminate set button');
+    }
+    setMixed.click();
+    await waitForControls(appRef, ['indeterminate-checkbox']);
+    expect(app.checkboxIndeterminate()).toBe(true);
+    expect(mixed.indeterminate).toBe(true);
+    expect(innerInput('indeterminate-checkbox').indeterminate).toBe(true);
+
+    await toggleCheckbox(appRef, 'indeterminate-checkbox');
+    await waitForHostUpdate('indeterminate-checkbox');
+    expect(app.indeterminateChecked).toBe(true);
+    expect(mixed.checked).toBe(true);
+
+    const clearMixed = document.querySelector(
+      '[data-testid="indeterminate-clear"]',
+    );
+    if (!(clearMixed instanceof HTMLButtonElement)) {
+      throw new Error('missing indeterminate clear button');
+    }
+    clearMixed.click();
+    await waitForControls(appRef, ['indeterminate-checkbox']);
+    expect(mixed.indeterminate).toBe(false);
+    expect(innerInput('indeterminate-checkbox').indeterminate).toBe(false);
+
+    await toggleCheckboxWithSpace(appRef, 'indeterminate-checkbox');
+    await waitForHostUpdate('indeterminate-checkbox');
+    expect(app.indeterminateChecked).toBe(false);
+    expect(mixed.checked).toBe(false);
+    expect(mixed.indeterminate).toBe(false);
+
+    setMixed.click();
+    await waitForControls(appRef, ['indeterminate-checkbox']);
+    expect(mixed.indeterminate).toBe(true);
+
+    const reset = document.querySelector('[data-testid="indeterminate-reset"]');
+    if (!(reset instanceof HTMLButtonElement)) {
+      throw new Error('missing indeterminate reset button');
+    }
+    reset.click();
+    await waitForControls(appRef, ['indeterminate-checkbox']);
+    expect(app.indeterminateChecked).toBe(false);
+    expect(app.checkboxIndeterminate()).toBe(false);
+    expect(mixed.checked).toBe(false);
+    expect(mixed.indeterminate).toBe(false);
+    expect(innerInput('indeterminate-checkbox').checked).toBe(false);
+    expect(innerInput('indeterminate-checkbox').indeterminate).toBe(false);
   });
 });

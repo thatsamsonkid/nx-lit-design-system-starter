@@ -288,8 +288,6 @@ const uiAngularJs = collectJs(join(uiAngularRoot, 'dist'))
 const uiAngularDts = readFileSync(join(uiAngularRoot, 'dist/index.d.ts'), 'utf8');
 const angularFixtureSources = [
   'apps/angular-fixture/src/app/app.ts',
-  'apps/angular-fixture/src/app/fixture-ds-text-input.directive.ts',
-  'apps/angular-fixture/src/app/fixture-ds-checkbox.directive.ts',
   'apps/angular-fixture/tsconfig.json',
   'apps/angular-fixture/tsconfig.app.json',
 ]
@@ -325,6 +323,14 @@ assert(
   'ui-angular declarations must export FormCheckboxControl',
 );
 assert(
+  uiAngularDts.includes('DsTextInputDirective'),
+  'ui-angular declarations must export DsTextInputDirective',
+);
+assert(
+  uiAngularDts.includes('DsCheckboxDirective'),
+  'ui-angular declarations must export DsCheckboxDirective',
+);
+assert(
   angularFixtureSources.includes('"strictTemplates": true'),
   'apps/angular-fixture must enable strictTemplates',
 );
@@ -337,8 +343,10 @@ assert(
 writeFileSync(
   angularTypecheckFile,
   `import type {
+  DsCheckboxDirective,
   DsFormCheckboxControl,
   DsFormValueControl,
+  DsTextInputDirective,
   FormCheckboxControl,
   FormValueControl,
 } from '@acme-ds/ui-angular';
@@ -353,7 +361,9 @@ export type AngularExportCheck =
   | FormValueControl<string>
   | FormCheckboxControl
   | DsFormValueControl<string>
-  | DsFormCheckboxControl;
+  | DsFormCheckboxControl
+  | DsTextInputDirective
+  | DsCheckboxDirective;
 
 export const angularExportFns = {
   canRegisterCustomElements,
