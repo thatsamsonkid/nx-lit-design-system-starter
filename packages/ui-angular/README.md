@@ -1,9 +1,13 @@
 # `@acme-ds/ui-angular`
 
-Thin Angular 22 foundation for `@acme-ds/ui` Lit custom elements. Production
-directives for form-associated tags land in follow-up PRs; this package
-ships the shared SSR-safe registration helpers and the Signal Forms contract
-those directives will follow.
+Thin Angular 22 directives for `@acme-ds/ui` Lit custom elements. This package
+ships SSR-safe registration helpers, the Signal Forms contract, and the first
+production element-selector directives:
+
+- `#53` `DsTextInputDirective` for `<ds-text-input>`
+- `#54` `DsCheckboxDirective` for `<ds-checkbox>`
+
+`#55`–`#59` remain follow-ups for the remaining form-associated tags.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -37,13 +41,47 @@ those directives will follow.
   Direct property assignment reproduced the same stale inner control;
   `Renderer2.setProperty` was unused in the fixture. `@acme-ds/ui` now
   reflects `disabled` in `willUpdate()` so form-disabled state is current
-  before the inner control renders. `#53`–`#59` should assign host
-  properties in `afterRenderEffect` and wait for the host `updateComplete`
-  when asserting inner control state.
+  before the inner control renders. Directives assign host properties in
+  `afterRenderEffect` and wait for the host `updateComplete` when asserting
+  inner control state.
 - Never duplicate Lit markup, Shadow DOM CSS, or component logic.
 
 Peer dependencies: `@angular/core`, `@angular/common`, and `@angular/forms`
 `>=22.0.0`, `@acme-ds/ui`, and `lit ^3.3.3`.
+
+## Directives
+
+Import the standalone directives and register the matching custom elements in
+the browser:
+
+```ts
+import {
+  DsCheckboxDirective,
+  DsTextInputDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/text-input/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/checkbox/define'));
+```
+
+`DsTextInputDirective` (`selector: 'ds-text-input'`) implements
+`FormValueControl<string>` with `value`, `disabled`, and `touch`. User input
+writes `ds-input` `detail.value` back to `value`. `ds-change` carries the same
+committed string after `ds-input`, so the directive does not bind it.
+
+`DsCheckboxDirective` (`selector: 'ds-checkbox'`) implements
+`FormCheckboxControl` with `checked`, `disabled`, `indeterminate`, and
+`touch`. User toggles write `ds-change` `detail.checked` back to `checked`.
+`afterRenderEffect` writes `indeterminate` when the Angular input changes so
+a user click or Space can clear mixed state without the still-true binding
+putting it back.
+
+Optional Lit attributes such as `label`, `readonly`, `required`, `invalid`,
+and `error-message` stay on the custom element. Signal Forms binds optional
+`FormUiControl` inputs only when a directive implements them; these first
+directives keep that surface to the form-state fields the fixture already
+proved.
 
 ## SSR and registration
 
@@ -68,13 +106,12 @@ server. Define entries do not.
 
 ## Follow-up directives
 
-`#53`–`#59` add the production element-selector directives. This package
-intentionally exports no `ds-*` directives yet, so those PRs stay focused.
+`#55`–`#59` add the remaining production element-selector directives.
 
 ## Reactive Forms dirty timing
 
 On Angular 22.3.2, `apps/angular-fixture` Chromium coverage observes that
 `FormControl.dirty` is already `true` inside the `valueChanges` subscriber
-when a fixture `FormValueControl` writes through Reactive Forms interop.
+when a `FormValueControl` writes through Reactive Forms interop.
 That matches the fix for
 [angular/angular#70554](https://github.com/angular/angular/issues/70554).

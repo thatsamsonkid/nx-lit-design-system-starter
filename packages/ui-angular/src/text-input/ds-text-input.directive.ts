@@ -16,13 +16,18 @@ interface DsTextInputHost extends HTMLElement {
 }
 
 /**
- * Fixture-only `FormValueControl<string>` directive for `<ds-text-input>`.
- * Production directives belong in `@acme-ds/ui-angular` follow-up PRs.
+ * Standalone `FormValueControl<string>` directive for `<ds-text-input>`.
  *
- * `strictTemplates` rejects `[value]` / `[disabled]` host bindings on `ds-*`
- * tags unless `CUSTOM_ELEMENTS_SCHEMA` is present. Assign those host
- * properties in `afterRenderEffect`; Lit's property setters schedule the
- * re-render. Event sync uses host listeners and writes back to `model()`.
+ * `FormValueControl` forbids a `checked` property. `strictTemplates` rejects
+ * `[value]` / `[disabled]` host bindings on `ds-*` tags unless
+ * `CUSTOM_ELEMENTS_SCHEMA` is present, so those host properties are assigned
+ * in `afterRenderEffect`. Lit property setters schedule the re-render.
+ *
+ * Optional Lit attributes such as `label`, `readonly`, `required`, `invalid`,
+ * and `error-message` stay on the custom element. They are not redeclared
+ * here: Signal Forms binds optional `FormUiControl` inputs only when the
+ * directive implements them, and this directive keeps the form contract to
+ * `value`, `disabled`, and `touch`.
  */
 @Directive({
   selector: 'ds-text-input',
@@ -31,7 +36,7 @@ interface DsTextInputHost extends HTMLElement {
     '(focusout)': 'touch.emit()',
   },
 })
-export class FixtureDsTextInputDirective implements FormValueControl<string> {
+export class DsTextInputDirective implements FormValueControl<string> {
   readonly value = model('');
   readonly disabled = input(false);
   readonly touch = output<void>();
