@@ -303,7 +303,11 @@ export class DsTooltip extends LitElement {
       .filter((value): value is string => Boolean(value && value.trim()))
       .join(' ');
     trigger.setAttribute('aria-describedby', describedBy);
-    trigger.setAttribute('aria-description', text);
+    if (this.#previousDescription) {
+      trigger.setAttribute('aria-description', this.#previousDescription);
+    } else {
+      trigger.removeAttribute('aria-description');
+    }
   }
 
   /** @internal */

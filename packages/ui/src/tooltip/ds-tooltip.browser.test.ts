@@ -53,7 +53,7 @@ describe('ds-tooltip', () => {
     const describedBy = trigger.getAttribute('aria-describedby') ?? '';
     const descriptionId = tooltip.querySelector('[slot="ds-tooltip-description"]')?.id ?? '';
     expect(describedBy.split(/\s+/).filter((id) => id === descriptionId)).toHaveLength(1);
-    expect(trigger.getAttribute('aria-description')).toBe('Saves the current form');
+    expect(trigger.hasAttribute('aria-description')).toBe(false);
     await expect.element(page.getByRole('button', { name: 'Save' })).toHaveAccessibleDescription(
       'Saves the current form',
     );

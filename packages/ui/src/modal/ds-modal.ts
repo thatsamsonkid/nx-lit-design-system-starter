@@ -453,41 +453,75 @@ export class DsModal extends LitElement {
     if (!dialog) {
       return [];
     }
-    const selector = [
-      'a[href]',
-      'button:not([disabled])',
-      'input:not([disabled])',
-      'select:not([disabled])',
-      'textarea:not([disabled])',
-      '[tabindex]:not([tabindex="-1"])',
-      'ds-button:not([disabled])',
-      'ds-link:not([disabled])',
-    ].join(',');
-    const found = new Set<HTMLElement>();
-    for (const node of Array.from(dialog.querySelectorAll(selector))) {
-      if (node instanceof HTMLElement && !node.hasAttribute('hidden')) {
-        found.add(node);
-      }
+    const items: HTMLElement[] = [];
+    this.#collectFocusable(dialog, items);
+    return items;
+  }
+
+  /** @internal */
+  #collectFocusable(root: ParentNode, items: HTMLElement[]): void {
+    for (const child of Array.from(root.children)) {
+      this.#visitFocusable(child, items);
     }
-    for (const slot of Array.from(dialog.querySelectorAll('slot'))) {
-      if (!(slot instanceof HTMLSlotElement)) {
-        continue;
+  }
+
+  /** @internal */
+  #visitFocusable(node: Element, items: HTMLElement[]): void {
+    if (node instanceof HTMLSlotElement) {
+      for (const assigned of node.assignedElements({ flatten: true })) {
+        this.#visitFocusable(assigned, items);
       }
-      for (const node of slot.assignedElements({ flatten: true })) {
-        if (!(node instanceof HTMLElement) || node.hasAttribute('hidden')) {
-          continue;
-        }
-        if (node.matches(selector)) {
-          found.add(node);
-        }
-        for (const child of Array.from(node.querySelectorAll(selector))) {
-          if (child instanceof HTMLElement) {
-            found.add(child);
-          }
-        }
-      }
+      return;
     }
-    return Array.from(found);
+    if (!(node instanceof HTMLElement) || node.hasAttribute('hidden') || this.#isDisabledElement(node)) {
+      return;
+    }
+    if (this.#isTabStop(node)) {
+      items.push(node);
+      return;
+    }
+    if (node.shadowRoot) {
+      this.#collectFocusable(node.shadowRoot, items);
+    }
+    this.#collectFocusable(node, items);
+  }
+
+  /** @internal */
+  #isDisabledElement(element: HTMLElement): boolean {
+    return (
+      element.hasAttribute('disabled') ||
+      element.getAttribute('aria-disabled') === 'true' ||
+      ('disabled' in element && Boolean((element as HTMLButtonElement).disabled))
+    );
+  }
+
+  /** @internal */
+  #isTabStop(element: HTMLElement): boolean {
+    if (element.shadowRoot?.delegatesFocus) {
+      return true;
+    }
+    if (element.hasAttribute('tabindex') && element.tabIndex >= 0) {
+      return true;
+    }
+    const tag = element.localName;
+    if (tag === 'a') {
+      return element.hasAttribute('href');
+    }
+    if (tag === 'button' || tag === 'select' || tag === 'textarea' || tag === 'summary') {
+      return true;
+    }
+    return tag === 'input' && (element as HTMLInputElement).type !== 'hidden';
+  }
+
+  /** @internal */
+  #focusableIndex(items: HTMLElement[], active: HTMLElement | null): number {
+    if (!active) {
+      return -1;
+    }
+    return items.findIndex(
+      (item) =>
+        item === active || item.contains(active) || Boolean(item.shadowRoot?.contains(active)),
+    );
   }
 
   /** @internal */
@@ -500,7 +534,7 @@ export class DsModal extends LitElement {
       return;
     }
     const active = deepActiveElement(this.ownerDocument);
-    const currentIndex = active ? items.indexOf(active) : -1;
+    const currentIndex = this.#focusableIndex(items, active);
     const lastIndex = items.length - 1;
     if (event.shiftKey) {
       if (currentIndex <= 0) {

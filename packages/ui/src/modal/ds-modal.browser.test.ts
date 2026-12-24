@@ -240,6 +240,39 @@ describe('ds-modal', () => {
     modal.close();
   });
 
+  test('tabs through a slotted ds-text-input and wraps cleanly', async () => {
+    const modal = await mount(html`
+      <ds-modal label="Edit">
+        <span slot="header">Edit</span>
+        <ds-text-input id="modal-name" label="Name"></ds-text-input>
+        <button slot="footer" id="modal-save">Save</button>
+      </ds-modal>
+    `);
+    modal.showModal();
+    await modal.updateComplete;
+    const input = document.querySelector('#modal-name') as HTMLElement;
+    const save = document.querySelector('#modal-save') as HTMLButtonElement;
+    const closeButton = modal.shadowRoot?.querySelector('[part="close-button"]');
+    if (!(closeButton instanceof HTMLButtonElement)) {
+      throw new Error('close button missing');
+    }
+    await (input as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+
+    closeButton.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement).toBe(input);
+
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement).toBe(save);
+
+    await userEvent.keyboard('{Tab}');
+    expect(modal.shadowRoot?.activeElement).toBe(closeButton);
+
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(document.activeElement).toBe(save);
+    modal.close();
+  });
+
   test('has no axe-core violations when open in light and dark themes', async () => {
     const modal = await mount(html`
       <ds-modal>
