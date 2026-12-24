@@ -73,6 +73,9 @@ committed string after `ds-input`, so the directive does not bind it.
 `DsCheckboxDirective` (`selector: 'ds-checkbox'`) implements
 `FormCheckboxControl` with `checked`, `disabled`, `indeterminate`, and
 `touch`. User toggles write `ds-change` `detail.checked` back to `checked`.
+`afterRenderEffect` writes `indeterminate` when the Angular input changes so
+a user click or Space can clear mixed state without the still-true binding
+putting it back.
 
 Optional Lit attributes such as `label`, `readonly`, `required`, `invalid`,
 and `error-message` stay on the custom element. Signal Forms binds optional

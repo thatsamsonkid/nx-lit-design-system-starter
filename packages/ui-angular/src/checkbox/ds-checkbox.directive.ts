@@ -45,11 +45,18 @@ export class DsCheckboxDirective implements FormCheckboxControl {
   readonly #host = inject<ElementRef<DsCheckboxHost>>(ElementRef);
 
   constructor() {
+    let appliedIndeterminate: boolean | undefined;
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
       element.checked = this.checked();
       element.disabled = this.disabled();
-      element.indeterminate = this.indeterminate();
+      const indeterminate = this.indeterminate();
+      // Lit clears mixed state on user toggle. Rewriting the still-true
+      // Angular input after `ds-change` would put `indeterminate` back.
+      if (appliedIndeterminate !== indeterminate) {
+        element.indeterminate = indeterminate;
+        appliedIndeterminate = indeterminate;
+      }
     });
   }
 

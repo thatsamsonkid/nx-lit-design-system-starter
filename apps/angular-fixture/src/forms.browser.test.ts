@@ -2,6 +2,7 @@ import '@acme-ds/tokens/tokens.css';
 import { type ApplicationRef } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, test } from 'vitest';
 
 import { App } from './app/app';
@@ -68,24 +69,8 @@ async function toggleCheckboxWithSpace(
   appRef: ApplicationRef,
   testId: string,
 ): Promise<void> {
-  const input = innerInput(testId);
-  input.focus();
-  input.dispatchEvent(
-    new KeyboardEvent('keydown', {
-      key: ' ',
-      code: 'Space',
-      bubbles: true,
-      composed: true,
-    }),
-  );
-  input.dispatchEvent(
-    new KeyboardEvent('keyup', {
-      key: ' ',
-      code: 'Space',
-      bubbles: true,
-      composed: true,
-    }),
-  );
+  innerInput(testId).focus();
+  await userEvent.keyboard(' ');
   await appRef.whenStable();
 }
 
@@ -290,6 +275,8 @@ describe('Angular 22 fixture forms', () => {
     await waitForHostUpdate('indeterminate-checkbox');
     expect(app.indeterminateChecked).toBe(true);
     expect(mixed.checked).toBe(true);
+    expect(mixed.indeterminate).toBe(false);
+    expect(innerInput('indeterminate-checkbox').indeterminate).toBe(false);
 
     const clearMixed = document.querySelector(
       '[data-testid="indeterminate-clear"]',
@@ -310,7 +297,18 @@ describe('Angular 22 fixture forms', () => {
 
     setMixed.click();
     await waitForControls(appRef, ['indeterminate-checkbox']);
+    await toggleCheckboxWithSpace(appRef, 'indeterminate-checkbox');
+    await waitForHostUpdate('indeterminate-checkbox');
+    expect(app.indeterminateChecked).toBe(true);
+    expect(mixed.checked).toBe(true);
+    expect(mixed.indeterminate).toBe(false);
+
+    clearMixed.click();
+    await waitForControls(appRef, ['indeterminate-checkbox']);
+    setMixed.click();
+    await waitForControls(appRef, ['indeterminate-checkbox']);
     expect(mixed.indeterminate).toBe(true);
+    expect(innerInput('indeterminate-checkbox').indeterminate).toBe(true);
 
     const reset = document.querySelector('[data-testid="indeterminate-reset"]');
     if (!(reset instanceof HTMLButtonElement)) {
