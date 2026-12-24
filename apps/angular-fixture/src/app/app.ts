@@ -511,8 +511,8 @@ const emptyFixtureModel = (): FixtureModel => ({
           invalid={{ validationForm.name().invalid() }} required={{
             validationForm.name().required()
           }}
-          minLength={{ validationForm.name().minLength() }} maxLength={{
-            validationForm.name().maxLength()
+          minLength={{ validationForm.name().minLength?.() }} maxLength={{
+            validationForm.name().maxLength?.()
           }}
         </p>
         <button

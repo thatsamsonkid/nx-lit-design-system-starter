@@ -4,6 +4,8 @@ import {
   errorMessageFromErrors,
   htmlPatternFromSignal,
   optionalBooleanAttribute,
+  optionalNumberAttribute,
+  optionalPatternAttribute,
 } from './attributes.js';
 
 describe('optional form attribute helpers', () => {
@@ -29,5 +31,17 @@ describe('optional form attribute helpers', () => {
     expect(htmlPatternFromSignal([])).toBe('');
     expect(htmlPatternFromSignal([/^[A-Za-z]+$/])).toBe('^[A-Za-z]+$');
     expect(htmlPatternFromSignal([/abc/, /def/])).toBe('(?:abc)|(?:def)');
+  });
+
+  test('optionalNumberAttribute coerces static min/max strings', () => {
+    expect(optionalNumberAttribute(undefined)).toBeUndefined();
+    expect(optionalNumberAttribute('2')).toBe(2);
+    expect(optionalNumberAttribute(8)).toBe(8);
+  });
+
+  test('optionalPatternAttribute accepts HTML strings and Signal Forms arrays', () => {
+    expect(optionalPatternAttribute(undefined)).toBeUndefined();
+    expect(optionalPatternAttribute('[A-Z]+')?.[0]?.source).toBe('[A-Z]+');
+    expect(optionalPatternAttribute([/abc/])?.[0]?.source).toBe('abc');
   });
 });

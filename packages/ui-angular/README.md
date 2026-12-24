@@ -176,9 +176,13 @@ form-state input defaulting to `false`.
 | `ds-date-picker` | `required`, `readonly`, `invalid` | `mode`, `locale`, `min` / `max` ISO strings; Signal Forms `min()` / `max()` are numeric and `minDate()` / `maxDate()` need `Date` fields |
 
 `errors` writes `errorMessage` only on `<ds-text-input>`, and only when the
-`error` slot is empty. The directive records whether it wrote the message
-so clearing Signal Forms errors restores a consumer's original
-`error-message`. Other controls surface errors through the `error` slot
+`error` slot is empty. Angular 22 also binds `required`, `invalid`, and
+`errors` onto custom controls used with Reactive or Template-Driven Forms.
+The directive records whether it wrote `errorMessage`, leaves a consumer's
+existing static `error-message` in place, and restores that original value
+when it did write and the errors later clear. `min` / `max` / `pattern`
+inputs coerce static HTML attribute strings so unbound and non-Signal
+hosts keep working. Other controls surface errors through the `error` slot
 and native `ElementInternals` `validationMessage`.
 
 ## SSR and registration

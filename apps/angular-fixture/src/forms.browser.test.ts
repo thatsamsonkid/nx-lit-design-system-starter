@@ -761,6 +761,7 @@ describe('Angular 22 fixture forms', () => {
     await waitForControls(appRef, validationHosts);
 
     const name = host('validation-name') as HTMLElement & {
+      value: string;
       required: boolean;
       invalid: boolean;
       minlength: number | undefined;

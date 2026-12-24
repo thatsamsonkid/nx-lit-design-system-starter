@@ -20,6 +20,8 @@ import {
   applyOptionalValue,
   htmlPatternFromSignal,
   optionalBooleanAttribute,
+  optionalNumberAttribute,
+  optionalPatternAttribute,
   readFormUiBoolean,
   readFormUiErrors,
   readFormUiPattern,
@@ -69,11 +71,15 @@ export class DsTextInputDirective implements FormValueControl<string> {
   readonly invalid = input(undefined, {
     transform: optionalBooleanAttribute,
   }) as unknown as InputSignalWithTransform<boolean, unknown>;
-  readonly minLength = input<number | undefined>(undefined);
-  readonly maxLength = input<number | undefined>(undefined);
-  readonly pattern = input<readonly RegExp[] | undefined>(
-    undefined,
-  ) as unknown as InputSignal<readonly RegExp[]>;
+  readonly minLength = input(undefined, {
+    transform: optionalNumberAttribute,
+  });
+  readonly maxLength = input(undefined, {
+    transform: optionalNumberAttribute,
+  });
+  readonly pattern = input(undefined, {
+    transform: optionalPatternAttribute,
+  }) as unknown as InputSignalWithTransform<readonly RegExp[], unknown>;
   readonly errors = input<
     readonly ValidationError.WithOptionalFieldTree[] | undefined
   >(undefined) as unknown as InputSignal<

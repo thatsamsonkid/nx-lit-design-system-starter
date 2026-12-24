@@ -14,6 +14,7 @@ import {
   applyOptionalBoolean,
   applyOptionalValue,
   optionalBooleanAttribute,
+  optionalNumberAttribute,
   readFormUiBoolean,
 } from '../internal/attributes.js';
 
@@ -66,8 +67,8 @@ export class DsCounterDirective implements FormValueControl<number | null> {
   readonly readonly = input(undefined, {
     transform: optionalBooleanAttribute,
   }) as unknown as InputSignalWithTransform<boolean, unknown>;
-  readonly min = input<number | undefined>(undefined);
-  readonly max = input<number | undefined>(undefined);
+  readonly min = input(undefined, { transform: optionalNumberAttribute });
+  readonly max = input(undefined, { transform: optionalNumberAttribute });
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsCounterHost>>(ElementRef);

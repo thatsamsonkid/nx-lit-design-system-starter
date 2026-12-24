@@ -14,6 +14,39 @@ export function optionalBooleanAttribute(
   return booleanAttribute(value);
 }
 
+/**
+ * Coerces optional numeric inputs, including static HTML attributes such as
+ * `min="0"`. Omitted values stay `undefined`.
+ */
+export function optionalNumberAttribute(
+  value: unknown,
+): number | undefined {
+  if (value === undefined || value === null || value === '') {
+    return undefined;
+  }
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+/**
+ * Accepts Signal Forms `RegExp[]` or a static HTML `pattern` string.
+ * Omitted values stay `undefined`.
+ */
+export function optionalPatternAttribute(
+  value: unknown,
+): readonly RegExp[] | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (Array.isArray(value)) {
+    return value as readonly RegExp[];
+  }
+  if (typeof value === 'string') {
+    return value.length > 0 ? [new RegExp(value)] : [];
+  }
+  return undefined;
+}
+
 /** Reads a FormUiControl boolean input that may be unbound at runtime. */
 export function readFormUiBoolean(value: boolean): boolean | undefined {
   return value as boolean | undefined;
@@ -21,16 +54,16 @@ export function readFormUiBoolean(value: boolean): boolean | undefined {
 
 /** Reads a FormUiControl pattern input that may be unbound at runtime. */
 export function readFormUiPattern(
-  value: readonly RegExp[],
+  value: readonly RegExp[] | string | undefined,
 ): readonly RegExp[] | undefined {
-  return value as readonly RegExp[] | undefined;
+  return optionalPatternAttribute(value);
 }
 
 /** Reads a FormUiControl errors input that may be unbound at runtime. */
 export function readFormUiErrors(
-  value: readonly FormUiError[],
+  value: readonly FormUiError[] | undefined,
 ): readonly FormUiError[] | undefined {
-  return value as readonly FormUiError[] | undefined;
+  return Array.isArray(value) ? value : undefined;
 }
 
 /** Writes a boolean host property only when the Angular input is defined. */
@@ -91,6 +124,9 @@ export function htmlPatternFromSignal(
   if (patterns === undefined) {
     return undefined;
   }
+  if (!Array.isArray(patterns)) {
+    return typeof patterns === 'string' ? patterns : undefined;
+  }
   if (patterns.length === 0) {
     return '';
   }
@@ -127,6 +163,12 @@ export class ErrorMessageBinding {
         element.errorMessage = this.#original;
         this.#wrote = false;
       }
+      return;
+    }
+    // Keep a consumer's static `error-message` when the host already had one
+    // before this directive wrote. Signal Forms hosts start empty, so schema
+    // errors still surface there.
+    if (!this.#wrote && this.#original.length > 0) {
       return;
     }
     element.errorMessage = next;
