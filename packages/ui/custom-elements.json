@@ -6548,7 +6548,7 @@
               }
             }
           ],
-          "description": "Build the visible page / ellipsis sequence.\n\nThe sequence matches the common sibling + boundary pattern: pinned pages at\nthe start and end, a sliding range around `page`, and ellipsis markers\nwhen a gap remains."
+          "description": "Build the visible page / ellipsis sequence.\n\nThe sequence matches the common sibling + boundary pattern: pinned pages at\nthe start and end, a sliding range around `page`, and ellipsis markers\nwhen a gap remains. `boundaryCount === 0` still keeps the active page and\nany edge page reached by the sibling range."
         },
         {
           "kind": "function",

@@ -59,12 +59,25 @@ export function normalizeCount(value: number, fallback: number): number {
   return Math.max(0, toInteger(value, fallback));
 }
 
+function fillSinglePageGaps(pages: number[]): number[] {
+  const filled: number[] = [];
+  for (const value of pages) {
+    const previous = filled[filled.length - 1];
+    if (previous !== undefined && value - previous === 2) {
+      filled.push(previous + 1);
+    }
+    filled.push(value);
+  }
+  return filled;
+}
+
 /**
  * Build the visible page / ellipsis sequence.
  *
  * The sequence matches the common sibling + boundary pattern: pinned pages at
  * the start and end, a sliding range around `page`, and ellipsis markers
- * when a gap remains.
+ * when a gap remains. `boundaryCount === 0` still keeps the active page and
+ * any edge page reached by the sibling range.
  */
 export function getPaginationItems(
   options: DsPaginationRangeOptions,
@@ -75,44 +88,52 @@ export function getPaginationItems(
   const boundaryCount = normalizeCount(options.boundaryCount, 1);
 
   const startPages = range(1, Math.min(boundaryCount, totalPages));
-  const endPages = range(
-    Math.max(totalPages - boundaryCount + 1, boundaryCount + 1),
-    totalPages,
-  );
+  const endPages =
+    boundaryCount > 0
+      ? range(Math.max(totalPages - boundaryCount + 1, boundaryCount + 1), totalPages)
+      : [];
+
+  const leftBound = boundaryCount > 0 ? boundaryCount + 2 : 1;
+  const rightBound =
+    boundaryCount > 0 && endPages.length > 0 ? (endPages[0] ?? totalPages) - 2 : totalPages;
 
   const siblingsStart = Math.max(
     Math.min(page - siblingCount, totalPages - boundaryCount - siblingCount * 2 - 1),
-    boundaryCount + 2,
+    leftBound,
   );
-
   const siblingsEnd = Math.min(
     Math.max(page + siblingCount, boundaryCount + siblingCount * 2 + 2),
-    endPages.length > 0 ? (endPages[0] ?? totalPages) - 2 : totalPages - 1,
+    rightBound,
   );
 
+  const visible = new Set<number>([page, ...startPages, ...endPages]);
+  const rangeStart = Math.max(1, Math.min(siblingsStart, totalPages));
+  const rangeEnd = Math.min(totalPages, Math.max(siblingsEnd, 1));
+  if (rangeStart <= rangeEnd) {
+    for (const value of range(rangeStart, rangeEnd)) {
+      visible.add(value);
+    }
+  }
+
+  if (boundaryCount > 0) {
+    if (siblingsStart <= boundaryCount + 2 && boundaryCount + 1 <= totalPages) {
+      visible.add(boundaryCount + 1);
+    }
+    if (siblingsEnd >= totalPages - boundaryCount - 1 && totalPages - boundaryCount >= 1) {
+      visible.add(totalPages - boundaryCount);
+    }
+  }
+
+  const pages = fillSinglePageGaps([...visible].sort((left, right) => left - right));
   const items: DsPaginationItem[] = [];
+  let ellipsisCount = 0;
 
-  for (const value of startPages) {
-    items.push({ type: 'page', page: value });
-  }
-
-  if (siblingsStart > boundaryCount + 2) {
-    items.push({ type: 'ellipsis', key: 'start' });
-  } else if (boundaryCount + 1 < totalPages - boundaryCount) {
-    items.push({ type: 'page', page: boundaryCount + 1 });
-  }
-
-  for (const value of range(siblingsStart, siblingsEnd)) {
-    items.push({ type: 'page', page: value });
-  }
-
-  if (siblingsEnd < totalPages - boundaryCount - 1) {
-    items.push({ type: 'ellipsis', key: 'end' });
-  } else if (totalPages - boundaryCount > boundaryCount) {
-    items.push({ type: 'page', page: totalPages - boundaryCount });
-  }
-
-  for (const value of endPages) {
+  for (const [index, value] of pages.entries()) {
+    const previous = pages[index - 1];
+    if (previous !== undefined && value - previous > 1) {
+      items.push({ type: 'ellipsis', key: ellipsisCount === 0 ? 'start' : 'end' });
+      ellipsisCount += 1;
+    }
     items.push({ type: 'page', page: value });
   }
 

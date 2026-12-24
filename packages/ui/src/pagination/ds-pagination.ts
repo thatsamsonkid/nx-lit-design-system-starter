@@ -462,7 +462,20 @@ export class DsPagination extends LitElement {
     if (hint === 'last' && tryFocus('[data-pagination="last"]')) {
       return;
     }
-    tryFocus('[aria-current="page"]');
+    if (tryFocus('[aria-current="page"]')) {
+      return;
+    }
+    if (hint === 'next' || hint === 'last') {
+      if (tryFocus('[data-pagination="prev"]') || tryFocus('[data-pagination="first"]')) {
+        return;
+      }
+    }
+    if (hint === 'prev' || hint === 'first') {
+      if (tryFocus('[data-pagination="next"]')) {
+        return;
+      }
+      tryFocus('[data-pagination="last"]');
+    }
   }
 
   /** @internal */

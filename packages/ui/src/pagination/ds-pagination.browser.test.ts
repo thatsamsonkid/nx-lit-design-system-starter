@@ -272,6 +272,28 @@ describe('ds-pagination', () => {
     );
   });
 
+  test('keeps focus on an enabled compact control at the first and last pages', async () => {
+    const element = await mount(
+      html`<ds-pagination compact page="2" total-pages="3"></ds-pagination>`,
+    );
+    const next = control(element, 'next');
+    next.focus();
+    next.click();
+    await element.updateComplete;
+    expect(element.page).toBe(3);
+    expect(control(element, 'next').disabled).toBe(true);
+    expect(element.shadowRoot?.activeElement).toBe(control(element, 'prev'));
+
+    const previous = control(element, 'prev');
+    previous.click();
+    await element.updateComplete;
+    previous.click();
+    await element.updateComplete;
+    expect(element.page).toBe(1);
+    expect(control(element, 'prev').disabled).toBe(true);
+    expect(element.shadowRoot?.activeElement).toBe(control(element, 'next'));
+  });
+
   test('activates the focused page button with Enter and Space', async () => {
     const element = await mount(html`<ds-pagination page="1" total-pages="4"></ds-pagination>`);
     const events: number[] = [];

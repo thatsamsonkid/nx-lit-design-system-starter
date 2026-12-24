@@ -69,4 +69,66 @@ describe('pagination-utils', () => {
       [1, 4, 5, 6, 10],
     );
   });
+
+  test('keeps edge pages when boundaryCount is 0', () => {
+    expect(labels(1, 1, 0, 0)).toEqual(['1']);
+    expect(labels(2, 2, 0, 0)).toEqual(['1', '2']);
+    expect(labels(10, 10, 1, 0)).toEqual(['7', '8', '9', '10']);
+  });
+
+  test('satisfies windowing invariants across page, sibling, and boundary combinations', () => {
+    for (let totalPages = 1; totalPages <= 15; totalPages += 1) {
+      for (const siblingCount of [0, 1, 2]) {
+        for (const boundaryCount of [0, 1, 2]) {
+          for (let page = 1; page <= totalPages; page += 1) {
+            const items = getPaginationItems({
+              page,
+              totalPages,
+              siblingCount,
+              boundaryCount,
+            });
+            const pages = items
+              .filter((item): item is { type: 'page'; page: number } => item.type === 'page')
+              .map((item) => item.page);
+
+            expect(pages.length).toBeGreaterThan(0);
+            expect(pages).toContain(page);
+            expect(pages.every((value) => value >= 1 && value <= totalPages)).toBe(true);
+            for (let index = 1; index < pages.length; index += 1) {
+              expect(pages[index]).toBeGreaterThan(pages[index - 1] ?? 0);
+            }
+
+            for (let index = 1; index < items.length; index += 1) {
+              expect(
+                items[index]?.type === 'ellipsis' && items[index - 1]?.type === 'ellipsis',
+              ).toBe(false);
+            }
+
+            for (const [index, item] of items.entries()) {
+              if (item.type !== 'ellipsis') {
+                continue;
+              }
+              const previous = [...items.slice(0, index)]
+                .reverse()
+                .find((entry) => entry.type === 'page');
+              const next = items.slice(index + 1).find((entry) => entry.type === 'page');
+              expect(previous?.type).toBe('page');
+              expect(next?.type).toBe('page');
+              if (previous?.type === 'page' && next?.type === 'page') {
+                expect(next.page - previous.page).toBeGreaterThan(2);
+              }
+            }
+
+            if (boundaryCount === 0) {
+              const windowStart = Math.max(1, page - siblingCount);
+              const windowEnd = Math.min(totalPages, page + siblingCount);
+              for (let value = windowStart; value <= windowEnd; value += 1) {
+                expect(pages).toContain(value);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
 });
