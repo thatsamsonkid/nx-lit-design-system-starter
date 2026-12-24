@@ -39,6 +39,15 @@ describe('Angular SSR', () => {
     expect(html).toContain('data-testid="static-carousel"');
     expect(html).toContain('data-testid="bound-slide-0"');
     expect(html).toContain('data-testid="static-slide-0"');
+    expect(html).toContain('<ds-data-table');
+    expect(html).toContain('data-testid="bound-data-table"');
+    expect(html).toContain('data-testid="static-data-table"');
+    expect(html).toContain('data-testid="empty-data-table"');
+    expect(html).toContain('data-testid="loading-data-table"');
+    expect(html).toContain('data-testid="bound-table-toolbar"');
+    expect(html).toContain('data-testid="bound-table-caption"');
+    expect(html).toContain('data-testid="empty-table-slot"');
+    expect(html).toContain('data-testid="loading-table-slot"');
     expect(html).not.toContain('NaN');
     expect(html).toContain('Signal Forms');
     expect(html).toContain('Reactive Forms');

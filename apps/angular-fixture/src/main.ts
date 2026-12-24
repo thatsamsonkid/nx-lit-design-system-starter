@@ -15,6 +15,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {
   console.error(error);

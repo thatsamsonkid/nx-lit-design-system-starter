@@ -297,7 +297,7 @@ export class QuantityFieldExample {
   },
   'ds-data-table': {
     angularNote:
-      'No Angular wrapper directive ships in this release. Register the custom element with `importDefineWhenBrowser`, add `CUSTOM_ELEMENTS_SCHEMA`, and assign `columns` / `rows` as properties. For custom cell templates, virtualization, or advanced filtering, layer `@tanstack/angular-table` over the shared `--ds-*` table tokens. React apps can do the same with `@tanstack/react-table`.',
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[columns]` and `[rows]` as properties, `[(sorting)]` and `[(selectedRowIds)]` for two-way state. `(dsSortChange)` and `(dsSelectionChange)` emit typed detail. For custom cell templates, virtualization, or advanced filtering, layer `@tanstack/angular-table` over the shared `--ds-*` table tokens. React apps can do the same with `@tanstack/react-table`.',
     vanilla: `import '@acme-ds/ui/data-table/define';
 import '@acme-ds/ui/pagination/define';
 
@@ -321,9 +321,17 @@ import '@acme-ds/ui/pagination/define';
     console.log(event.detail.selectedRowIds, event.detail.selectedRows);
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, afterNextRender, viewChild } from '@angular/core';
-import type { DsDataTable, DsDataTableColumn } from '@acme-ds/ui/data-table';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type {
+  DsDataTableColumn,
+  DsDataTableSelectionChangeDetail,
+  DsDataTableSortChangeDetail,
+  DsDataTableSortingState,
+} from '@acme-ds/ui/data-table';
+import {
+  DsDataTableDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
 
@@ -335,40 +343,43 @@ interface Person {
 
 @Component({
   selector: 'app-roster-table',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsDataTableDirective],
   template: \`
     <ds-data-table
-      #table
       caption="Team roster"
       selectable="multi"
-      (ds-selection-change)="onSelect($event)"
-    ></ds-data-table>
+      striped
+      [columns]="columns"
+      [rows]="rows()"
+      [getRowId]="getRowId"
+      [(sorting)]="sorting"
+      [(selectedRowIds)]="selectedRowIds"
+      (dsSortChange)="onSort($event)"
+      (dsSelectionChange)="onSelect($event)"
+    >
+      <span slot="toolbar">Sort a column or select rows.</span>
+    </ds-data-table>
   \`,
 })
 export class RosterTableExample {
-  private readonly table = viewChild<ElementRef<DsDataTable<Person>>>('table');
-  private readonly columns: Array<DsDataTableColumn<Person>> = [
+  readonly columns: Array<DsDataTableColumn<Person>> = [
     { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
     { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
   ];
+  readonly rows = signal<Person[]>([
+    { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
+    { id: 'alan', name: 'Alan Turing', role: 'Scientist' },
+  ]);
+  readonly sorting = signal<DsDataTableSortingState>([]);
+  readonly selectedRowIds = signal<string[]>([]);
+  readonly getRowId = (row: Person): string => row.id;
 
-  constructor() {
-    afterNextRender(() => {
-      const element = this.table()?.nativeElement;
-      if (!element) {
-        return;
-      }
-      element.columns = this.columns;
-      element.rows = [
-        { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
-        { id: 'alan', name: 'Alan Turing', role: 'Scientist' },
-      ];
-    });
+  onSort(detail: DsDataTableSortChangeDetail): void {
+    console.log(detail.sorting, detail.columnId, detail.direction);
   }
 
-  onSelect(event: Event): void {
-    const detail = (event as CustomEvent<{ selectedRowIds: string[] }>).detail;
-    console.log(detail.selectedRowIds);
+  onSelect(detail: DsDataTableSelectionChangeDetail<Person>): void {
+    console.log(detail.selectedRowIds, detail.selectedRows);
   }
 }`,
   },
