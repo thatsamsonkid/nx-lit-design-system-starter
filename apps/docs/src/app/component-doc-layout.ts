@@ -627,6 +627,7 @@ const ANGULAR_EXPORTS: Record<string, string> = {
   'ds-checkbox': 'DsCheckboxDirective',
   'ds-counter': 'DsCounterDirective',
   'ds-date-picker': 'DsDatePickerDirective',
+  'ds-pagination': 'DsPaginationDirective',
   'ds-radio-group': 'DsRadioGroupDirective, DsRadioDirective',
   'ds-select': 'DsSelectDirective, DsOptionDirective',
   'ds-switch': 'DsSwitchDirective',

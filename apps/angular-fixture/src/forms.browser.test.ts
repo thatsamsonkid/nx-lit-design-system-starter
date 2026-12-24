@@ -16,6 +16,7 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
   await customElements.whenDefined('ds-text-input');
   await customElements.whenDefined('ds-checkbox');
   await customElements.whenDefined('ds-switch');
@@ -25,6 +26,7 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-option');
   await customElements.whenDefined('ds-counter');
   await customElements.whenDefined('ds-date-picker');
+  await customElements.whenDefined('ds-pagination');
 }
 
 async function mountApp(): Promise<{ appRef: ApplicationRef; app: App }> {
@@ -455,6 +457,55 @@ function expectDatePickerDisabled(testIds: string[], disabled: boolean): void {
   }
 }
 
+function paginationHost(testId: string): HTMLElement & {
+  page: number;
+  totalPages: number;
+  totalItems: number | undefined;
+  pageSize: number;
+  siblingCount: number;
+  boundaryCount: number;
+  showEdges: boolean;
+  disabled: boolean;
+  label: string;
+  compact: boolean;
+} {
+  return host(testId) as HTMLElement & {
+    page: number;
+    totalPages: number;
+    totalItems: number | undefined;
+    pageSize: number;
+    siblingCount: number;
+    boundaryCount: number;
+    showEdges: boolean;
+    disabled: boolean;
+    label: string;
+    compact: boolean;
+  };
+}
+
+function paginationControl(
+  testId: string,
+  name: string,
+): HTMLButtonElement {
+  const button = host(testId).shadowRoot?.querySelector(
+    `[data-pagination="${name}"]`,
+  );
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`missing pagination control ${name} for ${testId}`);
+  }
+  return button;
+}
+
+async function clickPagination(
+  appRef: ApplicationRef,
+  testId: string,
+  name: string,
+): Promise<void> {
+  paginationControl(testId, name).click();
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+}
+
 const emptyModel = {
   name: '',
   subscribe: false,
@@ -487,6 +538,7 @@ describe('Angular 22 fixture forms', () => {
     expect(document.querySelector('ds-option')).toBeTruthy();
     expect(document.querySelector('ds-counter')).toBeTruthy();
     expect(document.querySelector('ds-date-picker')).toBeTruthy();
+    expect(document.querySelector('ds-pagination')).toBeTruthy();
     expect(innerInput('signal-name')).toBeTruthy();
   });
 
@@ -1415,5 +1467,116 @@ describe('Angular 22 fixture forms', () => {
     expect(datePickerHost('reactive-date-range').endValue).toBe('');
     expect(datePickerHost('template-date-range').startValue).toBe('');
     expect(datePickerHost('template-date-range').endValue).toBe('');
+  });
+
+  test('ds-pagination syncs [(page)] from Angular signals and user clicks', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, [
+      'bound-pagination',
+      'disabled-pagination',
+      'static-pagination',
+      'static-items-pagination',
+    ]);
+
+    expect(app.paginationPage()).toBe(2);
+    expect(paginationHost('bound-pagination').page).toBe(2);
+    expect(paginationHost('bound-pagination').totalPages).toBe(6);
+    expect(paginationHost('bound-pagination').showEdges).toBe(true);
+    expect(Number.isNaN(paginationHost('bound-pagination').page)).toBe(false);
+    expect(Number.isNaN(paginationHost('bound-pagination').totalPages)).toBe(
+      false,
+    );
+
+    const setPage = document.querySelector(
+      '[data-testid="bound-pagination-set"]',
+    );
+    if (!(setPage instanceof HTMLButtonElement)) {
+      throw new Error('missing bound pagination set button');
+    }
+    setPage.click();
+    await waitForControls(appRef, ['bound-pagination']);
+    expect(app.paginationPage()).toBe(4);
+    expect(paginationHost('bound-pagination').page).toBe(4);
+    expect(
+      host('bound-pagination')
+        .shadowRoot?.querySelector('[aria-current="page"]')
+        ?.textContent?.trim(),
+    ).toBe('4');
+
+    await clickPagination(appRef, 'bound-pagination', 'next');
+    expect(app.paginationPage()).toBe(5);
+    expect(paginationHost('bound-pagination').page).toBe(5);
+    expect(app.paginationDetailPage()).toBe(5);
+    expect(app.paginationDetailPrevious()).toBe(4);
+
+    const pageThree = host('bound-pagination').shadowRoot?.querySelector(
+      '[data-pagination="page"][data-page="3"]',
+    );
+    if (!(pageThree instanceof HTMLButtonElement)) {
+      throw new Error('missing page 3 button');
+    }
+    pageThree.click();
+    await appRef.whenStable();
+    await waitForHostUpdate('bound-pagination');
+    expect(app.paginationPage()).toBe(3);
+    expect(paginationHost('bound-pagination').page).toBe(3);
+    expect(app.paginationDetailPage()).toBe(3);
+    expect(app.paginationDetailPrevious()).toBe(5);
+
+    expect(paginationHost('static-pagination').page).toBe(3);
+    expect(paginationHost('static-pagination').totalPages).toBe(8);
+    expect(paginationHost('static-pagination').siblingCount).toBe(2);
+    expect(paginationHost('static-pagination').boundaryCount).toBe(2);
+    expect(paginationHost('static-pagination').showEdges).toBe(true);
+    expect(paginationHost('static-pagination').compact).toBe(true);
+    expect(paginationHost('static-pagination').label).toBe('Static pages');
+    expect(host('static-pagination').getAttribute('total-pages')).toBe('8');
+    expect(host('static-pagination').getAttribute('label')).toBe('Static pages');
+    expect(Number.isNaN(paginationHost('static-pagination').totalPages)).toBe(
+      false,
+    );
+    expect(Number.isNaN(paginationHost('static-pagination').page)).toBe(false);
+
+    expect(paginationHost('static-items-pagination').page).toBe(2);
+    expect(paginationHost('static-items-pagination').totalItems).toBe(80);
+    expect(paginationHost('static-items-pagination').pageSize).toBe(20);
+    expect(Number.isNaN(paginationHost('static-items-pagination').totalItems)).toBe(
+      false,
+    );
+
+    const disabledEvents: number[] = [];
+    host('disabled-pagination').addEventListener('ds-page-change', (event) => {
+      disabledEvents.push(
+        (event as CustomEvent<{ page: number }>).detail.page,
+      );
+    });
+    expect(paginationHost('disabled-pagination').disabled).toBe(true);
+    expect(paginationHost('disabled-pagination').page).toBe(2);
+    expect(paginationControl('disabled-pagination', 'next').disabled).toBe(true);
+    await clickPagination(appRef, 'disabled-pagination', 'next');
+    expect(disabledEvents).toEqual([]);
+    expect(app.disabledPaginationPage()).toBe(2);
+    expect(paginationHost('disabled-pagination').page).toBe(2);
+
+    const disableToggle = document.querySelector(
+      '[data-testid="pagination-disable"]',
+    );
+    if (!(disableToggle instanceof HTMLButtonElement)) {
+      throw new Error('missing pagination disable button');
+    }
+    disableToggle.click();
+    await waitForControls(appRef, ['disabled-pagination']);
+    expect(app.paginationDisabled()).toBe(false);
+    expect(paginationHost('disabled-pagination').disabled).toBe(false);
+    expect(paginationControl('disabled-pagination', 'next').disabled).toBe(
+      false,
+    );
+
+    await clickPagination(appRef, 'disabled-pagination', 'next');
+    expect(disabledEvents).toEqual([3]);
+    expect(app.disabledPaginationPage()).toBe(3);
+    expect(paginationHost('disabled-pagination').page).toBe(3);
   });
 });

@@ -23,12 +23,14 @@ import {
   DsCounterDirective,
   DsDatePickerDirective,
   DsOptionDirective,
+  DsPaginationDirective,
   DsRadioDirective,
   DsRadioGroupDirective,
   DsSelectDirective,
   DsSwitchDirective,
   DsTextInputDirective,
 } from '@acme-ds/ui-angular';
+import type { DsPageChangeDetail } from '@acme-ds/ui/pagination';
 
 interface FixtureModel {
   name: string;
@@ -93,6 +95,7 @@ const emptyFixtureModel = (): FixtureModel => ({
     DsOptionDirective,
     DsCounterDirective,
     DsDatePickerDirective,
+    DsPaginationDirective,
   ],
   template: `
     <main>
@@ -612,6 +615,59 @@ const emptyFixtureModel = (): FixtureModel => ({
           max="2024-12-31"
         ></ds-date-picker>
       </section>
+
+      <section data-testid="pagination-section">
+        <h2>Pagination</h2>
+        <ds-pagination
+          data-testid="bound-pagination"
+          [(page)]="paginationPage"
+          [totalPages]="6"
+          [showEdges]="true"
+          (dsPageChange)="onPaginationPageChange($event)"
+        ></ds-pagination>
+        <p data-testid="bound-pagination-page">{{ paginationPage() }}</p>
+        <p data-testid="bound-pagination-detail">
+          page={{ paginationDetailPage() }} previous={{
+            paginationDetailPrevious()
+          }}
+        </p>
+        <button
+          type="button"
+          data-testid="bound-pagination-set"
+          (click)="paginationPage.set(4)"
+        >
+          Go to page 4
+        </button>
+        <ds-pagination
+          data-testid="disabled-pagination"
+          [(page)]="disabledPaginationPage"
+          [totalPages]="4"
+          [disabled]="paginationDisabled()"
+        ></ds-pagination>
+        <button
+          type="button"
+          data-testid="pagination-disable"
+          (click)="paginationDisabled.set(!paginationDisabled())"
+        >
+          Toggle pagination disabled
+        </button>
+        <ds-pagination
+          data-testid="static-pagination"
+          [page]="3"
+          total-pages="8"
+          sibling-count="2"
+          boundary-count="2"
+          show-edges
+          compact
+          label="Static pages"
+        ></ds-pagination>
+        <ds-pagination
+          data-testid="static-items-pagination"
+          [page]="2"
+          total-items="80"
+          page-size="20"
+        ></ds-pagination>
+      </section>
     </main>
   `,
 })
@@ -691,6 +747,12 @@ export class App {
   readonly asyncCountryForm = form(this.asyncCountryModel);
   readonly asyncCountryOptions = signal<ChoiceOption[]>([]);
 
+  readonly paginationPage = signal(2);
+  readonly disabledPaginationPage = signal(2);
+  readonly paginationDisabled = signal(true);
+  readonly paginationDetailPage = signal(0);
+  readonly paginationDetailPrevious = signal(0);
+
   resetSignal(): void {
     const next = emptyFixtureModel();
     this.signalForm().reset(next);
@@ -748,5 +810,10 @@ export class App {
     setTimeout(() => {
       this.asyncCountryOptions.set(this.countryOptions);
     }, 0);
+  }
+
+  onPaginationPageChange(detail: DsPageChangeDetail): void {
+    this.paginationDetailPage.set(detail.page);
+    this.paginationDetailPrevious.set(detail.previousPage);
   }
 }

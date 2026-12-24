@@ -25,6 +25,9 @@ describe('Angular SSR', () => {
     expect(html).toContain('<ds-option');
     expect(html).toContain('<ds-counter');
     expect(html).toContain('<ds-date-picker');
+    expect(html).toContain('<ds-pagination');
+    expect(html).toContain('data-testid="bound-pagination"');
+    expect(html).toContain('data-testid="static-pagination"');
     expect(html).not.toContain('NaN');
     expect(html).toContain('Signal Forms');
     expect(html).toContain('Reactive Forms');
