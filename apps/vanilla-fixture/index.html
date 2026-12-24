@@ -10,7 +10,9 @@
       ds-badge:not(:defined),
       ds-text-input:not(:defined),
       ds-checkbox:not(:defined),
-      ds-switch:not(:defined) {
+      ds-switch:not(:defined),
+      ds-alert:not(:defined),
+      ds-card:not(:defined) {
         visibility: hidden;
       }
     </style>
@@ -19,7 +21,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, and <code>ds-switch</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, and <code>ds-card</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -85,6 +87,29 @@
           <button type="submit" id="fixture-submit">Submit fixture form</button>
         </form>
         <pre id="form-log" aria-live="polite">No form events yet.</pre>
+      </section>
+
+      <section>
+        <h2>Alerts</h2>
+        <ds-alert variant="info">A new version is available.</ds-alert>
+        <ds-alert variant="success">Profile saved.</ds-alert>
+        <ds-alert variant="warning">Your session expires soon.</ds-alert>
+        <ds-alert variant="danger">Payment could not be processed.</ds-alert>
+        <ds-alert variant="neutral" announce="off">Static page notice.</ds-alert>
+        <ds-alert dismissible>You can dismiss this alert.</ds-alert>
+      </section>
+
+      <section>
+        <h2>Cards</h2>
+        <ds-card>
+          <h3 slot="header">Outlined card</h3>
+          Default surface with a header and body.
+        </ds-card>
+        <ds-card variant="elevated" interactive>
+          <h3 slot="header">Interactive card</h3>
+          Hover and focus-within styles with an inner action.
+          <ds-button slot="footer">Continue</ds-button>
+        </ds-card>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

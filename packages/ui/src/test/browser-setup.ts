@@ -6,3 +6,5 @@ import '../badge/define.js';
 import '../text-input/define.js';
 import '../checkbox/define.js';
 import '../switch/define.js';
+import '../alert/define.js';
+import '../card/define.js';

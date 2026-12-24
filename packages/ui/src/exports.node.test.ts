@@ -15,6 +15,8 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsTextInput).toBeTypeOf('function');
     expect(barrel.DsCheckbox).toBeTypeOf('function');
     expect(barrel.DsSwitch).toBeTypeOf('function');
+    expect(barrel.DsAlert).toBeTypeOf('function');
+    expect(barrel.DsCard).toBeTypeOf('function');
     expect(indexJs).not.toMatch(/customElements\.define/);
   });
 
@@ -84,6 +86,28 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-switch')).toBe(classModule.DsSwitch);
   });
 
+  test('class entry does not register ds-alert, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/alert');
+    expect(classModule.DsAlert).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/alert/ds-alert.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/alert/define');
+    expect(customElements.get('ds-alert')).toBe(classModule.DsAlert);
+  });
+
+  test('class entry does not register ds-card, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/card');
+    expect(classModule.DsCard).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/card/ds-card.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/card/define');
+    expect(customElements.get('ds-card')).toBe(classModule.DsCard);
+  });
+
   test('form-associated classes construct under Node without throwing', async () => {
     const { DsTextInput } = await import('@acme-ds/ui/text-input');
     const { DsCheckbox } = await import('@acme-ds/ui/checkbox');
@@ -110,6 +134,10 @@ describe('package exports and SSR hygiene', () => {
     const checkboxDefineJs = readFileSync(join(packageRoot, 'dist/checkbox/define.js'), 'utf8');
     const switchJs = readFileSync(join(packageRoot, 'dist/switch/ds-switch.js'), 'utf8');
     const switchDefineJs = readFileSync(join(packageRoot, 'dist/switch/define.js'), 'utf8');
+    const alertJs = readFileSync(join(packageRoot, 'dist/alert/ds-alert.js'), 'utf8');
+    const alertDefineJs = readFileSync(join(packageRoot, 'dist/alert/define.js'), 'utf8');
+    const cardJs = readFileSync(join(packageRoot, 'dist/card/ds-card.js'), 'utf8');
+    const cardDefineJs = readFileSync(join(packageRoot, 'dist/card/define.js'), 'utf8');
     const buttonDts = readFileSync(join(packageRoot, 'dist/button/ds-button.d.ts'), 'utf8');
     const linkDts = readFileSync(join(packageRoot, 'dist/link/ds-link.d.ts'), 'utf8');
     const badgeDts = readFileSync(join(packageRoot, 'dist/badge/ds-badge.d.ts'), 'utf8');
@@ -119,6 +147,8 @@ describe('package exports and SSR hygiene', () => {
     );
     const checkboxDts = readFileSync(join(packageRoot, 'dist/checkbox/ds-checkbox.d.ts'), 'utf8');
     const switchDts = readFileSync(join(packageRoot, 'dist/switch/ds-switch.d.ts'), 'utf8');
+    const alertDts = readFileSync(join(packageRoot, 'dist/alert/ds-alert.d.ts'), 'utf8');
+    const cardDts = readFileSync(join(packageRoot, 'dist/card/ds-card.d.ts'), 'utf8');
     const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
     const distJs = [
       buttonJs,
@@ -133,6 +163,10 @@ describe('package exports and SSR hygiene', () => {
       checkboxDefineJs,
       switchJs,
       switchDefineJs,
+      alertJs,
+      alertDefineJs,
+      cardJs,
+      cardDefineJs,
       readFileSync(join(packageRoot, 'dist/index.js'), 'utf8'),
     ].join('\n');
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
@@ -153,6 +187,10 @@ describe('package exports and SSR hygiene', () => {
     expect(checkboxDefineJs).toMatch(/customElements\.define/);
     expect(switchJs).not.toMatch(/customElements\.define/);
     expect(switchDefineJs).toMatch(/customElements\.define/);
+    expect(alertJs).not.toMatch(/customElements\.define/);
+    expect(alertDefineJs).toMatch(/customElements\.define/);
+    expect(cardJs).not.toMatch(/customElements\.define/);
+    expect(cardDefineJs).toMatch(/customElements\.define/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(buttonDts).toMatch(/export declare class DsButton/);
     expect(linkDts).toMatch(/export declare class DsLink/);
@@ -164,12 +202,18 @@ describe('package exports and SSR hygiene', () => {
     expect(checkboxDts).toMatch(/DsCheckboxChangeEventDetail/);
     expect(switchDts).toMatch(/export declare class DsSwitch/);
     expect(switchDts).toMatch(/DsSwitchChangeEventDetail/);
+    expect(alertDts).toMatch(/export declare class DsAlert/);
+    expect(alertDts).toMatch(/DsAlertDismissEventDetail/);
+    expect(cardDts).toMatch(/export declare class DsCard/);
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
     expect(indexDts).toMatch(/DsCheckbox/);
     expect(indexDts).toMatch(/DsSwitch/);
+    expect(indexDts).toMatch(/DsAlert/);
+    expect(indexDts).toMatch(/DsCard/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
+    expect(indexDts).toMatch(/DsAlertDismissEventDetail/);
     expect(pkg.peerDependencies?.lit).toBe('^3.3.3');
     expect(pkg.exports).toHaveProperty('./button');
     expect(pkg.exports).toHaveProperty('./button/define');
@@ -183,6 +227,10 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./checkbox/define');
     expect(pkg.exports).toHaveProperty('./switch');
     expect(pkg.exports).toHaveProperty('./switch/define');
+    expect(pkg.exports).toHaveProperty('./alert');
+    expect(pkg.exports).toHaveProperty('./alert/define');
+    expect(pkg.exports).toHaveProperty('./card');
+    expect(pkg.exports).toHaveProperty('./card/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
 
     const manifest = JSON.parse(
@@ -217,6 +265,8 @@ describe('package exports and SSR hygiene', () => {
       'src/text-input/ds-text-input.ts',
       'src/checkbox/ds-checkbox.ts',
       'src/switch/ds-switch.ts',
+      'src/alert/ds-alert.ts',
+      'src/card/ds-card.ts',
       'src/internal/id.ts',
       'src/internal/form-associated.ts',
       'src/internal/slot.ts',

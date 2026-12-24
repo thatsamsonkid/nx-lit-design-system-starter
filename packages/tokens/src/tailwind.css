@@ -51,4 +51,7 @@
 
   --duration-ds-fast: var(--ds-motion-duration-fast);
   --ease-ds: var(--ds-motion-easing);
+
+  --shadow-ds-sm: var(--ds-shadow-sm);
+  --shadow-ds-md: var(--ds-shadow-md);
 }

@@ -4,6 +4,336 @@
   "modules": [
     {
       "kind": "javascript-module",
+      "path": "src/alert/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsAlert",
+          "declaration": {
+            "name": "DsAlert",
+            "module": "./ds-alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAlertAnnounce",
+          "declaration": {
+            "name": "DsAlertAnnounce",
+            "module": "./ds-alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAlertDismissEventDetail",
+          "declaration": {
+            "name": "DsAlertDismissEventDetail",
+            "module": "./ds-alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAlertVariant",
+          "declaration": {
+            "name": "DsAlertVariant",
+            "module": "./ds-alert.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-alert",
+          "declaration": {
+            "name": "DsAlert",
+            "module": "src/alert/ds-alert.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/alert/ds-alert.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "An inline status banner with optional dismiss action and live-region\nsemantics.\n\nImport `@acme-ds/ui/alert` for the class, then `@acme-ds/ui/alert/define`\nto register `<ds-alert>`. Use `announce=\"off\"` for static page-load\nnotices so they do not spam assistive technology.",
+          "name": "DsAlert",
+          "cssProperties": [
+            {
+              "description": "Neutral alert surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Title and body text.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Dismiss icon color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Neutral border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Info accent and subtle text.",
+              "name": "--ds-color-info"
+            },
+            {
+              "description": "Info surface.",
+              "name": "--ds-color-info-subtle"
+            },
+            {
+              "description": "Success accent and subtle text.",
+              "name": "--ds-color-success"
+            },
+            {
+              "description": "Success surface.",
+              "name": "--ds-color-success-subtle"
+            },
+            {
+              "description": "Warning accent and subtle text.",
+              "name": "--ds-color-warning"
+            },
+            {
+              "description": "Warning surface.",
+              "name": "--ds-color-warning-subtle"
+            },
+            {
+              "description": "Danger accent, dismiss hover, and subtle text.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Danger surface.",
+              "name": "--ds-color-danger-subtle"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Compact gap and dismiss padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Default padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Comfortable padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Body and dismiss size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Title size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Title weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The alert surface.",
+              "name": "base"
+            },
+            {
+              "description": "Leading icon container.",
+              "name": "icon"
+            },
+            {
+              "description": "Title and body stack.",
+              "name": "content"
+            },
+            {
+              "description": "Title container.",
+              "name": "title"
+            },
+            {
+              "description": "Actions container.",
+              "name": "actions"
+            },
+            {
+              "description": "Native dismiss button.",
+              "name": "dismiss"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Message body.",
+              "name": ""
+            },
+            {
+              "description": "Optional heading.",
+              "name": "title"
+            },
+            {
+              "description": "Optional leading icon.",
+              "name": "icon"
+            },
+            {
+              "description": "Optional trailing or footer actions.",
+              "name": "actions"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "DsAlertVariant"
+              },
+              "default": "'info'",
+              "description": "Semantic treatment of the alert.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the dismiss button.",
+              "attribute": "dismissible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Visibility state. Defaults to open.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "announce",
+              "type": {
+                "text": "DsAlertAnnounce"
+              },
+              "default": "'auto'",
+              "description": "Live-region mapping. `auto` uses alert/status from `variant`.",
+              "attribute": "announce",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dismissLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Dismiss alert'",
+              "description": "Accessible name for the dismiss button.",
+              "attribute": "dismiss-label"
+            },
+            {
+              "kind": "method",
+              "name": "dismiss",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Dismisses the alert through the same path as the dismiss button."
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<DsAlertDismissEventDetail>"
+              },
+              "description": "Fired when the dismiss button is activated. Cancelable. If not canceled, sets `open` to `false`.",
+              "name": "ds-dismiss"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "DsAlertVariant"
+              },
+              "default": "'info'",
+              "description": "Semantic treatment of the alert.",
+              "fieldName": "variant"
+            },
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the dismiss button.",
+              "fieldName": "dismissible"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Visibility state. Defaults to open.",
+              "fieldName": "open"
+            },
+            {
+              "name": "announce",
+              "type": {
+                "text": "DsAlertAnnounce"
+              },
+              "default": "'auto'",
+              "description": "Live-region mapping. `auto` uses alert/status from `variant`.",
+              "fieldName": "announce"
+            },
+            {
+              "name": "dismiss-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Dismiss alert'",
+              "description": "Accessible name for the dismiss button.",
+              "fieldName": "dismissLabel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-alert",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsAlert",
+          "declaration": {
+            "name": "DsAlert",
+            "module": "src/alert/ds-alert.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/badge/define.ts",
       "declarations": [],
       "exports": [
@@ -547,6 +877,234 @@
           "declaration": {
             "name": "DsButton",
             "module": "src/button/ds-button.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/card/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCard",
+          "declaration": {
+            "name": "DsCard",
+            "module": "./ds-card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCardPadding",
+          "declaration": {
+            "name": "DsCardPadding",
+            "module": "./ds-card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCardVariant",
+          "declaration": {
+            "name": "DsCardVariant",
+            "module": "./ds-card.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-card",
+          "declaration": {
+            "name": "DsCard",
+            "module": "src/card/ds-card.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/card/ds-card.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A surface container with slotted media, header, body, and footer regions.\n\nImport `@acme-ds/ui/card` for the class, then `@acme-ds/ui/card/define`\nto register `<ds-card>`. Keep actions as real links or buttons inside the\ncard; the host is not itself a control.",
+          "name": "DsCard",
+          "cssProperties": [
+            {
+              "description": "Card surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Subtle variant surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Outlined border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Interactive hover border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Focus-within ring.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Subtle elevation.",
+              "name": "--ds-shadow-sm"
+            },
+            {
+              "description": "Elevated and interactive hover shadow.",
+              "name": "--ds-shadow-md"
+            },
+            {
+              "description": "Small padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Medium padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Large padding.",
+              "name": "--ds-space-6"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-lg"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The card surface.",
+              "name": "base"
+            },
+            {
+              "description": "Media region.",
+              "name": "media"
+            },
+            {
+              "description": "Header region.",
+              "name": "header"
+            },
+            {
+              "description": "Body region.",
+              "name": "body"
+            },
+            {
+              "description": "Footer region.",
+              "name": "footer"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Body content.",
+              "name": ""
+            },
+            {
+              "description": "Edge-to-edge top media.",
+              "name": "media"
+            },
+            {
+              "description": "Title, eyebrow, or meta content.",
+              "name": "header"
+            },
+            {
+              "description": "Actions or supporting links.",
+              "name": "footer"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "DsCardVariant"
+              },
+              "default": "'outlined'",
+              "description": "Surface treatment.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "DsCardPadding"
+              },
+              "default": "'md'",
+              "description": "Inner section padding.",
+              "attribute": "padding",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hover and focus-within affordance when the card contains a primary action.",
+              "attribute": "interactive",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "DsCardVariant"
+              },
+              "default": "'outlined'",
+              "description": "Surface treatment.",
+              "fieldName": "variant"
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "DsCardPadding"
+              },
+              "default": "'md'",
+              "description": "Inner section padding.",
+              "fieldName": "padding"
+            },
+            {
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hover and focus-within affordance when the card contains a primary action.",
+              "fieldName": "interactive"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-card",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCard",
+          "declaration": {
+            "name": "DsCard",
+            "module": "src/card/ds-card.ts"
           }
         }
       ]
@@ -1157,6 +1715,62 @@
           "declaration": {
             "name": "DsSwitchSize",
             "module": "./switch/ds-switch.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAlert",
+          "declaration": {
+            "name": "DsAlert",
+            "module": "./alert/ds-alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAlertAnnounce",
+          "declaration": {
+            "name": "DsAlertAnnounce",
+            "module": "./alert/ds-alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAlertDismissEventDetail",
+          "declaration": {
+            "name": "DsAlertDismissEventDetail",
+            "module": "./alert/ds-alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAlertVariant",
+          "declaration": {
+            "name": "DsAlertVariant",
+            "module": "./alert/ds-alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCard",
+          "declaration": {
+            "name": "DsCard",
+            "module": "./card/ds-card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCardPadding",
+          "declaration": {
+            "name": "DsCardPadding",
+            "module": "./card/ds-card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCardVariant",
+          "declaration": {
+            "name": "DsCardVariant",
+            "module": "./card/ds-card.js"
           }
         }
       ]
