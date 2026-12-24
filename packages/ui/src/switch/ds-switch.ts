@@ -78,6 +78,8 @@ export class DsSwitch extends LitElement {
       display: inline-flex;
       flex-direction: column;
       gap: var(--ds-space-1, 0.25rem);
+      width: max-content;
+      max-width: 100%;
       vertical-align: middle;
       color: var(--ds-color-fg, #111827);
       font-family: var(--ds-font-sans, ui-sans-serif, system-ui, sans-serif);
