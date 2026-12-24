@@ -32,6 +32,9 @@ interface DsDatePickerHost extends HTMLElement {
  * `CUSTOM_ELEMENTS_SCHEMA` is present, so those host properties are assigned
  * in `afterRenderEffect`. Lit property setters schedule the re-render.
  *
+ * Template-Driven `ngModel` can write `null` into `value` before the bound
+ * string arrives. Coerce that to `''` so `DsDatePicker` never parses `null`.
+ *
  * Optional Lit attributes such as `mode`, `min`, `max`, `locale`,
  * `first-day-of-week`, `placeholder`, `readonly`, `required`, `invalid`,
  * `label`, and `name` stay on the custom element.
@@ -58,7 +61,7 @@ export class DsDatePickerDirective implements FormValueControl<string> {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
       element.disabled = this.disabled();
-      const next = this.value();
+      const next = asDatePickerValue(this.value());
       if (element.mode === 'range') {
         applyRangeValue(element, next);
         return;
@@ -77,6 +80,10 @@ export class DsDatePickerDirective implements FormValueControl<string> {
     }
     this.value.set(detail?.value ?? '');
   }
+}
+
+function asDatePickerValue(value: string | null | undefined): string {
+  return typeof value === 'string' ? value : '';
 }
 
 function applyRangeValue(element: DsDatePickerHost, value: string): void {

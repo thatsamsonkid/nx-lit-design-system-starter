@@ -130,7 +130,9 @@ form value is `null` or non-finite, the directive writes `element.min`
 (or `0` when `min` is not finite) to the host. User steps write `ds-change`
 `detail.value` back to `value`. `<ds-counter>` is spinbutton-only: decrement
 and increment buttons plus `ArrowUp` / `ArrowDown` / `Home` / `End`. There
-is no typed `<input>`.
+is no typed `<input>`. Angular 22.3.2 `[formField]` rejects `min` and `max`
+attributes on the bound node (`NG8022`); keep those Lit attributes on
+Reactive Forms, Template-Driven Forms, and unbound hosts.
 
 `DsDatePickerDirective` (`selector: 'ds-date-picker'`) implements
 `FormValueControl<string>` with `value`, `disabled`, and `touch`.
@@ -142,7 +144,8 @@ current host range unchanged. User commits write `ds-change` back to
 `value`. `(ds-close)` also emits `touch`. `startValue` and `endValue` are
 not directive inputs: `value` is the single source of truth so Signal,
 Reactive, and Template-Driven forms cannot diverge from a second pair of
-bindings.
+bindings. Template-Driven `ngModel` can write `null` during setup; the
+directive coerces that to `''` before assigning host properties.
 
 Optional Lit attributes such as `label`, `readonly`, `required`, `invalid`,
 `error-message`, `label-position`, `orientation`, `placeholder`, `min`,

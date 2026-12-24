@@ -117,8 +117,6 @@ const emptyFixtureModel = (): FixtureModel => ({
           <ds-counter
             data-testid="signal-quantity"
             label="Quantity"
-            min="0"
-            max="10"
             step="1"
             [formField]="signalForm.quantity"
           ></ds-counter>

@@ -915,9 +915,13 @@ describe('Angular 22 fixture forms', () => {
       'template-quantity',
     ];
 
-    expect(host('signal-quantity').getAttribute('min')).toBe('0');
-    expect(host('signal-quantity').getAttribute('max')).toBe('10');
     expect(host('signal-quantity').getAttribute('step')).toBe('1');
+    expect(host('reactive-quantity').getAttribute('min')).toBe('0');
+    expect(host('reactive-quantity').getAttribute('max')).toBe('10');
+    expect(host('reactive-quantity').getAttribute('step')).toBe('1');
+    expect(host('template-quantity').getAttribute('min')).toBe('0');
+    expect(host('template-quantity').getAttribute('max')).toBe('10');
+    expect(host('template-quantity').getAttribute('step')).toBe('1');
     expect(counterHost('static-counter').min).toBe(2);
     expect(counterHost('static-counter').max).toBe(8);
     expect(counterHost('static-counter').step).toBe(2);
@@ -948,15 +952,15 @@ describe('Angular 22 fixture forms', () => {
     expect(Number.isNaN(counterHost('signal-quantity').value)).toBe(false);
     expectCounterDisabled(counters, false);
 
-    app.signalForm.quantity().value.set(10);
-    await waitForControls(appRef, ['signal-quantity']);
-    expect(counterHost('signal-quantity').value).toBe(10);
+    app.reactiveForm.controls.quantity.setValue(10);
+    await waitForControls(appRef, ['reactive-quantity']);
+    expect(counterHost('reactive-quantity').value).toBe(10);
     expect(
-      counterPart<HTMLButtonElement>('signal-quantity', 'increment').disabled,
+      counterPart<HTMLButtonElement>('reactive-quantity', 'increment').disabled,
     ).toBe(true);
-    await clickCounter(appRef, 'signal-quantity', 'increment');
-    expect(app.signalModel().quantity).toBe(10);
-    expect(counterHost('signal-quantity').value).toBe(10);
+    await clickCounter(appRef, 'reactive-quantity', 'increment');
+    expect(app.reactiveForm.controls.quantity.value).toBe(10);
+    expect(counterHost('reactive-quantity').value).toBe(10);
 
     app.reactiveForm.controls.quantity.setValue(0);
     await waitForControls(appRef, ['reactive-quantity']);
@@ -974,7 +978,7 @@ describe('Angular 22 fixture forms', () => {
     expectCounterDisabled(counters, true);
 
     await clickCounter(appRef, 'signal-quantity', 'decrement');
-    expect(app.signalModel().quantity).toBe(10);
+    expect(app.signalModel().quantity).toBe(1);
 
     app.toggleSignalDisabled();
     app.toggleReactiveDisabled();
