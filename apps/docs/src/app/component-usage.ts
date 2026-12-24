@@ -112,6 +112,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Set `months`, `min-days` / `max-days`, and blackout dates on the picker; the inner `<ds-calendar>` owns the grid.',
       'Customize a few cells with `day-YYYY-MM-DD` slots, or many cells with `renderDay`.',
       'In Angular, bind `[formField]` to a string model.',
+      'In Angular, project `slot="day-YYYY-MM-DD"` or `ng-template[dsCalendarDay]` for custom day cells.',
     ],
     donts: [
       'Do not put `min` / `max` attributes on a `[formField]` host.',
@@ -130,6 +131,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Treat `min-days` and `max-days` as inclusive civil-day counts: a same-day range is 1 day.',
       'Pass blackout dates through `disabledDates`, `disabledDaysOfWeek`, or `isDateDisabled`. Ranges may span those dates; they cannot be chosen as endpoints.',
       'Customize a few cells with `day-YYYY-MM-DD` slots, or many cells with `renderDay`.',
+      'In Angular, import `DsCalendarDirective` and optionally `DsCalendarDayDirective` for `ng-template[dsCalendarDay]`.',
     ],
     donts: [
       'Do not put JSON arrays on HTML attributes for disabled dates or weekday filters.',

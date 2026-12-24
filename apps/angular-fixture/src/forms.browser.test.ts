@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 
 import { App } from './app/app';
 import { appConfig } from './app/app.config';
+import { CalendarDayProbe } from './app/calendar-day-probe';
 
 async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/text-input/define'));
@@ -16,6 +17,7 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
   await customElements.whenDefined('ds-text-input');
   await customElements.whenDefined('ds-checkbox');
@@ -348,6 +350,10 @@ function datePickerHost(testId: string): HTMLElement & {
   endValue: string;
   disabled: boolean;
   open: boolean;
+  months: number;
+  minDays: number | undefined;
+  maxDays: number | undefined;
+  disabledDates: readonly string[] | undefined;
 } {
   return host(testId) as HTMLElement & {
     mode: string;
@@ -356,6 +362,10 @@ function datePickerHost(testId: string): HTMLElement & {
     endValue: string;
     disabled: boolean;
     open: boolean;
+    months: number;
+    minDays: number | undefined;
+    maxDays: number | undefined;
+    disabledDates: readonly string[] | undefined;
   };
 }
 
@@ -540,6 +550,7 @@ describe('Angular 22 fixture forms', () => {
     expect(document.querySelector('ds-option')).toBeTruthy();
     expect(document.querySelector('ds-counter')).toBeTruthy();
     expect(document.querySelector('ds-date-picker')).toBeTruthy();
+    expect(document.querySelector('ds-calendar')).toBeTruthy();
     expect(document.querySelector('ds-pagination')).toBeTruthy();
     expect(innerInput('signal-name')).toBeTruthy();
   });
@@ -1581,4 +1592,325 @@ describe('Angular 22 fixture forms', () => {
     expect(app.disabledPaginationPage()).toBe(3);
     expect(paginationHost('disabled-pagination').page).toBe(3);
   });
+
+  test('ds-calendar binds values, events, months, range limits, and blackout dates', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForCalendar(appRef, [
+      'bound-calendar',
+      'range-calendar',
+      'static-calendar',
+    ]);
+
+    expect(calendarHost('bound-calendar').value).toBe('2024-03-15');
+    expect(calendarHost('bound-calendar').months).toBe(2);
+    expect(calendarGrids('bound-calendar')).toHaveLength(2);
+    expect(calendarDay('bound-calendar', '2024-04-02')).toBeTruthy();
+
+    calendarDay('bound-calendar', '2024-03-20').click();
+    await appRef.whenStable();
+    await waitForCalendarHost('bound-calendar');
+    expect(app.calendarValue()).toBe('2024-03-20');
+    expect(calendarHost('bound-calendar').value).toBe('2024-03-20');
+    expect(app.calendarChangeCount()).toBe(1);
+
+    const next = host('bound-calendar').shadowRoot?.querySelector(
+      '[aria-label="Next month"]',
+    );
+    if (!(next instanceof HTMLButtonElement)) {
+      throw new Error('missing next month button');
+    }
+    next.click();
+    await appRef.whenStable();
+    await waitForCalendarHost('bound-calendar');
+    expect(app.calendarMonth()).toBe(4);
+    expect(calendarDay('bound-calendar', '2024-04-10')).toBeTruthy();
+
+    expect(calendarHost('range-calendar').minDays).toBe(2);
+    expect(calendarHost('range-calendar').maxDays).toBe(5);
+    expect(calendarHost('range-calendar').disabledDates).toEqual(['2024-03-12']);
+    expect(
+      calendarDay('range-calendar', '2024-03-12').getAttribute('aria-disabled'),
+    ).toBe('true');
+
+    calendarDay('range-calendar', '2024-03-10').click();
+    await waitForCalendarHost('range-calendar');
+    expect(
+      calendarDay('range-calendar', '2024-03-10').getAttribute('aria-disabled'),
+    ).toBe('true');
+    expect(
+      calendarDay('range-calendar', '2024-03-16').getAttribute('aria-disabled'),
+    ).toBe('true');
+    calendarDay('range-calendar', '2024-03-12').click();
+    await waitForCalendarHost('range-calendar');
+    expect(calendarHost('range-calendar').endValue).toBe('2024-03-14');
+    calendarDay('range-calendar', '2024-03-14').click();
+    await appRef.whenStable();
+    await waitForCalendarHost('range-calendar');
+    expect(app.calendarStart()).toBe('2024-03-10');
+    expect(app.calendarEnd()).toBe('2024-03-14');
+    expect(
+      calendarDay('range-calendar', '2024-03-12').classList.contains(
+        'is-in-range',
+      ),
+    ).toBe(true);
+    expect(
+      calendarDay('range-calendar', '2024-03-12').getAttribute('aria-disabled'),
+    ).toBe('true');
+
+    expect(calendarHost('static-calendar').value).toBe('2024-03-15');
+    expect(calendarHost('static-calendar').months).toBe(2);
+    expect(calendarHost('static-calendar').min).toBe('2024-03-01');
+    expect(calendarHost('static-calendar').max).toBe('2024-03-31');
+    expect(calendarHost('static-calendar').firstDayOfWeek).toBe(1);
+    expect(host('static-calendar').getAttribute('months')).toBe('2');
+    expect(host('static-calendar').getAttribute('value')).toBe('2024-03-15');
+  });
+
+  test('ds-calendar supports slotted days and ng-template day views without leaks', async () => {
+    CalendarDayProbe.reset();
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForCalendar(appRef, [
+      'slot-calendar',
+      'template-calendar',
+      'probe-calendar',
+      'render-day-calendar',
+    ]);
+    await flushDayViewCleanup();
+
+    const slotted = calendarDay('slot-calendar', '2024-03-15').querySelector(
+      'slot',
+    );
+    expect(slotted?.getAttribute('name')).toBe('day-2024-03-15');
+    expect(
+      host('slot-calendar').querySelector('[data-testid="slot-day-content"]')
+        ?.textContent,
+    ).toBe('Hold');
+    expect(calendarHost('slot-calendar').renderDay).toBeUndefined();
+
+    expect(
+      calendarDay('template-calendar', '2024-03-15').textContent,
+    ).toContain('S15');
+    expect(
+      calendarDay('template-calendar', '2024-03-16').querySelector(
+        '.custom-day',
+      )?.textContent,
+    ).toBe('16');
+    expect(calendarDay('render-day-calendar', '2024-03-15').textContent).toContain(
+      'R15',
+    );
+
+    calendarDay('template-calendar', '2024-03-20').click();
+    await appRef.whenStable();
+    await waitForCalendarHost('template-calendar');
+    expect(app.templateCalendarValue()).toBe('2024-03-20');
+    expect(
+      calendarDay('template-calendar', '2024-03-20').textContent,
+    ).toContain('S20');
+
+    const focused = calendarDay('template-calendar', '2024-03-20');
+    focused.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitForCalendarHost('template-calendar');
+    await userEvent.keyboard('{Enter}');
+    await appRef.whenStable();
+    await waitForCalendarHost('template-calendar');
+    expect(app.templateCalendarValue()).toBe('2024-03-21');
+
+    const visibleBefore = visibleCustomDays('template-calendar');
+    expect(visibleBefore).toBeGreaterThan(0);
+    expect(CalendarDayProbe.live()).toBe(
+      visibleCustomDays('template-calendar') +
+        visibleCustomDays('probe-calendar'),
+    );
+
+    const next = host('template-calendar').shadowRoot?.querySelector(
+      '[aria-label="Next month"]',
+    );
+    if (!(next instanceof HTMLButtonElement)) {
+      throw new Error('missing template calendar next month button');
+    }
+    next.click();
+    await appRef.whenStable();
+    await waitForCalendarHost('template-calendar');
+    await flushDayViewCleanup();
+    expect(calendarDay('template-calendar', '2024-04-10')).toBeTruthy();
+    expect(
+      host('template-calendar').shadowRoot?.querySelector(
+        '[part="day"][data-iso="2024-02-25"]',
+      ),
+    ).toBeNull();
+    expect(CalendarDayProbe.destroyed).toBeGreaterThan(0);
+    expect(CalendarDayProbe.live()).toBe(
+      visibleCustomDays('template-calendar') +
+        visibleCustomDays('probe-calendar'),
+    );
+
+    const toggle = document.querySelector(
+      '[data-testid="probe-calendar-toggle"]',
+    );
+    if (!(toggle instanceof HTMLButtonElement)) {
+      throw new Error('missing probe calendar toggle');
+    }
+    toggle.click();
+    await appRef.whenStable();
+    await flushDayViewCleanup();
+    expect(document.querySelector('[data-testid="probe-calendar"]')).toBeNull();
+    expect(CalendarDayProbe.live()).toBe(visibleCustomDays('template-calendar'));
+
+    appRef.destroy();
+    appRef = undefined;
+    await flushDayViewCleanup();
+    expect(CalendarDayProbe.live()).toBe(0);
+    expect(CalendarDayProbe.destroyed).toBe(CalendarDayProbe.created);
+  });
+
+  test('DsDatePickerDirective forwards calendar inputs and keeps Signal Forms intact', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, [
+      'forwarded-date-picker',
+      'template-date-picker',
+      'render-day-date-picker',
+      'static-months-date-picker',
+      'signal-start-date',
+    ]);
+
+    expect(datePickerHost('forwarded-date-picker').months).toBe(2);
+    expect(datePickerHost('forwarded-date-picker').minDays).toBe(2);
+    expect(datePickerHost('forwarded-date-picker').maxDays).toBe(6);
+    expect(datePickerHost('forwarded-date-picker').disabledDates).toEqual([
+      '2024-03-12',
+    ]);
+    expect(datePickerHost('static-months-date-picker').months).toBe(2);
+    expect(datePickerHost('static-months-date-picker').minDays).toBe(2);
+    expect(host('static-months-date-picker').getAttribute('months')).toBe('2');
+    expect(host('static-required-date').getAttribute('min')).toBe('2024-01-01');
+    expect(host('static-required-date').getAttribute('max')).toBe('2024-12-31');
+
+    await typeDateValue(appRef, 'forwarded-date-picker', '2024-03-10/2024-03-14');
+    expect(app.forwardedDateModel().trip).toBe('2024-03-10/2024-03-14');
+
+    await openDatePicker(appRef, 'forwarded-date-picker');
+    expect(pickerCalendarGrids('forwarded-date-picker')).toHaveLength(2);
+    expect(
+      dateDay('forwarded-date-picker', '2024-03-12').getAttribute(
+        'aria-disabled',
+      ),
+    ).toBe('true');
+    const pickerSlot = dateDay(
+      'forwarded-date-picker',
+      '2024-03-18',
+    ).querySelector('slot');
+    expect(pickerSlot?.getAttribute('name')).toBe('day-2024-03-18');
+    expect(
+      pickerSlot
+        ?.assignedNodes({ flatten: true })
+        .map((node) => node.textContent)
+        .join(''),
+    ).toContain('Hold');
+    expect(
+      host('forwarded-date-picker').querySelector(
+        '[data-testid="picker-slot-day"]',
+      )?.textContent,
+    ).toBe('Hold');
+
+    await openDatePicker(appRef, 'template-date-picker');
+    expect(
+      dateDay('template-date-picker', '2024-03-15').querySelector(
+        '.picker-custom-day',
+      )?.textContent,
+    ).toBe('15');
+    dateDay('template-date-picker', '2024-03-21').click();
+    await appRef.whenStable();
+    await waitForHostUpdate('template-date-picker');
+    expect(app.templateDateModel().stay).toBe('2024-03-21');
+    expect(datePickerHost('template-date-picker').value).toBe('2024-03-21');
+
+    await openDatePicker(appRef, 'render-day-date-picker');
+    expect(
+      dateDay('render-day-date-picker', '2024-03-15').textContent,
+    ).toContain('R15');
+  });
 });
+
+function calendarHost(testId: string): HTMLElement & {
+  value: string;
+  startValue: string;
+  endValue: string;
+  months: number;
+  min: string;
+  max: string;
+  minDays: number | undefined;
+  maxDays: number | undefined;
+  disabledDates: readonly string[] | undefined;
+  firstDayOfWeek: number;
+  renderDay: unknown;
+} {
+  return host(testId) as HTMLElement & {
+    value: string;
+    startValue: string;
+    endValue: string;
+    months: number;
+    min: string;
+    max: string;
+    minDays: number | undefined;
+    maxDays: number | undefined;
+    disabledDates: readonly string[] | undefined;
+    firstDayOfWeek: number;
+    renderDay: unknown;
+  };
+}
+
+function calendarDay(testId: string, iso: string): HTMLButtonElement {
+  const day = host(testId).shadowRoot?.querySelector(
+    `[part="day"][data-iso="${iso}"]`,
+  );
+  if (!(day instanceof HTMLButtonElement)) {
+    throw new Error(`missing calendar day ${iso} for ${testId}`);
+  }
+  return day;
+}
+
+function calendarGrids(testId: string): NodeListOf<Element> {
+  return (
+    host(testId).shadowRoot?.querySelectorAll('[part="grid"]') ??
+    document.querySelectorAll('[data-missing-grid]')
+  );
+}
+
+function pickerCalendarGrids(testId: string): NodeListOf<Element> {
+  const calendar = host(testId).shadowRoot?.querySelector('ds-calendar');
+  return (
+    calendar?.shadowRoot?.querySelectorAll('[part="grid"]') ??
+    document.querySelectorAll('[data-missing-grid]')
+  );
+}
+
+async function waitForCalendarHost(testId: string): Promise<void> {
+  await waitForHostUpdate(testId);
+  await waitForHostUpdate(testId);
+}
+
+async function waitForCalendar(
+  appRef: ApplicationRef,
+  testIds: string[],
+): Promise<void> {
+  await appRef.whenStable();
+  await Promise.all(testIds.map((testId) => waitForCalendarHost(testId)));
+}
+
+function visibleCustomDays(testId: string): number {
+  return (
+    host(testId).shadowRoot?.querySelectorAll('.custom-day').length ?? 0
+  );
+}
+
+async function flushDayViewCleanup(): Promise<void> {
+  await Promise.resolve();
+  await Promise.resolve();
+}

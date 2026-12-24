@@ -266,6 +266,7 @@ export class QuantityFieldExample {
     angular: `import { Component, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import {
+  DsCalendarDayDirective,
   DsDatePickerDirective,
   importDefineWhenBrowser,
 } from '@acme-ds/ui-angular';
@@ -274,7 +275,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
 
 @Component({
   selector: 'app-start-date-field',
-  imports: [FormField, DsDatePickerDirective],
+  imports: [FormField, DsDatePickerDirective, DsCalendarDayDirective],
   template: \`
     <ds-date-picker
       label="Start date"
@@ -289,18 +290,30 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
       label="Trip"
       locale="en-US"
       [formField]="dateForm.dateRange"
-    ></ds-date-picker>
+    >
+      <span slot="day-2024-04-03">Hold</span>
+    </ds-date-picker>
+    <ds-date-picker
+      label="Stay"
+      locale="en-US"
+      [formField]="dateForm.stayDate"
+    >
+      <ng-template dsCalendarDay let-day>
+        <span>{{ day.day }}</span>
+      </ng-template>
+    </ds-date-picker>
   \`,
 })
 export class StartDateFieldExample {
-  readonly model = signal({ startDate: '', dateRange: '' });
+  readonly model = signal({ startDate: '', dateRange: '', stayDate: '' });
   readonly dateForm = form(this.model);
 
   onDateChange(_event: Event): void {}
 }`,
   },
   'ds-calendar': {
-    angularNote: UNWRAPPED_NOTE,
+    angularNote:
+      'This control has standalone directives from `@acme-ds/ui-angular`. Bind `[(value)]` or `[(startValue)]` / `[(endValue)]`. Customize days with `slot="day-YYYY-MM-DD"` or `ng-template[dsCalendarDay]`.',
     vanilla: `import '@acme-ds/ui/calendar/define';
 
 <ds-calendar value="2024-03-15" label="Stay dates"></ds-calendar>
@@ -322,27 +335,47 @@ export class StartDateFieldExample {
     console.log(event.detail.startValue, event.detail.endValue);
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type { DsCalendarChangeEventDetail } from '@acme-ds/ui/calendar';
+import {
+  DsCalendarDayDirective,
+  DsCalendarDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
 
 @Component({
   selector: 'app-stay-calendar',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsCalendarDirective, DsCalendarDayDirective],
   template: \`
     <ds-calendar
       mode="range"
-      start-value="2024-03-10"
-      end-value="2024-03-14"
+      [(startValue)]="startValue"
+      [(endValue)]="endValue"
       months="2"
+      min-days="2"
       label="Booking window"
-      (ds-change)="onChange($event)"
-    ></ds-calendar>
+      [disabledDates]="['2024-03-12']"
+      (dsChange)="onChange($event)"
+    >
+      <span slot="day-2024-03-12">Hold</span>
+    </ds-calendar>
+    <ds-calendar [(value)]="stayDate" label="Stay dates">
+      <ng-template dsCalendarDay let-day>
+        <span>{{ day.day }}</span>
+      </ng-template>
+    </ds-calendar>
   \`,
 })
 export class StayCalendarExample {
-  onChange(_event: Event): void {}
+  readonly startValue = signal('2024-03-10');
+  readonly endValue = signal('2024-03-14');
+  readonly stayDate = signal('2024-03-15');
+
+  onChange(detail: DsCalendarChangeEventDetail): void {
+    console.log(detail.startValue, detail.endValue);
+  }
 }`,
   },
   'ds-link': {

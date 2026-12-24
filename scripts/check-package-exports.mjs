@@ -397,6 +397,14 @@ assert(
   'ui-angular declarations must export DsDatePickerDirective',
 );
 assert(
+  uiAngularDts.includes('DsCalendarDirective'),
+  'ui-angular declarations must export DsCalendarDirective',
+);
+assert(
+  uiAngularDts.includes('DsCalendarDayDirective'),
+  'ui-angular declarations must export DsCalendarDayDirective',
+);
+assert(
   uiAngularDts.includes('DsPaginationDirective'),
   'ui-angular declarations must export DsPaginationDirective',
 );
@@ -413,6 +421,9 @@ assert(
 writeFileSync(
   angularTypecheckFile,
   `import type {
+  DsCalendarDayDirective,
+  DsCalendarDayTemplateContext,
+  DsCalendarDirective,
   DsCheckboxDirective,
   DsCounterDirective,
   DsDatePickerDirective,
@@ -449,6 +460,9 @@ export type AngularExportCheck =
   | DsOptionDirective
   | DsCounterDirective
   | DsDatePickerDirective
+  | DsCalendarDirective
+  | DsCalendarDayDirective
+  | DsCalendarDayTemplateContext
   | DsPaginationDirective;
 
 export const angularExportFns = {

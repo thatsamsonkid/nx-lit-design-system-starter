@@ -624,9 +624,10 @@ export class ComponentDocLayout {
 }
 
 const ANGULAR_EXPORTS: Record<string, string> = {
+  'ds-calendar': 'DsCalendarDirective, DsCalendarDayDirective',
   'ds-checkbox': 'DsCheckboxDirective',
   'ds-counter': 'DsCounterDirective',
-  'ds-date-picker': 'DsDatePickerDirective',
+  'ds-date-picker': 'DsDatePickerDirective, DsCalendarDayDirective',
   'ds-pagination': 'DsPaginationDirective',
   'ds-radio-group': 'DsRadioGroupDirective, DsRadioDirective',
   'ds-select': 'DsSelectDirective, DsOptionDirective',
