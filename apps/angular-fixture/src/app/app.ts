@@ -21,6 +21,7 @@ import {
 import {
   DsCalendarDayDirective,
   DsCalendarDirective,
+  DsCarouselDirective,
   DsCheckboxDirective,
   DsCounterDirective,
   DsDatePickerDirective,
@@ -38,6 +39,7 @@ import type {
   DsCalendarDayContext,
   DsCalendarMonthChangeEventDetail,
 } from '@acme-ds/ui/calendar';
+import type { DsCarouselSlideChangeEventDetail } from '@acme-ds/ui/carousel';
 import type { DsPageChangeDetail } from '@acme-ds/ui/pagination';
 import type {
   DsSidebarCloseRequestEventDetail,
@@ -113,6 +115,7 @@ const emptyFixtureModel = (): FixtureModel => ({
     DsCalendarDayDirective,
     DsPaginationDirective,
     DsSidebarDirective,
+    DsCarouselDirective,
     CalendarDayProbe,
   ],
   template: `
@@ -914,6 +917,46 @@ const emptyFixtureModel = (): FixtureModel => ({
           <a href="#sidebar-overview">Overview</a>
         </ds-sidebar>
       </section>
+
+      <section data-testid="carousel-section">
+        <h2>Carousel</h2>
+        <ds-carousel
+          data-testid="bound-carousel"
+          label="Bound carousel"
+          [(activeIndex)]="carouselIndex"
+          (dsSlideChange)="onCarouselSlideChange($event)"
+        >
+          <div data-testid="bound-slide-0">Slide 1</div>
+          <div data-testid="bound-slide-1">Slide 2</div>
+          <div data-testid="bound-slide-2">Slide 3</div>
+        </ds-carousel>
+        <p data-testid="bound-carousel-index">{{ carouselIndex() }}</p>
+        <p data-testid="bound-carousel-detail">
+          index={{ carouselDetailIndex() }} previous={{
+            carouselDetailPrevious()
+          }}
+          source={{ carouselDetailSource() }} count={{ carouselChangeCount() }}
+        </p>
+        <button
+          type="button"
+          data-testid="bound-carousel-set"
+          (click)="carouselIndex.set(2)"
+        >
+          Go to slide 3
+        </button>
+        <ds-carousel
+          data-testid="static-carousel"
+          show-controls="false"
+          show-indicators="false"
+          loop
+          label="Featured"
+          prev-label="Previous featured"
+          next-label="Next featured"
+        >
+          <div data-testid="static-slide-0">Featured 1</div>
+          <div data-testid="static-slide-1">Featured 2</div>
+        </ds-carousel>
+      </section>
     </main>
   `,
 })
@@ -1025,6 +1068,12 @@ export class App {
   readonly sidebarCollapseDetailSource = signal('');
   readonly sidebarRequestCloseSource = signal('');
 
+  readonly carouselIndex = signal(0);
+  readonly carouselDetailIndex = signal(0);
+  readonly carouselDetailPrevious = signal(0);
+  readonly carouselDetailSource = signal('');
+  readonly carouselChangeCount = signal(0);
+
   resetSignal(): void {
     const next = emptyFixtureModel();
     this.signalForm().reset(next);
@@ -1112,5 +1161,12 @@ export class App {
   ): void {
     this.sidebarRequestCloseSource.set(event.detail.source);
     event.preventDefault();
+  }
+
+  onCarouselSlideChange(detail: DsCarouselSlideChangeEventDetail): void {
+    this.carouselDetailIndex.set(detail.index);
+    this.carouselDetailPrevious.set(detail.previousIndex);
+    this.carouselDetailSource.set(detail.source);
+    this.carouselChangeCount.update((count) => count + 1);
   }
 }

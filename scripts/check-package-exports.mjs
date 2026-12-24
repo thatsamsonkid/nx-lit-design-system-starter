@@ -441,6 +441,10 @@ assert(
   'ui-angular declarations must export DsSidebarDirective',
 );
 assert(
+  uiAngularDts.includes('DsCarouselDirective'),
+  'ui-angular declarations must export DsCarouselDirective',
+);
+assert(
   angularFixtureSources.includes('"strictTemplates": true'),
   'apps/angular-fixture must enable strictTemplates',
 );
@@ -456,6 +460,7 @@ writeFileSync(
   DsCalendarDayDirective,
   DsCalendarDayTemplateContext,
   DsCalendarDirective,
+  DsCarouselDirective,
   DsCheckboxDirective,
   DsCounterDirective,
   DsDatePickerDirective,
@@ -496,6 +501,7 @@ export type AngularExportCheck =
   | DsCalendarDirective
   | DsCalendarDayDirective
   | DsCalendarDayTemplateContext
+  | DsCarouselDirective
   | DsPaginationDirective
   | DsSidebarDirective;
 

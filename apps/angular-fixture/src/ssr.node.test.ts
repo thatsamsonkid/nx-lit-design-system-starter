@@ -34,6 +34,11 @@ describe('Angular SSR', () => {
     expect(html).toContain('<ds-sidebar');
     expect(html).toContain('data-testid="bound-sidebar"');
     expect(html).toContain('data-testid="static-sidebar"');
+    expect(html).toContain('<ds-carousel');
+    expect(html).toContain('data-testid="bound-carousel"');
+    expect(html).toContain('data-testid="static-carousel"');
+    expect(html).toContain('data-testid="bound-slide-0"');
+    expect(html).toContain('data-testid="static-slide-0"');
     expect(html).not.toContain('NaN');
     expect(html).toContain('Signal Forms');
     expect(html).toContain('Reactive Forms');

@@ -20,6 +20,7 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
   await customElements.whenDefined('ds-text-input');
   await customElements.whenDefined('ds-checkbox');
   await customElements.whenDefined('ds-switch');
@@ -32,6 +33,7 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-calendar');
   await customElements.whenDefined('ds-pagination');
   await customElements.whenDefined('ds-sidebar');
+  await customElements.whenDefined('ds-carousel');
 }
 
 async function mountApp(): Promise<{ appRef: ApplicationRef; app: App }> {
@@ -555,6 +557,7 @@ describe('Angular 22 fixture forms', () => {
     expect(document.querySelector('ds-calendar')).toBeTruthy();
     expect(document.querySelector('ds-pagination')).toBeTruthy();
     expect(document.querySelector('ds-sidebar')).toBeTruthy();
+    expect(document.querySelector('ds-carousel')).toBeTruthy();
     expect(innerInput('signal-name')).toBeTruthy();
   });
 
@@ -1923,6 +1926,97 @@ describe('Angular 22 fixture forms', () => {
     expect(host('static-sidebar').hasAttribute('collapsible')).toBe(true);
     expect(host('static-sidebar').getAttribute('dismissible')).toBe('false');
   });
+
+  test('ds-carousel syncs [(activeIndex)] and preserves static attributes', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, ['bound-carousel', 'static-carousel']);
+    await waitForCarouselSlides('bound-carousel', 3);
+    await waitForCarouselSlides('static-carousel', 2);
+
+    expect(app.carouselIndex()).toBe(0);
+    expect(carouselHost('bound-carousel').activeIndex).toBe(0);
+    expect(carouselHost('bound-carousel').label).toBe('Bound carousel');
+    expect(
+      host('bound-carousel').querySelector('[data-testid="bound-slide-0"]')
+        ?.textContent,
+    ).toBe('Slide 1');
+
+    const nativeEvents: DsCarouselSlideChangeDetail[] = [];
+    host('bound-carousel').addEventListener('ds-slide-change', (event) => {
+      nativeEvents.push(
+        (event as CustomEvent<DsCarouselSlideChangeDetail>).detail,
+      );
+    });
+
+    host('bound-carousel-set').click();
+    await waitForCarousel(appRef, 'bound-carousel');
+    expect(app.carouselIndex()).toBe(2);
+    expect(carouselHost('bound-carousel').activeIndex).toBe(2);
+    expect(app.carouselDetailIndex()).toBe(2);
+    expect(app.carouselDetailPrevious()).toBe(0);
+    expect(app.carouselDetailSource()).toBe('api');
+    expect(app.carouselChangeCount()).toBe(1);
+    expect(nativeEvents).toHaveLength(1);
+    expect(nativeEvents[0]?.source).toBe('api');
+
+    carouselButton('bound-carousel', 'prev-button').click();
+    await waitForCarousel(appRef, 'bound-carousel');
+    expect(app.carouselIndex()).toBe(1);
+    expect(carouselHost('bound-carousel').activeIndex).toBe(1);
+    expect(app.carouselDetailSource()).toBe('prev');
+    expect(app.carouselChangeCount()).toBe(2);
+    expect(nativeEvents).toHaveLength(2);
+
+    carouselButton('bound-carousel', 'next-button').click();
+    await waitForCarousel(appRef, 'bound-carousel');
+    expect(app.carouselIndex()).toBe(2);
+    expect(app.carouselDetailSource()).toBe('next');
+    expect(app.carouselChangeCount()).toBe(3);
+    expect(nativeEvents).toHaveLength(3);
+
+    carouselIndicator('bound-carousel', 0).click();
+    await waitForCarousel(appRef, 'bound-carousel');
+    expect(app.carouselIndex()).toBe(0);
+    expect(carouselHost('bound-carousel').activeIndex).toBe(0);
+    expect(app.carouselDetailSource()).toBe('indicator');
+    expect(app.carouselChangeCount()).toBe(4);
+    expect(nativeEvents).toHaveLength(4);
+
+    carouselTrack('bound-carousel').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitForCarousel(appRef, 'bound-carousel');
+    expect(app.carouselIndex()).toBe(1);
+    expect(carouselHost('bound-carousel').activeIndex).toBe(1);
+    expect(app.carouselDetailSource()).toBe('keyboard');
+    expect(app.carouselChangeCount()).toBe(5);
+    expect(nativeEvents).toHaveLength(5);
+
+    expect(carouselHost('static-carousel').showControls).toBe(false);
+    expect(carouselHost('static-carousel').showIndicators).toBe(false);
+    expect(carouselHost('static-carousel').loop).toBe(true);
+    expect(carouselHost('static-carousel').label).toBe('Featured');
+    expect(carouselHost('static-carousel').prevLabel).toBe('Previous featured');
+    expect(carouselHost('static-carousel').nextLabel).toBe('Next featured');
+    expect(host('static-carousel').getAttribute('show-controls')).toBe('false');
+    expect(host('static-carousel').getAttribute('show-indicators')).toBe(
+      'false',
+    );
+    expect(host('static-carousel').hasAttribute('loop')).toBe(true);
+    expect(host('static-carousel').getAttribute('label')).toBe('Featured');
+    expect(
+      host('static-carousel').querySelector('[data-testid="static-slide-0"]')
+        ?.textContent,
+    ).toBe('Featured 1');
+    expect(
+      carouselButton('static-carousel', 'prev-button').hidden,
+    ).toBe(true);
+    expect(
+      host('static-carousel').shadowRoot?.querySelector('[part="indicators"]')
+        ?.hasAttribute('hidden'),
+    ).toBe(true);
+  });
 });
 
 function calendarHost(testId: string): HTMLElement & {
@@ -2057,4 +2151,85 @@ async function waitForSidebar(
   await appRef.whenStable();
   await waitForHostUpdate(testId);
   await waitForHostUpdate(testId);
+}
+
+interface DsCarouselSlideChangeDetail {
+  index: number;
+  previousIndex: number;
+  source: string;
+}
+
+function carouselHost(testId: string): HTMLElement & {
+  activeIndex: number;
+  loop: boolean;
+  label: string;
+  showControls: boolean;
+  showIndicators: boolean;
+  showCounter: boolean;
+  prevLabel: string;
+  nextLabel: string;
+} {
+  return host(testId) as HTMLElement & {
+    activeIndex: number;
+    loop: boolean;
+    label: string;
+    showControls: boolean;
+    showIndicators: boolean;
+    showCounter: boolean;
+    prevLabel: string;
+    nextLabel: string;
+  };
+}
+
+function carouselButton(testId: string, part: string): HTMLButtonElement {
+  const button = host(testId).shadowRoot?.querySelector(`[part="${part}"]`);
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`missing carousel ${part} for ${testId}`);
+  }
+  return button;
+}
+
+function carouselIndicator(testId: string, index: number): HTMLButtonElement {
+  const buttons = host(testId).shadowRoot?.querySelectorAll('[part="indicator"]');
+  const button = buttons?.[index];
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`missing carousel indicator ${index} for ${testId}`);
+  }
+  return button;
+}
+
+function carouselTrack(testId: string): HTMLElement {
+  const track = host(testId).shadowRoot?.querySelector('[part="track"]');
+  if (!(track instanceof HTMLElement)) {
+    throw new Error(`missing carousel track for ${testId}`);
+  }
+  return track;
+}
+
+async function waitForCarousel(
+  appRef: ApplicationRef,
+  testId: string,
+): Promise<void> {
+  await appRef.whenStable();
+  await waitForHostUpdate(testId);
+  await waitForHostUpdate(testId);
+}
+
+async function waitForCarouselSlides(
+  testId: string,
+  count: number,
+): Promise<void> {
+  const started = Date.now();
+  while (Date.now() - started < 2000) {
+    const indicators =
+      host(testId).shadowRoot?.querySelectorAll('[part="indicator"]').length ??
+      0;
+    const slides = host(testId).querySelectorAll(':scope > *').length;
+    if (slides === count && (indicators === count || indicators === 0)) {
+      await waitForHostUpdate(testId);
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error(`carousel ${testId} did not project ${count} slides`);
 }

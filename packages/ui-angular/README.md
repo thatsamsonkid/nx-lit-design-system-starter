@@ -14,8 +14,9 @@ element-selector directives:
 - `#83` `DsPaginationDirective` for `<ds-pagination>`
 - `#94` `DsCalendarDirective` for `<ds-calendar>` and `DsCalendarDayDirective` for `ng-template[dsCalendarDay]`
 - `#84` `DsSidebarDirective` for `<ds-sidebar>`
+- `#85` `DsCarouselDirective` for `<ds-carousel>`
 
-`#53`–`#59`, `#83`, `#84`, and `#94` ship in this package.
+`#53`–`#59`, `#83`, `#84`, `#85`, and `#94` ship in this package.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -66,6 +67,7 @@ the browser:
 import {
   DsCalendarDayDirective,
   DsCalendarDirective,
+  DsCarouselDirective,
   DsCheckboxDirective,
   DsCounterDirective,
   DsDatePickerDirective,
@@ -90,6 +92,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
 ```
 
 `DsTextInputDirective` (`selector: 'ds-text-input'`) implements
@@ -201,6 +204,20 @@ Optional `mode`, `side`, `collapsible`, `label`, `dismissible`,
 so omitted bindings never overwrite static HTML attributes. Because
 `open` and `collapsed` always have a boolean model value, bind them when
 Angular should own that state.
+
+`DsCarouselDirective` (`selector: 'ds-carousel'`) is not a form control.
+`activeIndex` is a `model()` defaulting to `0`, so `[(activeIndex)]`
+stays in sync after prev, next, indicator, keyboard, or scroll
+interaction. User navigation writes `ds-slide-change` `detail.index`
+back to `activeIndex` and re-emits typed `dsSlideChange` detail. The
+host write is skipped when `element.activeIndex` already matches, so a
+change event does not retrigger an extra scroll. Optional `loop`,
+`label`, `showControls`, `showIndicators`, `showCounter`, `prevLabel`,
+and `nextLabel` default to `undefined` so omitted bindings never
+overwrite static HTML attributes such as `show-controls="false"` or
+`loop`. Because `activeIndex` always has a number model value, bind it
+when Angular should own that state. Slides project directly into the
+default slot.
 
 ## Optional `FormUiControl` forwarding
 

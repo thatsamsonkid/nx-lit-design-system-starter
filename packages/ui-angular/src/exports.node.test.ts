@@ -29,6 +29,7 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(api.registerCustomElementsWhenBrowser).toBeTypeOf('function');
     expect(api.importDefineWhenBrowser).toBeTypeOf('function');
     expect(api.DsTextInputDirective).toBeTypeOf('function');
+    expect(api.DsCarouselDirective).toBeTypeOf('function');
     expect(api.DsCheckboxDirective).toBeTypeOf('function');
     expect(api.DsSwitchDirective).toBeTypeOf('function');
     expect(api.DsRadioGroupDirective).toBeTypeOf('function');
@@ -49,6 +50,14 @@ describe('built @acme-ds/ui-angular output', () => {
   test('importing DsPaginationDirective does not register ds-pagination', async () => {
     const module = await import('./pagination/ds-pagination.directive.js');
     expect(module.DsPaginationDirective).toBeTypeOf('function');
+    expect(typeof customElements).toBe('undefined');
+    expect(typeof window).toBe('undefined');
+    expect(typeof document).toBe('undefined');
+  });
+
+  test('importing DsCarouselDirective does not register ds-carousel', async () => {
+    const module = await import('./carousel/ds-carousel.directive.js');
+    expect(module.DsCarouselDirective).toBeTypeOf('function');
     expect(typeof customElements).toBe('undefined');
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');
@@ -97,6 +106,12 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(distJs).not.toMatch(
       /import\(\s*['"]@acme-ds\/ui\/sidebar\/define['"]\s*\)/,
     );
+    expect(distJs).not.toMatch(
+      /from\s+['"]@acme-ds\/ui\/carousel\/define['"]/,
+    );
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/carousel\/define['"]\s*\)/,
+    );
     expect(distJs).toMatch(/from\s+['"]@angular\/common['"]/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(indexDts).toContain('isCustomElementsAvailable');
@@ -104,6 +119,7 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('FormValueControl');
     expect(indexDts).toContain('FormCheckboxControl');
     expect(indexDts).toContain('DsTextInputDirective');
+    expect(indexDts).toContain('DsCarouselDirective');
     expect(indexDts).toContain('DsCheckboxDirective');
     expect(indexDts).toContain('DsSwitchDirective');
     expect(indexDts).toContain('DsRadioGroupDirective');
