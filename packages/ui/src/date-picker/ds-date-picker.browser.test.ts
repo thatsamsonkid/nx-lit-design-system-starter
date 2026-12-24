@@ -343,6 +343,39 @@ describe('ds-date-picker', () => {
     expect(bounded.validationMessage).toBe('');
   });
 
+  test('seeds today after firstUpdated when mounted open with no value, start, or min', async () => {
+    const picker = await mount(html`
+      <ds-date-picker open label="Today picker"></ds-date-picker>
+    `);
+    await picker.updateComplete;
+
+    const caption = picker.shadowRoot?.querySelector('.caption');
+    expect(caption?.textContent ?? '').not.toContain('January 2000');
+    const todayCell = picker.shadowRoot?.querySelector('[aria-current="date"]');
+    expect(todayCell).toBeInstanceOf(HTMLButtonElement);
+    expect(todayCell?.classList.contains('is-today')).toBe(true);
+  });
+
+  test('clears a committed value when the emptied input is committed with Enter', async () => {
+    const picker = await mount(html`
+      <ds-date-picker value="2024-03-15" label="Start date"></ds-date-picker>
+    `);
+    const events: DsDatePickerChangeEventDetail[] = [];
+    picker.addEventListener('ds-change', (event) => {
+      events.push((event as CustomEvent<DsDatePickerChangeEventDetail>).detail);
+    });
+
+    const input = inputOf(picker);
+    input.focus();
+    await userEvent.clear(input);
+    await userEvent.keyboard('{Enter}');
+    await picker.updateComplete;
+
+    expect(picker.value).toBe('');
+    expect(events).toHaveLength(1);
+    expect(events[0]?.value).toBe('');
+  });
+
   test('commits typed ISO input on blur and Enter, and ignores invalid text', async () => {
     const picker = await mount(html`
       <ds-date-picker value="2024-03-15" label="Start date"></ds-date-picker>

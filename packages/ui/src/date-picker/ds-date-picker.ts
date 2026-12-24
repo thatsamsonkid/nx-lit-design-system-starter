@@ -655,6 +655,7 @@ export class DsDatePicker extends LitElement {
     if (!this.#hasExplicitViewSeed()) {
       this.#seedView();
     }
+    this.requestUpdate();
     this.#syncPopover();
   }
 
@@ -1613,7 +1614,7 @@ export class DsDatePicker extends LitElement {
   #onInputKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      this.#commitTypedValue(this.#draft || this.#committedDisplay(), event);
+      this.#commitTypedValue(this.#editing ? this.#draft : this.#committedDisplay(), event);
       return;
     }
     if (event.key === 'ArrowDown' && !this.open) {
