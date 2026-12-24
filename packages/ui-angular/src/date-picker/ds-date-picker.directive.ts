@@ -2,6 +2,7 @@ import {
   Directive,
   ElementRef,
   afterRenderEffect,
+  contentChild,
   inject,
   input,
   model,
@@ -9,12 +10,21 @@ import {
   type InputSignalWithTransform,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import type { DsDatePickerChangeEventDetail } from '@acme-ds/ui/date-picker';
+import type {
+  DsDatePickerChangeEventDetail,
+  DsDatePickerDayContext,
+  DsDatePickerDayRenderResult,
+  DsDatePickerFirstDayOfWeek,
+} from '@acme-ds/ui/date-picker';
 import {
   applyOptionalBoolean,
+  applyOptionalValue,
   optionalBooleanAttribute,
+  optionalNumberAttribute,
   readFormUiBoolean,
 } from '../internal/attributes.js';
+import { applyCalendarRenderDay } from '../internal/calendar-day-template.js';
+import { DsCalendarDayDirective } from '../calendar/ds-calendar-day.directive.js';
 
 interface DsDatePickerHost extends HTMLElement {
   mode: string;
@@ -25,6 +35,17 @@ interface DsDatePickerHost extends HTMLElement {
   readonly: boolean;
   required: boolean;
   invalid: boolean;
+  months: number;
+  minDays: number | undefined;
+  maxDays: number | undefined;
+  disabledDates: readonly string[] | undefined;
+  disabledDaysOfWeek: readonly number[] | undefined;
+  isDateDisabled: ((isoDate: string) => boolean) | undefined;
+  locale: string;
+  firstDayOfWeek: DsDatePickerFirstDayOfWeek;
+  renderDay:
+    | ((context: DsDatePickerDayContext) => DsDatePickerDayRenderResult)
+    | undefined;
 }
 
 /**
@@ -53,6 +74,13 @@ interface DsDatePickerHost extends HTMLElement {
  * on the bound node (`NG8022`). `ds-date-picker` has no `errorMessage`
  * property.
  *
+ * Forwarded calendar inputs (`months`, `minDays`, `maxDays`, blackout
+ * dates, `locale`, `firstDayOfWeek`, `renderDay`) also default to
+ * `undefined` so omitted bindings never clobber static HTML attributes.
+ * Custom day cells use projected `slot="day-YYYY-MM-DD"` content or
+ * `<ng-template dsCalendarDay let-day>`. An explicit `[renderDay]` binding
+ * takes precedence over the template.
+ *
  * `(ds-close)` marks the field touched because the calendar can close
  * without a prior `focusout`.
  */
@@ -76,9 +104,28 @@ export class DsDatePickerDirective implements FormValueControl<string> {
   readonly invalid = input(undefined, {
     transform: optionalBooleanAttribute,
   }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly months = input(undefined, { transform: optionalNumberAttribute });
+  readonly minDays = input(undefined, { transform: optionalNumberAttribute });
+  readonly maxDays = input(undefined, { transform: optionalNumberAttribute });
+  readonly disabledDates = input<readonly string[] | undefined>(undefined);
+  readonly disabledDaysOfWeek = input<readonly number[] | undefined>(undefined);
+  readonly isDateDisabled = input<
+    ((isoDate: string) => boolean) | undefined
+  >(undefined);
+  readonly locale = input<string | undefined>(undefined);
+  readonly firstDayOfWeek = input(undefined, {
+    transform: optionalNumberAttribute,
+  });
+  readonly renderDay = input<
+    | ((context: DsDatePickerDayContext) => DsDatePickerDayRenderResult)
+    | undefined
+  >(undefined);
   readonly touch = output<void>();
 
+  readonly dayTemplate = contentChild(DsCalendarDayDirective);
+
   readonly #host = inject<ElementRef<DsDatePickerHost>>(ElementRef);
+  readonly #renderDayBinding = { wrote: false };
 
   constructor() {
     afterRenderEffect(() => {
@@ -93,6 +140,36 @@ export class DsDatePickerDirective implements FormValueControl<string> {
       applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
         element.invalid = invalid;
       });
+      applyOptionalValue(this.months(), (months) => {
+        element.months = months;
+      });
+      applyOptionalValue(this.minDays(), (minDays) => {
+        element.minDays = minDays;
+      });
+      applyOptionalValue(this.maxDays(), (maxDays) => {
+        element.maxDays = maxDays;
+      });
+      applyOptionalValue(this.disabledDates(), (disabledDates) => {
+        element.disabledDates = disabledDates;
+      });
+      applyOptionalValue(this.disabledDaysOfWeek(), (disabledDaysOfWeek) => {
+        element.disabledDaysOfWeek = disabledDaysOfWeek;
+      });
+      applyOptionalValue(this.isDateDisabled(), (isDateDisabled) => {
+        element.isDateDisabled = isDateDisabled;
+      });
+      applyOptionalValue(this.locale(), (locale) => {
+        element.locale = locale;
+      });
+      applyOptionalValue(this.firstDayOfWeek(), (firstDayOfWeek) => {
+        element.firstDayOfWeek = firstDayOfWeek as DsDatePickerFirstDayOfWeek;
+      });
+      applyCalendarRenderDay(
+        element,
+        this.renderDay(),
+        this.dayTemplate()?.renderDay,
+        this.#renderDayBinding,
+      );
       const next = asDatePickerValue(this.value());
       if (element.mode === 'range') {
         applyRangeValue(element, next);

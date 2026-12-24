@@ -19,6 +19,8 @@ import {
   required,
 } from '@angular/forms/signals';
 import {
+  DsCalendarDayDirective,
+  DsCalendarDirective,
   DsCheckboxDirective,
   DsCounterDirective,
   DsDatePickerDirective,
@@ -30,7 +32,13 @@ import {
   DsSwitchDirective,
   DsTextInputDirective,
 } from '@acme-ds/ui-angular';
+import type {
+  DsCalendarChangeEventDetail,
+  DsCalendarDayContext,
+  DsCalendarMonthChangeEventDetail,
+} from '@acme-ds/ui/calendar';
 import type { DsPageChangeDetail } from '@acme-ds/ui/pagination';
+import { CalendarDayProbe } from './calendar-day-probe';
 
 interface FixtureModel {
   name: string;
@@ -95,7 +103,10 @@ const emptyFixtureModel = (): FixtureModel => ({
     DsOptionDirective,
     DsCounterDirective,
     DsDatePickerDirective,
+    DsCalendarDirective,
+    DsCalendarDayDirective,
     DsPaginationDirective,
+    CalendarDayProbe,
   ],
   template: `
     <main>
@@ -668,6 +679,149 @@ const emptyFixtureModel = (): FixtureModel => ({
           page-size="20"
         ></ds-pagination>
       </section>
+
+      <section data-testid="calendar-section">
+        <h2>Calendar</h2>
+        <ds-calendar
+          data-testid="bound-calendar"
+          [(value)]="calendarValue"
+          [months]="2"
+          locale="en-US"
+          label="Bound stay dates"
+          (dsChange)="onCalendarChange($event)"
+          (dsMonthChange)="onCalendarMonthChange($event)"
+        ></ds-calendar>
+        <p data-testid="bound-calendar-value">{{ calendarValue() }}</p>
+        <p data-testid="bound-calendar-events">
+          change={{ calendarChangeCount() }} month={{ calendarMonth() }}
+        </p>
+        <ds-calendar
+          data-testid="range-calendar"
+          mode="range"
+          [(startValue)]="calendarStart"
+          [(endValue)]="calendarEnd"
+          [months]="2"
+          [minDays]="2"
+          [maxDays]="5"
+          [disabledDates]="calendarBlackoutDates"
+          locale="en-US"
+          label="Booking window"
+        ></ds-calendar>
+        <p data-testid="range-calendar-value">
+          {{ calendarStart() }}/{{ calendarEnd() }}
+        </p>
+        <ds-calendar
+          data-testid="slot-calendar"
+          value="2024-03-15"
+          locale="en-US"
+          label="Slotted days"
+        >
+          <span slot="day-2024-03-15" data-testid="slot-day-content">Hold</span>
+        </ds-calendar>
+        <ds-calendar
+          data-testid="template-calendar"
+          [(value)]="templateCalendarValue"
+          [months]="2"
+          locale="en-US"
+          label="Template days"
+        >
+          <ng-template dsCalendarDay let-day>
+            <app-calendar-day-probe
+              [date]="day.date"
+              [label]="day.selected ? 'S' + day.day : '' + day.day"
+            ></app-calendar-day-probe>
+          </ng-template>
+        </ds-calendar>
+        <p data-testid="template-calendar-value">
+          {{ templateCalendarValue() }}
+        </p>
+        @if (showProbeCalendar()) {
+          <ds-calendar
+            data-testid="probe-calendar"
+            value="2024-03-15"
+            locale="en-US"
+            label="Probe days"
+          >
+            <ng-template dsCalendarDay let-day>
+              <app-calendar-day-probe
+                [date]="day.date"
+                [label]="'P' + day.day"
+              ></app-calendar-day-probe>
+            </ng-template>
+          </ds-calendar>
+        }
+        <button
+          type="button"
+          data-testid="probe-calendar-toggle"
+          (click)="showProbeCalendar.set(!showProbeCalendar())"
+        >
+          Toggle probe calendar
+        </button>
+        <ds-calendar
+          data-testid="render-day-calendar"
+          value="2024-03-15"
+          locale="en-US"
+          label="Render day"
+          [renderDay]="calendarRenderDay"
+        ></ds-calendar>
+        <ds-calendar
+          data-testid="static-calendar"
+          value="2024-03-15"
+          months="2"
+          min="2024-03-01"
+          max="2024-03-31"
+          locale="en-US"
+          first-day-of-week="1"
+          label="Static calendar"
+        ></ds-calendar>
+        <ds-date-picker
+          data-testid="forwarded-date-picker"
+          mode="range"
+          label="Forwarded trip"
+          locale="en-US"
+          [formField]="forwardedDateForm.trip"
+          [months]="2"
+          [minDays]="2"
+          [maxDays]="6"
+          [disabledDates]="calendarBlackoutDates"
+        >
+          <span slot="day-2024-03-18" data-testid="picker-slot-day">Hold</span>
+        </ds-date-picker>
+        <p data-testid="forwarded-date-value">
+          {{ forwardedDateModel().trip }}
+        </p>
+        <ds-date-picker
+          data-testid="template-date-picker"
+          label="Template picker"
+          locale="en-US"
+          [formField]="templateDateForm.stay"
+        >
+          <ng-template dsCalendarDay let-day>
+            <span class="picker-custom-day" [attr.data-iso]="day.date">{{
+              day.day
+            }}</span>
+          </ng-template>
+        </ds-date-picker>
+        <p data-testid="template-date-value">
+          {{ templateDateModel().stay }}
+        </p>
+        <ds-date-picker
+          data-testid="render-day-date-picker"
+          label="Render day picker"
+          locale="en-US"
+          [formField]="renderDayDateForm.stay"
+          [renderDay]="calendarRenderDay"
+        ></ds-date-picker>
+        <ds-date-picker
+          data-testid="static-months-date-picker"
+          mode="range"
+          months="2"
+          min-days="2"
+          locale="en-US"
+          first-day-of-week="1"
+          label="Static months"
+        ></ds-date-picker>
+      </section>
     </main>
   `,
 })
@@ -753,6 +907,23 @@ export class App {
   readonly paginationDetailPage = signal(0);
   readonly paginationDetailPrevious = signal(0);
 
+  readonly calendarValue = signal('2024-03-15');
+  readonly calendarStart = signal('2024-03-10');
+  readonly calendarEnd = signal('2024-03-14');
+  readonly calendarBlackoutDates = ['2024-03-12'];
+  readonly calendarChangeCount = signal(0);
+  readonly calendarMonth = signal(0);
+  readonly templateCalendarValue = signal('2024-03-15');
+  readonly showProbeCalendar = signal(true);
+  readonly forwardedDateModel = signal({ trip: '' });
+  readonly forwardedDateForm = form(this.forwardedDateModel);
+  readonly templateDateModel = signal({ stay: '2024-03-15' });
+  readonly templateDateForm = form(this.templateDateModel);
+  readonly renderDayDateModel = signal({ stay: '2024-03-15' });
+  readonly renderDayDateForm = form(this.renderDayDateModel);
+  readonly calendarRenderDay = (day: DsCalendarDayContext): string =>
+    `R${day.day}`;
+
   resetSignal(): void {
     const next = emptyFixtureModel();
     this.signalForm().reset(next);
@@ -815,5 +986,13 @@ export class App {
   onPaginationPageChange(detail: DsPageChangeDetail): void {
     this.paginationDetailPage.set(detail.page);
     this.paginationDetailPrevious.set(detail.previousPage);
+  }
+
+  onCalendarChange(_detail: DsCalendarChangeEventDetail): void {
+    this.calendarChangeCount.update((count) => count + 1);
+  }
+
+  onCalendarMonthChange(detail: DsCalendarMonthChangeEventDetail): void {
+    this.calendarMonth.set(detail.month);
   }
 }

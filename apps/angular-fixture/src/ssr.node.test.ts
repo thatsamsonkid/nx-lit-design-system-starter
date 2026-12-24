@@ -25,6 +25,9 @@ describe('Angular SSR', () => {
     expect(html).toContain('<ds-option');
     expect(html).toContain('<ds-counter');
     expect(html).toContain('<ds-date-picker');
+    expect(html).toContain('<ds-calendar');
+    expect(html).toContain('data-testid="template-calendar"');
+    expect(html).toContain('data-testid="forwarded-date-picker"');
     expect(html).toContain('<ds-pagination');
     expect(html).toContain('data-testid="bound-pagination"');
     expect(html).toContain('data-testid="static-pagination"');

@@ -16,7 +16,7 @@ body {
 main {
   display: grid;
   gap: 1.5rem;
-  max-width: 48rem;
+  max-width: 56rem;
   margin: 0 auto;
   padding: 1.5rem;
 }

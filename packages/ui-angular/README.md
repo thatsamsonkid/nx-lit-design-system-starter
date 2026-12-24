@@ -12,8 +12,9 @@ element-selector directives:
 - `#58` `DsCounterDirective` for `<ds-counter>`
 - `#59` `DsDatePickerDirective` for `<ds-date-picker>`
 - `#83` `DsPaginationDirective` for `<ds-pagination>`
+- `#94` `DsCalendarDirective` for `<ds-calendar>` and `DsCalendarDayDirective` for `ng-template[dsCalendarDay]`
 
-`#53`–`#59` and `#83` ship in this package.
+`#53`–`#59`, `#83`, and `#94` ship in this package.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -62,6 +63,8 @@ the browser:
 
 ```ts
 import {
+  DsCalendarDayDirective,
+  DsCalendarDirective,
   DsCheckboxDirective,
   DsCounterDirective,
   DsDatePickerDirective,
@@ -82,6 +85,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 ```
 
@@ -163,6 +167,23 @@ to `undefined` so omitted bindings never overwrite static HTML
 attributes. Number inputs coerce static attribute strings and leave
 omitted values `undefined` rather than `NaN`.
 
+`DsCalendarDirective` (`selector: 'ds-calendar'`) is not a form control.
+`mode="single"` uses `value`. `mode="range"` uses `startValue` and
+`endValue`. Those fields are `model()`s defaulting to `undefined`, so
+omitted bindings never overwrite static HTML attributes. User commits
+write `ds-change` detail back to those models and re-emit typed
+`dsChange` / `dsMonthChange`. Optional calendar inputs default to
+`undefined`. `DsCalendarDayDirective` (`selector: 'ng-template[dsCalendarDay]'`)
+adapts a typed `DsCalendarDayContext` template into `renderDay`, caching
+embedded views by ISO date. An explicit `[renderDay]` binding wins over
+the template. Sparse `slot="day-YYYY-MM-DD"` projection still works when
+neither `renderDay` nor the day template is provided.
+
+`DsDatePickerDirective` forwards `months`, `minDays`, `maxDays`,
+blackout dates, `locale`, `firstDayOfWeek`, `renderDay`, and the same
+`ng-template[dsCalendarDay]` support. `min` / `max` stay HTML attributes
+on the picker so Signal Forms `NG8022` remains intact.
+
 ## Optional `FormUiControl` forwarding
 
 Angular 22.3.2 `FormUiControl` fields are optional. `[formField]` binds a
@@ -186,7 +207,8 @@ form-state input defaulting to `false`.
 | `ds-radio-group` | `required`, `invalid` | `orientation`; no Lit `readonly` or `errorMessage` |
 | `ds-select` | `required`, `invalid` | `placeholder`, `size`, `label`; no Lit `readonly` or `errorMessage` |
 | `ds-counter` | `required`, `readonly`, `min`, `max` | `step`, `size`, labels; no Lit `invalid` or `errorMessage` |
-| `ds-date-picker` | `required`, `readonly`, `invalid` | `mode`, `locale`, `min` / `max` ISO strings; Signal Forms `min()` / `max()` are numeric and `minDate()` / `maxDate()` need `Date` fields |
+| `ds-date-picker` | `required`, `readonly`, `invalid`, `months`, `minDays`, `maxDays`, blackout dates, `locale`, `firstDayOfWeek`, `renderDay` | `mode`, `min` / `max` ISO strings; Signal Forms `min()` / `max()` are numeric and `minDate()` / `maxDate()` need `Date` fields |
+| `ds-calendar` | optional calendar inputs listed on `DsCalendarDirective` | static HTML attributes when the matching Angular input is omitted |
 
 `errors` writes `errorMessage` only on `<ds-text-input>`, and only when the
 `error` slot is empty. Angular 22 also binds `required`, `invalid`, and

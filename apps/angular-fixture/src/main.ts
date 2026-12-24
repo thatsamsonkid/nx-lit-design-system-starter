@@ -11,6 +11,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/counter/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

@@ -37,6 +37,8 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(api.DsOptionDirective).toBeTypeOf('function');
     expect(api.DsCounterDirective).toBeTypeOf('function');
     expect(api.DsDatePickerDirective).toBeTypeOf('function');
+    expect(api.DsCalendarDirective).toBeTypeOf('function');
+    expect(api.DsCalendarDayDirective).toBeTypeOf('function');
     expect(api.DsPaginationDirective).toBeTypeOf('function');
     expect(api.isCustomElementsAvailable()).toBe(false);
     expect(typeof customElements).toBe('undefined');
@@ -46,6 +48,16 @@ describe('built @acme-ds/ui-angular output', () => {
   test('importing DsPaginationDirective does not register ds-pagination', async () => {
     const module = await import('./pagination/ds-pagination.directive.js');
     expect(module.DsPaginationDirective).toBeTypeOf('function');
+    expect(typeof customElements).toBe('undefined');
+    expect(typeof window).toBe('undefined');
+    expect(typeof document).toBe('undefined');
+  });
+
+  test('importing calendar directives does not register ds-calendar', async () => {
+    const calendar = await import('./calendar/ds-calendar.directive.js');
+    const day = await import('./calendar/ds-calendar-day.directive.js');
+    expect(calendar.DsCalendarDirective).toBeTypeOf('function');
+    expect(day.DsCalendarDayDirective).toBeTypeOf('function');
     expect(typeof customElements).toBe('undefined');
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');
@@ -64,6 +76,12 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(distJs).not.toMatch(
       /import\(\s*['"]@acme-ds\/ui\/pagination\/define['"]\s*\)/,
     );
+    expect(distJs).not.toMatch(
+      /from\s+['"]@acme-ds\/ui\/calendar\/define['"]/,
+    );
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/calendar\/define['"]\s*\)/,
+    );
     expect(distJs).toMatch(/from\s+['"]@angular\/common['"]/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(indexDts).toContain('isCustomElementsAvailable');
@@ -79,6 +97,9 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('DsOptionDirective');
     expect(indexDts).toContain('DsCounterDirective');
     expect(indexDts).toContain('DsDatePickerDirective');
+    expect(indexDts).toContain('DsCalendarDirective');
+    expect(indexDts).toContain('DsCalendarDayDirective');
+    expect(indexDts).toContain('DsCalendarDayTemplateContext');
     expect(indexDts).toContain('DsPaginationDirective');
     expect(indexDts).not.toContain('optionalBooleanAttribute');
   });
