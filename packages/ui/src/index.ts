@@ -50,3 +50,21 @@ export {
   type DsProgressTone,
   type DsProgressVariant,
 } from './progress/ds-progress.js';
+export {
+  DsCounter,
+  type DsCounterChangeEventDetail,
+  type DsCounterSize,
+} from './counter/ds-counter.js';
+export {
+  DsAccordion,
+  DsAccordionItem,
+  type DsAccordionHeadingLevel,
+  type DsAccordionToggleEventDetail,
+} from './accordion/index.js';
+export {
+  DsList,
+  DsListItem,
+  type DsListDensity,
+  type DsListItemSelectEventDetail,
+  type DsListVariant,
+} from './list/index.js';

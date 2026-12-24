@@ -22,7 +22,10 @@
     "./dist/alert/define.js",
     "./dist/card/define.js",
     "./dist/radio-group/define.js",
-    "./dist/progress/define.js"
+    "./dist/progress/define.js",
+    "./dist/counter/define.js",
+    "./dist/accordion/define.js",
+    "./dist/list/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -109,6 +112,30 @@
     "./progress/define": {
       "types": "./dist/progress/define.d.ts",
       "default": "./dist/progress/define.js"
+    },
+    "./counter": {
+      "types": "./dist/counter/ds-counter.d.ts",
+      "default": "./dist/counter/ds-counter.js"
+    },
+    "./counter/define": {
+      "types": "./dist/counter/define.d.ts",
+      "default": "./dist/counter/define.js"
+    },
+    "./accordion": {
+      "types": "./dist/accordion/index.d.ts",
+      "default": "./dist/accordion/index.js"
+    },
+    "./accordion/define": {
+      "types": "./dist/accordion/define.d.ts",
+      "default": "./dist/accordion/define.js"
+    },
+    "./list": {
+      "types": "./dist/list/index.d.ts",
+      "default": "./dist/list/index.js"
+    },
+    "./list/define": {
+      "types": "./dist/list/define.d.ts",
+      "default": "./dist/list/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },

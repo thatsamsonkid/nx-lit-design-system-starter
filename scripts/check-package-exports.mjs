@@ -43,6 +43,12 @@ const radioGroupJs = readFileSync(join(uiRoot, 'dist/radio-group/index.js'), 'ut
 const radioGroupDefineJs = readFileSync(join(uiRoot, 'dist/radio-group/define.js'), 'utf8');
 const progressJs = readFileSync(join(uiRoot, 'dist/progress/ds-progress.js'), 'utf8');
 const progressDefineJs = readFileSync(join(uiRoot, 'dist/progress/define.js'), 'utf8');
+const counterJs = readFileSync(join(uiRoot, 'dist/counter/ds-counter.js'), 'utf8');
+const counterDefineJs = readFileSync(join(uiRoot, 'dist/counter/define.js'), 'utf8');
+const accordionJs = readFileSync(join(uiRoot, 'dist/accordion/index.js'), 'utf8');
+const accordionDefineJs = readFileSync(join(uiRoot, 'dist/accordion/define.js'), 'utf8');
+const listJs = readFileSync(join(uiRoot, 'dist/list/index.js'), 'utf8');
+const listDefineJs = readFileSync(join(uiRoot, 'dist/list/define.js'), 'utf8');
 const indexJs = readFileSync(join(uiRoot, 'dist/index.js'), 'utf8');
 const indexDts = readFileSync(join(uiRoot, 'dist/index.d.ts'), 'utf8');
 const buttonDts = readFileSync(join(uiRoot, 'dist/button/ds-button.d.ts'), 'utf8');
@@ -55,7 +61,10 @@ const alertDts = readFileSync(join(uiRoot, 'dist/alert/ds-alert.d.ts'), 'utf8');
 const cardDts = readFileSync(join(uiRoot, 'dist/card/ds-card.d.ts'), 'utf8');
 const radioGroupDts = readFileSync(join(uiRoot, 'dist/radio-group/index.d.ts'), 'utf8');
 const progressDts = readFileSync(join(uiRoot, 'dist/progress/ds-progress.d.ts'), 'utf8');
-const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${indexJs}`;
+const counterDts = readFileSync(join(uiRoot, 'dist/counter/ds-counter.d.ts'), 'utf8');
+const accordionDts = readFileSync(join(uiRoot, 'dist/accordion/index.d.ts'), 'utf8');
+const listDts = readFileSync(join(uiRoot, 'dist/list/index.d.ts'), 'utf8');
+const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${indexJs}`;
 
 assert(/from\s+['"]lit(?:\/[^'"]*)?['"]/.test(distJs), 'built modules must import lit as an external');
 assert(!buttonJs.includes('customElements.define'), 'class entry must not register ds-button');
@@ -79,6 +88,14 @@ assert(radioGroupDefineJs.includes('customElements.define'), 'define entry must 
 assert(radioGroupDefineJs.includes('ds-radio'), 'define entry must register ds-radio');
 assert(!progressJs.includes('customElements.define'), 'class entry must not register ds-progress');
 assert(progressDefineJs.includes('customElements.define'), 'define entry must register ds-progress');
+assert(!counterJs.includes('customElements.define'), 'class entry must not register ds-counter');
+assert(counterDefineJs.includes('customElements.define'), 'define entry must register ds-counter');
+assert(!accordionJs.includes('customElements.define'), 'class entry must not register ds-accordion');
+assert(accordionDefineJs.includes('customElements.define'), 'define entry must register ds-accordion');
+assert(accordionDefineJs.includes('ds-accordion-item'), 'define entry must register ds-accordion-item');
+assert(!listJs.includes('customElements.define'), 'class entry must not register ds-list');
+assert(listDefineJs.includes('customElements.define'), 'define entry must register ds-list');
+assert(listDefineJs.includes('ds-list-item'), 'define entry must register ds-list-item');
 assert(!indexJs.includes('customElements.define'), 'root barrel must not register elements');
 assert(!distJs.includes('lit-html/lit-html.js'), 'lit must not be bundled into the library output');
 assert(indexDts.includes('DsButton'), 'root declarations must export DsButton');
@@ -98,6 +115,14 @@ assert(indexDts.includes('DsAlert'), 'root declarations must export DsAlert');
 assert(indexDts.includes('DsCard'), 'root declarations must export DsCard');
 assert(indexDts.includes('DsAlertDismissEventDetail'), 'root declarations must export DsAlertDismissEventDetail');
 assert(indexDts.includes('DsRadioGroupChangeEventDetail'), 'root declarations must export DsRadioGroupChangeEventDetail');
+assert(indexDts.includes('DsCounter'), 'root declarations must export DsCounter');
+assert(indexDts.includes('DsCounterChangeEventDetail'), 'root declarations must export DsCounterChangeEventDetail');
+assert(indexDts.includes('DsAccordion'), 'root declarations must export DsAccordion');
+assert(indexDts.includes('DsAccordionItem'), 'root declarations must export DsAccordionItem');
+assert(indexDts.includes('DsAccordionToggleEventDetail'), 'root declarations must export DsAccordionToggleEventDetail');
+assert(indexDts.includes('DsList'), 'root declarations must export DsList');
+assert(indexDts.includes('DsListItem'), 'root declarations must export DsListItem');
+assert(indexDts.includes('DsListItemSelectEventDetail'), 'root declarations must export DsListItemSelectEventDetail');
 assert(buttonDts.includes('export declare class DsButton'), 'button declarations must export DsButton');
 assert(linkDts.includes('export declare class DsLink'), 'link declarations must export DsLink');
 assert(badgeDts.includes('export declare class DsBadge'), 'badge declarations must export DsBadge');
@@ -109,6 +134,11 @@ assert(cardDts.includes('export declare class DsCard'), 'card declarations must 
 assert(radioGroupDts.includes('DsRadioGroup'), 'radio-group declarations must export DsRadioGroup');
 assert(radioGroupDts.includes('DsRadio'), 'radio-group declarations must export DsRadio');
 assert(progressDts.includes('export declare class DsProgress'), 'progress declarations must export DsProgress');
+assert(counterDts.includes('export declare class DsCounter'), 'counter declarations must export DsCounter');
+assert(accordionDts.includes('DsAccordion'), 'accordion declarations must export DsAccordion');
+assert(accordionDts.includes('DsAccordionItem'), 'accordion declarations must export DsAccordionItem');
+assert(listDts.includes('DsList'), 'list declarations must export DsList');
+assert(listDts.includes('DsListItem'), 'list declarations must export DsListItem');
 
 writeFileSync(
   typecheckFile,
@@ -122,6 +152,9 @@ import type { DsAlert, DsAlertDismissEventDetail } from '@acme-ds/ui/alert';
 import type { DsCard } from '@acme-ds/ui/card';
 import type { DsRadio, DsRadioGroup, DsRadioGroupChangeEventDetail } from '@acme-ds/ui/radio-group';
 import type { DsProgress } from '@acme-ds/ui/progress';
+import type { DsCounter, DsCounterChangeEventDetail } from '@acme-ds/ui/counter';
+import type { DsAccordion, DsAccordionItem, DsAccordionToggleEventDetail } from '@acme-ds/ui/accordion';
+import type { DsList, DsListItem, DsListItemSelectEventDetail } from '@acme-ds/ui/list';
 import type { DsPressEventDetail } from '@acme-ds/ui';
 export type ExportCheck =
   | DsButton
@@ -141,7 +174,15 @@ export type ExportCheck =
   | DsRadioGroup
   | DsRadio
   | DsRadioGroupChangeEventDetail
-  | DsProgress;
+  | DsProgress
+  | DsCounter
+  | DsCounterChangeEventDetail
+  | DsAccordion
+  | DsAccordionItem
+  | DsAccordionToggleEventDetail
+  | DsList
+  | DsListItem
+  | DsListItemSelectEventDetail;
 `,
 );
 

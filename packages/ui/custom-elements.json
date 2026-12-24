@@ -4,6 +4,448 @@
   "modules": [
     {
       "kind": "javascript-module",
+      "path": "src/accordion/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsAccordion",
+          "declaration": {
+            "name": "DsAccordion",
+            "module": "./ds-accordion.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionHeadingLevel",
+          "declaration": {
+            "name": "DsAccordionHeadingLevel",
+            "module": "./ds-accordion.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionToggleEventDetail",
+          "declaration": {
+            "name": "DsAccordionToggleEventDetail",
+            "module": "./ds-accordion.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionItem",
+          "declaration": {
+            "name": "DsAccordionItem",
+            "module": "./ds-accordion-item.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-accordion-item",
+          "declaration": {
+            "name": "DsAccordionItem",
+            "module": "src/accordion/ds-accordion-item.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-accordion",
+          "declaration": {
+            "name": "DsAccordion",
+            "module": "src/accordion/ds-accordion.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/accordion/ds-accordion-item.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A single disclosure section used inside `<ds-accordion>`.\n\nImport `@acme-ds/ui/accordion` for the class, then\n`@acme-ds/ui/accordion/define` to register `<ds-accordion-item>` and\n`<ds-accordion>`. There is no separate `./accordion-item` subpath.",
+          "name": "DsAccordionItem",
+          "cssProperties": [
+            {
+              "description": "Item surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Header hover surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Header and panel text.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Chevron color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Item divider.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Header and panel padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Comfortable padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Header and panel size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Header weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            },
+            {
+              "description": "Chevron rotation duration.",
+              "name": "--ds-motion-duration-fast"
+            },
+            {
+              "description": "Panel expand duration.",
+              "name": "--ds-motion-duration-normal"
+            },
+            {
+              "description": "Motion easing.",
+              "name": "--ds-motion-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer item wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "Heading element wrapping the trigger.",
+              "name": "header"
+            },
+            {
+              "description": "Native header button.",
+              "name": "trigger"
+            },
+            {
+              "description": "Decorative chevron.",
+              "name": "icon"
+            },
+            {
+              "description": "Collapsible content region.",
+              "name": "panel"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Header trigger label. Takes precedence over the `heading` property.",
+              "name": "heading"
+            },
+            {
+              "description": "Panel content.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Expanded state.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents toggling and suppresses `ds-toggle`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text heading used when the `heading` slot is empty.",
+              "attribute": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "headingLevel",
+              "type": {
+                "text": "DsAccordionHeadingLevel"
+              },
+              "default": "3",
+              "description": "Heading tag wrapping the trigger button.",
+              "attribute": "heading-level",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Toggles the item through the same path as the header button."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-toggle",
+              "type": {
+                "text": "CustomEvent<DsAccordionToggleEventDetail>"
+              },
+              "description": "Fired when the item opens or closes. Not fired when `disabled`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Expanded state.",
+              "fieldName": "open"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents toggling and suppresses `ds-toggle`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text heading used when the `heading` slot is empty.",
+              "fieldName": "heading"
+            },
+            {
+              "name": "heading-level",
+              "type": {
+                "text": "DsAccordionHeadingLevel"
+              },
+              "default": "3",
+              "description": "Heading tag wrapping the trigger button.",
+              "fieldName": "headingLevel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-accordion-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsAccordionItem",
+          "declaration": {
+            "name": "DsAccordionItem",
+            "module": "src/accordion/ds-accordion-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/accordion/ds-accordion.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A vertically stacked disclosure group that owns slotted\n`<ds-accordion-item>` sections.\n\nImport `@acme-ds/ui/accordion` for the classes, then\n`@acme-ds/ui/accordion/define` to register `<ds-accordion>` and\n`<ds-accordion-item>`. There is no separate `./accordion-item` subpath.",
+          "name": "DsAccordion",
+          "cssProperties": [
+            {
+              "description": "Accordion surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Outer border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer accordion wrapper around the default slot.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Slotted `<ds-accordion-item>` sections.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Allow multiple items to stay expanded at the same time.",
+              "attribute": "multiple",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "headingLevel",
+              "type": {
+                "text": "DsAccordionHeadingLevel"
+              },
+              "default": "3",
+              "description": "Heading level propagated to child items.",
+              "attribute": "heading-level",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Allow multiple items to stay expanded at the same time.",
+              "fieldName": "multiple"
+            },
+            {
+              "name": "heading-level",
+              "type": {
+                "text": "DsAccordionHeadingLevel"
+              },
+              "default": "3",
+              "description": "Heading level propagated to child items.",
+              "fieldName": "headingLevel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-accordion",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsAccordionHeadingLevel",
+          "declaration": {
+            "name": "DsAccordionHeadingLevel",
+            "module": "src/accordion/ds-accordion.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionToggleEventDetail",
+          "declaration": {
+            "name": "DsAccordionToggleEventDetail",
+            "module": "src/accordion/ds-accordion.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordion",
+          "declaration": {
+            "name": "DsAccordion",
+            "module": "src/accordion/ds-accordion.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/accordion/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsAccordion",
+          "declaration": {
+            "name": "DsAccordion",
+            "module": "./ds-accordion.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionHeadingLevel",
+          "declaration": {
+            "name": "DsAccordionHeadingLevel",
+            "module": "./ds-accordion.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionToggleEventDetail",
+          "declaration": {
+            "name": "DsAccordionToggleEventDetail",
+            "module": "./ds-accordion.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionItem",
+          "declaration": {
+            "name": "DsAccordionItem",
+            "module": "./ds-accordion-item.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/alert/define.ts",
       "declarations": [],
       "exports": [
@@ -1514,6 +1956,545 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/counter/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCounter",
+          "declaration": {
+            "name": "DsCounter",
+            "module": "./ds-counter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCounterChangeEventDetail",
+          "declaration": {
+            "name": "DsCounterChangeEventDetail",
+            "module": "./ds-counter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCounterSize",
+          "declaration": {
+            "name": "DsCounterSize",
+            "module": "./ds-counter.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-counter",
+          "declaration": {
+            "name": "DsCounter",
+            "module": "src/counter/ds-counter.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/counter/ds-counter.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A form-associated numeric stepper with decrement and increment buttons.\n\nImport `@acme-ds/ui/counter` for the class, then `@acme-ds/ui/counter/define`\nto register `<ds-counter>`. The HTML `value` attribute seeds `defaultValue`\nfor `form.reset()`. Live changes update the property without reflecting\nback to the attribute. `ds-change` is not added to the global\n`HTMLElementEventMap` because other controls emit different `ds-change`\ndetail shapes.",
+          "name": "DsCounter",
+          "cssProperties": [
+            {
+              "description": "Control background.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Readonly and disabled control background.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Label and value text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Help text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Control border.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover control border.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Invalid border and error text color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Compact gap and small padding.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default gap and padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small value, help, and error size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Medium value and label size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Button label weight.",
+              "name": "--ds-font-weight-semibold"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Outer counter wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "Visible label container.",
+              "name": "label"
+            },
+            {
+              "description": "Decrement, value, and increment group.",
+              "name": "control"
+            },
+            {
+              "description": "Native decrement button.",
+              "name": "decrement"
+            },
+            {
+              "description": "Spinbutton value readout.",
+              "name": "value"
+            },
+            {
+              "description": "Native increment button.",
+              "name": "increment"
+            },
+            {
+              "description": "Helper text container.",
+              "name": "help"
+            },
+            {
+              "description": "Error text container.",
+              "name": "error"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Visible label associated with the spinbutton. Takes precedence over the `label` property.",
+              "name": "label"
+            },
+            {
+              "description": "Helper description associated with the spinbutton.",
+              "name": "help"
+            },
+            {
+              "description": "Validation error text.",
+              "name": "error"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Current numeric value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user steps the control.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Minimum allowed value.",
+              "attribute": "min",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional maximum allowed value.",
+              "attribute": "max",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Step delta applied by buttons, `stepUp()`, `stepDown()`, and arrow keys.",
+              "attribute": "step",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables stepping and suppresses `ds-change`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents changing the value while allowing focus.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks the control as required for constraint validation.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsCounterSize"
+              },
+              "default": "'md'",
+              "description": "Control scale.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "decrementLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Decrease'",
+              "description": "Accessible name for the decrement button.",
+              "attribute": "decrement-label"
+            },
+            {
+              "kind": "field",
+              "name": "incrementLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Increase'",
+              "description": "Accessible name for the increment button.",
+              "attribute": "increment-label"
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "Current constraint validation state from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "Current validation message from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "stepUp",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "count",
+                  "default": "1"
+                }
+              ],
+              "description": "Increments the value by `count` steps, matching `HTMLInputElement.stepUp()`."
+            },
+            {
+              "kind": "method",
+              "name": "stepDown",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "count",
+                  "default": "1"
+                }
+              ],
+              "description": "Decrements the value by `count` steps, matching `HTMLInputElement.stepDown()`."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control satisfies its constraints."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reports validity and focuses the spinbutton when invalid."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message. An empty string restores native\nconstraint validation."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsCounterChangeEventDetail>"
+              },
+              "description": "Fired when the user changes the value. Not fired when `disabled`, `readonly`, or clamped without a value change."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Current numeric value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user steps the control.",
+              "fieldName": "value"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Minimum allowed value.",
+              "fieldName": "min"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Optional maximum allowed value.",
+              "fieldName": "max"
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Step delta applied by buttons, `stepUp()`, `stepDown()`, and arrow keys.",
+              "fieldName": "step"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables stepping and suppresses `ds-change`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents changing the value while allowing focus.",
+              "fieldName": "readonly"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks the control as required for constraint validation.",
+              "fieldName": "required"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsCounterSize"
+              },
+              "default": "'md'",
+              "description": "Control scale.",
+              "fieldName": "size"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "fieldName": "label"
+            },
+            {
+              "name": "decrement-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Decrease'",
+              "description": "Accessible name for the decrement button.",
+              "fieldName": "decrementLabel"
+            },
+            {
+              "name": "increment-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Increase'",
+              "description": "Accessible name for the increment button.",
+              "fieldName": "incrementLabel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-counter",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsCounter",
+          "declaration": {
+            "name": "DsCounter",
+            "module": "src/counter/ds-counter.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/index.ts",
       "declarations": [],
       "exports": [
@@ -1835,6 +2816,102 @@
           "declaration": {
             "name": "DsProgressVariant",
             "module": "./progress/ds-progress.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCounter",
+          "declaration": {
+            "name": "DsCounter",
+            "module": "./counter/ds-counter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCounterChangeEventDetail",
+          "declaration": {
+            "name": "DsCounterChangeEventDetail",
+            "module": "./counter/ds-counter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCounterSize",
+          "declaration": {
+            "name": "DsCounterSize",
+            "module": "./counter/ds-counter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordion",
+          "declaration": {
+            "name": "DsAccordion",
+            "module": "./accordion/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionItem",
+          "declaration": {
+            "name": "DsAccordionItem",
+            "module": "./accordion/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionHeadingLevel",
+          "declaration": {
+            "name": "DsAccordionHeadingLevel",
+            "module": "./accordion/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsAccordionToggleEventDetail",
+          "declaration": {
+            "name": "DsAccordionToggleEventDetail",
+            "module": "./accordion/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsList",
+          "declaration": {
+            "name": "DsList",
+            "module": "./list/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListItem",
+          "declaration": {
+            "name": "DsListItem",
+            "module": "./list/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListDensity",
+          "declaration": {
+            "name": "DsListDensity",
+            "module": "./list/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListItemSelectEventDetail",
+          "declaration": {
+            "name": "DsListItemSelectEventDetail",
+            "module": "./list/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListVariant",
+          "declaration": {
+            "name": "DsListVariant",
+            "module": "./list/index.js"
           }
         }
       ]
@@ -2174,6 +3251,463 @@
           "declaration": {
             "name": "DsLink",
             "module": "src/link/ds-link.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/list/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsList",
+          "declaration": {
+            "name": "DsList",
+            "module": "./ds-list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListDensity",
+          "declaration": {
+            "name": "DsListDensity",
+            "module": "./ds-list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListVariant",
+          "declaration": {
+            "name": "DsListVariant",
+            "module": "./ds-list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListItem",
+          "declaration": {
+            "name": "DsListItem",
+            "module": "./ds-list-item.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListItemSelectEventDetail",
+          "declaration": {
+            "name": "DsListItemSelectEventDetail",
+            "module": "./ds-list-item.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-list-item",
+          "declaration": {
+            "name": "DsListItem",
+            "module": "src/list/ds-list-item.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-list",
+          "declaration": {
+            "name": "DsList",
+            "module": "src/list/ds-list.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/list/ds-list-item.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A single row inside `<ds-list>`. Static rows stay non-interactive\ncontainers. `href` renders a native link; `interactive` without `href`\nrenders a native button.\n\nImport `@acme-ds/ui/list` for the class, then `@acme-ds/ui/list/define`\nto register `<ds-list-item>` and `<ds-list>`. There is no separate\n`./list-item` subpath.",
+          "name": "DsListItem",
+          "cssProperties": [
+            {
+              "description": "Row surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Hover and selected surface.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Primary text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Description text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Divided row separator.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Selected accent.",
+              "name": "--ds-color-accent"
+            },
+            {
+              "description": "Selected surface.",
+              "name": "--ds-color-accent-subtle"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Compact padding and gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Comfortable horizontal padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Description size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Primary text size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Row surface, link, or button.",
+              "name": "base"
+            },
+            {
+              "description": "Leading slot container.",
+              "name": "leading"
+            },
+            {
+              "description": "Primary and description stack.",
+              "name": "content"
+            },
+            {
+              "description": "Trailing slot container.",
+              "name": "trailing"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Primary row content.",
+              "name": ""
+            },
+            {
+              "description": "Optional leading icon or avatar.",
+              "name": "leading"
+            },
+            {
+              "description": "Optional secondary line.",
+              "name": "description"
+            },
+            {
+              "description": "Optional trailing meta, badge, or action.",
+              "name": "trailing"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "undefined",
+              "description": "When set, the row renders as a native link.",
+              "attribute": "href",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Renders the row as a native button when `href` is unset.",
+              "attribute": "interactive",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables interactive rows and suppresses `ds-item-select`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Visual selected highlight. Links also expose `aria-current=\"page\"`.",
+              "attribute": "selected",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-item-select",
+              "type": {
+                "text": "CustomEvent<DsListItemSelectEventDetail>"
+              },
+              "description": "Fired when an interactive or link row is activated. Not fired on static rows or when `disabled`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "undefined",
+              "description": "When set, the row renders as a native link.",
+              "fieldName": "href"
+            },
+            {
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Renders the row as a native button when `href` is unset.",
+              "fieldName": "interactive"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables interactive rows and suppresses `ds-item-select`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Visual selected highlight. Links also expose `aria-current=\"page\"`.",
+              "fieldName": "selected"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-list-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsListItem",
+          "declaration": {
+            "name": "DsListItem",
+            "module": "src/list/ds-list-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/list/ds-list.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A structured vertical list that owns slotted `<ds-list-item>` rows.\n\nImport `@acme-ds/ui/list` for the classes, then `@acme-ds/ui/list/define`\nto register `<ds-list>` and `<ds-list-item>`. There is no separate\n`./list-item` subpath. The shadow container uses `role=\"list\"` so list\nsemantics survive across Shadow DOM.",
+          "name": "DsList",
+          "cssProperties": [
+            {
+              "description": "List surface.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Divided and bordered separators.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Bordered corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "List container wrapping the default slot.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Slotted `<ds-list-item>` rows.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "DsListVariant"
+              },
+              "default": "'plain'",
+              "description": "Visual list treatment.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "ordered",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Renders CSS counter markers on child items.",
+              "attribute": "ordered",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "density",
+              "type": {
+                "text": "DsListDensity"
+              },
+              "default": "'comfortable'",
+              "description": "Row vertical padding scale.",
+              "attribute": "density",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "DsListVariant"
+              },
+              "default": "'plain'",
+              "description": "Visual list treatment.",
+              "fieldName": "variant"
+            },
+            {
+              "name": "ordered",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Renders CSS counter markers on child items.",
+              "fieldName": "ordered"
+            },
+            {
+              "name": "density",
+              "type": {
+                "text": "DsListDensity"
+              },
+              "default": "'comfortable'",
+              "description": "Row vertical padding scale.",
+              "fieldName": "density"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-list",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsList",
+          "declaration": {
+            "name": "DsList",
+            "module": "src/list/ds-list.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/list/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsList",
+          "declaration": {
+            "name": "DsList",
+            "module": "./ds-list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListDensity",
+          "declaration": {
+            "name": "DsListDensity",
+            "module": "./ds-list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListVariant",
+          "declaration": {
+            "name": "DsListVariant",
+            "module": "./ds-list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListItem",
+          "declaration": {
+            "name": "DsListItem",
+            "module": "./ds-list-item.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsListItemSelectEventDetail",
+          "declaration": {
+            "name": "DsListItemSelectEventDetail",
+            "module": "./ds-list-item.js"
           }
         }
       ]

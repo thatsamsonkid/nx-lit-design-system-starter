@@ -20,6 +20,11 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsRadioGroup).toBeTypeOf('function');
     expect(barrel.DsRadio).toBeTypeOf('function');
     expect(barrel.DsProgress).toBeTypeOf('function');
+    expect(barrel.DsCounter).toBeTypeOf('function');
+    expect(barrel.DsAccordion).toBeTypeOf('function');
+    expect(barrel.DsAccordionItem).toBeTypeOf('function');
+    expect(barrel.DsList).toBeTypeOf('function');
+    expect(barrel.DsListItem).toBeTypeOf('function');
     expect(indexJs).not.toMatch(/customElements\.define/);
   });
 
@@ -141,12 +146,62 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-progress')).toBe(classModule.DsProgress);
   });
 
+  test('class entry does not register ds-counter, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/counter');
+    expect(classModule.DsCounter).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/counter/ds-counter.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/counter/define');
+    expect(customElements.get('ds-counter')).toBe(classModule.DsCounter);
+  });
+
+  test('class entry does not register ds-accordion or ds-accordion-item, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/accordion');
+    expect(classModule.DsAccordion).toBeTypeOf('function');
+    expect(classModule.DsAccordionItem).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/accordion/index.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+    expect(
+      readFileSync(join(packageRoot, 'dist/accordion/ds-accordion.js'), 'utf8'),
+    ).not.toMatch(/customElements\.define/);
+    expect(
+      readFileSync(join(packageRoot, 'dist/accordion/ds-accordion-item.js'), 'utf8'),
+    ).not.toMatch(/customElements\.define/);
+
+    await import('@acme-ds/ui/accordion/define');
+    expect(customElements.get('ds-accordion')).toBe(classModule.DsAccordion);
+    expect(customElements.get('ds-accordion-item')).toBe(classModule.DsAccordionItem);
+  });
+
+  test('class entry does not register ds-list or ds-list-item, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/list');
+    expect(classModule.DsList).toBeTypeOf('function');
+    expect(classModule.DsListItem).toBeTypeOf('function');
+    expect(readFileSync(join(packageRoot, 'dist/list/index.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+    expect(readFileSync(join(packageRoot, 'dist/list/ds-list.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+    expect(readFileSync(join(packageRoot, 'dist/list/ds-list-item.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/list/define');
+    expect(customElements.get('ds-list')).toBe(classModule.DsList);
+    expect(customElements.get('ds-list-item')).toBe(classModule.DsListItem);
+  });
+
   test('form-associated classes construct under Node without throwing', async () => {
     const { DsTextInput } = await import('@acme-ds/ui/text-input');
     const { DsCheckbox } = await import('@acme-ds/ui/checkbox');
     const { DsSwitch } = await import('@acme-ds/ui/switch');
     const { DsRadioGroup, DsRadio } = await import('@acme-ds/ui/radio-group');
     const { DsProgress } = await import('@acme-ds/ui/progress');
+    const { DsCounter } = await import('@acme-ds/ui/counter');
 
     expect(() => new DsTextInput()).not.toThrow();
     expect(() => new DsCheckbox()).not.toThrow();
@@ -154,6 +209,7 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsRadioGroup()).not.toThrow();
     expect(() => new DsRadio()).not.toThrow();
     expect(() => new DsProgress()).not.toThrow();
+    expect(() => new DsCounter()).not.toThrow();
   });
 
   test('built modules keep lit external and ship declarations', () => {
@@ -180,6 +236,12 @@ describe('package exports and SSR hygiene', () => {
     const radioGroupDefineJs = readFileSync(join(packageRoot, 'dist/radio-group/define.js'), 'utf8');
     const progressJs = readFileSync(join(packageRoot, 'dist/progress/ds-progress.js'), 'utf8');
     const progressDefineJs = readFileSync(join(packageRoot, 'dist/progress/define.js'), 'utf8');
+    const counterJs = readFileSync(join(packageRoot, 'dist/counter/ds-counter.js'), 'utf8');
+    const counterDefineJs = readFileSync(join(packageRoot, 'dist/counter/define.js'), 'utf8');
+    const accordionJs = readFileSync(join(packageRoot, 'dist/accordion/index.js'), 'utf8');
+    const accordionDefineJs = readFileSync(join(packageRoot, 'dist/accordion/define.js'), 'utf8');
+    const listJs = readFileSync(join(packageRoot, 'dist/list/index.js'), 'utf8');
+    const listDefineJs = readFileSync(join(packageRoot, 'dist/list/define.js'), 'utf8');
     const buttonDts = readFileSync(join(packageRoot, 'dist/button/ds-button.d.ts'), 'utf8');
     const linkDts = readFileSync(join(packageRoot, 'dist/link/ds-link.d.ts'), 'utf8');
     const badgeDts = readFileSync(join(packageRoot, 'dist/badge/ds-badge.d.ts'), 'utf8');
@@ -198,6 +260,19 @@ describe('package exports and SSR hygiene', () => {
     );
     const radioDts = readFileSync(join(packageRoot, 'dist/radio-group/ds-radio.d.ts'), 'utf8');
     const progressDts = readFileSync(join(packageRoot, 'dist/progress/ds-progress.d.ts'), 'utf8');
+    const counterDts = readFileSync(join(packageRoot, 'dist/counter/ds-counter.d.ts'), 'utf8');
+    const accordionDts = readFileSync(join(packageRoot, 'dist/accordion/index.d.ts'), 'utf8');
+    const accordionClassDts = readFileSync(
+      join(packageRoot, 'dist/accordion/ds-accordion.d.ts'),
+      'utf8',
+    );
+    const accordionItemDts = readFileSync(
+      join(packageRoot, 'dist/accordion/ds-accordion-item.d.ts'),
+      'utf8',
+    );
+    const listDts = readFileSync(join(packageRoot, 'dist/list/index.d.ts'), 'utf8');
+    const listClassDts = readFileSync(join(packageRoot, 'dist/list/ds-list.d.ts'), 'utf8');
+    const listItemDts = readFileSync(join(packageRoot, 'dist/list/ds-list-item.d.ts'), 'utf8');
     const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
     const distJs = [
       buttonJs,
@@ -220,6 +295,12 @@ describe('package exports and SSR hygiene', () => {
       radioGroupDefineJs,
       progressJs,
       progressDefineJs,
+      counterJs,
+      counterDefineJs,
+      accordionJs,
+      accordionDefineJs,
+      listJs,
+      listDefineJs,
       readFileSync(join(packageRoot, 'dist/index.js'), 'utf8'),
     ].join('\n');
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
@@ -248,6 +329,12 @@ describe('package exports and SSR hygiene', () => {
     expect(radioGroupDefineJs).toMatch(/customElements\.define/);
     expect(progressJs).not.toMatch(/customElements\.define/);
     expect(progressDefineJs).toMatch(/customElements\.define/);
+    expect(counterJs).not.toMatch(/customElements\.define/);
+    expect(counterDefineJs).toMatch(/customElements\.define/);
+    expect(accordionJs).not.toMatch(/customElements\.define/);
+    expect(accordionDefineJs).toMatch(/customElements\.define/);
+    expect(listJs).not.toMatch(/customElements\.define/);
+    expect(listDefineJs).toMatch(/customElements\.define/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(buttonDts).toMatch(/export declare class DsButton/);
     expect(linkDts).toMatch(/export declare class DsLink/);
@@ -268,6 +355,18 @@ describe('package exports and SSR hygiene', () => {
     expect(radioGroupClassDts).toMatch(/DsRadioGroupChangeEventDetail/);
     expect(radioDts).toMatch(/export declare class DsRadio/);
     expect(progressDts).toMatch(/export declare class DsProgress/);
+    expect(counterDts).toMatch(/export declare class DsCounter/);
+    expect(counterDts).toMatch(/DsCounterChangeEventDetail/);
+    expect(accordionDts).toMatch(/DsAccordion/);
+    expect(accordionDts).toMatch(/DsAccordionItem/);
+    expect(accordionClassDts).toMatch(/export declare class DsAccordion/);
+    expect(accordionItemDts).toMatch(/export declare class DsAccordionItem/);
+    expect(accordionItemDts).toMatch(/DsAccordionToggleEventDetail/);
+    expect(listDts).toMatch(/DsList/);
+    expect(listDts).toMatch(/DsListItem/);
+    expect(listClassDts).toMatch(/export declare class DsList/);
+    expect(listItemDts).toMatch(/export declare class DsListItem/);
+    expect(listItemDts).toMatch(/DsListItemSelectEventDetail/);
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
@@ -278,6 +377,11 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsRadioGroup/);
     expect(indexDts).toMatch(/DsRadio/);
     expect(indexDts).toMatch(/DsProgress/);
+    expect(indexDts).toMatch(/DsCounter/);
+    expect(indexDts).toMatch(/DsAccordion/);
+    expect(indexDts).toMatch(/DsAccordionItem/);
+    expect(indexDts).toMatch(/DsList/);
+    expect(indexDts).toMatch(/DsListItem/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
     expect(indexDts).toMatch(/DsAlertDismissEventDetail/);
     expect(pkg.peerDependencies?.lit).toBe('^3.3.3');
@@ -301,6 +405,12 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./radio-group/define');
     expect(pkg.exports).toHaveProperty('./progress');
     expect(pkg.exports).toHaveProperty('./progress/define');
+    expect(pkg.exports).toHaveProperty('./counter');
+    expect(pkg.exports).toHaveProperty('./counter/define');
+    expect(pkg.exports).toHaveProperty('./accordion');
+    expect(pkg.exports).toHaveProperty('./accordion/define');
+    expect(pkg.exports).toHaveProperty('./list');
+    expect(pkg.exports).toHaveProperty('./list/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
 
     const manifest = JSON.parse(
@@ -340,6 +450,11 @@ describe('package exports and SSR hygiene', () => {
       'src/radio-group/ds-radio-group.ts',
       'src/radio-group/ds-radio.ts',
       'src/progress/ds-progress.ts',
+      'src/counter/ds-counter.ts',
+      'src/accordion/ds-accordion.ts',
+      'src/accordion/ds-accordion-item.ts',
+      'src/list/ds-list.ts',
+      'src/list/ds-list-item.ts',
       'src/internal/id.ts',
       'src/internal/form-associated.ts',
       'src/internal/slot.ts',

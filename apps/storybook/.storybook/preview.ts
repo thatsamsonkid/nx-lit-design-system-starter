@@ -11,6 +11,9 @@ import '@acme-ds/ui/alert/define';
 import '@acme-ds/ui/card/define';
 import '@acme-ds/ui/radio-group/define';
 import '@acme-ds/ui/progress/define';
+import '@acme-ds/ui/counter/define';
+import '@acme-ds/ui/accordion/define';
+import '@acme-ds/ui/list/define';
 import './preview.css';
 
 const preview: Preview = {
