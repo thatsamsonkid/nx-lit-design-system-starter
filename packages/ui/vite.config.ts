@@ -64,6 +64,11 @@ export default defineConfig({
         'tooltip/define': resolve(import.meta.dirname, 'src/tooltip/define.ts'),
         'select/index': resolve(import.meta.dirname, 'src/select/index.ts'),
         'select/define': resolve(import.meta.dirname, 'src/select/define.ts'),
+        'date-picker/ds-date-picker': resolve(
+          import.meta.dirname,
+          'src/date-picker/ds-date-picker.ts',
+        ),
+        'date-picker/define': resolve(import.meta.dirname, 'src/date-picker/define.ts'),
       },
       formats: ['es'],
     },

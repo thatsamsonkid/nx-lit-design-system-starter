@@ -21,6 +21,7 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/modal/define');
   void import('@acme-ds/ui/tooltip/define');
   void import('@acme-ds/ui/select/define');
+  void import('@acme-ds/ui/date-picker/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

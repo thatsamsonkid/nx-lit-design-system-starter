@@ -29,7 +29,8 @@
     "./dist/tabs/define.js",
     "./dist/modal/define.js",
     "./dist/tooltip/define.js",
-    "./dist/select/define.js"
+    "./dist/select/define.js",
+    "./dist/date-picker/define.js"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -172,6 +173,14 @@
     "./select/define": {
       "types": "./dist/select/define.d.ts",
       "default": "./dist/select/define.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker/ds-date-picker.d.ts",
+      "default": "./dist/date-picker/ds-date-picker.js"
+    },
+    "./date-picker/define": {
+      "types": "./dist/date-picker/define.d.ts",
+      "default": "./dist/date-picker/define.js"
     },
     "./custom-elements.json": "./custom-elements.json"
   },

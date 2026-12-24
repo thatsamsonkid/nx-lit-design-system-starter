@@ -32,6 +32,7 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsTooltip).toBeTypeOf('function');
     expect(barrel.DsSelect).toBeTypeOf('function');
     expect(barrel.DsOption).toBeTypeOf('function');
+    expect(barrel.DsDatePicker).toBeTypeOf('function');
     expect(indexJs).not.toMatch(/customElements\.define/);
   });
 
@@ -267,6 +268,17 @@ describe('package exports and SSR hygiene', () => {
     expect(customElements.get('ds-option')).toBe(classModule.DsOption);
   });
 
+  test('class entry does not register ds-date-picker, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/date-picker');
+    expect(classModule.DsDatePicker).toBeTypeOf('function');
+    expect(
+      readFileSync(join(packageRoot, 'dist/date-picker/ds-date-picker.js'), 'utf8'),
+    ).not.toMatch(/customElements\.define/);
+
+    await import('@acme-ds/ui/date-picker/define');
+    expect(customElements.get('ds-date-picker')).toBe(classModule.DsDatePicker);
+  });
+
   test('form-associated classes construct under Node without throwing', async () => {
     const { DsTextInput } = await import('@acme-ds/ui/text-input');
     const { DsCheckbox } = await import('@acme-ds/ui/checkbox');
@@ -278,6 +290,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsModal } = await import('@acme-ds/ui/modal');
     const { DsTooltip } = await import('@acme-ds/ui/tooltip');
     const { DsSelect, DsOption } = await import('@acme-ds/ui/select');
+    const { DsDatePicker } = await import('@acme-ds/ui/date-picker');
 
     expect(() => new DsTextInput()).not.toThrow();
     expect(() => new DsCheckbox()).not.toThrow();
@@ -293,6 +306,7 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsTooltip()).not.toThrow();
     expect(() => new DsSelect()).not.toThrow();
     expect(() => new DsOption()).not.toThrow();
+    expect(() => new DsDatePicker()).not.toThrow();
   });
 
   test('built modules keep lit external and ship declarations', () => {
@@ -333,6 +347,14 @@ describe('package exports and SSR hygiene', () => {
     const tooltipDefineJs = readFileSync(join(packageRoot, 'dist/tooltip/define.js'), 'utf8');
     const selectJs = readFileSync(join(packageRoot, 'dist/select/index.js'), 'utf8');
     const selectDefineJs = readFileSync(join(packageRoot, 'dist/select/define.js'), 'utf8');
+    const datePickerJs = readFileSync(
+      join(packageRoot, 'dist/date-picker/ds-date-picker.js'),
+      'utf8',
+    );
+    const datePickerDefineJs = readFileSync(
+      join(packageRoot, 'dist/date-picker/define.js'),
+      'utf8',
+    );
     const buttonDts = readFileSync(join(packageRoot, 'dist/button/ds-button.d.ts'), 'utf8');
     const linkDts = readFileSync(join(packageRoot, 'dist/link/ds-link.d.ts'), 'utf8');
     const badgeDts = readFileSync(join(packageRoot, 'dist/badge/ds-badge.d.ts'), 'utf8');
@@ -373,6 +395,10 @@ describe('package exports and SSR hygiene', () => {
     const selectDts = readFileSync(join(packageRoot, 'dist/select/index.d.ts'), 'utf8');
     const selectClassDts = readFileSync(join(packageRoot, 'dist/select/ds-select.d.ts'), 'utf8');
     const optionDts = readFileSync(join(packageRoot, 'dist/select/ds-option.d.ts'), 'utf8');
+    const datePickerDts = readFileSync(
+      join(packageRoot, 'dist/date-picker/ds-date-picker.d.ts'),
+      'utf8',
+    );
     const indexDts = readFileSync(join(packageRoot, 'dist/index.d.ts'), 'utf8');
     const distJs = [
       buttonJs,
@@ -409,6 +435,8 @@ describe('package exports and SSR hygiene', () => {
       tooltipDefineJs,
       selectJs,
       selectDefineJs,
+      datePickerJs,
+      datePickerDefineJs,
       readFileSync(join(packageRoot, 'dist/index.js'), 'utf8'),
     ].join('\n');
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
@@ -451,6 +479,8 @@ describe('package exports and SSR hygiene', () => {
     expect(tooltipDefineJs).toMatch(/customElements\.define/);
     expect(selectJs).not.toMatch(/customElements\.define/);
     expect(selectDefineJs).toMatch(/customElements\.define/);
+    expect(datePickerJs).not.toMatch(/customElements\.define/);
+    expect(datePickerDefineJs).toMatch(/customElements\.define/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
     expect(buttonDts).toMatch(/export declare class DsButton/);
     expect(linkDts).toMatch(/export declare class DsLink/);
@@ -498,6 +528,8 @@ describe('package exports and SSR hygiene', () => {
     expect(selectClassDts).toMatch(/export declare class DsSelect/);
     expect(selectClassDts).toMatch(/DsSelectChangeEventDetail/);
     expect(optionDts).toMatch(/export declare class DsOption/);
+    expect(datePickerDts).toMatch(/export declare class DsDatePicker/);
+    expect(datePickerDts).toMatch(/DsDatePickerChangeEventDetail/);
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
@@ -521,6 +553,8 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsSelect/);
     expect(indexDts).toMatch(/DsOption/);
     expect(indexDts).toMatch(/DsSelectChangeEventDetail/);
+    expect(indexDts).toMatch(/DsDatePicker/);
+    expect(indexDts).toMatch(/DsDatePickerChangeEventDetail/);
     expect(indexDts).toMatch(/DsTabChangeEventDetail/);
     expect(indexDts).toMatch(/DsModalCloseEventDetail/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
@@ -560,6 +594,8 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./tooltip/define');
     expect(pkg.exports).toHaveProperty('./select');
     expect(pkg.exports).toHaveProperty('./select/define');
+    expect(pkg.exports).toHaveProperty('./date-picker');
+    expect(pkg.exports).toHaveProperty('./date-picker/define');
     expect(pkg.exports).toHaveProperty('./custom-elements.json');
 
     const manifest = JSON.parse(
@@ -611,6 +647,8 @@ describe('package exports and SSR hygiene', () => {
       'src/tooltip/ds-tooltip.ts',
       'src/select/ds-select.ts',
       'src/select/ds-option.ts',
+      'src/date-picker/ds-date-picker.ts',
+      'src/date-picker/date-utils.ts',
       'src/internal/id.ts',
       'src/internal/form-associated.ts',
       'src/internal/slot.ts',

@@ -17,3 +17,4 @@ import '../tabs/define.js';
 import '../modal/define.js';
 import '../tooltip/define.js';
 import '../select/define.js';
+import '../date-picker/define.js';
