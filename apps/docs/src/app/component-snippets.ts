@@ -257,8 +257,12 @@ export class QuantityFieldExample {
   mode="range"
   start-value="2024-04-01"
   end-value="2024-04-05"
+  months="2"
+  min-days="2"
   label="Trip dates"
-></ds-date-picker>`,
+>
+  <span slot="day-2024-04-03">Hold</span>
+</ds-date-picker>`,
     angular: `import { Component, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import {
@@ -280,6 +284,8 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
     ></ds-date-picker>
     <ds-date-picker
       mode="range"
+      months="2"
+      min-days="2"
       label="Trip"
       locale="en-US"
       [formField]="dateForm.dateRange"

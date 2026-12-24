@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-lit';
 import { userEvent } from 'vitest/browser';
 import { describe, expect, test } from 'vitest';
 import axe from 'axe-core';
+import type { DsCalendar, DsCalendarDayContext } from '../calendar/ds-calendar.js';
 import type { DsDatePicker, DsDatePickerChangeEventDetail } from './ds-date-picker.js';
 
 async function mount(template: ReturnType<typeof html>) {
@@ -12,7 +13,19 @@ async function mount(template: ReturnType<typeof html>) {
     throw new Error('ds-date-picker did not render');
   }
   await (element as DsDatePicker).updateComplete;
+  const calendar = (element as DsDatePicker).shadowRoot?.querySelector('ds-calendar');
+  if (calendar instanceof HTMLElement) {
+    await (calendar as DsCalendar).updateComplete;
+  }
   return element as DsDatePicker;
+}
+
+function calendarOf(picker: DsDatePicker): DsCalendar {
+  const calendar = picker.shadowRoot?.querySelector('ds-calendar');
+  if (!(calendar instanceof HTMLElement)) {
+    throw new Error('inner ds-calendar missing');
+  }
+  return calendar as DsCalendar;
 }
 
 function inputOf(picker: DsDatePicker): HTMLInputElement {
@@ -40,11 +53,17 @@ function dialogOf(picker: DsDatePicker): HTMLElement {
 }
 
 function dayOf(picker: DsDatePicker, iso: string): HTMLButtonElement {
-  const day = picker.shadowRoot?.querySelector(`[part="day"][data-iso="${iso}"]`);
+  const day = calendarOf(picker).shadowRoot?.querySelector(
+    `[part="day"][data-iso="${iso}"]`,
+  );
   if (!(day instanceof HTMLButtonElement)) {
     throw new Error(`day ${iso} missing`);
   }
   return day;
+}
+
+function activeDay(picker: DsDatePicker): Element | null | undefined {
+  return calendarOf(picker).shadowRoot?.activeElement;
 }
 
 function applyTheme(theme: 'light' | 'dark') {
@@ -56,6 +75,7 @@ function applyTheme(theme: 'light' | 'dark') {
 async function openPicker(picker: DsDatePicker) {
   picker.show();
   await picker.updateComplete;
+  await calendarOf(picker).updateComplete;
   await picker.updateComplete;
 }
 
@@ -174,52 +194,62 @@ describe('ds-date-picker', () => {
       <ds-date-picker value="2024-03-15" first-day-of-week="0" label="Start date"></ds-date-picker>
     `);
     await openPicker(picker);
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-15'));
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-15'));
 
     await userEvent.keyboard('{ArrowRight}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-16'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-16'));
 
     await userEvent.keyboard('{ArrowLeft}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-15'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-15'));
 
     await userEvent.keyboard('{ArrowDown}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-22'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-22'));
 
     await userEvent.keyboard('{ArrowUp}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-15'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-15'));
 
     await userEvent.keyboard('{Home}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-10'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-10'));
 
     await userEvent.keyboard('{End}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-16'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-16'));
 
     const march15 = dayOf(picker, '2024-03-15');
     march15.focus();
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(march15);
+    expect(activeDay(picker)).toBe(march15);
 
     await userEvent.keyboard('{PageDown}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-04-15'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-04-15'));
 
     await userEvent.keyboard('{PageUp}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-15'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-15'));
 
     await userEvent.keyboard('{Shift>}{PageDown}{/Shift}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2025-03-15'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2025-03-15'));
 
     await userEvent.keyboard('{Shift>}{PageUp}{/Shift}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-03-15'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-15'));
   });
 
   test('ArrowRight crosses a month boundary and Enter or Space selects the focused day', async () => {
@@ -229,7 +259,8 @@ describe('ds-date-picker', () => {
     await openPicker(picker);
     await userEvent.keyboard('{ArrowRight}');
     await picker.updateComplete;
-    expect(picker.shadowRoot?.activeElement).toBe(dayOf(picker, '2024-04-01'));
+    await calendarOf(picker).updateComplete;
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-04-01'));
 
     await userEvent.keyboard('{Enter}');
     await picker.updateComplete;
@@ -349,9 +380,9 @@ describe('ds-date-picker', () => {
     `);
     await picker.updateComplete;
 
-    const caption = picker.shadowRoot?.querySelector('.caption');
+    const caption = calendarOf(picker).shadowRoot?.querySelector('.caption');
     expect(caption?.textContent ?? '').not.toContain('January 2000');
-    const todayCell = picker.shadowRoot?.querySelector('[aria-current="date"]');
+    const todayCell = calendarOf(picker).shadowRoot?.querySelector('[aria-current="date"]');
     expect(todayCell).toBeInstanceOf(HTMLButtonElement);
     expect(todayCell?.classList.contains('is-today')).toBe(true);
   });
@@ -497,5 +528,201 @@ describe('ds-date-picker', () => {
     await picker.updateComplete;
     expect((await axe.run(picker)).violations).toEqual([]);
     applyTheme('light');
+  });
+
+  test('renders months="2" side by side inside the popover without clipping', async () => {
+    const picker = await mount(html`
+      <ds-date-picker
+        mode="range"
+        start-value="2024-03-10"
+        end-value="2024-03-14"
+        months="2"
+        label="Trip dates"
+      ></ds-date-picker>
+    `);
+    await openPicker(picker);
+
+    const calendar = calendarOf(picker);
+    const grids = calendar.shadowRoot?.querySelectorAll('[part="grid"]') ?? [];
+    expect(grids).toHaveLength(2);
+    expect(dayOf(picker, '2024-03-10')).toBeTruthy();
+    expect(dayOf(picker, '2024-04-02')).toBeTruthy();
+
+    const first = grids[0]?.getBoundingClientRect();
+    const second = grids[1]?.getBoundingClientRect();
+    const popover = picker.shadowRoot?.querySelector('[part="popover"]');
+    if (!first || !second || !(popover instanceof HTMLElement)) {
+      throw new Error('multi-month layout missing');
+    }
+    expect(second.left).toBeGreaterThanOrEqual(first.right - 1);
+    const popoverBox = popover.getBoundingClientRect();
+    expect(second.right).toBeLessThanOrEqual(popoverBox.right + 1);
+    expect(first.left).toBeGreaterThanOrEqual(popoverBox.left - 1);
+    expect(popover.scrollWidth).toBeLessThanOrEqual(popover.clientWidth + 1);
+  });
+
+  test('enforces min-days and max-days through the composed calendar', async () => {
+    const picker = await mount(html`
+      <ds-date-picker
+        mode="range"
+        start-value="2024-03-01"
+        end-value="2024-03-01"
+        min-days="3"
+        max-days="5"
+        label="Stay length"
+      ></ds-date-picker>
+    `);
+    await openPicker(picker);
+
+    dayOf(picker, '2024-03-10').click();
+    await picker.updateComplete;
+    await calendarOf(picker).updateComplete;
+    expect(picker.open).toBe(true);
+    expect(dayOf(picker, '2024-03-11').getAttribute('aria-disabled')).toBe('true');
+    expect(dayOf(picker, '2024-03-12').getAttribute('aria-disabled')).toBe('false');
+    expect(dayOf(picker, '2024-03-15').getAttribute('aria-disabled')).toBe('true');
+
+    dayOf(picker, '2024-03-11').click();
+    await picker.updateComplete;
+    expect(picker.endValue).toBe('2024-03-01');
+    expect(picker.open).toBe(true);
+
+    dayOf(picker, '2024-03-12').click();
+    await picker.updateComplete;
+    expect(picker.startValue).toBe('2024-03-10');
+    expect(picker.endValue).toBe('2024-03-12');
+    expect(picker.open).toBe(false);
+  });
+
+  test('blocks blackout endpoints and still spans them in a range', async () => {
+    const picker = await mount(html`
+      <ds-date-picker mode="range" label="Booking"></ds-date-picker>
+    `);
+    picker.disabledDates = ['2024-03-12'];
+    picker.disabledDaysOfWeek = [0];
+    picker.isDateDisabled = (iso) => iso === '2024-03-13';
+    picker.startValue = '2024-03-01';
+    await picker.updateComplete;
+    await openPicker(picker);
+
+    dayOf(picker, '2024-03-11').click();
+    await picker.updateComplete;
+    await calendarOf(picker).updateComplete;
+
+    expect(dayOf(picker, '2024-03-12').getAttribute('aria-disabled')).toBe('true');
+    expect(dayOf(picker, '2024-03-13').getAttribute('aria-disabled')).toBe('true');
+    expect(dayOf(picker, '2024-03-10').getAttribute('aria-disabled')).toBe('true');
+    dayOf(picker, '2024-03-12').click();
+    await picker.updateComplete;
+    expect(picker.endValue).toBe('');
+    expect(picker.open).toBe(true);
+
+    dayOf(picker, '2024-03-14').click();
+    await picker.updateComplete;
+    expect(picker.startValue).toBe('2024-03-11');
+    expect(picker.endValue).toBe('2024-03-14');
+    expect(dayOf(picker, '2024-03-12').classList.contains('is-in-range')).toBe(true);
+    expect(picker.open).toBe(false);
+  });
+
+  test('forwards named day slots, including dynamic add and remove', async () => {
+    const picker = await mount(html`
+      <ds-date-picker value="2024-03-15" label="Stay dates">
+        <span slot="day-2024-03-15">★</span>
+      </ds-date-picker>
+    `);
+    await openPicker(picker);
+    await picker.updateComplete;
+
+    const slot = dayOf(picker, '2024-03-15').querySelector('slot');
+    expect(slot?.getAttribute('name')).toBe('day-2024-03-15');
+    const assigned = slot?.assignedNodes({ flatten: true }) ?? [];
+    expect(assigned.some((node) => node.textContent?.includes('★'))).toBe(true);
+
+    const extra = window.document.createElement('span');
+    extra.setAttribute('slot', 'day-2024-03-16');
+    extra.textContent = 'Hold';
+    picker.append(extra);
+    await picker.updateComplete;
+    await calendarOf(picker).updateComplete;
+    const added = dayOf(picker, '2024-03-16').querySelector('slot[name="day-2024-03-16"]');
+    expect(added).toBeTruthy();
+    expect(
+      added?.assignedNodes({ flatten: true }).some((node) => node.textContent?.includes('Hold')),
+    ).toBe(true);
+
+    extra.remove();
+    await picker.updateComplete;
+    await Promise.resolve();
+    await picker.updateComplete;
+    await calendarOf(picker).updateComplete;
+    expect(picker.querySelector('[slot="day-2024-03-16"]')).toBeNull();
+    expect(
+      picker.shadowRoot?.querySelector('ds-calendar slot[name="day-2024-03-16"]'),
+    ).toBeNull();
+    const fallback = dayOf(picker, '2024-03-16').querySelector('slot[name="day-2024-03-16"]');
+    expect(fallback?.assignedNodes() ?? []).toHaveLength(0);
+  });
+
+  test('forwards renderDay into the composed calendar', async () => {
+    const picker = await mount(html`
+      <ds-date-picker value="2024-03-15" label="Nightly rates"></ds-date-picker>
+    `);
+    picker.renderDay = (ctx: DsCalendarDayContext) => {
+      if (ctx.date === '2024-03-16') {
+        return `$${ctx.day}`;
+      }
+      return null;
+    };
+    await picker.updateComplete;
+    await openPicker(picker);
+    expect(dayOf(picker, '2024-03-16').textContent).toContain('$16');
+  });
+
+  test('resets composed calendar values and restores focus after keyboard selection', async () => {
+    render(html`
+      <form id="reset-form">
+        <ds-date-picker name="start" value="2024-03-15" label="Start"></ds-date-picker>
+      </form>
+    `);
+    const form = document.querySelector('#reset-form') as HTMLFormElement;
+    const picker = form.querySelector('ds-date-picker') as DsDatePicker;
+    await picker.updateComplete;
+    await calendarOf(picker).updateComplete;
+
+    await openPicker(picker);
+    expect(activeDay(picker)).toBe(dayOf(picker, '2024-03-15'));
+    await userEvent.keyboard('{ArrowRight}');
+    await picker.updateComplete;
+    await calendarOf(picker).updateComplete;
+    await userEvent.keyboard('{Enter}');
+    await picker.updateComplete;
+    expect(picker.value).toBe('2024-03-16');
+    expect(picker.open).toBe(false);
+    expect(picker.shadowRoot?.activeElement).toBe(inputOf(picker));
+
+    form.reset();
+    await picker.updateComplete;
+    await calendarOf(picker).updateComplete;
+    expect(picker.value).toBe('2024-03-15');
+    expect(calendarOf(picker).value).toBe('2024-03-15');
+  });
+
+  test('keeps Previous and Next focus inside the open popover', async () => {
+    const picker = await mount(html`
+      <ds-date-picker value="2024-03-15" months="2" label="Start date"></ds-date-picker>
+    `);
+    await openPicker(picker);
+    const next = calendarOf(picker).shadowRoot?.querySelector('[aria-label="Next month"]');
+    if (!(next instanceof HTMLButtonElement)) {
+      throw new Error('next month button missing');
+    }
+    next.focus();
+    next.click();
+    await picker.updateComplete;
+    await calendarOf(picker).updateComplete;
+    expect(calendarOf(picker).displayMonth).toBe('2024-04');
+    expect(calendarOf(picker).shadowRoot?.activeElement).toBe(next);
+    expect(picker.open).toBe(true);
   });
 });

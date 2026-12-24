@@ -291,6 +291,7 @@ describe('package exports and SSR hygiene', () => {
 
     await import('@acme-ds/ui/date-picker/define');
     expect(customElements.get('ds-date-picker')).toBe(classModule.DsDatePicker);
+    expect(customElements.get('ds-calendar')).toBeTypeOf('function');
   });
 
   test('class entry does not register ds-calendar, define entry does', async () => {

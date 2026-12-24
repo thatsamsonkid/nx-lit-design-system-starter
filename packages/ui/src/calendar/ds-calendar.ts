@@ -154,6 +154,7 @@ const optionalDayLimitConverter = {
  * @csspart grid - One month `role="grid"`.
  * @csspart day - Day button inside a grid cell.
  *
+ * @cssprop --ds-calendar-max-width - Host max width. Defaults to `100%`.
  * @cssprop --ds-color-bg - Calendar surface.
  * @cssprop --ds-color-bg-subtle - Hover day and weekday header surface.
  * @cssprop --ds-color-fg - Caption and day text color.
@@ -191,7 +192,7 @@ export class DsCalendar extends LitElement {
     :host {
       display: inline-block;
       width: max-content;
-      max-width: 100%;
+      max-width: var(--ds-calendar-max-width, 100%);
       color: var(--ds-color-fg, #111827);
       font-family: var(--ds-font-sans, ui-sans-serif, system-ui, sans-serif);
       line-height: var(--ds-line-height, 1.5);
@@ -528,6 +529,16 @@ export class DsCalendar extends LitElement {
   @property({ attribute: false })
   displayMonth = '';
 
+  /** Whether a range start is chosen and the end date is still pending. */
+  get rangeSelecting(): boolean {
+    return this.#rangeSelecting;
+  }
+
+  /** ISO date of the pending range start, or an empty string. */
+  get pendingStartValue(): string {
+    return this.#pendingStart ? formatIsoDate(this.#pendingStart) : '';
+  }
+
   /** @internal */
   readonly #captionId = createId('ds-calendar-caption');
 
@@ -604,6 +615,30 @@ export class DsCalendar extends LitElement {
       return;
     }
     this.#focusedDayButton()?.focus();
+  }
+
+  /**
+   * Clears an in-progress range selection without changing the committed
+   * `startValue` / `endValue`. Used by composing controls such as
+   * `<ds-date-picker>` when the popover closes or the form resets.
+   */
+  discardPendingSelection(): void {
+    if (!this.#rangeSelecting && this.#pendingStart === null && this.#previewDate === null) {
+      return;
+    }
+    this.#rangeSelecting = false;
+    this.#pendingStart = null;
+    this.#previewDate = null;
+    this.requestUpdate();
+  }
+
+  /**
+   * Moves the visible months and roving focus to the current selection,
+   * `min`, or today. Used when a composing control opens the calendar.
+   */
+  revealSelection(): void {
+    this.#seedView();
+    this.requestUpdate();
   }
 
   override render() {

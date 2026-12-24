@@ -109,15 +109,19 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     dos: [
       'Use ISO `YYYY-MM-DD` values. Range mode uses `start-value` / `end-value` or a `YYYY-MM-DD/YYYY-MM-DD` form value.',
       'Provide a `label`.',
+      'Set `months`, `min-days` / `max-days`, and blackout dates on the picker; the inner `<ds-calendar>` owns the grid.',
+      'Customize a few cells with `day-YYYY-MM-DD` slots, or many cells with `renderDay`.',
       'In Angular, bind `[formField]` to a string model.',
     ],
     donts: [
       'Do not put `min` / `max` attributes on a `[formField]` host.',
       'Do not combine `DsDatePickerDirective` with `ControlValueAccessor`.',
+      'Do not expect a blackout date to be selectable as the start or end of a range.',
     ],
     a11y: [
       'Users can type the ISO field or open the calendar.',
       '`ds-open`, `ds-close`, and `ds-change` report calendar state.',
+      'Arrow keys, Home, End, PageUp, and PageDown move the composed calendar grid. Escape closes the popover and restores focus.',
     ],
   },
   'ds-calendar': {

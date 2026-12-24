@@ -94,6 +94,8 @@ export {
 export {
   DsDatePicker,
   type DsDatePickerChangeEventDetail,
+  type DsDatePickerDayContext,
+  type DsDatePickerDayRenderResult,
   type DsDatePickerFirstDayOfWeek,
   type DsDatePickerMode,
 } from './date-picker/ds-date-picker.js';

@@ -1,40 +1,34 @@
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import type {
+  DsCalendar,
+  DsCalendarChangeEventDetail,
+  DsCalendarDayContext,
+  DsCalendarDayRenderResult,
+} from '../calendar/ds-calendar.js';
+import { clampMonths, normalizeDayLimit } from '../calendar/calendar-utils.js';
 import { FloatingSession } from '../internal/floating.js';
 import { FormAssociatedController } from '../internal/form-associated.js';
 import { createId } from '../internal/id.js';
 import { slotHasContent } from '../internal/slot.js';
 import {
-  addDays,
-  addMonths,
-  addYears,
-  buildMonthGrid,
-  civilDatesEqual,
   compareCivilDates,
-  endOfWeek,
-  formatDayAriaLabel,
   formatIsoDate,
   formatIsoRange,
-  formatMonthYear,
-  formatWeekdayLong,
-  formatWeekdayShort,
-  isDateInRange,
-  isOutOfBounds,
   normalizeFirstDayOfWeek,
   parseIsoDate,
   parseIsoRange,
-  resolveLocale,
-  seedViewDate,
-  startOfWeek,
-  todayCivilDate,
-  weekdayOrder,
   type CivilDate,
 } from './date-utils.js';
 
 export type DsDatePickerMode = 'single' | 'range';
 
 export type DsDatePickerFirstDayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export type DsDatePickerDayContext = DsCalendarDayContext;
+
+export type DsDatePickerDayRenderResult = DsCalendarDayRenderResult;
 
 export interface DsDatePickerChangeEventDetail {
   value: string;
@@ -46,6 +40,8 @@ export interface DsDatePickerChangeEventDetail {
 type ToggleLikeEvent = Event & {
   newState?: string;
 };
+
+const DAY_SLOT_PATTERN = /^day-\d{4}-\d{2}-\d{2}$/;
 
 const firstDayConverter = {
   fromAttribute(value: string | null): DsDatePickerFirstDayOfWeek {
@@ -69,23 +65,55 @@ const modeConverter = {
   },
 };
 
+const monthsConverter = {
+  fromAttribute(value: string | null): number {
+    if (value === null || value === '') {
+      return 1;
+    }
+    return clampMonths(Number(value));
+  },
+  toAttribute(value: number): string {
+    return String(clampMonths(value));
+  },
+};
+
+const optionalDayLimitConverter = {
+  fromAttribute(value: string | null): number | undefined {
+    if (value === null || value === '') {
+      return undefined;
+    }
+    return normalizeDayLimit(Number(value));
+  },
+  toAttribute(value: number | undefined): string | null {
+    const normalized = normalizeDayLimit(value);
+    return normalized === undefined ? null : String(normalized);
+  },
+};
+
 /**
- * A form-associated date picker with a typed ISO field and a one-month
- * calendar dialog. `mode="single"` submits `YYYY-MM-DD`. `mode="range"`
- * submits `YYYY-MM-DD/YYYY-MM-DD` when both endpoints are set.
+ * A form-associated date picker with a typed ISO field and a calendar
+ * dialog composed from `<ds-calendar>`. `mode="single"` submits
+ * `YYYY-MM-DD`. `mode="range"` submits `YYYY-MM-DD/YYYY-MM-DD` when both
+ * endpoints are set.
  *
  * Import `@acme-ds/ui/date-picker` for the class, then
- * `@acme-ds/ui/date-picker/define` to register `<ds-date-picker>`.
- * HTML `value`, `start-value`, and `end-value` attributes seed reset
- * defaults; live edits update properties without rewriting those attributes.
- * `ds-change` and `ds-close` are not added to the global
+ * `@acme-ds/ui/date-picker/define` to register `<ds-date-picker>` and
+ * `<ds-calendar>`. HTML `value`, `start-value`, and `end-value` attributes
+ * seed reset defaults; live edits update properties without rewriting those
+ * attributes. `ds-change` and `ds-close` are not added to the global
  * `HTMLElementEventMap` because other controls emit different detail shapes.
+ *
+ * Calendar grid rendering, range selection, keyboard navigation, and day
+ * math live on the inner `<ds-calendar>`. Forwarded calendar capabilities
+ * include `months`, `min` / `max`, `min-days` / `max-days`, blackout dates,
+ * `renderDay`, and `day-YYYY-MM-DD` named slots.
  *
  * @tagname ds-date-picker
  *
  * @slot label - Visible field label. Takes precedence over the `label` property.
  * @slot help - Helper description associated with the field.
  * @slot error - Validation error text.
+ * @slot day-YYYY-MM-DD - Optional custom content for one ISO day cell, forwarded into the inner calendar.
  *
  * @csspart label - The field label.
  * @csspart field - Wrapper around the text input and calendar toggle.
@@ -93,37 +121,26 @@ const modeConverter = {
  * @csspart toggle - Button that opens the calendar dialog.
  * @csspart popover - Popover surface that hosts the dialog.
  * @csspart calendar - Calendar dialog body.
- * @csspart header - Month caption and previous/next controls.
- * @csspart grid - Calendar `role="grid"`.
- * @csspart day - Day button inside a grid cell.
  * @csspart help - Helper text container.
  * @csspart error - Error text container.
  *
  * @cssprop --ds-color-bg - Field and calendar surface.
- * @cssprop --ds-color-bg-subtle - Disabled field surface and weekday header.
- * @cssprop --ds-color-fg - Label, input, and day text color.
- * @cssprop --ds-color-muted - Placeholder, help, and outside-month day color.
- * @cssprop --ds-color-border - Field and calendar border.
+ * @cssprop --ds-color-bg-subtle - Disabled field surface.
+ * @cssprop --ds-color-fg - Label and input text color.
+ * @cssprop --ds-color-muted - Placeholder and help text color.
+ * @cssprop --ds-color-border - Field border.
  * @cssprop --ds-color-border-strong - Hover field border.
- * @cssprop --ds-color-accent - Selected day fill and today marker.
- * @cssprop --ds-color-accent-hover - Selected day hover fill.
- * @cssprop --ds-color-accent-subtle - In-range day surface.
- * @cssprop --ds-color-on-accent - Selected day text color.
  * @cssprop --ds-color-focus - Focus ring color.
  * @cssprop --ds-color-danger - Invalid border and error text color.
- * @cssprop --ds-shadow-md - Calendar elevation.
- * @cssprop --ds-space-1 - Compact label, help, and day gap.
- * @cssprop --ds-space-2 - Default field padding and calendar gap.
+ * @cssprop --ds-space-1 - Compact label and help gap.
+ * @cssprop --ds-space-2 - Default field padding.
  * @cssprop --ds-space-3 - Comfortable field padding.
- * @cssprop --ds-space-4 - Calendar padding.
- * @cssprop --ds-radius-sm - Day corner radius.
- * @cssprop --ds-radius-md - Field and calendar corner radius.
- * @cssprop --ds-radius-full - Today marker radius.
+ * @cssprop --ds-radius-sm - Toggle corner radius.
+ * @cssprop --ds-radius-md - Field corner radius.
  * @cssprop --ds-font-sans - Font family.
- * @cssprop --ds-font-size-sm - Label, help, weekday, and day text size.
+ * @cssprop --ds-font-size-sm - Label and help text size.
  * @cssprop --ds-font-size-md - Input text size.
  * @cssprop --ds-font-weight-medium - Label weight.
- * @cssprop --ds-font-weight-semibold - Caption and selected day weight.
  * @cssprop --ds-line-height - Text line height.
  * @cssprop --ds-opacity-disabled - Disabled opacity.
  *
@@ -257,11 +274,20 @@ export class DsDatePicker extends LitElement {
       inset: auto;
       z-index: 1;
       box-sizing: border-box;
+      width: max-content;
+      max-width: none;
       margin: 0;
       padding: 0;
       border: 0;
+      overflow: visible;
       background: transparent;
       color: inherit;
+    }
+
+    .popover[popover] {
+      overflow: visible;
+      width: max-content;
+      max-width: none;
     }
 
     .popover:not(:popover-open):not([data-open]) {
@@ -270,144 +296,16 @@ export class DsDatePicker extends LitElement {
 
     .calendar {
       box-sizing: border-box;
-      min-width: 18rem;
-      padding: var(--ds-space-3, 0.75rem);
-      border: 1px solid var(--ds-color-border, #d1d5db);
-      border-radius: var(--ds-radius-md, 0.5rem);
-      background: var(--ds-color-bg, #ffffff);
-      color: var(--ds-color-fg, #111827);
-      box-shadow: var(--ds-shadow-md, 0 4px 12px rgb(17 24 39 / 0.12));
+      width: max-content;
+      max-width: none;
+      overflow: visible;
     }
 
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--ds-space-2, 0.5rem);
-      margin-bottom: var(--ds-space-2, 0.5rem);
-    }
-
-    .caption {
-      flex: 1 1 auto;
-      font-size: var(--ds-font-size-sm, 0.875rem);
-      font-weight: var(--ds-font-weight-semibold, 600);
-      text-align: center;
-    }
-
-    .nav {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 2rem;
-      height: 2rem;
-      margin: 0;
-      border: 1px solid var(--ds-color-border, #d1d5db);
-      border-radius: var(--ds-radius-sm, 0.25rem);
-      background: var(--ds-color-bg, #ffffff);
-      color: inherit;
-      cursor: pointer;
-    }
-
-    .nav:focus-visible {
-      outline: 2px solid var(--ds-color-focus, #2563eb);
-      outline-offset: 2px;
-    }
-
-    .weekdays,
-    .week {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: var(--ds-space-1, 0.25rem);
-    }
-
-    .weekdays {
-      margin-bottom: var(--ds-space-1, 0.25rem);
-    }
-
-    .weekday {
-      padding: var(--ds-space-1, 0.25rem) 0;
-      color: var(--ds-color-muted, #4b5563);
-      font-size: var(--ds-font-size-sm, 0.875rem);
-      font-weight: var(--ds-font-weight-medium, 500);
-      text-align: center;
-    }
-
-    .grid {
-      display: grid;
-      gap: var(--ds-space-1, 0.25rem);
-    }
-
-    .day {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      width: 100%;
-      min-height: 2rem;
-      margin: 0;
-      border: 1px solid transparent;
-      border-radius: var(--ds-radius-sm, 0.25rem);
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      font-size: var(--ds-font-size-sm, 0.875rem);
-      cursor: pointer;
-    }
-
-    .day.is-outside {
-      color: var(--ds-color-muted, #4b5563);
-    }
-
-    .day.is-today {
-      border-color: var(--ds-color-accent, #1d4ed8);
-      font-weight: var(--ds-font-weight-semibold, 600);
-    }
-
-    .day.is-today::after {
-      content: '';
-      position: absolute;
-      bottom: 0.15rem;
-      width: 0.3rem;
-      height: 0.3rem;
-      border-radius: var(--ds-radius-full, 9999px);
-      background: var(--ds-color-accent, #1d4ed8);
-    }
-
-    .day.is-in-range {
-      background: var(--ds-color-accent-subtle, #dbeafe);
-      border-radius: 0;
-    }
-
-    .day.is-preview {
-      outline: 1px dashed var(--ds-color-accent, #1d4ed8);
-      outline-offset: -2px;
-    }
-
-    .day.is-selected {
-      background: var(--ds-color-accent, #1d4ed8);
-      color: var(--ds-color-on-accent, #ffffff);
-      font-weight: var(--ds-font-weight-semibold, 600);
-    }
-
-    .day.is-selected.is-today::after {
-      background: var(--ds-color-on-accent, #ffffff);
-    }
-
-    .day:hover:not([aria-disabled='true']):not(.is-selected) {
-      background: var(--ds-color-bg-subtle, #f3f4f6);
-    }
-
-    .day:focus-visible {
-      outline: 2px solid var(--ds-color-focus, #2563eb);
-      outline-offset: 1px;
-    }
-
-    .day[aria-disabled='true'] {
-      color: var(--ds-color-muted, #4b5563);
-      text-decoration: line-through;
-      cursor: not-allowed;
-      opacity: var(--ds-opacity-disabled, 0.5);
+    ds-calendar {
+      display: block;
+      width: max-content;
+      max-width: none;
+      --ds-calendar-max-width: none;
     }
 
     .help,
@@ -429,15 +327,8 @@ export class DsDatePicker extends LitElement {
 
     @media (forced-colors: active) {
       .field:focus-within,
-      .toggle:focus-visible,
-      .nav:focus-visible,
-      .day:focus-visible {
+      .toggle:focus-visible {
         outline-color: Highlight;
-      }
-
-      .day.is-selected {
-        background: Highlight;
-        color: HighlightText;
       }
     }
   `;
@@ -478,6 +369,32 @@ export class DsDatePicker extends LitElement {
   /** Inclusive maximum ISO date. Days after this value are disabled. */
   @property({ reflect: true })
   max = '';
+
+  /**
+   * Optional minimum range length as an inclusive civil-day count.
+   * A same-day range is 1 day; consecutive days are 2 days.
+   */
+  @property({
+    attribute: 'min-days',
+    reflect: true,
+    converter: optionalDayLimitConverter,
+  })
+  minDays: number | undefined = undefined;
+
+  /**
+   * Optional maximum range length as an inclusive civil-day count.
+   * A same-day range is 1 day; consecutive days are 2 days.
+   */
+  @property({
+    attribute: 'max-days',
+    reflect: true,
+    converter: optionalDayLimitConverter,
+  })
+  maxDays: number | undefined = undefined;
+
+  /** Number of months rendered side by side in the popover. */
+  @property({ reflect: true, converter: monthsConverter })
+  months = 1;
 
   /**
    * BCP 47 locale for month and weekday labels. An empty value falls back
@@ -522,6 +439,37 @@ export class DsDatePicker extends LitElement {
   @property({ reflect: true })
   placeholder = '';
 
+  /**
+   * ISO `YYYY-MM-DD` dates that cannot be chosen as a start, end, or single
+   * value. Ranges may still span these dates.
+   */
+  @property({ attribute: false })
+  disabledDates: readonly string[] | undefined = undefined;
+
+  /**
+   * Weekdays that cannot be chosen as endpoints. Sunday = 0 through
+   * Saturday = 6. Ranges may still span these weekdays.
+   */
+  @property({ attribute: false })
+  disabledDaysOfWeek: readonly number[] | undefined = undefined;
+
+  /**
+   * Predicate that marks ISO dates as blackout endpoints. Ranges may still
+   * span dates for which this returns `true`.
+   */
+  @property({ attribute: false })
+  isDateDisabled: ((isoDate: string) => boolean) | undefined = undefined;
+
+  /**
+   * Optional day-cell renderer forwarded to the inner calendar. Return a Lit
+   * `TemplateResult`, `Node`, or string. Return `null` or `undefined` to fall
+   * back to the named `day-YYYY-MM-DD` slot.
+   */
+  @property({ attribute: false })
+  renderDay:
+    | ((ctx: DsDatePickerDayContext) => DsDatePickerDayRenderResult)
+    | undefined = undefined;
+
   /** @internal */
   readonly #form = new FormAssociatedController(this);
 
@@ -533,12 +481,6 @@ export class DsDatePicker extends LitElement {
 
   /** @internal */
   readonly #dialogId = createId('ds-date-picker-dialog');
-
-  /** @internal */
-  readonly #captionId = createId('ds-date-picker-caption');
-
-  /** @internal */
-  readonly #gridId = createId('ds-date-picker-grid');
 
   /** @internal */
   readonly #helpId = createId('ds-date-picker-help');
@@ -580,18 +522,6 @@ export class DsDatePicker extends LitElement {
   #hasRendered = false;
 
   /** @internal */
-  #today: CivilDate | null = null;
-
-  /** @internal */
-  #viewYear = 2000;
-
-  /** @internal */
-  #viewMonth = 1;
-
-  /** @internal */
-  #focusedDate: CivilDate = { year: 2000, month: 1, day: 1 };
-
-  /** @internal */
   #draft = '';
 
   /** @internal */
@@ -601,25 +531,13 @@ export class DsDatePicker extends LitElement {
   #typedInvalid = false;
 
   /** @internal */
-  #pendingStart: CivilDate | null = null;
-
-  /** @internal */
-  #rangeSelecting = false;
-
-  /** @internal */
-  #previewDate: CivilDate | null = null;
-
-  /** @internal */
-  #committedStart = '';
-
-  /** @internal */
-  #committedEnd = '';
-
-  /** @internal */
   #syncingPopover = false;
 
   /** @internal */
-  #viewSeeded = false;
+  #daySlotNames: string[] = [];
+
+  /** @internal */
+  #slotObserver: MutationObserver | null = null;
 
   /** Current constraint validation state from `ElementInternals`. */
   get validity(): ValidityState {
@@ -639,15 +557,18 @@ export class DsDatePicker extends LitElement {
 
   override disconnectedCallback(): void {
     this.#floating.stop();
+    this.#slotObserver?.disconnect();
+    this.#slotObserver = null;
     this.removeEventListener('keydown', this.#onKeyDown);
     super.disconnectedCallback();
   }
 
   override willUpdate(): void {
     this.#captureDefaults();
-    if (!this.#viewSeeded) {
-      this.#seedView();
-    }
+    this.months = clampMonths(this.months);
+    this.minDays = normalizeDayLimit(this.minDays);
+    this.maxDays = normalizeDayLimit(this.maxDays);
+    this.#daySlotNames = this.#collectDaySlotNames();
     // Reflect before render so FACE `formDisabledCallback` updates
     // `#formDisabled` before the inner control is rendered. Lit's default
     // reflection runs after `render()`, which left the inner control stale
@@ -656,11 +577,7 @@ export class DsDatePicker extends LitElement {
   }
 
   override firstUpdated(): void {
-    this.#today = todayCivilDate();
-    if (!this.#hasExplicitViewSeed()) {
-      this.#seedView();
-    }
-    this.requestUpdate();
+    this.#observeDaySlots();
     this.#syncPopover();
   }
 
@@ -675,10 +592,7 @@ export class DsDatePicker extends LitElement {
     const showLabel = this.#hasLabelSlot || this.label.length > 0;
     const showError = this.#shouldShowError();
     const describedBy = this.#describedBy(showError);
-    const locale = resolveLocale(this.locale);
-    const weeks = buildMonthGrid(this.#viewYear, this.#viewMonth, this.firstDayOfWeek);
-    const weekdays = weekdayOrder(this.firstDayOfWeek);
-    const caption = formatMonthYear(this.#viewYear, this.#viewMonth, locale);
+    const dialogLabel = this.label.trim() || 'Choose date';
 
     return html`
       <label part="label" id=${this.#labelId} for=${this.#inputId} ?hidden=${!showLabel}>
@@ -734,55 +648,35 @@ export class DsDatePicker extends LitElement {
           id=${this.#dialogId}
           role="dialog"
           aria-modal="false"
-          aria-labelledby=${this.#captionId}
+          aria-label=${dialogLabel}
         >
-          <div class="header" part="header">
-            <button
-              class="nav"
-              type="button"
-              aria-label="Previous month"
-              @click=${this.#onPrevMonth}
-            >
-              ‹
-            </button>
-            <div class="caption" id=${this.#captionId} aria-live="polite">${caption}</div>
-            <button
-              class="nav"
-              type="button"
-              aria-label="Next month"
-              @click=${this.#onNextMonth}
-            >
-              ›
-            </button>
-          </div>
-          <div
-            class="grid"
-            part="grid"
-            id=${this.#gridId}
-            role="grid"
-            aria-labelledby=${this.#captionId}
+          <ds-calendar
+            mode=${this.mode}
+            value=${this.mode === 'single' ? this.value : ''}
+            start-value=${this.startValue}
+            end-value=${this.endValue}
+            min=${this.min}
+            max=${this.max}
+            min-days=${ifDefined(this.minDays)}
+            max-days=${ifDefined(this.maxDays)}
+            months=${this.months}
+            locale=${this.locale}
+            first-day-of-week=${this.firstDayOfWeek}
+            label=${dialogLabel}
+            ?disabled=${this.#isDisabled}
+            ?readonly=${this.readonly}
+            .disabledDates=${this.disabledDates}
+            .disabledDaysOfWeek=${this.disabledDaysOfWeek}
+            .isDateDisabled=${this.isDateDisabled}
+            .renderDay=${this.renderDay}
+            @ds-change=${this.#onCalendarChange}
+            @click=${this.#onCalendarInteract}
+            @keydown=${this.#onCalendarInteract}
           >
-            <div class="weekdays" role="row">
-              ${weekdays.map(
-                (day) => html`
-                  <div
-                    class="weekday"
-                    role="columnheader"
-                    aria-label=${formatWeekdayLong(day, locale)}
-                  >
-                    ${formatWeekdayShort(day, locale)}
-                  </div>
-                `,
-              )}
-            </div>
-            ${weeks.map(
-              (week) => html`
-                <div class="week" role="row">
-                  ${week.map((date) => this.#renderDay(date, locale))}
-                </div>
-              `,
+            ${this.#daySlotNames.map(
+              (name) => html`<slot name=${name} slot=${name}></slot>`,
             )}
-          </div>
+          </ds-calendar>
         </div>
       </div>
       <div class="help" part="help" id=${this.#helpId} ?hidden=${!this.#hasHelp}>
@@ -856,7 +750,7 @@ export class DsDatePicker extends LitElement {
     this.#typedInvalid = false;
     this.#form.setCustomValidity('');
     this.#closeCalendar(false);
-    this.#seedView();
+    this.#syncCalendarFromPicker();
     this.#syncFormState();
   }
 
@@ -874,6 +768,7 @@ export class DsDatePicker extends LitElement {
       this.endValue = '';
     }
     this.#resetInteractionState();
+    this.#syncCalendarFromPicker();
     this.#syncFormState();
   }
 
@@ -885,74 +780,6 @@ export class DsDatePicker extends LitElement {
     }
     this.#syncDisabledState();
     this.requestUpdate();
-  }
-
-  /** @internal */
-  #renderDay(date: CivilDate, locale: string) {
-    const iso = formatIsoDate(date);
-    const outside = date.month !== this.#viewMonth || date.year !== this.#viewYear;
-    const disabled = this.#isDayDisabled(date);
-    const selected = this.#isSelected(date);
-    const inRange = this.#isInDisplayedRange(date);
-    const preview = this.#isPreview(date);
-    const today = this.#today !== null && civilDatesEqual(date, this.#today);
-    const focused = civilDatesEqual(date, this.#focusedDate);
-    const classes = [
-      'day',
-      outside ? 'is-outside' : '',
-      today ? 'is-today' : '',
-      selected ? 'is-selected' : '',
-      inRange && !selected ? 'is-in-range' : '',
-      preview && !selected ? 'is-preview' : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
-
-    return html`
-      <div role="gridcell" aria-selected=${selected ? 'true' : 'false'}>
-        <button
-          class=${classes}
-          part="day"
-          type="button"
-          data-iso=${iso}
-          tabindex=${focused ? 0 : -1}
-          aria-disabled=${disabled ? 'true' : 'false'}
-          aria-current=${ifDefined(today ? 'date' : undefined)}
-          aria-label=${this.#dayAriaLabel(date, locale, {
-            today,
-            selected,
-            inRange,
-            disabled,
-          })}
-          @click=${(event: MouseEvent) => this.#onDayClick(date, event)}
-          @focus=${() => this.#onDayFocus(date)}
-          @pointerenter=${() => this.#onDayPreview(date)}
-        >
-          ${date.day}
-        </button>
-      </div>
-    `;
-  }
-
-  /** @internal */
-  #dayAriaLabel(
-    date: CivilDate,
-    locale: string,
-    state: { today: boolean; selected: boolean; inRange: boolean; disabled: boolean },
-  ): string {
-    const parts = [formatDayAriaLabel(date, locale)];
-    if (state.today) {
-      parts.push('today');
-    }
-    if (state.selected) {
-      parts.push('selected');
-    } else if (state.inRange) {
-      parts.push('in range');
-    }
-    if (state.disabled) {
-      parts.push('unavailable');
-    }
-    return parts.join(', ');
   }
 
   /** @internal */
@@ -976,11 +803,6 @@ export class DsDatePicker extends LitElement {
   }
 
   /** @internal */
-  #isDayDisabled(date: CivilDate): boolean {
-    return isOutOfBounds(date, this.#minDate(), this.#maxDate());
-  }
-
-  /** @internal */
   #placeholderText(): string {
     if (this.placeholder) {
       return this.placeholder;
@@ -991,8 +813,9 @@ export class DsDatePicker extends LitElement {
   /** @internal */
   #committedDisplay(): string {
     if (this.mode === 'range') {
-      if (this.#rangeSelecting && this.#pendingStart) {
-        return `${formatIsoDate(this.#pendingStart)}/`;
+      const calendar = this.#calendar();
+      if (calendar?.rangeSelecting && calendar.pendingStartValue) {
+        return `${calendar.pendingStartValue}/`;
       }
       if (this.startValue && this.endValue) {
         return `${this.startValue}/${this.endValue}`;
@@ -1025,35 +848,9 @@ export class DsDatePicker extends LitElement {
   }
 
   /** @internal */
-  #hasExplicitViewSeed(): boolean {
-    return Boolean(
-      parseIsoDate(this.value) || parseIsoDate(this.startValue) || parseIsoDate(this.min),
-    );
-  }
-
-  /** @internal */
-  #seedView(): void {
-    const seed = seedViewDate({
-      value: this.mode === 'single' ? this.value : '',
-      startValue: this.startValue,
-      min: this.min,
-      today: this.#today,
-    });
-    this.#viewYear = seed.year;
-    this.#viewMonth = seed.month;
-    this.#focusedDate = seed;
-    this.#viewSeeded = true;
-  }
-
-  /** @internal */
   #resetInteractionState(): void {
     this.#editing = false;
     this.#draft = '';
-    this.#pendingStart = null;
-    this.#rangeSelecting = false;
-    this.#previewDate = null;
-    this.#committedStart = this.startValue;
-    this.#committedEnd = this.endValue;
   }
 
   /** @internal */
@@ -1206,60 +1003,81 @@ export class DsDatePicker extends LitElement {
   }
 
   /** @internal */
-  #focusedDayButton(): HTMLButtonElement | null {
-    const iso = formatIsoDate(this.#focusedDate);
-    const button = this.shadowRoot?.querySelector(`[part="day"][data-iso="${iso}"]`);
-    return button instanceof HTMLButtonElement ? button : null;
+  #calendar(): DsCalendar | null {
+    const calendar = this.shadowRoot?.querySelector('ds-calendar');
+    return calendar instanceof HTMLElement ? (calendar as DsCalendar) : null;
   }
 
   /** @internal */
-  #selectionBounds(): { start: CivilDate | null; end: CivilDate | null } {
-    if (this.mode === 'range') {
-      if (this.#rangeSelecting) {
-        return { start: this.#pendingStart, end: this.#previewDate };
+  #collectDaySlotNames(): string[] {
+    const names = new Set<string>();
+    for (const child of this.children) {
+      const slot = child.getAttribute('slot');
+      if (slot && DAY_SLOT_PATTERN.test(slot)) {
+        names.add(slot);
       }
-      return {
-        start: parseIsoDate(this.startValue),
-        end: parseIsoDate(this.endValue),
-      };
     }
-    const value = parseIsoDate(this.value);
-    return { start: value, end: value };
+    return [...names].sort();
   }
 
   /** @internal */
-  #isSelected(date: CivilDate): boolean {
-    if (this.mode === 'range') {
-      if (this.#rangeSelecting && this.#pendingStart) {
-        return civilDatesEqual(date, this.#pendingStart);
+  #syncDaySlotNames(): void {
+    const next = this.#collectDaySlotNames();
+    if (next.join('\0') === this.#daySlotNames.join('\0')) {
+      return;
+    }
+    this.#daySlotNames = next;
+    this.requestUpdate();
+  }
+
+  /** @internal */
+  #observeDaySlots(): void {
+    if (typeof MutationObserver === 'undefined') {
+      return;
+    }
+    this.#slotObserver?.disconnect();
+    this.#slotObserver = new MutationObserver(() => {
+      this.#syncDaySlotNames();
+    });
+    this.#slotObserver.observe(this, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['slot'],
+    });
+  }
+
+  /** @internal */
+  #syncCalendarFromPicker(): void {
+    const calendar = this.#calendar();
+    if (!calendar) {
+      return;
+    }
+    calendar.discardPendingSelection();
+    calendar.mode = this.mode;
+    calendar.value = this.mode === 'single' ? this.value : '';
+    calendar.startValue = this.startValue;
+    calendar.endValue = this.endValue;
+  }
+
+  /** @internal */
+  #focusCalendarDay(): void {
+    void this.updateComplete.then(async () => {
+      const calendar = this.#calendar();
+      if (!calendar) {
+        return;
       }
-      const start = parseIsoDate(this.startValue);
-      const end = parseIsoDate(this.endValue);
-      return Boolean(
-        (start && civilDatesEqual(date, start)) || (end && civilDatesEqual(date, end)),
-      );
-    }
-    const value = parseIsoDate(this.value);
-    return Boolean(value && civilDatesEqual(date, value));
-  }
-
-  /** @internal */
-  #isInDisplayedRange(date: CivilDate): boolean {
-    if (this.mode !== 'range') {
-      return false;
-    }
-    const bounds = this.#selectionBounds();
-    return isDateInRange(date, bounds.start, bounds.end);
-  }
-
-  /** @internal */
-  #isPreview(date: CivilDate): boolean {
-    return Boolean(
-      this.mode === 'range' &&
-        this.#rangeSelecting &&
-        this.#previewDate &&
-        civilDatesEqual(date, this.#previewDate),
-    );
+      await calendar.updateComplete;
+      const iso = calendar.focusedDate;
+      const day = iso
+        ? calendar.shadowRoot?.querySelector(`[part="day"][data-iso="${iso}"]`)
+        : null;
+      if (day instanceof HTMLElement) {
+        day.focus();
+        return;
+      }
+      calendar.focus();
+    });
   }
 
   /** @internal */
@@ -1267,23 +1085,12 @@ export class DsDatePicker extends LitElement {
     if (this.#isDisabled) {
       return;
     }
-    this.#committedStart = this.startValue;
-    this.#committedEnd = this.endValue;
-    this.#rangeSelecting = false;
-    this.#pendingStart = null;
-    this.#previewDate = null;
-    const focus =
-      (this.mode === 'range' ? parseIsoDate(this.startValue) : parseIsoDate(this.value)) ??
-      this.#today ??
-      seedViewDate({ min: this.min, today: this.#today });
-    this.#focusedDate = focus;
-    this.#viewYear = focus.year;
-    this.#viewMonth = focus.month;
+    this.#syncCalendarFromPicker();
+    const calendar = this.#calendar();
+    calendar?.revealSelection();
     const wasOpen = this.open;
     this.open = true;
-    void this.updateComplete.then(() => {
-      this.#focusedDayButton()?.focus();
-    });
+    this.#focusCalendarDay();
     if (!wasOpen && !this.#isDisabled) {
       this.dispatchEvent(
         new CustomEvent<void>('ds-open', {
@@ -1298,7 +1105,7 @@ export class DsDatePicker extends LitElement {
   #closeCalendar(restoreFocus: boolean): void {
     const wasOpen = this.open;
     this.open = false;
-    this.#discardPendingRange();
+    this.#calendar()?.discardPendingSelection();
     this.#floating.stop();
     if (restoreFocus) {
       void this.updateComplete.then(() => {
@@ -1313,19 +1120,6 @@ export class DsDatePicker extends LitElement {
         }),
       );
     }
-  }
-
-  /** @internal */
-  #discardPendingRange(): void {
-    if (!this.#rangeSelecting) {
-      this.#previewDate = null;
-      return;
-    }
-    this.startValue = this.#committedStart;
-    this.endValue = this.#committedEnd;
-    this.#rangeSelecting = false;
-    this.#pendingStart = null;
-    this.#previewDate = null;
   }
 
   /** @internal */
@@ -1395,84 +1189,6 @@ export class DsDatePicker extends LitElement {
   }
 
   /** @internal */
-  #moveFocus(next: CivilDate): void {
-    this.#focusedDate = next;
-    this.#viewYear = next.year;
-    this.#viewMonth = next.month;
-    if (this.#rangeSelecting) {
-      this.#previewDate = next;
-    }
-    this.requestUpdate();
-    void this.updateComplete.then(() => {
-      this.#focusedDayButton()?.focus();
-    });
-  }
-
-  /** @internal */
-  #shiftMonth(amount: number): void {
-    const next = addMonths(
-      { year: this.#viewYear, month: this.#viewMonth, day: this.#focusedDate.day },
-      amount,
-    );
-    this.#moveFocus(next);
-  }
-
-  /** @internal */
-  #selectDate(date: CivilDate, originalEvent: Event): void {
-    if (this.#isDisabled || this.readonly || this.#isDayDisabled(date)) {
-      return;
-    }
-
-    if (this.mode === 'range') {
-      if (!this.#rangeSelecting || !this.#pendingStart) {
-        this.#committedStart = this.startValue;
-        this.#committedEnd = this.endValue;
-        this.#pendingStart = date;
-        this.#rangeSelecting = true;
-        this.#previewDate = date;
-        this.#focusedDate = date;
-        this.requestUpdate();
-        return;
-      }
-
-      let start = this.#pendingStart;
-      let end = date;
-      if (compareCivilDates(end, start) < 0) {
-        const swap = start;
-        start = end;
-        end = swap;
-      }
-      const nextStart = formatIsoDate(start);
-      const nextEnd = formatIsoDate(end);
-      const changed = this.#committedStart !== nextStart || this.#committedEnd !== nextEnd;
-      this.startValue = nextStart;
-      this.endValue = nextEnd;
-      this.#rangeSelecting = false;
-      this.#pendingStart = null;
-      this.#previewDate = null;
-      this.#typedInvalid = false;
-      this.#userValidated = true;
-      this.#syncFormState();
-      if (changed) {
-        this.#dispatchChange(originalEvent);
-      }
-      this.#closeCalendar(true);
-      return;
-    }
-
-    const next = formatIsoDate(date);
-    const changed = this.value !== next;
-    this.value = next;
-    this.#typedInvalid = false;
-    this.#userValidated = true;
-    this.#syncFormState();
-    if (changed) {
-      this.#dispatchChange(originalEvent);
-    }
-    this.#closeCalendar(true);
-  }
-
-  /** @internal */
   #dispatchChange(originalEvent: Event): void {
     if (this.#isDisabled || this.readonly) {
       return;
@@ -1512,6 +1228,7 @@ export class DsDatePicker extends LitElement {
       this.#editing = false;
       this.#userValidated = true;
       this.#syncFormState();
+      this.#syncCalendarFromPicker();
       if (changed) {
         this.#dispatchChange(originalEvent);
       }
@@ -1537,6 +1254,7 @@ export class DsDatePicker extends LitElement {
       this.#editing = false;
       this.#userValidated = true;
       this.#syncFormState();
+      this.#syncCalendarFromPicker();
       if (changed) {
         this.#dispatchChange(originalEvent);
       }
@@ -1559,11 +1277,83 @@ export class DsDatePicker extends LitElement {
     this.#editing = false;
     this.#userValidated = true;
     this.#syncFormState();
+    this.#syncCalendarFromPicker();
     if (changed) {
       this.#dispatchChange(originalEvent);
     }
     this.requestUpdate();
   }
+
+  /** @internal */
+  #dayFromEvent(event: Event): HTMLElement | null {
+    for (const node of event.composedPath()) {
+      if (node instanceof HTMLElement && node.getAttribute('part') === 'day') {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  /** @internal */
+  #onCalendarChange = (event: Event): void => {
+    event.stopPropagation();
+    if (this.#isDisabled || this.readonly) {
+      return;
+    }
+    const detail = (event as CustomEvent<DsCalendarChangeEventDetail>).detail;
+    if (this.mode === 'range') {
+      this.startValue = detail.startValue;
+      this.endValue = detail.endValue;
+      this.value = '';
+    } else {
+      this.value = detail.value;
+      this.startValue = '';
+      this.endValue = '';
+    }
+    this.#typedInvalid = false;
+    this.#userValidated = true;
+    this.#syncFormState();
+    this.#dispatchChange(event);
+    this.#closeCalendar(true);
+  };
+
+  /** @internal */
+  #onCalendarInteract = (event: Event): void => {
+    if (event instanceof KeyboardEvent) {
+      const key = event.key;
+      if (key !== 'Enter' && key !== ' ' && key !== 'Spacebar') {
+        return;
+      }
+    }
+    const day = this.#dayFromEvent(event);
+    if (!day) {
+      return;
+    }
+    void this.updateComplete.then(async () => {
+      const calendar = this.#calendar();
+      if (!calendar || !this.open) {
+        return;
+      }
+      await calendar.updateComplete;
+      this.requestUpdate();
+      if (this.#isDisabled || this.readonly) {
+        return;
+      }
+      if (day.getAttribute('aria-disabled') === 'true') {
+        return;
+      }
+      if (this.mode === 'single') {
+        const iso = day.dataset['iso'] ?? '';
+        if (iso && this.value === iso) {
+          this.#closeCalendar(true);
+        }
+        return;
+      }
+      if (!calendar.rangeSelecting && this.startValue && this.endValue) {
+        this.#closeCalendar(true);
+      }
+    });
+  };
 
   /** @internal */
   #onLabelSlotChange(event: Event): void {
@@ -1642,96 +1432,6 @@ export class DsDatePicker extends LitElement {
   };
 
   /** @internal */
-  #onPrevMonth = (): void => {
-    this.#shiftMonth(-1);
-  };
-
-  /** @internal */
-  #onNextMonth = (): void => {
-    this.#shiftMonth(1);
-  };
-
-  /** @internal */
-  #onDayClick(date: CivilDate, event: MouseEvent): void {
-    this.#selectDate(date, event);
-  }
-
-  /** @internal */
-  #onDayFocus(date: CivilDate): void {
-    const monthChanged = date.month !== this.#viewMonth || date.year !== this.#viewYear;
-    this.#focusedDate = date;
-    if (monthChanged) {
-      this.#viewYear = date.year;
-      this.#viewMonth = date.month;
-      void this.updateComplete.then(() => {
-        this.#focusedDayButton()?.focus();
-      });
-      this.requestUpdate();
-      return;
-    }
-    if (this.#rangeSelecting) {
-      this.#previewDate = date;
-      this.#syncDayPresentation();
-    } else {
-      this.#syncDayTabStops();
-    }
-  }
-
-  /** @internal */
-  #onDayPreview(date: CivilDate): void {
-    if (!this.#rangeSelecting) {
-      return;
-    }
-    this.#previewDate = date;
-    this.#syncDayPresentation();
-  }
-
-  /** @internal */
-  #syncDayTabStops(): void {
-    const buttons = this.shadowRoot?.querySelectorAll('[part="day"]');
-    if (!buttons) {
-      return;
-    }
-    const focusedIso = formatIsoDate(this.#focusedDate);
-    for (const node of buttons) {
-      if (!(node instanceof HTMLButtonElement)) {
-        continue;
-      }
-      node.tabIndex = node.dataset['iso'] === focusedIso ? 0 : -1;
-    }
-  }
-
-  /** @internal */
-  #syncDayPresentation(): void {
-    const buttons = this.shadowRoot?.querySelectorAll('[part="day"]');
-    if (!buttons) {
-      return;
-    }
-    const focusedIso = formatIsoDate(this.#focusedDate);
-    for (const node of buttons) {
-      if (!(node instanceof HTMLButtonElement)) {
-        continue;
-      }
-      const iso = node.dataset['iso'] ?? '';
-      const date = parseIsoDate(iso);
-      node.tabIndex = iso === focusedIso ? 0 : -1;
-      if (!date) {
-        continue;
-      }
-      const selected = this.#isSelected(date);
-      const inRange = this.#isInDisplayedRange(date);
-      const preview = this.#isPreview(date);
-      node.classList.toggle('is-selected', selected);
-      node.classList.toggle('is-in-range', inRange && !selected);
-      node.classList.toggle('is-preview', preview && !selected);
-      const cell = node.parentElement;
-      if (cell) {
-        cell.setAttribute('aria-selected', selected ? 'true' : 'false');
-      }
-    }
-  }
-
-  /** @internal */
   #onPopoverToggle = (event: Event): void => {
     if (this.#syncingPopover) {
       return;
@@ -1755,66 +1455,6 @@ export class DsDatePicker extends LitElement {
       event.preventDefault();
       event.stopPropagation();
       this.#closeCalendar(true);
-      return;
-    }
-
-    if (!this.open) {
-      return;
-    }
-
-    const active = this.shadowRoot?.activeElement;
-    if (!(active instanceof HTMLElement) || active.getAttribute('part') !== 'day') {
-      return;
-    }
-
-    const key = event.key;
-    if (key === 'ArrowLeft') {
-      event.preventDefault();
-      this.#moveFocus(addDays(this.#focusedDate, -1));
-      return;
-    }
-    if (key === 'ArrowRight') {
-      event.preventDefault();
-      this.#moveFocus(addDays(this.#focusedDate, 1));
-      return;
-    }
-    if (key === 'ArrowUp') {
-      event.preventDefault();
-      this.#moveFocus(addDays(this.#focusedDate, -7));
-      return;
-    }
-    if (key === 'ArrowDown') {
-      event.preventDefault();
-      this.#moveFocus(addDays(this.#focusedDate, 7));
-      return;
-    }
-    if (key === 'Home') {
-      event.preventDefault();
-      this.#moveFocus(startOfWeek(this.#focusedDate, this.firstDayOfWeek));
-      return;
-    }
-    if (key === 'End') {
-      event.preventDefault();
-      this.#moveFocus(endOfWeek(this.#focusedDate, this.firstDayOfWeek));
-      return;
-    }
-    if (key === 'PageUp') {
-      event.preventDefault();
-      this.#moveFocus(
-        event.shiftKey ? addYears(this.#focusedDate, -1) : addMonths(this.#focusedDate, -1),
-      );
-      return;
-    }
-    if (key === 'PageDown') {
-      event.preventDefault();
-      this.#moveFocus(
-        event.shiftKey ? addYears(this.#focusedDate, 1) : addMonths(this.#focusedDate, 1),
-      );
-      return;
-    }
-    if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
-      event.preventDefault();
-      this.#selectDate(this.#focusedDate, event);
     }
   };
 }
