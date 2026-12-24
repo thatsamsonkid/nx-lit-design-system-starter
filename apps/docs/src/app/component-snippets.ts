@@ -293,6 +293,52 @@ export class StartDateFieldExample {
   onDateChange(_event: Event): void {}
 }`,
   },
+  'ds-calendar': {
+    angularNote: UNWRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/calendar/define';
+
+<ds-calendar value="2024-03-15" label="Stay dates"></ds-calendar>
+<ds-calendar
+  mode="range"
+  start-value="2024-03-10"
+  end-value="2024-03-14"
+  months="2"
+  min-days="2"
+  label="Booking window"
+>
+  <span slot="day-2024-03-12">Hold</span>
+</ds-calendar>
+
+<script type="module">
+  const calendar = document.querySelector('ds-calendar[mode="range"]');
+  calendar.disabledDates = ['2024-03-12'];
+  calendar.addEventListener('ds-change', (event) => {
+    console.log(event.detail.startValue, event.detail.endValue);
+  });
+</script>`,
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/calendar/define'));
+
+@Component({
+  selector: 'app-stay-calendar',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <ds-calendar
+      mode="range"
+      start-value="2024-03-10"
+      end-value="2024-03-14"
+      months="2"
+      label="Booking window"
+      (ds-change)="onChange($event)"
+    ></ds-calendar>
+  \`,
+})
+export class StayCalendarExample {
+  onChange(_event: Event): void {}
+}`,
+  },
   'ds-link': {
     angularNote: UNWRAPPED_NOTE,
     vanilla: `import '@acme-ds/ui/link/define';
