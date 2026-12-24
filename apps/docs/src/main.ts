@@ -7,6 +7,9 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/button/define');
   void import('@acme-ds/ui/link/define');
   void import('@acme-ds/ui/badge/define');
+  void import('@acme-ds/ui/text-input/define');
+  void import('@acme-ds/ui/checkbox/define');
+  void import('@acme-ds/ui/switch/define');
 }
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {

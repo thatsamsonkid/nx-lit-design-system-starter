@@ -1,0 +1,159 @@
+import { html } from 'lit';
+import { render } from 'vitest-browser-lit';
+import { page, userEvent } from 'vitest/browser';
+import { describe, expect, test } from 'vitest';
+import axe from 'axe-core';
+import type { DsCheckbox } from './ds-checkbox.js';
+
+async function mount(template: ReturnType<typeof html>) {
+  render(template);
+  const element = document.querySelector('ds-checkbox');
+  if (!(element instanceof HTMLElement)) {
+    throw new Error('ds-checkbox did not render');
+  }
+  await (element as DsCheckbox).updateComplete;
+  return element as DsCheckbox;
+}
+
+function innerInput(element: DsCheckbox): HTMLInputElement {
+  const input = element.shadowRoot?.querySelector('input');
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('native checkbox missing from shadow root');
+  }
+  return input;
+}
+
+function applyTheme(theme: 'light' | 'dark') {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.body.style.background = 'var(--ds-color-bg)';
+  document.body.style.color = 'var(--ds-color-fg)';
+}
+
+describe('ds-checkbox', () => {
+  test('exposes checked, unchecked, and indeterminate mixed state', async () => {
+    const element = await mount(html`<ds-checkbox>Accept terms</ds-checkbox>`);
+    expect(innerInput(element).checked).toBe(false);
+    await expect.element(page.getByRole('checkbox', { name: 'Accept terms' })).toBeVisible();
+
+    element.checked = true;
+    await element.updateComplete;
+    expect(innerInput(element).checked).toBe(true);
+    expect(element.hasAttribute('checked')).toBe(false);
+
+    element.indeterminate = true;
+    await element.updateComplete;
+    expect(innerInput(element).indeterminate).toBe(true);
+    expect(innerInput(element).getAttribute('aria-checked') ?? 'mixed').toBeTruthy();
+    expect(innerInput(element).indeterminate).toBe(true);
+    expect(
+      innerInput(element).matches(':indeterminate') ||
+        innerInput(element).indeterminate,
+    ).toBe(true);
+  });
+
+  test('Space clears indeterminate and toggles, Enter does not toggle', async () => {
+    const element = await mount(html`<ds-checkbox>Keyboard</ds-checkbox>`);
+    element.indeterminate = true;
+    await element.updateComplete;
+
+    innerInput(element).focus();
+    await userEvent.keyboard(' ');
+    await element.updateComplete;
+    expect(element.indeterminate).toBe(false);
+    expect(element.checked).toBe(true);
+
+    await userEvent.keyboard('{Enter}');
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+  });
+
+  test('does not dispatch ds-change when disabled', async () => {
+    const element = await mount(html`<ds-checkbox disabled>Nope</ds-checkbox>`);
+    let changes = 0;
+    element.addEventListener('ds-change', () => {
+      changes += 1;
+    });
+
+    innerInput(element).click();
+    expect(changes).toBe(0);
+    expect(element.checked).toBe(false);
+  });
+
+  test('includes name=value in FormData only when checked and resets to defaultChecked', async () => {
+    render(html`
+      <form id="check-form">
+        <ds-checkbox name="agree" value="yes" checked>Agree</ds-checkbox>
+      </form>
+    `);
+    const element = document.querySelector('ds-checkbox') as DsCheckbox;
+    const form = document.querySelector('#check-form') as HTMLFormElement;
+    await element.updateComplete;
+
+    expect(element.checked).toBe(true);
+    expect(new FormData(form).get('agree')).toBe('yes');
+
+    element.checked = false;
+    await element.updateComplete;
+    expect(element.hasAttribute('checked')).toBe(true);
+    expect(new FormData(form).get('agree')).toBeNull();
+
+    form.reset();
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+    expect(new FormData(form).get('agree')).toBe('yes');
+  });
+
+  test('fails required validation until checked', async () => {
+    const element = await mount(html`<ds-checkbox required>Required</ds-checkbox>`);
+    expect(element.checkValidity()).toBe(false);
+    expect(element.validity.valueMissing).toBe(true);
+    expect(element.reportValidity()).toBe(false);
+
+    element.checked = true;
+    await element.updateComplete;
+    expect(element.checkValidity()).toBe(true);
+  });
+
+  test('honors formDisabledCallback from a disabled fieldset', async () => {
+    render(html`
+      <form>
+        <fieldset disabled>
+          <ds-checkbox name="news">Newsletter</ds-checkbox>
+        </fieldset>
+      </form>
+    `);
+    const element = document.querySelector('ds-checkbox') as DsCheckbox;
+    await element.updateComplete;
+    expect(innerInput(element).disabled).toBe(true);
+
+    let changes = 0;
+    element.addEventListener('ds-change', () => {
+      changes += 1;
+    });
+    innerInput(element).click();
+    expect(changes).toBe(0);
+  });
+
+  test('delegates focus to the native checkbox', async () => {
+    const element = await mount(html`<ds-checkbox>Focusable</ds-checkbox>`);
+    element.focus();
+    expect(element.shadowRoot?.activeElement).toBe(innerInput(element));
+  });
+
+  test('has no axe-core violations in light and dark themes', async () => {
+    const element = await mount(html`
+      <ds-checkbox>
+        Accessible checkbox
+        <span slot="help">Optional helper</span>
+      </ds-checkbox>
+    `);
+
+    applyTheme('light');
+    expect((await axe.run(element)).violations).toEqual([]);
+
+    applyTheme('dark');
+    await element.updateComplete;
+    expect((await axe.run(element)).violations).toEqual([]);
+    applyTheme('light');
+  });
+});

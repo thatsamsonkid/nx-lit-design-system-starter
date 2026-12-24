@@ -4,6 +4,9 @@ import '@acme-ds/tokens/tokens.css';
 import '@acme-ds/ui/button/define';
 import '@acme-ds/ui/link/define';
 import '@acme-ds/ui/badge/define';
+import '@acme-ds/ui/text-input/define';
+import '@acme-ds/ui/checkbox/define';
+import '@acme-ds/ui/switch/define';
 import './preview.css';
 
 const preview: Preview = {

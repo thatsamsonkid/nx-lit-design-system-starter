@@ -33,7 +33,8 @@ p {
   width: 100%;
 }
 
-#theme-toggle {
+#theme-toggle,
+#fixture-submit {
   font: inherit;
   padding: var(--ds-space-2) var(--ds-space-3);
   border-radius: var(--ds-radius-md);
@@ -42,10 +43,31 @@ p {
   color: var(--ds-color-fg);
 }
 
-#event-log {
+#fixture-submit {
+  justify-self: start;
+  cursor: pointer;
+}
+
+#event-log,
+#form-log {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   margin: 0;
   padding: var(--ds-space-3);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
   background: var(--ds-color-bg-subtle);
   border-radius: var(--ds-radius-md);
+}
+
+#fixture-form {
+  display: grid;
+  gap: var(--ds-space-3);
+  width: 100%;
+  justify-items: start;
+}
+
+#fixture-form ds-text-input {
+  width: min(100%, 24rem);
 }

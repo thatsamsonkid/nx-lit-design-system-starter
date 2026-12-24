@@ -11,6 +11,7 @@
   --color-ds-fg: var(--ds-color-fg);
   --color-ds-muted: var(--ds-color-muted);
   --color-ds-border: var(--ds-color-border);
+  --color-ds-border-strong: var(--ds-color-border-strong);
   --color-ds-accent: var(--ds-color-accent);
   --color-ds-accent-hover: var(--ds-color-accent-hover);
   --color-ds-accent-subtle: var(--ds-color-accent-subtle);
@@ -47,4 +48,7 @@
   --text-ds-sm: var(--ds-font-size-sm);
   --text-ds-md: var(--ds-font-size-md);
   --text-ds-lg: var(--ds-font-size-lg);
+
+  --duration-ds-fast: var(--ds-motion-duration-fast);
+  --ease-ds: var(--ds-motion-easing);
 }
