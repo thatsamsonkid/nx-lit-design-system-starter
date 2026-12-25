@@ -90,6 +90,7 @@ export {
   type DsDrawerClosedEventDetail,
   type DsDrawerCloseSource,
   type DsDrawerPlacement,
+  type DsDrawerRole,
 } from './drawer/ds-drawer.js';
 export { DsTooltip, type DsTooltipPlacement } from './tooltip/ds-tooltip.js';
 export {

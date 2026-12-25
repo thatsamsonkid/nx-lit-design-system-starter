@@ -560,7 +560,7 @@ import '@acme-ds/ui/modal/define';
     modal?.close();
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, viewChild } from '@angular/core';
 import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
@@ -572,7 +572,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: \`
     <ds-button (ds-press)="openFilters()">Open filters</ds-button>
-    <ds-drawer id="filters" placement="bottom" (ds-close)="onClose($event)">
+    <ds-drawer #filters placement="bottom" (ds-close)="onClose($event)">
       <h2 slot="header">Filters</h2>
       Narrow the current results.
       <ds-button slot="footer" variant="secondary" (ds-press)="closeFilters()">
@@ -580,7 +580,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
       </ds-button>
       <ds-button slot="footer" (ds-press)="closeFilters()">Apply</ds-button>
     </ds-drawer>
-    <ds-modal id="filters-modal" (ds-close)="onClose($event)">
+    <ds-modal #filtersModal (ds-close)="onClose($event)">
       <h2 slot="header">Filters</h2>
       Narrow the current results.
       <ds-button slot="footer" variant="secondary" (ds-press)="closeFilters()">
@@ -591,17 +591,24 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
   \`,
 })
 export class FiltersOverlayExample {
+  private readonly filters = viewChild<ElementRef<HTMLElement>>('filters');
+  private readonly filtersModal = viewChild<ElementRef<HTMLElement>>('filtersModal');
+
   openFilters(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
     const compact = window.matchMedia('(max-width: 48rem)').matches;
-    const overlay = document.querySelector(compact ? '#filters' : '#filters-modal');
+    const overlay = compact
+      ? this.filters()?.nativeElement
+      : this.filtersModal()?.nativeElement;
     if (overlay && 'showModal' in overlay && typeof overlay.showModal === 'function') {
       overlay.showModal();
     }
   }
 
   closeFilters(): void {
-    for (const selector of ['#filters', '#filters-modal']) {
-      const overlay = document.querySelector(selector);
+    for (const overlay of [this.filters()?.nativeElement, this.filtersModal()?.nativeElement]) {
       if (overlay && 'close' in overlay && typeof overlay.close === 'function') {
         overlay.close();
       }
