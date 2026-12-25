@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import type { DsDrawerRole } from './index.js';
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -362,6 +363,13 @@ describe('package exports and SSR hygiene', () => {
 
     await import('@acme-ds/ui/data-table/define');
     expect(customElements.get('ds-data-table')).toBe(classModule.DsDataTable);
+  });
+
+  test('root barrel re-exports DsDrawerRole as a type-only public API', () => {
+    const role: DsDrawerRole = 'dialog';
+    expect(role).toBe('dialog');
+    const alertRole: DsDrawerRole = 'alertdialog';
+    expect(alertRole).toBe('alertdialog');
   });
 
   test('form-associated classes construct under Node without throwing', async () => {
@@ -727,6 +735,7 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsTabPanel/);
     expect(indexDts).toMatch(/DsModal/);
     expect(indexDts).toMatch(/DsDrawer/);
+    expect(indexDts).toMatch(/DsDrawerRole/);
     expect(indexDts).toMatch(/DsTooltip/);
     expect(indexDts).toMatch(/DsSelect/);
     expect(indexDts).toMatch(/DsOption/);
@@ -747,6 +756,7 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsTabChangeEventDetail/);
     expect(indexDts).toMatch(/DsModalCloseEventDetail/);
     expect(indexDts).toMatch(/DsDrawerCloseEventDetail/);
+    expect(indexDts).toMatch(/DsDrawerRole/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
     expect(indexDts).toMatch(/DsAlertDismissEventDetail/);
     expect(pkg.peerDependencies?.lit).toBe('^3.3.3');

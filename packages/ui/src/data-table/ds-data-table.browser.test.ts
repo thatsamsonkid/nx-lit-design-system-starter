@@ -315,6 +315,119 @@ describe('ds-data-table', () => {
     expect(checked?.checked).toBe(true);
   });
 
+  test('emits ds-selection-change with source api when prune removes selected ids', async () => {
+    const element = await configuredTable({
+      selectable: 'multi',
+      selectedRowIds: ['ada', 'alan'],
+    });
+    const details: DsDataTableSelectionChangeDetail<Person>[] = [];
+    element.addEventListener('ds-selection-change', (event) => {
+      details.push((event as CustomEvent<DsDataTableSelectionChangeDetail<Person>>).detail);
+    });
+
+    const nextRows = [
+      { id: 'ada', name: 'Ada Lovelace', role: 'Lead', hours: 30 },
+      { id: 'grace', name: 'Grace Hopper', role: 'Officer', hours: 36 },
+    ];
+    element.rows = nextRows;
+    await element.updateComplete;
+    expect(element.selectedRowIds).toEqual(['ada']);
+    expect(details).toHaveLength(1);
+    expect(details[0]?.source).toBe('api');
+    expect(details[0]?.selectedRowIds).toEqual(['ada']);
+    expect(details[0]?.selectedRows).toEqual([nextRows[0]]);
+    expect(details[0]?.lastToggledId).toBeUndefined();
+
+    details.length = 0;
+    element.selectedRowIds = ['ada', 'grace'];
+    await element.updateComplete;
+    expect(details).toHaveLength(0);
+    element.selectable = 'single';
+    await element.updateComplete;
+    expect(element.selectedRowIds).toEqual(['ada']);
+    expect(details).toHaveLength(1);
+    expect(details[0]?.source).toBe('api');
+    expect(details[0]?.selectedRowIds).toEqual(['ada']);
+    expect(details[0]?.selectedRows.map((row) => row.id)).toEqual(['ada']);
+    expect(details[0]?.lastToggledId).toBeUndefined();
+
+    details.length = 0;
+    element.selectable = 'none';
+    await element.updateComplete;
+    expect(element.selectedRowIds).toEqual([]);
+    expect(details).toHaveLength(1);
+    expect(details[0]?.source).toBe('api');
+    expect(details[0]?.selectedRowIds).toEqual([]);
+    expect(details[0]?.selectedRows).toEqual([]);
+    expect(details[0]?.lastToggledId).toBeUndefined();
+  });
+
+  test('emits ds-selection-change when rowIdKey or getRowId invalidates selected ids', async () => {
+    const element = await configuredTable({
+      selectable: 'multi',
+      selectedRowIds: ['ada'],
+    });
+    const details: DsDataTableSelectionChangeDetail<Person>[] = [];
+    element.addEventListener('ds-selection-change', (event) => {
+      details.push((event as CustomEvent<DsDataTableSelectionChangeDetail<Person>>).detail);
+    });
+
+    element.rowIdKey = 'name';
+    await element.updateComplete;
+    expect(element.selectedRowIds).toEqual([]);
+    expect(details).toHaveLength(1);
+    expect(details[0]?.source).toBe('api');
+    expect(details[0]?.selectedRowIds).toEqual([]);
+    expect(details[0]?.selectedRows).toEqual([]);
+
+    details.length = 0;
+    element.selectedRowIds = ['Ada Lovelace'];
+    await element.updateComplete;
+    expect(details).toHaveLength(0);
+
+    element.getRowId = (row) => `person-${row.id}`;
+    await element.updateComplete;
+    expect(element.selectedRowIds).toEqual([]);
+    expect(details).toHaveLength(1);
+    expect(details[0]?.source).toBe('api');
+    expect(details[0]?.selectedRowIds).toEqual([]);
+  });
+
+  test('does not emit ds-selection-change when prune leaves selection unchanged or empty', async () => {
+    const unchanged = await configuredTable({
+      selectable: 'multi',
+      selectedRowIds: ['ada'],
+    });
+    const unchangedDetails: DsDataTableSelectionChangeDetail<Person>[] = [];
+    unchanged.addEventListener('ds-selection-change', (event) => {
+      unchangedDetails.push(
+        (event as CustomEvent<DsDataTableSelectionChangeDetail<Person>>).detail,
+      );
+    });
+    unchanged.rows = [
+      { id: 'ada', name: 'Ada Lovelace', role: 'Lead', hours: 30 },
+      { id: 'alan', name: 'Alan Turing', role: 'Scientist', hours: 28 },
+    ];
+    await unchanged.updateComplete;
+    expect(unchanged.selectedRowIds).toEqual(['ada']);
+    expect(unchangedDetails).toHaveLength(0);
+
+    const empty = await configuredTable({ selectable: 'multi' });
+    const emptyDetails: DsDataTableSelectionChangeDetail<Person>[] = [];
+    empty.addEventListener('ds-selection-change', (event) => {
+      emptyDetails.push((event as CustomEvent<DsDataTableSelectionChangeDetail<Person>>).detail);
+    });
+    empty.rows = [{ id: 'ada', name: 'Ada Lovelace', role: 'Analyst', hours: 32 }];
+    await empty.updateComplete;
+    expect(empty.selectedRowIds).toEqual([]);
+    expect(emptyDetails).toHaveLength(0);
+
+    empty.selectable = 'none';
+    await empty.updateComplete;
+    expect(empty.selectedRowIds).toEqual([]);
+    expect(emptyDetails).toHaveLength(0);
+  });
+
   test('keeps selected backgrounds on striped odd and even rows', async () => {
     const element = await configuredTable({
       selectable: 'multi',

@@ -4346,7 +4346,7 @@
               "type": {
                 "text": "CustomEvent<DsDataTableSelectionChangeDetail>"
               },
-              "description": "Fired after row selection changes. `source` is `row`, `select-all`, or `api`."
+              "description": "Fired after row selection changes, including when invalid or excess ids are pruned. `source` is `row`, `select-all`, or `api`."
             }
           ],
           "attributes": [
@@ -7243,6 +7243,14 @@
           "name": "DsDrawerPlacement",
           "declaration": {
             "name": "DsDrawerPlacement",
+            "module": "./drawer/ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerRole",
+          "declaration": {
+            "name": "DsDrawerRole",
             "module": "./drawer/ds-drawer.js"
           }
         },

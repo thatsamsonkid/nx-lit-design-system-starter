@@ -978,7 +978,7 @@ const emptyFixtureModel = (): FixtureModel => ({
         <ds-data-table
           data-testid="bound-data-table"
           selectable="multi"
-          striped
+          [striped]="tableStriped()"
           sticky-header
           [columns]="tableColumns()"
           [rows]="tableRows()"
@@ -1021,6 +1021,13 @@ const emptyFixtureModel = (): FixtureModel => ({
           (click)="sortTableByHours()"
         >
           Sort hours from Angular
+        </button>
+        <button
+          type="button"
+          data-testid="bound-table-toggle-striped"
+          (click)="toggleTableStriped()"
+        >
+          Toggle striped rows
         </button>
         <ds-data-table
           data-testid="static-data-table"
@@ -1191,6 +1198,7 @@ export class App {
   readonly emptyTableRows: FixturePerson[] = [];
   readonly tableSorting = signal<DsDataTableSortingState>([]);
   readonly tableSelectedRowIds = signal<string[]>([]);
+  readonly tableStriped = signal(true);
   readonly getPersonRowId = (row: FixturePerson): string => row.personKey;
   readonly tableSortColumn = signal('');
   readonly tableSortDirection = signal('');
@@ -1302,12 +1310,15 @@ export class App {
       { personKey: 'katherine', name: 'Katherine Johnson', role: 'Mathematician', hours: 30 },
       { personKey: 'ada', name: 'Ada Lovelace', role: 'Analyst', hours: 32 },
     ]);
-    this.tableSelectedRowIds.set(['ada']);
     this.tableFirstRowName.set('Katherine Johnson');
   }
 
   sortTableByHours(): void {
     this.tableSorting.set([{ id: 'hours', desc: false }]);
+  }
+
+  toggleTableStriped(): void {
+    this.tableStriped.update((striped) => !striped);
   }
 
   onTableSortChange(detail: DsDataTableSortChangeDetail): void {

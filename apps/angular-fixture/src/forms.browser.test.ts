@@ -2151,10 +2151,23 @@ describe('Angular 22 fixture forms', () => {
     ]);
     expect(bound.getRowId?.(bound.rows[0]!, 0)).toBe('katherine');
     expect(app.tableSelectedRowIds()).toEqual(['ada']);
+    expect(bound.selectedRowIds).toEqual(['ada']);
+    expect(app.tableSelectionSource()).toBe('api');
+    expect(app.tableSelectionIds()).toBe('ada');
     expect(dataTableCellTexts('bound-data-table').map((row) => row[1])).toEqual([
       'Katherine Johnson',
       'Ada Lovelace',
     ]);
+
+    const selectionCountAfterPrune = app.tableSelectionCount();
+    host('bound-table-toggle-striped').click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    expect(app.tableStriped()).toBe(false);
+    expect(bound.striped).toBe(false);
+    expect(app.tableSelectedRowIds()).toEqual(['ada']);
+    expect(bound.selectedRowIds).toEqual(['ada']);
+    expect(app.tableSelectionCount()).toBe(selectionCountAfterPrune);
+    expect(app.tableSelectionIds()).toBe('ada');
 
     const staticTable = dataTableHost('static-data-table');
     expect(staticTable.striped).toBe(true);
@@ -2208,6 +2221,63 @@ describe('Angular 22 fixture forms', () => {
         .join(''),
     ).toContain('Fetching roster…');
     expect(dataTableHost('loading-data-table').loading).toBe(true);
+  });
+
+  test('ds-data-table prune updates DsDataTableDirective selectedRowIds without a stale rewrite', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, ['bound-data-table']);
+    await waitForDataTableRows('bound-data-table', 3);
+
+    const bound = dataTableHost('bound-data-table');
+    const adaCheckbox = dataTableBodyRows('bound-data-table')
+      .find((row) => row.textContent?.includes('Ada Lovelace'))
+      ?.querySelector('input[type="checkbox"]');
+    const alanCheckbox = dataTableBodyRows('bound-data-table')
+      .find((row) => row.textContent?.includes('Alan Turing'))
+      ?.querySelector('input[type="checkbox"]');
+    if (!(adaCheckbox instanceof HTMLInputElement) || !(alanCheckbox instanceof HTMLInputElement)) {
+      throw new Error('missing roster checkboxes');
+    }
+    adaCheckbox.click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    alanCheckbox.click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    expect(app.tableSelectedRowIds()).toEqual(['ada', 'alan']);
+    expect(bound.selectedRowIds).toEqual(['ada', 'alan']);
+
+    const selectionEvents: Array<{ selectedRowIds: string[]; source: string }> = [];
+    host('bound-data-table').addEventListener('ds-selection-change', (event) => {
+      const detail = (
+        event as CustomEvent<{ selectedRowIds: string[]; source: string }>
+      ).detail;
+      selectionEvents.push({
+        selectedRowIds: [...detail.selectedRowIds],
+        source: detail.source,
+      });
+    });
+
+    host('bound-table-update-rows').click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    await waitForDataTableRows('bound-data-table', 2);
+    expect(app.tableSelectedRowIds()).toEqual(['ada']);
+    expect(bound.selectedRowIds).toEqual(['ada']);
+    expect(app.tableSelectionSource()).toBe('api');
+    expect(selectionEvents).toEqual([{ selectedRowIds: ['ada'], source: 'api' }]);
+
+    host('bound-table-toggle-striped').click();
+    await waitForDataTable(appRef, 'bound-data-table');
+    expect(app.tableStriped()).toBe(false);
+    expect(bound.striped).toBe(false);
+    expect(app.tableSelectedRowIds()).toEqual(['ada']);
+    expect(bound.selectedRowIds).toEqual(['ada']);
+    expect(selectionEvents).toEqual([{ selectedRowIds: ['ada'], source: 'api' }]);
+    expect(
+      dataTableBodyRows('bound-data-table').some((row) =>
+        row.textContent?.includes('Alan Turing'),
+      ),
+    ).toBe(false);
   });
 });
 

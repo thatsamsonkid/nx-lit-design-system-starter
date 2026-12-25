@@ -179,7 +179,7 @@ function ariaSortValue(sorted: false | 'asc' | 'desc'): 'none' | 'ascending' | '
  * @cssprop --ds-line-height - Text line height.
  *
  * @fires {CustomEvent<DsDataTableSortChangeDetail>} ds-sort-change - Fired after the user changes sorting. `sorting` is the TanStack sorting state.
- * @fires {CustomEvent<DsDataTableSelectionChangeDetail>} ds-selection-change - Fired after row selection changes. `source` is `row`, `select-all`, or `api`.
+ * @fires {CustomEvent<DsDataTableSelectionChangeDetail>} ds-selection-change - Fired after row selection changes, including when invalid or excess ids are pruned. `source` is `row`, `select-all`, or `api`.
  */
 export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitElement {
   static override styles = css`
@@ -453,6 +453,9 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   private syncingFromTable = false;
 
   /** @internal */
+  private pendingPruneSelectionEmit = false;
+
+  /** @internal */
   private rowIdentityVersion = 0;
 
   /** @internal */
@@ -480,6 +483,7 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   }
 
   override updated(): void {
+    this.#emitPrunedSelectionIfNeeded();
     const selectAll = this.renderRoot.querySelector<HTMLInputElement>('[data-select-all]');
     if (selectAll) {
       const selectableCount = this.rows.length;
@@ -857,6 +861,7 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     if (this.selectable === 'none') {
       if (this.selectedRowIds.length > 0 && !this.syncingFromTable) {
         this.selectedRowIds = [];
+        this.#markPrunedSelection();
       }
       return;
     }
@@ -864,8 +869,49 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     const next = this.selectedRowIds.filter((id) => valid.has(id));
     const limited = this.selectable === 'single' ? next.slice(0, 1) : next;
     if (!sameStringArray(limited, this.selectedRowIds)) {
+      const hadIds = this.selectedRowIds.length > 0;
       this.selectedRowIds = limited;
+      if (hadIds) {
+        this.#markPrunedSelection();
+      }
     }
+  }
+
+  /** @internal */
+  #markPrunedSelection(): void {
+    // Defer the event until updated() so listeners observe committed selection
+    // and DOM state. Skip the first update so hydration/setup does not notify
+    // wrappers before the element has finished its initial render.
+    if (this.hasUpdated) {
+      this.pendingPruneSelectionEmit = true;
+    }
+  }
+
+  /** @internal */
+  #emitPrunedSelectionIfNeeded(): void {
+    if (!this.pendingPruneSelectionEmit) {
+      return;
+    }
+    this.pendingPruneSelectionEmit = false;
+    if (!this.isConnected) {
+      return;
+    }
+    const selectedRowIds = [...this.selectedRowIds];
+    const selectedSet = new Set(selectedRowIds);
+    const selectedRows = this.rows.filter((row, index) =>
+      selectedSet.has(this.#resolveRowId(row, index)),
+    );
+    this.dispatchEvent(
+      new CustomEvent<DsDataTableSelectionChangeDetail<T>>('ds-selection-change', {
+        detail: {
+          selectedRowIds,
+          selectedRows,
+          source: 'api',
+        },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   /** @internal */
