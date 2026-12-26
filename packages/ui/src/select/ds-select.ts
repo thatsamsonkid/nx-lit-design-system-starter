@@ -49,7 +49,7 @@ type ToggleLikeEvent = Event & {
  * @csspart error - Error text container.
  *
  * @cssprop --ds-color-bg - Trigger and listbox surface.
- * @cssprop --ds-color-bg-subtle - Disabled trigger surface.
+ * @cssprop --ds-color-bg-subtle - Disabled and readonly trigger surface.
  * @cssprop --ds-color-fg - Label, value, and option text color.
  * @cssprop --ds-color-muted - Placeholder and help text color.
  * @cssprop --ds-color-border - Trigger and listbox border.
@@ -70,8 +70,8 @@ type ToggleLikeEvent = Event & {
  * @cssprop --ds-line-height - Text line height.
  * @cssprop --ds-opacity-disabled - Disabled opacity.
  *
- * @fires {CustomEvent<DsSelectChangeEventDetail>} ds-change - Fired when the user commits a different option. Not fired when `disabled` or when re-selecting the current value.
- * @fires {CustomEvent<void>} ds-open - Fired after the listbox opens. Not fired when `disabled`.
+ * @fires {CustomEvent<DsSelectChangeEventDetail>} ds-change - Fired when the user commits a different option. Not fired when `disabled`, `readonly`, or when re-selecting the current value.
+ * @fires {CustomEvent<void>} ds-open - Fired after the listbox opens. Not fired when `disabled` or `readonly`.
  * @fires {CustomEvent<void>} ds-close - Fired after the listbox closes. Not fired when `disabled`.
  */
 export class DsSelect extends LitElement {
@@ -129,7 +129,7 @@ export class DsSelect extends LitElement {
       cursor: pointer;
     }
 
-    .trigger:hover:not(:disabled) {
+    :host(:not([readonly])) .trigger:hover:not(:disabled) {
       border-color: var(--ds-color-border-strong, #6b7280);
     }
 
@@ -148,6 +148,11 @@ export class DsSelect extends LitElement {
     .trigger:disabled {
       background: var(--ds-color-bg-subtle, #f3f4f6);
       cursor: not-allowed;
+    }
+
+    :host([readonly]) .trigger {
+      background: var(--ds-color-bg-subtle, #f3f4f6);
+      cursor: default;
     }
 
     :host([size='sm']) .trigger,
@@ -254,6 +259,10 @@ export class DsSelect extends LitElement {
   /** Disables the trigger and suppresses `ds-change`, `ds-open`, and `ds-close`. */
   @property({ type: Boolean, reflect: true })
   disabled = false;
+
+  /** Prevents opening and selection while remaining focusable and form-associated. */
+  @property({ type: Boolean, reflect: true })
+  readonly = false;
 
   /** Requires a selected value before submit. */
   @property({ type: Boolean, reflect: true })
@@ -371,6 +380,9 @@ export class DsSelect extends LitElement {
   }
 
   override updated(): void {
+    if (this.readonly && this.open) {
+      this.open = false;
+    }
     this.#syncDisabledState();
     this.#syncFormState();
     this.#syncOptions();
@@ -402,6 +414,7 @@ export class DsSelect extends LitElement {
         aria-invalid=${this.#ariaInvalid ? 'true' : 'false'}
         aria-required=${ifDefined(this.required ? 'true' : undefined)}
         aria-disabled=${this.#isDisabled ? 'true' : 'false'}
+        aria-readonly=${this.readonly ? 'true' : 'false'}
         ?disabled=${this.#isDisabled}
         @click=${this.#onTriggerClick}
       >
@@ -444,7 +457,7 @@ export class DsSelect extends LitElement {
 
   /** Opens the listbox. */
   show(): void {
-    if (this.#isDisabled) {
+    if (this.#isDisabled || this.readonly) {
       return;
     }
     this.#openList('selected');
@@ -490,7 +503,7 @@ export class DsSelect extends LitElement {
    * @internal
    */
   selectOption(option: DsOption, originalEvent: Event): void {
-    if (this.#isDisabled || option.disabled) {
+    if (this.#isDisabled || this.readonly || option.disabled) {
       return;
     }
     this.#commitOption(option, originalEvent, true);
@@ -502,7 +515,7 @@ export class DsSelect extends LitElement {
    * @internal
    */
   activateOption(option: DsOption): void {
-    if (!this.open || this.#isDisabled || option.disabled) {
+    if (!this.open || this.#isDisabled || this.readonly || option.disabled) {
       return;
     }
     this.#syncOptions();
@@ -538,7 +551,7 @@ export class DsSelect extends LitElement {
   /** @internal */
   formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
-    if (this.#isDisabled && this.open) {
+    if ((this.#isDisabled || this.readonly) && this.open) {
       this.#closeList(false);
     }
     this.#syncDisabledState();
@@ -694,7 +707,7 @@ export class DsSelect extends LitElement {
 
   /** @internal */
   #openList(target: 'selected' | 'first' | 'last'): void {
-    if (this.#isDisabled) {
+    if (this.#isDisabled || this.readonly) {
       return;
     }
     this.#syncOptions();
@@ -760,12 +773,12 @@ export class DsSelect extends LitElement {
       return;
     }
 
-    if (this.#isDisabled && this.open) {
+    if ((this.#isDisabled || this.readonly) && this.open) {
       this.open = false;
       return;
     }
 
-    const shouldOpen = this.open && !this.#isDisabled;
+    const shouldOpen = this.open && !this.#isDisabled && !this.readonly;
     let isOpen = listbox.hasAttribute('data-open');
     try {
       isOpen = isOpen || listbox.matches(':popover-open');
@@ -875,7 +888,7 @@ export class DsSelect extends LitElement {
     this.#userValidated = true;
     this.#syncOptions();
     this.#syncFormState();
-    if (changed && !this.#isDisabled) {
+    if (changed && !this.#isDisabled && !this.readonly) {
       this.dispatchEvent(
         new CustomEvent<DsSelectChangeEventDetail>('ds-change', {
           bubbles: true,
@@ -1004,7 +1017,7 @@ export class DsSelect extends LitElement {
 
   /** @internal */
   #onTriggerClick = (event: MouseEvent): void => {
-    if (this.#isDisabled) {
+    if (this.#isDisabled || this.readonly) {
       event.preventDefault();
       return;
     }
@@ -1032,6 +1045,9 @@ export class DsSelect extends LitElement {
   /** @internal */
   #onKeyDown = (event: KeyboardEvent): void => {
     if (this.#isDisabled) {
+      return;
+    }
+    if (this.readonly) {
       return;
     }
 

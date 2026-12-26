@@ -3045,6 +3045,10 @@
               "name": "--ds-color-bg"
             },
             {
+              "description": "Readonly box fill.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
               "description": "Label text color.",
               "name": "--ds-color-fg"
             },
@@ -3214,6 +3218,17 @@
             },
             {
               "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents toggling while remaining focusable and form-associated.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "required",
               "type": {
                 "text": "boolean"
@@ -3308,7 +3323,7 @@
               "type": {
                 "text": "CustomEvent<DsCheckboxChangeEventDetail>"
               },
-              "description": "Fired when the user toggles the checkbox. Not fired when `disabled`."
+              "description": "Fired when the user toggles the checkbox. Not fired when `disabled` or `readonly`."
             }
           ],
           "attributes": [
@@ -3347,6 +3362,15 @@
               "default": "false",
               "description": "Disables interaction and suppresses `ds-change`.",
               "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents toggling while remaining focusable and form-associated.",
+              "fieldName": "readonly"
             },
             {
               "name": "required",
@@ -9761,8 +9785,12 @@
               "name": "--ds-color-fg"
             },
             {
-              "description": "Help text color.",
+              "description": "Help and readonly text color.",
               "name": "--ds-color-muted"
+            },
+            {
+              "description": "Readonly option surface.",
+              "name": "--ds-color-bg-subtle"
             },
             {
               "description": "Invalid legend and error text color.",
@@ -9901,6 +9929,17 @@
             },
             {
               "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents selection changes while remaining focusable and form-associated.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "required",
               "type": {
                 "text": "boolean"
@@ -9984,7 +10023,7 @@
               "type": {
                 "text": "CustomEvent<DsRadioGroupChangeEventDetail>"
               },
-              "description": "Fired when the user selects a different option. Not fired when `disabled` or when re-selecting the current value."
+              "description": "Fired when the user selects a different option. Not fired when `disabled`, `readonly`, or when re-selecting the current value."
             }
           ],
           "attributes": [
@@ -10023,6 +10062,15 @@
               "default": "false",
               "description": "Disables every child radio and suppresses `ds-change`.",
               "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents selection changes while remaining focusable and form-associated.",
+              "fieldName": "readonly"
             },
             {
               "name": "required",
@@ -10074,6 +10122,10 @@
             {
               "description": "Unchecked control fill.",
               "name": "--ds-color-bg"
+            },
+            {
+              "description": "Readonly unchecked control fill.",
+              "name": "--ds-color-bg-subtle"
             },
             {
               "description": "Label text color.",
@@ -10509,7 +10561,7 @@
               "name": "--ds-color-bg"
             },
             {
-              "description": "Disabled trigger surface.",
+              "description": "Disabled and readonly trigger surface.",
               "name": "--ds-color-bg-subtle"
             },
             {
@@ -10711,6 +10763,17 @@
             },
             {
               "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents opening and selection while remaining focusable and form-associated.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "required",
               "type": {
                 "text": "boolean"
@@ -10824,7 +10887,7 @@
               "type": {
                 "text": "CustomEvent<void>"
               },
-              "description": "Fired after the listbox opens. Not fired when `disabled`."
+              "description": "Fired after the listbox opens. Not fired when `disabled` or `readonly`."
             },
             {
               "name": "ds-close",
@@ -10838,7 +10901,7 @@
               "type": {
                 "text": "CustomEvent<DsSelectChangeEventDetail>"
               },
-              "description": "Fired when the user commits a different option. Not fired when `disabled` or when re-selecting the current value."
+              "description": "Fired when the user commits a different option. Not fired when `disabled`, `readonly`, or when re-selecting the current value."
             }
           ],
           "attributes": [
@@ -10895,6 +10958,15 @@
               "default": "false",
               "description": "Disables the trigger and suppresses `ds-change`, `ds-open`, and `ds-close`.",
               "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents opening and selection while remaining focusable and form-associated.",
+              "fieldName": "readonly"
             },
             {
               "name": "required",
@@ -11688,7 +11760,7 @@
               "name": "--ds-color-bg"
             },
             {
-              "description": "Unchecked track fill.",
+              "description": "Unchecked and readonly track fill.",
               "name": "--ds-color-bg-subtle"
             },
             {
@@ -11852,6 +11924,17 @@
             },
             {
               "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents toggling while remaining focusable and form-associated.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "required",
               "type": {
                 "text": "boolean"
@@ -11859,6 +11942,17 @@
               "default": "false",
               "description": "Requires the switch to be on before submit.",
               "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "attribute": "invalid",
               "reflects": true
             },
             {
@@ -11946,7 +12040,7 @@
               "type": {
                 "text": "CustomEvent<DsSwitchChangeEventDetail>"
               },
-              "description": "Fired when the user toggles the switch. Not fired when `disabled`."
+              "description": "Fired when the user toggles the switch. Not fired when `disabled` or `readonly`."
             }
           ],
           "attributes": [
@@ -11987,6 +12081,15 @@
               "fieldName": "disabled"
             },
             {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Prevents toggling while remaining focusable and form-associated.",
+              "fieldName": "readonly"
+            },
+            {
               "name": "required",
               "type": {
                 "text": "boolean"
@@ -11994,6 +12097,15 @@
               "default": "false",
               "description": "Requires the switch to be on before submit.",
               "fieldName": "required"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "fieldName": "invalid"
             },
             {
               "name": "size",

@@ -7,6 +7,7 @@ interface RadioGroupArgs {
   value: string;
   orientation: 'vertical' | 'horizontal';
   disabled: boolean;
+  readonly: boolean;
   required: boolean;
   invalid: boolean;
 }
@@ -20,6 +21,7 @@ const meta = {
       value=${args.value ?? ''}
       orientation=${args.orientation ?? 'vertical'}
       ?disabled=${Boolean(args.disabled)}
+      ?readonly=${Boolean(args.readonly)}
       ?required=${Boolean(args.required)}
       ?invalid=${Boolean(args.invalid)}
     >
@@ -33,6 +35,7 @@ const meta = {
     value: 'starter',
     orientation: 'vertical',
     disabled: false,
+    readonly: false,
     required: false,
     invalid: false,
   },
@@ -64,6 +67,10 @@ export const Horizontal: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true, value: 'starter' },
+};
+
+export const Readonly: Story = {
+  args: { readonly: true, value: 'starter' },
 };
 
 export const Required: Story = {

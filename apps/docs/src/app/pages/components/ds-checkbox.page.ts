@@ -14,6 +14,8 @@ import { ComponentDocLayout } from '../../component-doc-layout';
         >
         <ds-checkbox checked>Already checked</ds-checkbox>
         <ds-checkbox disabled>Disabled</ds-checkbox>
+        <ds-checkbox readonly checked>Readonly</ds-checkbox>
+        <ds-checkbox invalid>Invalid</ds-checkbox>
       </div>
       <pre id="docs-checkbox-log" aria-live="polite">{{ changeLog }}</pre>
     </docs-component-doc-layout>

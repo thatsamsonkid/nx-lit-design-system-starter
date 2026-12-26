@@ -90,6 +90,49 @@ describe('ds-checkbox', () => {
     expect(element.checked).toBe(false);
   });
 
+  test('stays focusable when readonly, blocks toggling, preserves mixed state, and still submits', async () => {
+    render(html`
+      <form id="check-readonly-form">
+        <ds-checkbox name="agree" value="yes" checked readonly>Agree</ds-checkbox>
+      </form>
+    `);
+    const element = document.querySelector('ds-checkbox') as DsCheckbox;
+    const form = document.querySelector('#check-readonly-form') as HTMLFormElement;
+    await element.updateComplete;
+    const input = innerInput(element);
+    let changes = 0;
+    element.addEventListener('ds-change', () => {
+      changes += 1;
+    });
+
+    expect(element.hasAttribute('readonly')).toBe(true);
+    expect(input.disabled).toBe(false);
+    expect(input.getAttribute('aria-readonly')).toBe('true');
+    element.focus();
+    expect(element.shadowRoot?.activeElement).toBe(input);
+
+    input.click();
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+    expect(changes).toBe(0);
+
+    input.focus();
+    await userEvent.keyboard(' ');
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+    expect(changes).toBe(0);
+    expect(new FormData(form).get('agree')).toBe('yes');
+
+    element.indeterminate = true;
+    await element.updateComplete;
+    input.click();
+    await userEvent.keyboard(' ');
+    await element.updateComplete;
+    expect(element.indeterminate).toBe(true);
+    expect(innerInput(element).indeterminate).toBe(true);
+    expect(changes).toBe(0);
+  });
+
   test('includes name=value in FormData only when checked and resets to defaultChecked', async () => {
     render(html`
       <form id="check-form">

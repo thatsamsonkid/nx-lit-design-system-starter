@@ -21,6 +21,7 @@ interface DsCheckboxHost extends HTMLElement {
   disabled: boolean;
   indeterminate: boolean;
   required: boolean;
+  readonly: boolean;
   invalid: boolean;
 }
 
@@ -40,9 +41,9 @@ interface DsCheckboxHost extends HTMLElement {
  * does not rewrite mixed state after the user clears it; flipping the input
  * back to `true` still reapplies it.
  *
- * Optional Signal Forms `required` and `invalid` default to `undefined` so
- * omitted bindings never overwrite static HTML attributes. `ds-checkbox` has
- * no `readonly` or `errorMessage` property.
+ * Optional Signal Forms `required`, `readonly`, and `invalid` default to
+ * `undefined` so omitted bindings never overwrite static HTML attributes.
+ * `ds-checkbox` has no `errorMessage` property.
  */
 @Directive({
   selector: 'ds-checkbox',
@@ -56,6 +57,9 @@ export class DsCheckboxDirective implements FormCheckboxControl {
   readonly disabled = input(false);
   readonly indeterminate = model(false);
   readonly required = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly readonly = input(undefined, {
     transform: optionalBooleanAttribute,
   }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly invalid = input(undefined, {
@@ -73,6 +77,9 @@ export class DsCheckboxDirective implements FormCheckboxControl {
       element.disabled = this.disabled();
       applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
+      });
+      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
+        element.readonly = readonly;
       });
       applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
         element.invalid = invalid;

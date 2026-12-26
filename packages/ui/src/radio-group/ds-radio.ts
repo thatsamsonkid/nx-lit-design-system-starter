@@ -23,6 +23,7 @@ type RadioGroupController = HTMLElement & {
  * @csspart label - The default-slot label text.
  *
  * @cssprop --ds-color-bg - Unchecked control fill.
+ * @cssprop --ds-color-bg-subtle - Readonly unchecked control fill.
  * @cssprop --ds-color-fg - Label text color.
  * @cssprop --ds-color-muted - Disabled text color.
  * @cssprop --ds-color-border - Unchecked control border.
@@ -85,7 +86,7 @@ export class DsRadio extends LitElement {
       background: var(--ds-color-bg, #ffffff);
     }
 
-    .base:hover .control {
+    :host(:not([data-readonly])) .base:hover .control {
       border-color: var(--ds-color-border-strong, #6b7280);
     }
 
@@ -94,9 +95,17 @@ export class DsRadio extends LitElement {
       background: var(--ds-color-accent, #1d4ed8);
     }
 
-    .base:hover .control.is-checked {
+    :host(:not([data-readonly])) .base:hover .control.is-checked {
       border-color: var(--ds-color-accent-hover, #1e40af);
       background: var(--ds-color-accent-hover, #1e40af);
+    }
+
+    :host([data-readonly]) .base {
+      cursor: default;
+    }
+
+    :host([data-readonly]) .control:not(.is-checked) {
+      background: var(--ds-color-bg-subtle, #f3f4f6);
     }
 
     :host(:focus-visible) .control {
@@ -154,6 +163,9 @@ export class DsRadio extends LitElement {
   /** @internal */
   #groupDisabled = false;
 
+  /** @internal */
+  #groupReadonly = false;
+
   constructor() {
     super();
     this.addEventListener('click', this.#onClick);
@@ -196,9 +208,12 @@ export class DsRadio extends LitElement {
   setGroupState(state: {
     checked: boolean;
     groupDisabled: boolean;
+    groupReadonly: boolean;
     tabIndex: 0 | -1;
   }): void {
     this.#groupDisabled = state.groupDisabled;
+    this.#groupReadonly = state.groupReadonly;
+    this.toggleAttribute('data-readonly', state.groupReadonly);
     if (this.checked !== state.checked) {
       this.checked = state.checked;
     }
@@ -244,7 +259,7 @@ export class DsRadio extends LitElement {
 
   /** @internal */
   #onClick = (event: MouseEvent): void => {
-    if (this.#isDisabled) {
+    if (this.#isDisabled || this.#groupReadonly) {
       event.preventDefault();
       return;
     }
@@ -257,7 +272,7 @@ export class DsRadio extends LitElement {
       return;
     }
     event.preventDefault();
-    if (this.#isDisabled) {
+    if (this.#isDisabled || this.#groupReadonly) {
       return;
     }
     this.#findGroup()?.selectRadio(this, event);

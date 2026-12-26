@@ -31,6 +31,11 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           <ds-option value="apple">Apple</ds-option>
           <ds-option value="pear">Pear</ds-option>
         </ds-select>
+        <ds-select readonly value="apple">
+          <span slot="label">Readonly</span>
+          <ds-option value="apple">Apple</ds-option>
+          <ds-option value="pear">Pear</ds-option>
+        </ds-select>
       </div>
       <pre id="docs-select-log" aria-live="polite">{{ changeLog }}</pre>
     </docs-component-doc-layout>

@@ -20,6 +20,7 @@ interface DsSelectHost extends HTMLElement {
   value: string;
   disabled: boolean;
   required: boolean;
+  readonly: boolean;
   invalid: boolean;
 }
 
@@ -34,9 +35,9 @@ interface DsSelectHost extends HTMLElement {
  * `DsSelect` resyncs option state on `slotchange` and keeps the current
  * `value` once selection is locked.
  *
- * Optional Signal Forms `required` and `invalid` default to `undefined` so
- * omitted bindings never overwrite static HTML attributes. `ds-select` has
- * no `readonly` or `errorMessage` property. `(ds-close)` marks the field
+ * Optional Signal Forms `required`, `readonly`, and `invalid` default to
+ * `undefined` so omitted bindings never overwrite static HTML attributes.
+ * `ds-select` has no `errorMessage` property. `(ds-close)` marks the field
  * touched because the listbox can close without a prior `focusout`.
  */
 @Directive({
@@ -53,6 +54,9 @@ export class DsSelectDirective implements FormValueControl<string> {
   readonly required = input(undefined, {
     transform: optionalBooleanAttribute,
   }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly readonly = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly invalid = input(undefined, {
     transform: optionalBooleanAttribute,
   }) as unknown as InputSignalWithTransform<boolean, unknown>;
@@ -67,6 +71,9 @@ export class DsSelectDirective implements FormValueControl<string> {
       element.disabled = this.disabled();
       applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
+      });
+      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
+        element.readonly = readonly;
       });
       applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
         element.invalid = invalid;

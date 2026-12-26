@@ -35,6 +35,7 @@ export interface DsCheckboxChangeEventDetail {
  * @csspart error - Error text container.
  *
  * @cssprop --ds-color-bg - Unchecked box fill.
+ * @cssprop --ds-color-bg-subtle - Readonly box fill.
  * @cssprop --ds-color-fg - Label text color.
  * @cssprop --ds-color-muted - Help and disabled text color.
  * @cssprop --ds-color-border - Unchecked box border.
@@ -53,7 +54,7 @@ export interface DsCheckboxChangeEventDetail {
  * @cssprop --ds-line-height - Label line height.
  * @cssprop --ds-opacity-disabled - Disabled opacity.
  *
- * @fires {CustomEvent<DsCheckboxChangeEventDetail>} ds-change - Fired when the user toggles the checkbox. Not fired when `disabled`.
+ * @fires {CustomEvent<DsCheckboxChangeEventDetail>} ds-change - Fired when the user toggles the checkbox. Not fired when `disabled` or `readonly`.
  */
 export class DsCheckbox extends LitElement {
   static readonly formAssociated = true;
@@ -99,6 +100,10 @@ export class DsCheckbox extends LitElement {
       cursor: not-allowed;
     }
 
+    :host([readonly]) .base {
+      cursor: default;
+    }
+
     .control {
       position: relative;
       display: inline-flex;
@@ -132,7 +137,7 @@ export class DsCheckbox extends LitElement {
       height: 0.875rem;
     }
 
-    .base:hover .box {
+    :host(:not([readonly])) .base:hover .box {
       border-color: var(--ds-color-border-strong, #6b7280);
     }
 
@@ -142,8 +147,8 @@ export class DsCheckbox extends LitElement {
       background: var(--ds-color-accent, #1d4ed8);
     }
 
-    .base:hover .box.is-checked,
-    .base:hover .box.is-indeterminate {
+    :host(:not([readonly])) .base:hover .box.is-checked,
+    :host(:not([readonly])) .base:hover .box.is-indeterminate {
       border-color: var(--ds-color-accent-hover, #1e40af);
       background: var(--ds-color-accent-hover, #1e40af);
     }
@@ -156,6 +161,10 @@ export class DsCheckbox extends LitElement {
     :host([invalid]) .box,
     .box.is-invalid {
       border-color: var(--ds-color-danger, #b91c1c);
+    }
+
+    :host([readonly]) .box:not(.is-checked):not(.is-indeterminate) {
+      background: var(--ds-color-bg-subtle, #f3f4f6);
     }
 
     svg {
@@ -235,6 +244,10 @@ export class DsCheckbox extends LitElement {
   /** Disables interaction and suppresses `ds-change`. */
   @property({ type: Boolean, reflect: true })
   disabled = false;
+
+  /** Prevents toggling while remaining focusable and form-associated. */
+  @property({ type: Boolean, reflect: true })
+  readonly = false;
 
   /** Requires the checkbox to be checked before submit. */
   @property({ type: Boolean, reflect: true })
@@ -342,7 +355,10 @@ export class DsCheckbox extends LitElement {
             ?disabled=${this.#isDisabled}
             ?required=${this.required}
             aria-invalid=${this.#ariaInvalid ? 'true' : 'false'}
+            aria-readonly=${this.readonly ? 'true' : 'false'}
             aria-describedby=${ifDefined(describedBy)}
+            @click=${this.#onClick}
+            @keydown=${this.#onKeyDown}
             @change=${this.#onChange}
           />
           <span class=${boxClass} aria-hidden="true">
@@ -511,8 +527,31 @@ export class DsCheckbox extends LitElement {
   }
 
   /** @internal */
+  #onClick(event: MouseEvent): void {
+    if (!this.readonly || this.#isDisabled) {
+      return;
+    }
+    event.preventDefault();
+  }
+
+  /** @internal */
+  #onKeyDown(event: KeyboardEvent): void {
+    if (!this.readonly || this.#isDisabled) {
+      return;
+    }
+    if (event.key === ' ' || event.key === 'Spacebar') {
+      event.preventDefault();
+    }
+  }
+
+  /** @internal */
   #onChange(event: Event): void {
     const input = event.target as HTMLInputElement;
+    if (this.readonly) {
+      input.checked = this.checked;
+      input.indeterminate = this.indeterminate;
+      return;
+    }
     this.indeterminate = false;
     this.checked = input.checked;
     this.#userValidated = true;

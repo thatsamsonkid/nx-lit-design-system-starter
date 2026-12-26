@@ -319,6 +319,54 @@ describe('ds-select', () => {
     expect(triggerOf(select).disabled).toBe(true);
   });
 
+  test('stays focusable when readonly, blocks opening and selection, and still submits', async () => {
+    render(html`
+      <form id="select-readonly-form">
+        <ds-select name="fruit" value="apple" readonly>
+          <span slot="label">Fruit</span>
+          <ds-option value="apple">Apple</ds-option>
+          <ds-option value="pear">Pear</ds-option>
+        </ds-select>
+      </form>
+    `);
+    const select = document.querySelector('ds-select') as DsSelect;
+    const form = document.querySelector('#select-readonly-form') as HTMLFormElement;
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+    await select.updateComplete;
+    let changes = 0;
+    let opens = 0;
+    select.addEventListener('ds-change', () => {
+      changes += 1;
+    });
+    select.addEventListener('ds-open', () => {
+      opens += 1;
+    });
+    const trigger = triggerOf(select);
+
+    expect(select.hasAttribute('readonly')).toBe(true);
+    expect(trigger.disabled).toBe(false);
+    expect(trigger.getAttribute('aria-readonly')).toBe('true');
+    select.focus();
+    expect(select.shadowRoot?.activeElement).toBe(trigger);
+
+    trigger.click();
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard(' ');
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('p');
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+    expect(select.value).toBe('apple');
+    expect(opens).toBe(0);
+    expect(changes).toBe(0);
+    expect(new FormData(form).get('fruit')).toBe('apple');
+  });
+
   test('does not open or fire events when disabled', async () => {
     const select = await mount(html`
       <ds-select disabled value="apple">

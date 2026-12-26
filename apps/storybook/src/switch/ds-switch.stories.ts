@@ -6,7 +6,9 @@ import type { DsSwitch } from '@acme-ds/ui/switch';
 interface SwitchArgs {
   checked: boolean;
   disabled: boolean;
+  readonly: boolean;
   required: boolean;
+  invalid: boolean;
   size: 'sm' | 'md';
   labelPosition: 'start' | 'end';
   'default-slot': string;
@@ -21,7 +23,9 @@ const meta = {
       label-position=${args.labelPosition ?? 'end'}
       ?checked=${Boolean(args.checked)}
       ?disabled=${Boolean(args.disabled)}
+      ?readonly=${Boolean(args.readonly)}
       ?required=${Boolean(args.required)}
+      ?invalid=${Boolean(args.invalid)}
     >
       ${args['default-slot'] ?? 'Airplane mode'}
     </ds-switch>
@@ -29,7 +33,9 @@ const meta = {
   args: {
     checked: false,
     disabled: false,
+    readonly: false,
     required: false,
+    invalid: false,
     size: 'md',
     labelPosition: 'end',
     'default-slot': 'Airplane mode',
@@ -71,6 +77,14 @@ export const Small: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true, 'default-slot': 'Disabled switch' },
+};
+
+export const Readonly: Story = {
+  args: { readonly: true, checked: true, 'default-slot': 'Readonly switch' },
+};
+
+export const Invalid: Story = {
+  args: { invalid: true, 'default-slot': 'Invalid switch' },
 };
 
 export const DarkTheme: Story = {

@@ -30,6 +30,11 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           <ds-radio value="starter">Starter</ds-radio>
           <ds-radio value="pro">Pro</ds-radio>
         </ds-radio-group>
+        <ds-radio-group readonly value="starter">
+          <span slot="label">Readonly</span>
+          <ds-radio value="starter">Starter</ds-radio>
+          <ds-radio value="pro">Pro</ds-radio>
+        </ds-radio-group>
       </div>
       <pre id="docs-radio-group-log" aria-live="polite">{{ changeLog }}</pre>
     </docs-component-doc-layout>
