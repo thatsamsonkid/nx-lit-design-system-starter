@@ -922,11 +922,27 @@ export class PlanFieldExample {
   <ds-option value="apple">Apple</ds-option>
   <ds-option value="pear">Pear</ds-option>
   <ds-option value="plum" disabled>Plum</ds-option>
+</ds-select>
+
+<ds-select name="produce" placeholder="Choose produce">
+  <span slot="label">Produce</span>
+  <ds-option-group label="Citrus">
+    <ds-option value="lemon">Lemon</ds-option>
+    <ds-option value="lime">Lime</ds-option>
+  </ds-option-group>
+</ds-select>
+
+<ds-select name="topping" multiple placeholder="Choose toppings">
+  <span slot="label">Toppings</span>
+  <ds-option value="cheese">Cheese</ds-option>
+  <ds-option value="olives">Olives</ds-option>
 </ds-select>`,
     angular: `import { Component, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import {
+  DsMultiSelectDirective,
   DsOptionDirective,
+  DsOptionGroupDirective,
   DsSelectDirective,
   importDefineWhenBrowser,
 } from '@acme-ds/ui-angular';
@@ -935,7 +951,13 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
 
 @Component({
   selector: 'app-country-field',
-  imports: [FormField, DsSelectDirective, DsOptionDirective],
+  imports: [
+    FormField,
+    DsSelectDirective,
+    DsMultiSelectDirective,
+    DsOptionDirective,
+    DsOptionGroupDirective,
+  ],
   template: \`
     <ds-select
       placeholder="Choose a country"
@@ -947,11 +969,20 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/select/define'));
       <ds-option value="us">United States</ds-option>
       <ds-option value="mx">Mexico</ds-option>
     </ds-select>
+    <ds-select multiple placeholder="Choose toppings" [formField]="toppingsForm.toppings">
+      <span slot="label">Toppings</span>
+      <ds-option-group label="Dairy">
+        <ds-option value="cheese">Cheese</ds-option>
+      </ds-option-group>
+      <ds-option value="olives">Olives</ds-option>
+    </ds-select>
   \`,
 })
 export class CountryFieldExample {
   readonly model = signal({ country: '' });
   readonly countryForm = form(this.model);
+  readonly toppingsModel = signal({ toppings: [] as string[] });
+  readonly toppingsForm = form(this.toppingsModel);
 
   onChange(_event: Event): void {}
 }`,

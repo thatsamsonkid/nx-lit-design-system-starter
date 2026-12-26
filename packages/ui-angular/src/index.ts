@@ -15,6 +15,8 @@ export { DsCheckboxDirective } from './checkbox/ds-checkbox.directive.js';
 export { DsCounterDirective } from './counter/ds-counter.directive.js';
 export { DsDatePickerDirective } from './date-picker/ds-date-picker.directive.js';
 export { DsOptionDirective } from './select/ds-option.directive.js';
+export { DsOptionGroupDirective } from './select/ds-option-group.directive.js';
+export { DsMultiSelectDirective } from './select/ds-multi-select.directive.js';
 export { DsPaginationDirective } from './pagination/ds-pagination.directive.js';
 export { DsRadioDirective } from './radio-group/ds-radio.directive.js';
 export { DsRadioGroupDirective } from './radio-group/ds-radio-group.directive.js';

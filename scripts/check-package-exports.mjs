@@ -168,6 +168,10 @@ assert(tooltipDefineJs.includes('customElements.define'), 'define entry must reg
 assert(!selectJs.includes('customElements.define'), 'class entry must not register ds-select');
 assert(selectDefineJs.includes('customElements.define'), 'define entry must register ds-select');
 assert(selectDefineJs.includes('ds-option'), 'define entry must register ds-option');
+assert(
+  selectDefineJs.includes('ds-option-group'),
+  'define entry must register ds-option-group',
+);
 assert(!datePickerJs.includes('customElements.define'), 'class entry must not register ds-date-picker');
 assert(datePickerDefineJs.includes('customElements.define'), 'define entry must register ds-date-picker');
 assert(
@@ -233,6 +237,7 @@ assert(indexDts.includes('DsDrawerDismissAttemptEventDetail'), 'root declaration
 assert(indexDts.includes('DsTooltip'), 'root declarations must export DsTooltip');
 assert(indexDts.includes('DsSelect'), 'root declarations must export DsSelect');
 assert(indexDts.includes('DsOption'), 'root declarations must export DsOption');
+assert(indexDts.includes('DsOptionGroup'), 'root declarations must export DsOptionGroup');
 assert(indexDts.includes('DsSelectChangeEventDetail'), 'root declarations must export DsSelectChangeEventDetail');
 assert(indexDts.includes('DsDatePicker'), 'root declarations must export DsDatePicker');
 assert(indexDts.includes('DsDatePickerChangeEventDetail'), 'root declarations must export DsDatePickerChangeEventDetail');
@@ -272,6 +277,7 @@ assert(drawerDts.includes('DsDrawerDismissAttemptEventDetail'), 'drawer declarat
 assert(tooltipDts.includes('export declare class DsTooltip'), 'tooltip declarations must export DsTooltip');
 assert(selectDts.includes('DsSelect'), 'select declarations must export DsSelect');
 assert(selectDts.includes('DsOption'), 'select declarations must export DsOption');
+assert(selectDts.includes('DsOptionGroup'), 'select declarations must export DsOptionGroup');
 assert(datePickerDts.includes('export declare class DsDatePicker'), 'date-picker declarations must export DsDatePicker');
 assert(calendarDts.includes('export declare class DsCalendar'), 'calendar declarations must export DsCalendar');
 assert(calendarDts.includes('DsCalendarDayContext'), 'calendar declarations must export DsCalendarDayContext');
@@ -311,7 +317,7 @@ import type { DsTab, DsTabChangeEventDetail, DsTabPanel, DsTabs } from '@acme-ds
 import type { DsModal, DsModalCloseEventDetail, DsModalDismissAttemptEventDetail } from '@acme-ds/ui/modal';
 import type { DsDrawer, DsDrawerCloseEventDetail, DsDrawerDismissAttemptEventDetail } from '@acme-ds/ui/drawer';
 import type { DsTooltip } from '@acme-ds/ui/tooltip';
-import type { DsOption, DsSelect, DsSelectChangeEventDetail } from '@acme-ds/ui/select';
+import type { DsOption, DsOptionGroup, DsSelect, DsSelectChangeEventDetail } from '@acme-ds/ui/select';
 import type { DsDatePicker, DsDatePickerChangeEventDetail } from '@acme-ds/ui/date-picker';
 import type { DsCalendar, DsCalendarChangeEventDetail, DsCalendarDayContext } from '@acme-ds/ui/calendar';
 import type { DsPagination, DsPageChangeDetail } from '@acme-ds/ui/pagination';
@@ -360,6 +366,7 @@ export type ExportCheck =
   | DsTooltip
   | DsSelect
   | DsOption
+  | DsOptionGroup
   | DsSelectChangeEventDetail
   | DsDatePicker
   | DsDatePickerChangeEventDetail
@@ -458,6 +465,14 @@ assert(
   'ui-angular declarations must export DsOptionDirective',
 );
 assert(
+  uiAngularDts.includes('DsOptionGroupDirective'),
+  'ui-angular declarations must export DsOptionGroupDirective',
+);
+assert(
+  uiAngularDts.includes('DsMultiSelectDirective'),
+  'ui-angular declarations must export DsMultiSelectDirective',
+);
+assert(
   uiAngularDts.includes('DsCounterDirective'),
   'ui-angular declarations must export DsCounterDirective',
 );
@@ -545,6 +560,8 @@ writeFileSync(
   DsFormCheckboxControl,
   DsFormValueControl,
   DsOptionDirective,
+  DsOptionGroupDirective,
+  DsMultiSelectDirective,
   DsPaginationDirective,
   DsRadioDirective,
   DsRadioGroupDirective,
@@ -582,6 +599,8 @@ export type AngularExportCheck =
   | DsRadioDirective
   | DsSelectDirective
   | DsOptionDirective
+  | DsOptionGroupDirective
+  | DsMultiSelectDirective
   | DsCounterDirective
   | DsDatePickerDirective
   | DsCalendarDirective

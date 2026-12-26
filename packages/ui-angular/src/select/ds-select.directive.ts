@@ -41,7 +41,7 @@ interface DsSelectHost extends HTMLElement {
  * touched because the listbox can close without a prior `focusout`.
  */
 @Directive({
-  selector: 'ds-select',
+  selector: 'ds-select:not([multiple])',
   host: {
     '(ds-change)': 'onDsChange($event)',
     '(focusout)': 'touch.emit()',

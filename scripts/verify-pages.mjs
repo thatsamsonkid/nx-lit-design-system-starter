@@ -132,6 +132,7 @@ const CHILD_TAG_PARENT = {
   'ds-list-item': 'ds-list',
   'ds-radio': 'ds-radio-group',
   'ds-option': 'ds-select',
+  'ds-option-group': 'ds-select',
   'ds-tab': 'ds-tabs',
   'ds-tab-panel': 'ds-tabs',
 };

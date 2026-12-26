@@ -4,6 +4,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
 import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, test } from 'vitest';
+import axe from 'axe-core';
 
 import { App } from './app/app';
 import { appConfig } from './app/app.config';
@@ -34,6 +35,7 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-radio');
   await customElements.whenDefined('ds-select');
   await customElements.whenDefined('ds-option');
+  await customElements.whenDefined('ds-option-group');
   await customElements.whenDefined('ds-counter');
   await customElements.whenDefined('ds-date-picker');
   await customElements.whenDefined('ds-calendar');
@@ -567,6 +569,7 @@ describe('Angular 22 fixture forms', () => {
     expect(document.querySelector('ds-radio')).toBeTruthy();
     expect(document.querySelector('ds-select')).toBeTruthy();
     expect(document.querySelector('ds-option')).toBeTruthy();
+    expect(document.querySelector('ds-option-group')).toBeTruthy();
     expect(document.querySelector('ds-counter')).toBeTruthy();
     expect(document.querySelector('ds-date-picker')).toBeTruthy();
     expect(document.querySelector('ds-calendar')).toBeTruthy();
@@ -1386,6 +1389,55 @@ describe('Angular 22 fixture forms', () => {
     expect(valueHost('signal-country').value).toBe('');
     expect(valueHost('reactive-country').value).toBe('');
     expect(valueHost('template-country').value).toBe('');
+  });
+
+  test('grouped ds-select and DsMultiSelectDirective sync Signal Forms values', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, ['grouped-produce', 'signal-toppings']);
+
+    expect(document.querySelector('ds-option-group')).toBeTruthy();
+    await chooseSelectOption(appRef, 'grouped-produce', 'lemon');
+    expect(app.groupedProduceModel().produce).toBe('lemon');
+    expect(valueHost('grouped-produce').value).toBe('lemon');
+
+    const kiwi = queryOptions('grouped-produce').find(
+      (option) => (option as HTMLElement & { value: string }).value === 'kiwi',
+    );
+    selectTrigger('grouped-produce').click();
+    await appRef.whenStable();
+    await waitForHostUpdate('grouped-produce');
+    kiwi?.click();
+    await appRef.whenStable();
+    expect(app.groupedProduceModel().produce).toBe('lemon');
+
+    const toppings = host('signal-toppings') as HTMLElement & {
+      values: string[];
+      multiple: boolean;
+      open: boolean;
+    };
+    expect(toppings.multiple).toBe(true);
+    selectTrigger('signal-toppings').click();
+    await appRef.whenStable();
+    await waitForHostUpdate('signal-toppings');
+    const cheese = queryOptions('signal-toppings').find(
+      (option) => (option as HTMLElement & { value: string }).value === 'cheese',
+    );
+    const olives = queryOptions('signal-toppings').find(
+      (option) => (option as HTMLElement & { value: string }).value === 'olives',
+    );
+    cheese?.click();
+    await appRef.whenStable();
+    await waitForHostUpdate('signal-toppings');
+    olives?.click();
+    await appRef.whenStable();
+    await waitForHostUpdate('signal-toppings');
+    expect(toppings.open).toBe(true);
+    expect(toppings.values).toEqual(['cheese', 'olives']);
+    expect(app.toppingsModel().toppings).toEqual(['cheese', 'olives']);
+    expect((await axe.run(host('grouped-produce'))).violations).toEqual([]);
+    expect((await axe.run(host('signal-toppings'))).violations).toEqual([]);
   });
 
   test('ds-counter reads, writes, steps, disables, and resets across form APIs', async () => {

@@ -12,9 +12,10 @@ export function renderVisualDiffHtml(report) {
     unchanged: 0,
   };
   const meta = report.metadata ?? {};
+  const shots = createShotStore();
 
   const storyCards = stories
-    .map((story, index) => renderStoryCard(story, index))
+    .map((story, index) => renderStoryCard(story, index, shots))
     .join('\n');
 
   return `<!doctype html>
@@ -74,7 +75,15 @@ export function renderVisualDiffHtml(report) {
   </table>
   <h2>Stories</h2>
   ${storyCards || '<p>No stories were discovered.</p>'}
+  <script type="application/json" id="visual-diff-shots">${serializeShots(shots)}</script>
   <script>
+    const shots = JSON.parse(document.getElementById('visual-diff-shots').textContent);
+    for (const image of document.querySelectorAll('img[data-shot]')) {
+      const src = shots[image.getAttribute('data-shot')];
+      if (typeof src === 'string') {
+        image.src = src;
+      }
+    }
     for (const card of document.querySelectorAll('[data-story-card]')) {
       const buttons = card.querySelectorAll('[data-view]');
       const panels = card.querySelectorAll('[data-panel]');
@@ -106,7 +115,7 @@ export function renderVisualDiffHtml(report) {
  * @param {object} story
  * @param {number} index
  */
-function renderStoryCard(story, index) {
+function renderStoryCard(story, index, shots) {
   const id = `story-${index}`;
   const status = story.status ?? 'unchanged';
   const mismatch =
@@ -124,16 +133,16 @@ function renderStoryCard(story, index) {
       <button type="button" data-view="diff">Diff</button>
     </div>
     <div class="panel active" data-panel="slider">
-      ${renderSlider(story)}
+      ${renderSlider(story, shots)}
     </div>
     <div class="panel" data-panel="side">
       <div class="side">
-        <figure><figcaption>Base</figcaption>${imageTag(story.baseImage, 'Base screenshot')}</figure>
-        <figure><figcaption>Head</figcaption>${imageTag(story.headImage, 'Head screenshot')}</figure>
+        <figure><figcaption>Base</figcaption>${imageTag(story.baseImage, 'Base screenshot', shots)}</figure>
+        <figure><figcaption>Head</figcaption>${imageTag(story.headImage, 'Head screenshot', shots)}</figure>
       </div>
     </div>
     <div class="panel" data-panel="diff">
-      ${imageTag(story.diffImage, 'Pixel diff')}
+      ${imageTag(story.diffImage, 'Pixel diff', shots)}
     </div>
   </article>`;
 }
@@ -141,13 +150,13 @@ function renderStoryCard(story, index) {
 /**
  * @param {object} story
  */
-function renderSlider(story) {
+function renderSlider(story, shots) {
   if (!story.baseImage || !story.headImage) {
-    return imageTag(story.headImage || story.baseImage, 'Story screenshot');
+    return imageTag(story.headImage || story.baseImage, 'Story screenshot', shots);
   }
   return `<div class="slider">
-    ${imageTag(story.baseImage, 'Base screenshot')}
-    <div class="head" data-overlay>${imageTag(story.headImage, 'Head screenshot')}</div>
+    ${imageTag(story.baseImage, 'Base screenshot', shots)}
+    <div class="head" data-overlay>${imageTag(story.headImage, 'Head screenshot', shots)}</div>
     <input data-slider type="range" min="0" max="100" value="50" aria-label="Before and after slider">
   </div>`;
 }
@@ -155,13 +164,44 @@ function renderSlider(story) {
 /**
  * @param {string | undefined} src
  * @param {string} alt
+ * @param {{ ids: Map<string, string>, images: Record<string, string> }} shots
  */
-function imageTag(src, alt) {
+function imageTag(src, alt, shots) {
   if (!src) {
     return '<p>Screenshot unavailable.</p>';
   }
   if (!src.startsWith('data:image/png;base64,')) {
     return '<p>Screenshot unavailable.</p>';
   }
-  return `<img src="${src}" alt="${escapeHtml(alt)}">`;
+  return `<img data-shot="${escapeHtml(shots.idFor(src))}" alt="${escapeHtml(alt)}">`;
+}
+
+function createShotStore() {
+  /** @type {Map<string, string>} */
+  const ids = new Map();
+  /** @type {Record<string, string>} */
+  const images = {};
+  return {
+    /**
+     * @param {string} src
+     */
+    idFor(src) {
+      const existing = ids.get(src);
+      if (existing) {
+        return existing;
+      }
+      const id = `shot-${ids.size + 1}`;
+      ids.set(src, id);
+      images[id] = src;
+      return id;
+    },
+    images,
+  };
+}
+
+/**
+ * @param {{ images: Record<string, string> }} shots
+ */
+function serializeShots(shots) {
+  return JSON.stringify(shots.images).replace(/</g, '\\u003c');
 }

@@ -96,6 +96,7 @@ export const CHILD_TAG_PARENT: Record<string, string> = {
   'ds-list-item': 'ds-list',
   'ds-radio': 'ds-radio-group',
   'ds-option': 'ds-select',
+  'ds-option-group': 'ds-select',
   'ds-tab': 'ds-tabs',
   'ds-tab-panel': 'ds-tabs',
 };
@@ -104,7 +105,7 @@ export const PARENT_CHILD_TAGS: Record<string, string[]> = {
   'ds-accordion': ['ds-accordion-item'],
   'ds-list': ['ds-list-item'],
   'ds-radio-group': ['ds-radio'],
-  'ds-select': ['ds-option'],
+  'ds-select': ['ds-option', 'ds-option-group'],
   'ds-tabs': ['ds-tab', 'ds-tab-panel'],
 };
 
@@ -120,7 +121,11 @@ export const SIGNAL_FORMS_TAGS = new Set([
 ]);
 
 /** Typed child directives that are not themselves Signal Forms controls. */
-export const CHILD_DIRECTIVE_TAGS = new Set(['ds-radio', 'ds-option']);
+export const CHILD_DIRECTIVE_TAGS = new Set([
+  'ds-radio',
+  'ds-option',
+  'ds-option-group',
+]);
 
 /** Non-form Angular directives for interactive custom elements. */
 export const ANGULAR_DIRECTIVE_TAGS = new Set([

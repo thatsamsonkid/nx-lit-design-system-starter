@@ -36,6 +36,23 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           <ds-option value="apple">Apple</ds-option>
           <ds-option value="pear">Pear</ds-option>
         </ds-select>
+        <ds-select placeholder="Choose produce" (ds-change)="onChange($event)">
+          <span slot="label">Grouped produce</span>
+          <ds-option value="apple">Apple</ds-option>
+          <ds-option-group label="Citrus">
+            <ds-option value="lemon">Lemon</ds-option>
+            <ds-option value="lime">Lime</ds-option>
+          </ds-option-group>
+          <ds-option-group label="Unavailable" disabled>
+            <ds-option value="kiwi">Kiwi</ds-option>
+          </ds-option-group>
+        </ds-select>
+        <ds-select multiple placeholder="Choose toppings" (ds-change)="onChange($event)">
+          <span slot="label">Toppings</span>
+          <ds-option value="cheese">Cheese</ds-option>
+          <ds-option value="olives">Olives</ds-option>
+          <ds-option value="pepper">Pepper</ds-option>
+        </ds-select>
       </div>
       <pre id="docs-select-log" aria-live="polite">{{ changeLog }}</pre>
     </docs-component-doc-layout>
@@ -45,7 +62,7 @@ export default class DsSelectPage {
   protected changeLog = 'No events yet.';
 
   protected onChange(event: Event): void {
-    const detail = (event as CustomEvent<{ value: string }>).detail;
-    this.changeLog = `ds-change value=${detail.value}`;
+    const detail = (event as CustomEvent<{ value: string; values: string[] }>).detail;
+    this.changeLog = `ds-change value=${detail.value} values=${detail.values.join(',')}`;
   }
 }

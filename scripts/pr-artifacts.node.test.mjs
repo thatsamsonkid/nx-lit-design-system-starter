@@ -62,6 +62,9 @@ describe('visual diff HTML', () => {
 
     assert.match(html, /data-slider/);
     assert.match(html, /Before and after slider/);
+    assert.match(html, /visual-diff-shots/);
+    assert.equal(html.split('data:image/png;base64,aaa').length - 1, 1);
+    assert.equal(html.split('data:image/png;base64,bbb').length - 1, 1);
     assert.doesNotMatch(html, /<script>alert/);
     assert.doesNotMatch(html, /<Button>/);
     assert.match(html, /Components\/&lt;Button&gt;/);

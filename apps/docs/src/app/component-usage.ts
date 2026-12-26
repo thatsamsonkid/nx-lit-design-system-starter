@@ -299,14 +299,19 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
   'ds-select': {
     dos: [
       'Slot `<ds-option>` children and a label.',
-      'In Angular, import `DsSelectDirective` and `DsOptionDirective`, then bind `[formField]` on the select.',
+      'Wrap related options in `<ds-option-group>` with a `label` attribute or `label` slot.',
+      'Use `multiple` with the JS-only `values` array when more than one option can be chosen.',
+      'In Angular, import `DsSelectDirective` for single-select `[formField]` (`string`) and `DsMultiSelectDirective` for `<ds-select multiple>` (`string[]`).',
     ],
     donts: [
       'Do not invent a separate `./option` import path.',
-      'Do not combine `DsSelectDirective` with `ControlValueAccessor`.',
+      'Do not put selected multi-select values in a JSON attribute.',
+      'Do not combine `DsSelectDirective` or `DsMultiSelectDirective` with `ControlValueAccessor`.',
     ],
     a11y: [
       'The control is a select-only combobox with a listbox of options.',
+      'Option groups use `role="group"` and `aria-labelledby` for the group heading.',
+      'Multi-select listboxes set `aria-multiselectable="true"` and stay open while options toggle.',
       '`ds-open`, `ds-close`, and `ds-change` report popup and value state.',
     ],
   },
