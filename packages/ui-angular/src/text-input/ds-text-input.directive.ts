@@ -56,6 +56,7 @@ interface DsTextInputHost extends HTMLElement {
   selector: 'ds-text-input',
   host: {
     '(ds-input)': 'onDsInput($event)',
+    '(ds-change)': 'onDsChange($event)',
     '(focusout)': 'touch.emit()',
   },
 })
@@ -119,6 +120,17 @@ export class DsTextInputDirective implements FormValueControl<string> {
   }
 
   onDsInput(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
+    const detail = (event as CustomEvent<DsTextInputEventDetail>).detail;
+    this.value.set(detail?.value ?? '');
+  }
+
+  onDsChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsTextInputEventDetail>).detail;
     this.value.set(detail?.value ?? '');
   }

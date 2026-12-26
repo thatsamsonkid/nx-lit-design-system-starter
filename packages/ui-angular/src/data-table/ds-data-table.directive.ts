@@ -250,6 +250,9 @@ export class DsDataTableDirective<
   }
 
   onDsSortChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsDataTableSortChangeDetail>).detail;
     const next = detail?.sorting;
     if (Array.isArray(next) && !sameSorting(this.sorting(), next)) {
@@ -263,6 +266,9 @@ export class DsDataTableDirective<
   }
 
   onDsSelectionChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (
       event as CustomEvent<DsDataTableSelectionChangeDetail<T>>
     ).detail;
@@ -276,6 +282,9 @@ export class DsDataTableDirective<
   }
 
   onDsFilterChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsDataTableFilterChangeDetail>).detail;
     if (detail) {
       this.dsFilterChange.emit(detail);
@@ -283,6 +292,9 @@ export class DsDataTableDirective<
   }
 
   onDsColumnVisibilityChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (
       event as CustomEvent<DsDataTableColumnVisibilityChangeDetail>
     ).detail;

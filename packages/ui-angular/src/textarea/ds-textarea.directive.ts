@@ -110,11 +110,17 @@ export class DsTextareaDirective implements FormValueControl<string> {
   }
 
   onDsInput(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsTextareaEventDetail>).detail;
     this.value.set(detail?.value ?? '');
   }
 
   onDsChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsTextareaEventDetail>).detail;
     this.value.set(detail?.value ?? '');
   }

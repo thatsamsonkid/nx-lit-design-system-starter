@@ -95,6 +95,9 @@ export class DsCheckboxDirective implements FormCheckboxControl {
   }
 
   onDsChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsCheckboxChangeEventDetail>).detail;
     this.checked.set(detail?.checked ?? false);
     this.indeterminate.set(detail?.indeterminate ?? false);

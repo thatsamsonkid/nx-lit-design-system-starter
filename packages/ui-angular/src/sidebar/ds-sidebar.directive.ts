@@ -133,6 +133,9 @@ export class DsSidebarDirective {
   }
 
   onDsOpenChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsSidebarOpenChangeEventDetail>)
       .detail;
     if (detail && typeof detail.open === 'boolean') {
@@ -144,6 +147,9 @@ export class DsSidebarDirective {
   }
 
   onDsCollapseChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsSidebarCollapseChangeEventDetail>)
       .detail;
     if (detail && typeof detail.collapsed === 'boolean') {
@@ -155,6 +161,9 @@ export class DsSidebarDirective {
   }
 
   onDsRequestClose(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     this.dsRequestClose.emit(
       event as CustomEvent<DsSidebarCloseRequestEventDetail>,
     );

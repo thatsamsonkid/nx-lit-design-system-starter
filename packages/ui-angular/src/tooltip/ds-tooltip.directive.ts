@@ -104,14 +104,20 @@ export class DsTooltipDirective {
     });
   }
 
-  onDsShow(_event: Event): void {
+  onDsShow(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     if (!this.open()) {
       this.open.set(true);
     }
     this.dsShow.emit();
   }
 
-  onDsHide(_event: Event): void {
+  onDsHide(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     if (this.open()) {
       this.open.set(false);
     }

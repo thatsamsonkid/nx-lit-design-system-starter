@@ -111,7 +111,10 @@ export class DsModalDirective {
     });
   }
 
-  onDsOpen(_event: Event): void {
+  onDsOpen(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     if (!this.open()) {
       this.open.set(true);
     }
@@ -119,10 +122,16 @@ export class DsModalDirective {
   }
 
   onDsRequestClose(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     this.dsRequestClose.emit(event as CustomEvent<DsModalCloseEventDetail>);
   }
 
   onDsClose(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsModalClosedEventDetail>).detail;
     if (this.open()) {
       this.open.set(false);
@@ -133,6 +142,9 @@ export class DsModalDirective {
   }
 
   onDsDismissAttempt(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsModalDismissAttemptEventDetail>)
       .detail;
     if (detail) {
