@@ -77,7 +77,11 @@ export function pad2(value: number): string {
 }
 
 export function formatIsoDate(date: CivilDate): string {
-  return `${String(date.year).padStart(4, '0')}-${pad2(date.month)}-${pad2(date.day)}`;
+  const year =
+    date.year < 0
+      ? `-${String(Math.abs(date.year)).padStart(4, '0')}`
+      : String(date.year).padStart(4, '0');
+  return `${year}-${pad2(date.month)}-${pad2(date.day)}`;
 }
 
 export function parseIsoDate(value: string): CivilDate | null {
@@ -257,7 +261,15 @@ export function isDateInRange(
 
 export function resolveLocale(locale: string): string {
   const trimmed = locale.trim();
-  return trimmed.length > 0 ? trimmed : DEFAULT_LOCALE;
+  if (trimmed.length === 0) {
+    return DEFAULT_LOCALE;
+  }
+  try {
+    const canonical = Intl.getCanonicalLocales(trimmed)[0];
+    return canonical || DEFAULT_LOCALE;
+  } catch {
+    return DEFAULT_LOCALE;
+  }
 }
 
 function utcDate(date: CivilDate): Date {

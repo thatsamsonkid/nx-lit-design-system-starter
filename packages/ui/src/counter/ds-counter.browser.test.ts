@@ -296,4 +296,30 @@ describe('ds-counter', () => {
     expect(dark.violations).toEqual([]);
     applyTheme('light');
   });
+
+  test('handles large step counts in O(1), scientific-notation steps, and pre-connect JS values', async () => {
+    render(html`
+      <ds-counter id="large-step" label="Large step" value="0" min="0" max="1000000000" step="1"></ds-counter>
+      <ds-counter id="tiny-step" label="Tiny step" value="0" min="0" step="0.0000125"></ds-counter>
+    `);
+    const element = document.querySelector('#large-step') as DsCounter;
+    const tiny = document.querySelector('#tiny-step') as DsCounter;
+    await Promise.all([element.updateComplete, tiny.updateComplete]);
+
+    element.stepUp(1e9);
+    await element.updateComplete;
+    expect(element.value).toBe(1e9);
+
+    tiny.stepUp(2);
+    await tiny.updateComplete;
+    expect(tiny.value).toBe(0.000025);
+
+    const detached = document.createElement('ds-counter') as DsCounter;
+    detached.setAttribute('value', '3');
+    detached.value = 7;
+    document.body.appendChild(detached);
+    await detached.updateComplete;
+    expect(detached.value).toBe(7);
+    detached.remove();
+  });
 });

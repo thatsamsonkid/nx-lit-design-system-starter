@@ -30,10 +30,14 @@ function decimalPlaces(value: number): number {
   if (!Number.isFinite(value)) {
     return 0;
   }
-  const text = value.toString();
-  const exponent = text.indexOf('e-');
-  if (exponent !== -1) {
-    return Number(text.slice(exponent + 2));
+  const text = value.toString().toLowerCase();
+  const exponentIndex = text.indexOf('e');
+  if (exponentIndex !== -1) {
+    const mantissa = text.slice(0, exponentIndex);
+    const exponent = Number(text.slice(exponentIndex + 1));
+    const dot = mantissa.indexOf('.');
+    const mantissaDecimals = dot === -1 ? 0 : mantissa.length - dot - 1;
+    return Math.max(0, mantissaDecimals - exponent);
   }
   const dot = text.indexOf('.');
   return dot === -1 ? 0 : text.length - dot - 1;
@@ -43,13 +47,13 @@ function roundToPrecision(value: number, precision: number): number {
   if (!Number.isFinite(value) || precision <= 0) {
     return value;
   }
-  const factor = 10 ** precision;
-  return Math.round(value * factor) / factor;
-}
-
-function addPrecise(left: number, right: number): number {
-  const precision = Math.max(decimalPlaces(left), decimalPlaces(right));
-  return roundToPrecision(left + right, precision);
+  const clamped = Math.min(precision, 15);
+  const factor = 10 ** clamped;
+  const scaled = value * factor;
+  if (!Number.isFinite(scaled)) {
+    return value;
+  }
+  return Math.round(scaled) / factor;
 }
 
 /**
@@ -563,7 +567,9 @@ export class DsCounter extends LitElement {
     if (attr !== null) {
       const parsed = Number(attr);
       this.#defaultValue = Number.isFinite(parsed) ? parsed : 0;
-      this.value = this.#defaultValue;
+      if (this.value === 0) {
+        this.value = this.#defaultValue;
+      }
       return;
     }
     this.#defaultValue = 0;
@@ -596,12 +602,13 @@ export class DsCounter extends LitElement {
       return;
     }
     const previousValue = this.#normalize(this.value);
-    let next = previousValue;
     const steps = Math.trunc(count);
-    const delta = this.#effectiveStep;
-    for (let index = 0; index < Math.abs(steps); index += 1) {
-      next = addPrecise(next, steps > 0 ? delta : -delta);
+    if (steps === 0) {
+      return;
     }
+    const delta = this.#effectiveStep;
+    const precision = Math.max(decimalPlaces(previousValue), decimalPlaces(delta));
+    const next = roundToPrecision(previousValue + delta * steps, precision);
     this.#commitValue(next, previousValue, originalEvent);
   }
 

@@ -429,7 +429,7 @@ export class DsDrawer extends LitElement {
     applyDialogClosedBy(dialog, this.dismissible);
 
     if (this.open && !dialog.open) {
-      if (typeof dialog.showModal !== 'function') {
+      if (!this.isConnected || typeof dialog.showModal !== 'function') {
         return;
       }
       this.#opener = deepActiveElement(this.ownerDocument);

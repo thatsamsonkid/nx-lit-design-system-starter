@@ -413,4 +413,27 @@ describe('ds-sidebar', () => {
     applyTheme('light');
     drawer.close();
   });
+
+  test('closes and restores focus when switching from drawer mode to rail mode while open', async () => {
+    render(html`
+      <button id="sidebar-opener" type="button">Open</button>
+      <ds-sidebar id="mode-switch-sidebar" mode="drawer" label="Primary">
+        <a href="#overview">Overview</a>
+      </ds-sidebar>
+    `);
+    const opener = document.querySelector('#sidebar-opener') as HTMLButtonElement;
+    const sidebar = document.querySelector('#mode-switch-sidebar') as DsSidebar;
+    await sidebar.updateComplete;
+
+    opener.focus();
+    sidebar.show();
+    await sidebar.updateComplete;
+    expect(sidebar.open).toBe(true);
+    expect(dialogOf(sidebar).open).toBe(true);
+
+    sidebar.mode = 'rail';
+    await sidebar.updateComplete;
+    expect(sidebar.open).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
 });

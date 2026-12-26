@@ -666,6 +666,7 @@ export class DsCalendar extends LitElement {
   }
 
   override updated(): void {
+    this.#syncCaptionSelects();
     if (!this.#restoreFocus) {
       return;
     }
@@ -678,6 +679,24 @@ export class DsCalendar extends LitElement {
       return;
     }
     this.#focusedDayButton()?.focus();
+  }
+
+  /** @internal */
+  #syncCaptionSelects(): void {
+    const monthSelect = this.shadowRoot?.querySelector('[part="month-select"]');
+    if (monthSelect instanceof HTMLSelectElement) {
+      const targetMonth = String(this.#viewMonth);
+      if (monthSelect.value !== targetMonth) {
+        monthSelect.value = targetMonth;
+      }
+    }
+    const yearSelect = this.shadowRoot?.querySelector('[part="year-select"]');
+    if (yearSelect instanceof HTMLSelectElement) {
+      const targetYear = String(this.#viewYear);
+      if (yearSelect.value !== targetYear) {
+        yearSelect.value = targetYear;
+      }
+    }
   }
 
   /**

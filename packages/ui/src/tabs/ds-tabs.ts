@@ -214,6 +214,9 @@ export class DsTabs extends LitElement {
     super.connectedCallback();
     this.addEventListener('keydown', this.#onKeyDown);
     this.addEventListener('focusin', this.#onFocusIn);
+    if (this.hasUpdated) {
+      this.#observeOverflow();
+    }
   }
 
   override disconnectedCallback(): void {
@@ -543,10 +546,15 @@ export class DsTabs extends LitElement {
       return;
     }
 
-    event.preventDefault();
     this.#tabs = this.#queryTabs();
-    const items = this.#tabs.map((item) => ({ disabled: item.disabled }));
     const currentIndex = this.#tabs.indexOf(tab);
+    if (currentIndex < 0) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    const items = this.#tabs.map((item) => ({ disabled: item.disabled }));
     let nextIndex: number;
     if (home) {
       nextIndex = items.findIndex((item) => !item.disabled);

@@ -135,7 +135,7 @@ export class DsAccordion extends LitElement {
     const item = event
       .composedPath()
       .find((node): node is DsAccordionItem => node instanceof DsAccordionItem);
-    if (!item || this.multiple || !detail?.open) {
+    if (!item || this.multiple || !detail?.open || !this.#queryItems().includes(item)) {
       return;
     }
     this.#enforceSingleOpen(item);

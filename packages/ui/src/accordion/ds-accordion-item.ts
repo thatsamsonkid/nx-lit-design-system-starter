@@ -376,7 +376,9 @@ export class DsAccordionItem extends LitElement {
       return [this];
     }
     return Array.from(root.querySelectorAll('ds-accordion-item')).filter(
-      (node): node is DsAccordionItem => node instanceof DsAccordionItem,
+      (node): node is DsAccordionItem =>
+        node instanceof DsAccordionItem &&
+        (parent ? node.closest('ds-accordion') === parent : node.parentElement === root),
     );
   }
 }

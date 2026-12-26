@@ -8,7 +8,12 @@ import type {
   DsCalendarDayContext,
   DsCalendarDayRenderResult,
 } from '../calendar/ds-calendar.js';
-import { clampMonths, normalizeDayLimit } from '../calendar/calendar-utils.js';
+import {
+  clampMonths,
+  getEndpointDisabledReason,
+  isRangeLengthAllowed,
+  normalizeDayLimit,
+} from '../calendar/calendar-utils.js';
 import { FloatingSession } from '../internal/floating.js';
 import { FormAssociatedController } from '../internal/form-associated.js';
 import { createId } from '../internal/id.js';
@@ -19,7 +24,6 @@ import {
   formatIsoRange,
   formatLocaleDate,
   formatLocaleRange,
-  isOutOfBounds,
   localeDatePlaceholder,
   localeRangePlaceholder,
   normalizeFirstDayOfWeek,
@@ -611,6 +615,9 @@ export class DsDatePicker extends LitElement {
     super.connectedCallback();
     this.#captureDefaults();
     this.addEventListener('keydown', this.#onKeyDown);
+    if (this.hasUpdated) {
+      this.#observeDaySlots();
+    }
   }
 
   override disconnectedCallback(): void {
@@ -702,6 +709,8 @@ export class DsDatePicker extends LitElement {
           aria-expanded=${this.open ? 'true' : 'false'}
           aria-controls=${this.#dialogId}
           ?disabled=${this.#isDisabled}
+          @pointerdown=${this.#onTogglePointerDown}
+          @pointercancel=${this.#onTogglePointerCancel}
           @click=${this.#onToggleClick}
         >
           <span class="toggle-icon" aria-hidden="true"></span>
@@ -921,7 +930,24 @@ export class DsDatePicker extends LitElement {
 
   /** @internal */
   #isDateAllowed(date: CivilDate): boolean {
-    return !isOutOfBounds(date, this.#minDate(), this.#maxDate());
+    return (
+      getEndpointDisabledReason(date, {
+        min: this.#minDate(),
+        max: this.#maxDate(),
+        disabledDates: this.disabledDates,
+        disabledDaysOfWeek: this.disabledDaysOfWeek,
+        isDateDisabled: this.isDateDisabled,
+      }) === undefined
+    );
+  }
+
+  /** @internal */
+  #isRangeAllowed(start: CivilDate, end: CivilDate): boolean {
+    return (
+      this.#isDateAllowed(start) &&
+      this.#isDateAllowed(end) &&
+      isRangeLengthAllowed(start, end, this.minDays, this.maxDays)
+    );
   }
 
   /** @internal */
@@ -1023,6 +1049,18 @@ export class DsDatePicker extends LitElement {
         );
         return;
       }
+      if ((start && !this.#isDateAllowed(start)) || (end && !this.#isDateAllowed(end))) {
+        this.#form.setValidity({ customError: true }, 'Selected date is unavailable.', anchor);
+        return;
+      }
+      if (start && end && !isRangeLengthAllowed(start, end, this.minDays, this.maxDays)) {
+        this.#form.setValidity(
+          { customError: true },
+          'Date range does not meet length limits.',
+          anchor,
+        );
+        return;
+      }
       this.#form.setValidity({}, '', anchor);
       return;
     }
@@ -1050,6 +1088,10 @@ export class DsDatePicker extends LitElement {
         `Date must be on or before ${this.max}.`,
         anchor,
       );
+      return;
+    }
+    if (value && !this.#isDateAllowed(value)) {
+      this.#form.setValidity({ customError: true }, 'Selected date is unavailable.', anchor);
       return;
     }
     this.#form.setValidity({}, '', anchor);
@@ -1337,7 +1379,7 @@ export class DsDatePicker extends LitElement {
 
     if (this.mode === 'range') {
       const range = parseLocaleRange(trimmed, resolveLocale(this.locale));
-      if (!range || !this.#isDateAllowed(range.start) || !this.#isDateAllowed(range.end)) {
+      if (!range || !this.#isRangeAllowed(range.start, range.end)) {
         this.#typedInvalid = true;
         this.#editing = false;
         this.#userValidated = true;
@@ -1544,13 +1586,32 @@ export class DsDatePicker extends LitElement {
   };
 
   /** @internal */
+  #togglePointerDownWhileOpen = false;
+
+  /** @internal */
+  #onTogglePointerDown = (): void => {
+    this.#togglePointerDownWhileOpen = this.open;
+  };
+
+  /** @internal */
+  #onTogglePointerCancel = (): void => {
+    this.#togglePointerDownWhileOpen = false;
+  };
+
+  /** @internal */
   #onToggleClick = (event: MouseEvent): void => {
+    const wasOpenOnPointerDown = this.#togglePointerDownWhileOpen;
+    this.#togglePointerDownWhileOpen = false;
     if (this.#isDisabled) {
       event.preventDefault();
       return;
     }
     if (this.open) {
       this.#closeCalendar(true);
+      return;
+    }
+    if (wasOpenOnPointerDown) {
+      this.#input()?.focus();
       return;
     }
     this.#openCalendar();
@@ -1572,6 +1633,7 @@ export class DsDatePicker extends LitElement {
 
   /** @internal */
   #onKeyDown = (event: KeyboardEvent): void => {
+    this.#togglePointerDownWhileOpen = false;
     if (this.#isDisabled) {
       return;
     }

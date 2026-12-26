@@ -172,7 +172,10 @@ export class DsTabPanel extends LitElement {
     const tab =
       parent instanceof HTMLElement
         ? Array.from(parent.querySelectorAll('ds-tab')).find(
-            (node): node is DsTab => node instanceof DsTab && node.name === this.name,
+            (node): node is DsTab =>
+              node instanceof DsTab &&
+              node.closest('ds-tabs') === parent &&
+              node.name === this.name,
           )
         : undefined;
     if (!tab || tab.disabled) {
