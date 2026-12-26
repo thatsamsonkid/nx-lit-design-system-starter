@@ -20,6 +20,8 @@ interface DsSwitchHost extends HTMLElement {
   checked: boolean;
   disabled: boolean;
   required: boolean;
+  readonly: boolean;
+  invalid: boolean;
 }
 
 /**
@@ -31,10 +33,10 @@ interface DsSwitchHost extends HTMLElement {
  * `CUSTOM_ELEMENTS_SCHEMA` is present, so those host properties are assigned
  * in `afterRenderEffect`. Lit property setters schedule the re-render.
  *
- * Optional Signal Forms `required` defaults to `undefined` so an omitted
- * binding never overwrites a static `required` attribute. `ds-switch` has
- * no `readonly`, `invalid`, or `errorMessage` property. `label-position`
- * and `size` stay native HTML attributes.
+ * Optional Signal Forms `required`, `readonly`, and `invalid` default to
+ * `undefined` so omitted bindings never overwrite static HTML attributes.
+ * `ds-switch` has no `errorMessage` property. `label-position` and `size`
+ * stay native HTML attributes.
  */
 @Directive({
   selector: 'ds-switch',
@@ -49,6 +51,12 @@ export class DsSwitchDirective implements FormCheckboxControl {
   readonly required = input(undefined, {
     transform: optionalBooleanAttribute,
   }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly readonly = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly invalid = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly touch = output<void>();
 
   readonly #host = inject<ElementRef<DsSwitchHost>>(ElementRef);
@@ -60,6 +68,12 @@ export class DsSwitchDirective implements FormCheckboxControl {
       element.disabled = this.disabled();
       applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
+      });
+      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
+        element.readonly = readonly;
+      });
+      applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
+        element.invalid = invalid;
       });
     });
   }

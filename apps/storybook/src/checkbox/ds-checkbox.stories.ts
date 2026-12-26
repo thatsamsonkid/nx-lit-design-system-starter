@@ -6,6 +6,7 @@ import type { DsCheckbox } from '@acme-ds/ui/checkbox';
 interface CheckboxArgs {
   checked: boolean;
   disabled: boolean;
+  readonly: boolean;
   required: boolean;
   invalid: boolean;
   size: 'sm' | 'md';
@@ -20,6 +21,7 @@ const meta = {
       size=${args.size ?? 'md'}
       ?checked=${Boolean(args.checked)}
       ?disabled=${Boolean(args.disabled)}
+      ?readonly=${Boolean(args.readonly)}
       ?required=${Boolean(args.required)}
       ?invalid=${Boolean(args.invalid)}
     >
@@ -29,6 +31,7 @@ const meta = {
   args: {
     checked: false,
     disabled: false,
+    readonly: false,
     required: false,
     invalid: false,
     size: 'md',
@@ -81,6 +84,14 @@ export const Small: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true, 'default-slot': 'Disabled checkbox' },
+};
+
+export const Readonly: Story = {
+  args: { readonly: true, checked: true, 'default-slot': 'Readonly checkbox' },
+};
+
+export const Invalid: Story = {
+  args: { invalid: true, 'default-slot': 'Invalid checkbox' },
 };
 
 export const DarkTheme: Story = {

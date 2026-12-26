@@ -8,6 +8,7 @@ interface SelectArgs {
   placeholder: string;
   size: 'sm' | 'md' | 'lg';
   disabled: boolean;
+  readonly: boolean;
   required: boolean;
   invalid: boolean;
 }
@@ -22,6 +23,7 @@ const meta = {
       placeholder=${args.placeholder ?? 'Choose a fruit'}
       size=${args.size ?? 'md'}
       ?disabled=${Boolean(args.disabled)}
+      ?readonly=${Boolean(args.readonly)}
       ?required=${Boolean(args.required)}
       ?invalid=${Boolean(args.invalid)}
     >
@@ -36,6 +38,7 @@ const meta = {
     placeholder: 'Choose a fruit',
     size: 'md',
     disabled: false,
+    readonly: false,
     required: false,
     invalid: false,
   },
@@ -72,6 +75,10 @@ export const Placeholder: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true },
+};
+
+export const Readonly: Story = {
+  args: { readonly: true, value: 'apple' },
 };
 
 export const Required: Story = {

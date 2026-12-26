@@ -33,7 +33,7 @@ export interface DsSwitchChangeEventDetail {
  * @csspart label - The default-slot label text.
  *
  * @cssprop --ds-color-bg - Thumb fill.
- * @cssprop --ds-color-bg-subtle - Unchecked track fill.
+ * @cssprop --ds-color-bg-subtle - Unchecked and readonly track fill.
  * @cssprop --ds-color-fg - Label text color.
  * @cssprop --ds-color-muted - Help text color.
  * @cssprop --ds-color-border - Unchecked track border.
@@ -53,7 +53,7 @@ export interface DsSwitchChangeEventDetail {
  * @cssprop --ds-motion-duration-fast - Thumb slide duration.
  * @cssprop --ds-motion-easing - Thumb slide easing.
  *
- * @fires {CustomEvent<DsSwitchChangeEventDetail>} ds-change - Fired when the user toggles the switch. Not fired when `disabled`.
+ * @fires {CustomEvent<DsSwitchChangeEventDetail>} ds-change - Fired when the user toggles the switch. Not fired when `disabled` or `readonly`.
  */
 export class DsSwitch extends LitElement {
   static readonly formAssociated = true;
@@ -128,7 +128,7 @@ export class DsSwitch extends LitElement {
       height: 1.25rem;
     }
 
-    button:hover:not(:disabled) .track {
+    :host(:not([readonly])) button:hover:not(:disabled) .track {
       border-color: var(--ds-color-border-strong, #6b7280);
     }
 
@@ -137,7 +137,7 @@ export class DsSwitch extends LitElement {
       background: var(--ds-color-accent, #1d4ed8);
     }
 
-    button[aria-checked='true']:hover:not(:disabled) .track {
+    :host(:not([readonly])) button[aria-checked='true']:hover:not(:disabled) .track {
       border-color: var(--ds-color-accent-hover, #1e40af);
       background: var(--ds-color-accent-hover, #1e40af);
     }
@@ -147,8 +147,18 @@ export class DsSwitch extends LitElement {
       outline-offset: 2px;
     }
 
+    :host([invalid]) .track,
     button[aria-invalid='true'] .track {
       border-color: var(--ds-color-danger, #b91c1c);
+    }
+
+    :host([readonly]) button,
+    :host([readonly]) .label {
+      cursor: default;
+    }
+
+    :host([readonly]) button[aria-checked='false'] .track {
+      background: var(--ds-color-bg-subtle, #f3f4f6);
     }
 
     .thumb {
@@ -260,9 +270,17 @@ export class DsSwitch extends LitElement {
   @property({ type: Boolean, reflect: true })
   disabled = false;
 
+  /** Prevents toggling while remaining focusable and form-associated. */
+  @property({ type: Boolean, reflect: true })
+  readonly = false;
+
   /** Requires the switch to be on before submit. */
   @property({ type: Boolean, reflect: true })
   required = false;
+
+  /** Explicit host error state. */
+  @property({ type: Boolean, reflect: true })
+  invalid = false;
 
   /** Track and thumb scale. */
   @property({ reflect: true })
@@ -347,6 +365,7 @@ export class DsSwitch extends LitElement {
           role="switch"
           aria-checked=${this.checked ? 'true' : 'false'}
           aria-invalid=${this.#ariaInvalid ? 'true' : 'false'}
+          aria-readonly=${this.readonly ? 'true' : 'false'}
           aria-describedby=${ifDefined(describedBy)}
           aria-required=${ifDefined(this.required ? 'true' : undefined)}
           ?disabled=${this.#isDisabled}
@@ -439,7 +458,7 @@ export class DsSwitch extends LitElement {
 
   /** @internal */
   get #ariaInvalid(): boolean {
-    return this.#userValidated && !this.validity.valid;
+    return this.invalid || (this.#userValidated && !this.validity.valid);
   }
 
   /** @internal */
@@ -477,11 +496,10 @@ export class DsSwitch extends LitElement {
 
   /** @internal */
   #shouldShowError(): boolean {
-    return (
-      this.#userValidated &&
-      !this.validity.valid &&
-      (this.#hasError || this.validationMessage.length > 0)
-    );
+    if (this.invalid) {
+      return this.#hasError || this.validationMessage.length > 0;
+    }
+    return this.#userValidated && !this.validity.valid;
   }
 
   /** @internal */
@@ -515,7 +533,7 @@ export class DsSwitch extends LitElement {
 
   /** @internal */
   #onClick(event: MouseEvent): void {
-    if (this.#isDisabled) {
+    if (this.#isDisabled || this.readonly) {
       event.preventDefault();
       event.stopPropagation();
       return;

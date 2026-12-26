@@ -20,6 +20,7 @@ interface DsRadioGroupHost extends HTMLElement {
   value: string;
   disabled: boolean;
   required: boolean;
+  readonly: boolean;
   invalid: boolean;
 }
 
@@ -33,9 +34,9 @@ interface DsRadioGroupHost extends HTMLElement {
  * are assigned in `afterRenderEffect`. Lit property setters schedule the
  * re-render.
  *
- * Optional Signal Forms `required` and `invalid` default to `undefined` so
- * omitted bindings never overwrite static HTML attributes. `ds-radio-group`
- * has no `readonly` or `errorMessage` property.
+ * Optional Signal Forms `required`, `readonly`, and `invalid` default to
+ * `undefined` so omitted bindings never overwrite static HTML attributes.
+ * `ds-radio-group` has no `errorMessage` property.
  */
 @Directive({
   selector: 'ds-radio-group',
@@ -48,6 +49,9 @@ export class DsRadioGroupDirective implements FormValueControl<string> {
   readonly value = model('');
   readonly disabled = input(false);
   readonly required = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly readonly = input(undefined, {
     transform: optionalBooleanAttribute,
   }) as unknown as InputSignalWithTransform<boolean, unknown>;
   readonly invalid = input(undefined, {
@@ -64,6 +68,9 @@ export class DsRadioGroupDirective implements FormValueControl<string> {
       element.disabled = this.disabled();
       applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
         element.required = required;
+      });
+      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
+        element.readonly = readonly;
       });
       applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
         element.invalid = invalid;

@@ -623,18 +623,68 @@ const emptyFixtureModel = (): FixtureModel => ({
           pattern="[A-Z]+"
           error-message="Static name error"
         ></ds-text-input>
-        <ds-checkbox data-testid="static-checkbox" required invalid>
+        <ds-checkbox data-testid="static-checkbox" required invalid readonly>
           Static mixed
         </ds-checkbox>
-        <ds-switch data-testid="static-switch" required>
+        <ds-switch data-testid="static-switch" required invalid readonly>
           Static switch
         </ds-switch>
-        <ds-radio-group data-testid="static-required-plan" required invalid>
+        <ds-radio-group data-testid="static-required-plan" required invalid readonly>
           <ds-radio value="static-plan">Static plan</ds-radio>
         </ds-radio-group>
-        <ds-select data-testid="static-select" required invalid>
+        <ds-select data-testid="static-select" required invalid readonly>
           <ds-option value="static-select">Static select</ds-option>
         </ds-select>
+        <ds-switch
+          data-testid="bound-invalid-switch"
+          [invalid]="boundSwitchInvalid()"
+        >
+          Bound invalid switch
+        </ds-switch>
+        <ds-checkbox
+          data-testid="bound-readonly-checkbox"
+          [checked]="true"
+          [readonly]="boundControlsReadonly()"
+        >
+          Bound readonly checkbox
+        </ds-checkbox>
+        <ds-switch
+          data-testid="bound-readonly-switch"
+          [checked]="true"
+          [readonly]="boundControlsReadonly()"
+        >
+          Bound readonly switch
+        </ds-switch>
+        <ds-radio-group
+          data-testid="bound-readonly-plan"
+          value="starter"
+          [readonly]="boundControlsReadonly()"
+        >
+          <ds-radio value="starter">Starter</ds-radio>
+          <ds-radio value="pro">Pro</ds-radio>
+        </ds-radio-group>
+        <ds-select
+          data-testid="bound-readonly-select"
+          value="apple"
+          [readonly]="boundControlsReadonly()"
+        >
+          <ds-option value="apple">Apple</ds-option>
+          <ds-option value="pear">Pear</ds-option>
+        </ds-select>
+        <button
+          type="button"
+          data-testid="bound-switch-invalid"
+          (click)="boundSwitchInvalid.set(!boundSwitchInvalid())"
+        >
+          Toggle bound switch invalid
+        </button>
+        <button
+          type="button"
+          data-testid="bound-controls-readonly"
+          (click)="boundControlsReadonly.set(!boundControlsReadonly())"
+        >
+          Toggle bound controls readonly
+        </button>
         <ds-counter
           data-testid="static-required-counter"
           required
@@ -1111,6 +1161,8 @@ export class App {
 
   readonly validationModel = signal<ValidationModel>(emptyValidationModel());
   readonly validationReadonly = signal(false);
+  readonly boundSwitchInvalid = signal(false);
+  readonly boundControlsReadonly = signal(false);
   readonly validationForm = form(this.validationModel, (path) => {
     required(path.name);
     minLength(path.name, 3);
@@ -1118,9 +1170,13 @@ export class App {
     pattern(path.name, /^[A-Za-z]+$/);
     readonly(path.name, { when: () => this.validationReadonly() });
     required(path.subscribe);
+    readonly(path.subscribe, { when: () => this.validationReadonly() });
     required(path.notifications);
+    readonly(path.notifications, { when: () => this.validationReadonly() });
     required(path.plan);
+    readonly(path.plan, { when: () => this.validationReadonly() });
     required(path.country);
+    readonly(path.country, { when: () => this.validationReadonly() });
     required(path.quantity);
     min(path.quantity, 2);
     max(path.quantity, 6);

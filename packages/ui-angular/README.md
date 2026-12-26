@@ -256,10 +256,10 @@ form-state input defaulting to `false`.
 | Directive | Forwards when the Lit element defines it | Left on the custom element |
 | --- | --- | --- |
 | `ds-text-input` | `required`, `readonly`, `invalid`, `errors` → `errorMessage`, `minLength` → `minlength`, `maxLength` → `maxlength`, `pattern` (`RegExp[]` → string) | `label`, `placeholder`, `type`, `size`; no Lit `min` / `max` |
-| `ds-checkbox` | `required`, `invalid` | `size`; no Lit `readonly` or `errorMessage` |
-| `ds-switch` | `required` | `label-position`, `size`; no Lit `readonly`, `invalid`, or `errorMessage` |
-| `ds-radio-group` | `required`, `invalid` | `orientation`; no Lit `readonly` or `errorMessage` |
-| `ds-select` | `required`, `invalid` | `placeholder`, `size`, `label`; no Lit `readonly` or `errorMessage` |
+| `ds-checkbox` | `required`, `readonly`, `invalid` | `size`; no Lit `errorMessage` |
+| `ds-switch` | `required`, `readonly`, `invalid` | `label-position`, `size`; no Lit `errorMessage` |
+| `ds-radio-group` | `required`, `readonly`, `invalid` | `orientation`; no Lit `errorMessage` |
+| `ds-select` | `required`, `readonly`, `invalid` | `placeholder`, `size`, `label`; no Lit `errorMessage` |
 | `ds-counter` | `required`, `readonly`, `min`, `max` | `step`, `size`, labels; no Lit `invalid` or `errorMessage` |
 | `ds-date-picker` | `required`, `readonly`, `invalid`, `months`, `minDays`, `maxDays`, blackout dates, `locale`, `firstDayOfWeek`, `renderDay` | `mode`, `min` / `max` ISO strings; Signal Forms `min()` / `max()` are numeric and `minDate()` / `maxDate()` need `Date` fields |
 | `ds-calendar` | optional calendar inputs listed on `DsCalendarDirective` | static HTML attributes when the matching Angular input is omitted |

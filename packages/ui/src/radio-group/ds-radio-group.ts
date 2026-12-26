@@ -40,7 +40,8 @@ export interface DsRadioGroupChangeEventDetail {
  * @csspart error - Error text container.
  *
  * @cssprop --ds-color-fg - Label and option text color.
- * @cssprop --ds-color-muted - Help text color.
+ * @cssprop --ds-color-muted - Help and readonly text color.
+ * @cssprop --ds-color-bg-subtle - Readonly option surface.
  * @cssprop --ds-color-danger - Invalid legend and error text color.
  * @cssprop --ds-space-1 - Compact stack gap.
  * @cssprop --ds-space-2 - Default option gap.
@@ -52,7 +53,7 @@ export interface DsRadioGroupChangeEventDetail {
  * @cssprop --ds-line-height - Text line height.
  * @cssprop --ds-opacity-disabled - Disabled opacity.
  *
- * @fires {CustomEvent<DsRadioGroupChangeEventDetail>} ds-change - Fired when the user selects a different option. Not fired when `disabled` or when re-selecting the current value.
+ * @fires {CustomEvent<DsRadioGroupChangeEventDetail>} ds-change - Fired when the user selects a different option. Not fired when `disabled`, `readonly`, or when re-selecting the current value.
  */
 export class DsRadioGroup extends LitElement {
   static readonly formAssociated = true;
@@ -75,6 +76,10 @@ export class DsRadioGroup extends LitElement {
     :host([disabled]),
     :host(:state(--disabled)) {
       opacity: var(--ds-opacity-disabled, 0.5);
+    }
+
+    :host([readonly]) .group {
+      color: var(--ds-color-muted, #4b5563);
     }
 
     .base {
@@ -141,6 +146,10 @@ export class DsRadioGroup extends LitElement {
   /** Disables every child radio and suppresses `ds-change`. */
   @property({ type: Boolean, reflect: true })
   disabled = false;
+
+  /** Prevents selection changes while remaining focusable and form-associated. */
+  @property({ type: Boolean, reflect: true })
+  readonly = false;
 
   /** Requires a selected value before submit. */
   @property({ type: Boolean, reflect: true })
@@ -254,6 +263,7 @@ export class DsRadioGroup extends LitElement {
           aria-required=${ifDefined(this.required ? 'true' : undefined)}
           aria-invalid=${this.#ariaInvalid ? 'true' : 'false'}
           aria-disabled=${this.#isDisabled ? 'true' : 'false'}
+          aria-readonly=${this.readonly ? 'true' : 'false'}
           aria-orientation=${this.orientation}
         >
           <slot @slotchange=${this.#onRadioSlotChange}></slot>
@@ -311,7 +321,7 @@ export class DsRadioGroup extends LitElement {
    * @internal
    */
   selectRadio(radio: DsRadio, originalEvent: Event): void {
-    if (this.#isDisabled || radio.effectivelyDisabled) {
+    if (this.#isDisabled || this.readonly || radio.effectivelyDisabled) {
       return;
     }
     if (this.value === radio.value && radio.checked) {
@@ -424,6 +434,7 @@ export class DsRadioGroup extends LitElement {
       radio.setGroupState({
         checked: radio.value === this.value && this.value !== '',
         groupDisabled: this.#isDisabled,
+        groupReadonly: this.readonly,
         tabIndex: tabindexFor(index, tabStopIndex),
       });
     });
@@ -500,6 +511,18 @@ export class DsRadioGroup extends LitElement {
       .composedPath()
       .find((node): node is DsRadio => node instanceof DsRadio);
     if (!radio || this.#isDisabled) {
+      return;
+    }
+    if (this.readonly) {
+      const key = event.key;
+      if (
+        key === 'ArrowDown' ||
+        key === 'ArrowRight' ||
+        key === 'ArrowUp' ||
+        key === 'ArrowLeft'
+      ) {
+        event.preventDefault();
+      }
       return;
     }
 

@@ -869,6 +869,10 @@ describe('Angular 22 fixture forms', () => {
         .required,
     ).toBe(true);
     expect(
+      (host('validation-notifications') as HTMLElement & { invalid: boolean })
+        .invalid,
+    ).toBe(true);
+    expect(
       (host('validation-plan') as HTMLElement & { required: boolean; invalid: boolean })
         .required,
     ).toBe(true);
@@ -918,11 +922,30 @@ describe('Angular 22 fixture forms', () => {
     readonlyToggle.click();
     await waitForControls(appRef, [
       'validation-name',
+      'validation-subscribe',
+      'validation-notifications',
+      'validation-plan',
+      'validation-country',
       'validation-quantity',
       'validation-start-date',
     ]);
     expect(name.readonly).toBe(true);
     expect(innerInput('validation-name').readOnly).toBe(true);
+    expect(
+      (host('validation-subscribe') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(
+      (host('validation-notifications') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(
+      (host('validation-plan') as HTMLElement & { readonly: boolean }).readonly,
+    ).toBe(true);
+    expect(
+      (host('validation-country') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
     expect(
       (host('validation-quantity') as HTMLElement & { readonly: boolean })
         .readonly,
@@ -988,14 +1011,30 @@ describe('Angular 22 fixture forms', () => {
       (host('static-checkbox') as HTMLElement & { invalid: boolean }).invalid,
     ).toBe(true);
     expect(
+      (host('static-checkbox') as HTMLElement & { readonly: boolean }).readonly,
+    ).toBe(true);
+    expect(
       (host('static-switch') as HTMLElement & { required: boolean }).required,
+    ).toBe(true);
+    expect(
+      (host('static-switch') as HTMLElement & { invalid: boolean }).invalid,
+    ).toBe(true);
+    expect(
+      (host('static-switch') as HTMLElement & { readonly: boolean }).readonly,
     ).toBe(true);
     expect(
       (host('static-required-plan') as HTMLElement & { required: boolean })
         .required,
     ).toBe(true);
     expect(
+      (host('static-required-plan') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(
       (host('static-select') as HTMLElement & { invalid: boolean }).invalid,
+    ).toBe(true);
+    expect(
+      (host('static-select') as HTMLElement & { readonly: boolean }).readonly,
     ).toBe(true);
     expect(counterHost('static-required-counter').min).toBe(1);
     expect(counterHost('static-required-counter').max).toBe(4);
@@ -1013,6 +1052,116 @@ describe('Angular 22 fixture forms', () => {
     expect(host('reactive-quantity').getAttribute('max')).toBe('10');
     expect(counterHost('reactive-quantity').min).toBe(0);
     expect(counterHost('reactive-quantity').max).toBe(10);
+  });
+
+  test('binds [invalid] on ds-switch and [readonly] on checkbox, switch, radio-group, and select', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, [
+      'bound-invalid-switch',
+      'bound-readonly-checkbox',
+      'bound-readonly-switch',
+      'bound-readonly-plan',
+      'bound-readonly-select',
+    ]);
+
+    expect(
+      (host('bound-invalid-switch') as HTMLElement & { invalid: boolean })
+        .invalid,
+    ).toBe(false);
+    expect(innerSwitchButton('bound-invalid-switch').getAttribute('aria-invalid')).toBe(
+      'false',
+    );
+
+    const invalidToggle = document.querySelector(
+      '[data-testid="bound-switch-invalid"]',
+    );
+    if (!(invalidToggle instanceof HTMLButtonElement)) {
+      throw new Error('missing bound switch invalid button');
+    }
+    invalidToggle.click();
+    await waitForControls(appRef, ['bound-invalid-switch']);
+    expect(app.boundSwitchInvalid()).toBe(true);
+    expect(
+      (host('bound-invalid-switch') as HTMLElement & { invalid: boolean })
+        .invalid,
+    ).toBe(true);
+    expect(host('bound-invalid-switch').hasAttribute('invalid')).toBe(true);
+    expect(innerSwitchButton('bound-invalid-switch').getAttribute('aria-invalid')).toBe(
+      'true',
+    );
+
+    expect(
+      (host('bound-readonly-checkbox') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(false);
+    const readonlyToggle = document.querySelector(
+      '[data-testid="bound-controls-readonly"]',
+    );
+    if (!(readonlyToggle instanceof HTMLButtonElement)) {
+      throw new Error('missing bound controls readonly button');
+    }
+    readonlyToggle.click();
+    await waitForControls(appRef, [
+      'bound-readonly-checkbox',
+      'bound-readonly-switch',
+      'bound-readonly-plan',
+      'bound-readonly-select',
+    ]);
+    expect(app.boundControlsReadonly()).toBe(true);
+    expect(
+      (host('bound-readonly-checkbox') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(
+      (host('bound-readonly-switch') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(
+      (host('bound-readonly-plan') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(
+      (host('bound-readonly-select') as HTMLElement & { readonly: boolean })
+        .readonly,
+    ).toBe(true);
+    expect(innerInput('bound-readonly-checkbox').disabled).toBe(false);
+    expect(innerSwitchButton('bound-readonly-switch').disabled).toBe(false);
+    expect(selectTrigger('bound-readonly-select').disabled).toBe(false);
+    expect(
+      innerInput('bound-readonly-checkbox').getAttribute('aria-readonly'),
+    ).toBe('true');
+    expect(
+      innerSwitchButton('bound-readonly-switch').getAttribute('aria-readonly'),
+    ).toBe('true');
+    expect(
+      host('bound-readonly-plan')
+        .shadowRoot?.querySelector('[part="group"]')
+        ?.getAttribute('aria-readonly'),
+    ).toBe('true');
+    expect(selectTrigger('bound-readonly-select').getAttribute('aria-readonly')).toBe(
+      'true',
+    );
+
+    expect(checkboxHost('bound-readonly-checkbox').checked).toBe(true);
+    expect(switchHost('bound-readonly-switch').checked).toBe(true);
+    await toggleCheckbox(appRef, 'bound-readonly-checkbox');
+    expect(checkboxHost('bound-readonly-checkbox').checked).toBe(true);
+    expect(innerInput('bound-readonly-checkbox').checked).toBe(true);
+    await toggleSwitch(appRef, 'bound-readonly-switch');
+    expect(switchHost('bound-readonly-switch').checked).toBe(true);
+    expect(innerSwitchButton('bound-readonly-switch').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    await clickRadio(appRef, 'bound-readonly-plan', 'pro');
+    expect(valueHost('bound-readonly-plan').value).toBe('starter');
+    selectTrigger('bound-readonly-select').click();
+    await appRef.whenStable();
+    expect(
+      (host('bound-readonly-select') as HTMLElement & { open: boolean }).open,
+    ).toBe(false);
+    expect(valueHost('bound-readonly-select').value).toBe('apple');
   });
 
   test('ds-switch reads, writes, toggles, disables, and resets across form APIs', async () => {

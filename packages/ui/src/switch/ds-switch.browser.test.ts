@@ -140,6 +140,58 @@ describe('ds-switch', () => {
     expect(element.checked).toBe(false);
   });
 
+  test('reflects invalid and sets aria-invalid from the attribute or failed validation', async () => {
+    const element = await mount(html`<ds-switch invalid>Alerts</ds-switch>`);
+    expect(element.hasAttribute('invalid')).toBe(true);
+    expect(innerButton(element).getAttribute('aria-invalid')).toBe('true');
+
+    element.invalid = false;
+    await element.updateComplete;
+    expect(element.hasAttribute('invalid')).toBe(false);
+    expect(innerButton(element).getAttribute('aria-invalid')).toBe('false');
+
+    element.required = true;
+    await element.updateComplete;
+    expect(element.reportValidity()).toBe(false);
+    await element.updateComplete;
+    expect(innerButton(element).getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('stays focusable when readonly, blocks toggling, and still submits', async () => {
+    render(html`
+      <form id="switch-readonly-form">
+        <ds-switch name="alerts" value="yes" checked readonly>Alerts</ds-switch>
+      </form>
+    `);
+    const element = document.querySelector('ds-switch') as DsSwitch;
+    const form = document.querySelector('#switch-readonly-form') as HTMLFormElement;
+    await element.updateComplete;
+    const button = innerButton(element);
+    let changes = 0;
+    element.addEventListener('ds-change', () => {
+      changes += 1;
+    });
+
+    expect(element.hasAttribute('readonly')).toBe(true);
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-readonly')).toBe('true');
+    element.focus();
+    expect(element.shadowRoot?.activeElement).toBe(button);
+
+    button.click();
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+    expect(changes).toBe(0);
+
+    button.focus();
+    await userEvent.keyboard(' ');
+    await userEvent.keyboard('{Enter}');
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+    expect(changes).toBe(0);
+    expect(new FormData(form).get('alerts')).toBe('yes');
+  });
+
   test('submits FormData only when checked and resets to the initial default', async () => {
     render(html`
       <form id="switch-form">

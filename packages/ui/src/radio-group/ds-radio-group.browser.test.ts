@@ -125,6 +125,47 @@ describe('ds-radio-group', () => {
     expect(radiogroup?.getAttribute('aria-disabled')).toBe('true');
   });
 
+  test('stays focusable when readonly, blocks selection, and still submits', async () => {
+    render(html`
+      <form id="radio-readonly-form">
+        <ds-radio-group name="plan" value="starter" readonly>
+          <span slot="label">Plan</span>
+          <ds-radio value="starter">Starter</ds-radio>
+          <ds-radio value="pro">Pro</ds-radio>
+        </ds-radio-group>
+      </form>
+    `);
+    const group = document.querySelector('ds-radio-group') as DsRadioGroup;
+    const form = document.querySelector('#radio-readonly-form') as HTMLFormElement;
+    await group.updateComplete;
+    const radios = queryRadios(group);
+    await Promise.all(radios.map((radio) => radio.updateComplete));
+    let changes = 0;
+    group.addEventListener('ds-change', () => {
+      changes += 1;
+    });
+    const radiogroup = group.shadowRoot?.querySelector('[part="group"]');
+
+    expect(group.hasAttribute('readonly')).toBe(true);
+    expect(radiogroup?.getAttribute('aria-readonly')).toBe('true');
+    expect(radios[0]?.effectivelyDisabled).toBe(false);
+    radios[0]?.focus();
+    expect(document.activeElement).toBe(radios[0]);
+
+    radios[1]?.click();
+    await group.updateComplete;
+    expect(group.value).toBe('starter');
+    expect(changes).toBe(0);
+
+    radios[0]?.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard(' ');
+    await group.updateComplete;
+    expect(group.value).toBe('starter');
+    expect(changes).toBe(0);
+    expect(new FormData(form).get('plan')).toBe('starter');
+  });
+
   test('does not fire ds-change when disabled or re-selecting the current option', async () => {
     const group = await mount(html`
       <ds-radio-group value="starter">
