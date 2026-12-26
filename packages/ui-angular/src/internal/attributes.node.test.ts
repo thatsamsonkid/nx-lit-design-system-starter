@@ -6,6 +6,7 @@ import {
   optionalBooleanAttribute,
   optionalNumberAttribute,
   optionalPatternAttribute,
+  syncHostProperty,
 } from './attributes.js';
 
 describe('optional form attribute helpers', () => {
@@ -51,5 +52,30 @@ describe('optional form attribute helpers', () => {
     expect(optionalPatternAttribute('(?<name>a)')?.[0]?.source).toBe(
       '(?<name>a)',
     );
+  });
+
+  test('syncHostProperty skips undefined and equal values', () => {
+    let writes = 0;
+    let label = 'Initial';
+    const host = {
+      get label() {
+        return label;
+      },
+      set label(next: string) {
+        writes += 1;
+        label = next;
+      },
+    };
+
+    syncHostProperty(host, 'label', undefined);
+    syncHostProperty(host, 'label', 'Initial');
+    expect(writes).toBe(0);
+
+    syncHostProperty(host, 'label', 'Updated');
+    expect(writes).toBe(1);
+    expect(host.label).toBe('Updated');
+
+    syncHostProperty(host, 'label', 'Updated');
+    expect(writes).toBe(1);
   });
 });

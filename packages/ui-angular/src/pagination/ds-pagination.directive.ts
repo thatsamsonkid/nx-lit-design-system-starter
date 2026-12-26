@@ -9,10 +9,9 @@ import {
 } from '@angular/core';
 import type { DsPageChangeDetail } from '@acme-ds/ui/pagination';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
   optionalNumberAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsPaginationHost extends HTMLElement {
@@ -78,34 +77,16 @@ export class DsPaginationDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      element.page = asPage(this.page());
-      applyOptionalValue(this.totalPages(), (totalPages) => {
-        element.totalPages = totalPages;
-      });
-      applyOptionalValue(this.totalItems(), (totalItems) => {
-        element.totalItems = totalItems;
-      });
-      applyOptionalValue(this.pageSize(), (pageSize) => {
-        element.pageSize = pageSize;
-      });
-      applyOptionalValue(this.siblingCount(), (siblingCount) => {
-        element.siblingCount = siblingCount;
-      });
-      applyOptionalValue(this.boundaryCount(), (boundaryCount) => {
-        element.boundaryCount = boundaryCount;
-      });
-      applyOptionalBoolean(this.showEdges(), (showEdges) => {
-        element.showEdges = showEdges;
-      });
-      applyOptionalBoolean(this.disabled(), (disabled) => {
-        element.disabled = disabled;
-      });
-      applyOptionalValue(this.label(), (label) => {
-        element.label = label;
-      });
-      applyOptionalBoolean(this.compact(), (compact) => {
-        element.compact = compact;
-      });
+      syncHostProperty(element, 'page', asPage(this.page()));
+      syncHostProperty(element, 'totalPages', this.totalPages());
+      syncHostProperty(element, 'totalItems', this.totalItems());
+      syncHostProperty(element, 'pageSize', this.pageSize());
+      syncHostProperty(element, 'siblingCount', this.siblingCount());
+      syncHostProperty(element, 'boundaryCount', this.boundaryCount());
+      syncHostProperty(element, 'showEdges', this.showEdges());
+      syncHostProperty(element, 'disabled', this.disabled());
+      syncHostProperty(element, 'label', this.label());
+      syncHostProperty(element, 'compact', this.compact());
     });
   }
 

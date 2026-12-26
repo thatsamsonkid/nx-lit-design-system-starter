@@ -12,10 +12,9 @@ import type { DsTooltipMode } from '@acme-ds/ui/tooltip';
 
 type DsTooltipPlacementInput = 'top' | 'bottom' | 'start' | 'end';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
   optionalNumberAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsTooltipHost extends HTMLElement {
@@ -79,28 +78,13 @@ export class DsTooltipDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      const nextOpen = asBoolean(this.open());
-      if (element.open !== nextOpen) {
-        element.open = nextOpen;
-      }
-      applyOptionalValue(this.content(), (content) => {
-        element.content = content;
-      });
-      applyOptionalValue(this.placement(), (placement) => {
-        element.placement = placement;
-      });
-      applyOptionalValue(this.mode(), (mode) => {
-        element.mode = mode;
-      });
-      applyOptionalBoolean(this.disabled(), (disabled) => {
-        element.disabled = disabled;
-      });
-      applyOptionalValue(this.delay(), (delay) => {
-        element.delay = delay;
-      });
-      applyOptionalValue(this.hideDelay(), (hideDelay) => {
-        element.hideDelay = hideDelay;
-      });
+      syncHostProperty(element, 'open', booleanAttribute(this.open()));
+      syncHostProperty(element, 'content', this.content());
+      syncHostProperty(element, 'placement', this.placement());
+      syncHostProperty(element, 'mode', this.mode());
+      syncHostProperty(element, 'disabled', this.disabled());
+      syncHostProperty(element, 'delay', this.delay());
+      syncHostProperty(element, 'hideDelay', this.hideDelay());
     });
   }
 
@@ -123,8 +107,4 @@ export class DsTooltipDirective {
     }
     this.dsHide.emit();
   }
-}
-
-function asBoolean(value: unknown): boolean {
-  return booleanAttribute(value);
 }

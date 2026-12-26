@@ -13,9 +13,8 @@ import type {
   DsTabsOrientation,
 } from '@acme-ds/ui/tabs';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsTabsHost extends HTMLElement {
@@ -79,18 +78,10 @@ export class DsTabsDirective {
       if (next && element.activeTab !== next) {
         element.activeTab = next;
       }
-      applyOptionalValue(this.orientation(), (orientation) => {
-        element.orientation = orientation;
-      });
-      applyOptionalValue(this.activation(), (activation) => {
-        element.activation = activation;
-      });
-      applyOptionalValue(this.label(), (label) => {
-        element.label = label;
-      });
-      applyOptionalBoolean(this.hiddenUntilFound(), (hiddenUntilFound) => {
-        element.hiddenUntilFound = hiddenUntilFound;
-      });
+      syncHostProperty(element, 'orientation', this.orientation());
+      syncHostProperty(element, 'activation', this.activation());
+      syncHostProperty(element, 'label', this.label());
+      syncHostProperty(element, 'hiddenUntilFound', this.hiddenUntilFound());
     });
   }
 

@@ -16,9 +16,8 @@ import type {
   DsSidebarSide,
 } from '@acme-ds/ui/sidebar';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsSidebarHost extends HTMLElement {
@@ -103,32 +102,20 @@ export class DsSidebarDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      element.open = asBoolean(this.open());
-      element.collapsed = asBoolean(this.collapsed());
-      applyOptionalValue(this.mode(), (mode) => {
-        element.mode = mode;
-      });
-      applyOptionalValue(this.side(), (side) => {
-        element.side = side;
-      });
-      applyOptionalBoolean(this.collapsible(), (collapsible) => {
-        element.collapsible = collapsible;
-      });
-      applyOptionalValue(this.label(), (label) => {
-        element.label = label;
-      });
-      applyOptionalBoolean(this.dismissible(), (dismissible) => {
-        element.dismissible = dismissible;
-      });
-      applyOptionalValue(this.closeLabel(), (closeLabel) => {
-        element.closeLabel = closeLabel;
-      });
-      applyOptionalValue(this.collapseLabel(), (collapseLabel) => {
-        element.collapseLabel = collapseLabel;
-      });
-      applyOptionalValue(this.expandLabel(), (expandLabel) => {
-        element.expandLabel = expandLabel;
-      });
+      syncHostProperty(element, 'open', booleanAttribute(this.open()));
+      syncHostProperty(
+        element,
+        'collapsed',
+        booleanAttribute(this.collapsed()),
+      );
+      syncHostProperty(element, 'mode', this.mode());
+      syncHostProperty(element, 'side', this.side());
+      syncHostProperty(element, 'collapsible', this.collapsible());
+      syncHostProperty(element, 'label', this.label());
+      syncHostProperty(element, 'dismissible', this.dismissible());
+      syncHostProperty(element, 'closeLabel', this.closeLabel());
+      syncHostProperty(element, 'collapseLabel', this.collapseLabel());
+      syncHostProperty(element, 'expandLabel', this.expandLabel());
     });
   }
 
@@ -168,8 +155,4 @@ export class DsSidebarDirective {
       event as CustomEvent<DsSidebarCloseRequestEventDetail>,
     );
   }
-}
-
-function asBoolean(value: unknown): boolean {
-  return booleanAttribute(value);
 }

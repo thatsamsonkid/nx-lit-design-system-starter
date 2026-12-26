@@ -18,10 +18,9 @@ import type {
   DsCalendarMonthChangeEventDetail,
 } from '@acme-ds/ui/calendar';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
   optionalNumberAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 import { applyCalendarRenderDay } from '../internal/calendar-day-template.js';
 import { DsCalendarDayDirective } from './ds-calendar-day.directive.js';
@@ -127,82 +126,25 @@ export class DsCalendarDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      applyOptionalValue(this.mode(), (mode) => {
-        if (element.mode !== mode) {
-          element.mode = mode;
-        }
-      });
-      applyOptionalValue(this.months(), (months) => {
-        if (element.months !== months) {
-          element.months = months;
-        }
-      });
-      applyOptionalValue(this.min(), (min) => {
-        if (element.min !== min) {
-          element.min = min;
-        }
-      });
-      applyOptionalValue(this.max(), (max) => {
-        if (element.max !== max) {
-          element.max = max;
-        }
-      });
-      applyOptionalValue(this.minDays(), (minDays) => {
-        if (element.minDays !== minDays) {
-          element.minDays = minDays;
-        }
-      });
-      applyOptionalValue(this.maxDays(), (maxDays) => {
-        if (element.maxDays !== maxDays) {
-          element.maxDays = maxDays;
-        }
-      });
-      applyOptionalValue(this.disabledDates(), (disabledDates) => {
-        if (element.disabledDates !== disabledDates) {
-          element.disabledDates = disabledDates;
-        }
-      });
-      applyOptionalValue(this.disabledDaysOfWeek(), (disabledDaysOfWeek) => {
-        if (element.disabledDaysOfWeek !== disabledDaysOfWeek) {
-          element.disabledDaysOfWeek = disabledDaysOfWeek;
-        }
-      });
-      applyOptionalValue(this.isDateDisabled(), (isDateDisabled) => {
-        if (element.isDateDisabled !== isDateDisabled) {
-          element.isDateDisabled = isDateDisabled;
-        }
-      });
-      applyOptionalValue(this.locale(), (locale) => {
-        if (element.locale !== locale) {
-          element.locale = locale;
-        }
-      });
-      applyOptionalValue(this.firstDayOfWeek(), (firstDayOfWeek) => {
-        const next = firstDayOfWeek as DsCalendarFirstDayOfWeek;
-        if (element.firstDayOfWeek !== next) {
-          element.firstDayOfWeek = next;
-        }
-      });
-      applyOptionalValue(this.captionLayout(), (captionLayout) => {
-        if (element.captionLayout !== captionLayout) {
-          element.captionLayout = captionLayout;
-        }
-      });
-      applyOptionalBoolean(this.disabled(), (disabled) => {
-        if (element.disabled !== disabled) {
-          element.disabled = disabled;
-        }
-      });
-      applyOptionalBoolean(this.readonly(), (readonly) => {
-        if (element.readonly !== readonly) {
-          element.readonly = readonly;
-        }
-      });
-      applyOptionalValue(this.label(), (label) => {
-        if (element.label !== label) {
-          element.label = label;
-        }
-      });
+      syncHostProperty(element, 'mode', this.mode());
+      syncHostProperty(element, 'months', this.months());
+      syncHostProperty(element, 'min', this.min());
+      syncHostProperty(element, 'max', this.max());
+      syncHostProperty(element, 'minDays', this.minDays());
+      syncHostProperty(element, 'maxDays', this.maxDays());
+      syncHostProperty(element, 'disabledDates', this.disabledDates());
+      syncHostProperty(element, 'disabledDaysOfWeek', this.disabledDaysOfWeek());
+      syncHostProperty(element, 'isDateDisabled', this.isDateDisabled());
+      syncHostProperty(element, 'locale', this.locale());
+      syncHostProperty(
+        element,
+        'firstDayOfWeek',
+        this.firstDayOfWeek() as DsCalendarFirstDayOfWeek | undefined,
+      );
+      syncHostProperty(element, 'captionLayout', this.captionLayout());
+      syncHostProperty(element, 'disabled', this.disabled());
+      syncHostProperty(element, 'readonly', this.readonly());
+      syncHostProperty(element, 'label', this.label());
     });
 
     afterRenderEffect(() => {
@@ -216,21 +158,9 @@ export class DsCalendarDirective {
 
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      applyOptionalValue(this.value(), (value) => {
-        if (element.value !== value) {
-          element.value = value;
-        }
-      });
-      applyOptionalValue(this.startValue(), (startValue) => {
-        if (element.startValue !== startValue) {
-          element.startValue = startValue;
-        }
-      });
-      applyOptionalValue(this.endValue(), (endValue) => {
-        if (element.endValue !== endValue) {
-          element.endValue = endValue;
-        }
-      });
+      syncHostProperty(element, 'value', this.value());
+      syncHostProperty(element, 'startValue', this.startValue());
+      syncHostProperty(element, 'endValue', this.endValue());
     });
   }
 

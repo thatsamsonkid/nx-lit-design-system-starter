@@ -11,11 +11,10 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import type { DsCounterChangeEventDetail } from '@acme-ds/ui/counter';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
   optionalNumberAttribute,
   readFormUiBoolean,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsCounterHost extends HTMLElement {
@@ -77,18 +76,10 @@ export class DsCounterDirective implements FormValueControl<number | null> {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
       const next = this.value();
-      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
-        element.required = required;
-      });
-      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
-        element.readonly = readonly;
-      });
-      applyOptionalValue(this.min(), (min) => {
-        element.min = min;
-      });
-      applyOptionalValue(this.max(), (max) => {
-        element.max = max;
-      });
+      syncHostProperty(element, 'required', readFormUiBoolean(this.required()));
+      syncHostProperty(element, 'readonly', readFormUiBoolean(this.readonly()));
+      syncHostProperty(element, 'min', this.min());
+      syncHostProperty(element, 'max', this.max());
       // `DsCounter.value` cannot be `null`. `#normalize()` clamps non-finite
       // numbers to `min`, so write `min` instead of `null` or `NaN`.
       element.value =
@@ -97,7 +88,7 @@ export class DsCounterDirective implements FormValueControl<number | null> {
             ? element.min
             : 0
           : next;
-      element.disabled = this.disabled();
+      syncHostProperty(element, 'disabled', this.disabled());
     });
   }
 
