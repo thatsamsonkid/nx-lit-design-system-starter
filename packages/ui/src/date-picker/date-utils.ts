@@ -259,58 +259,128 @@ export function isDateInRange(
   return compareCivilDates(date, from) >= 0 && compareCivilDates(date, to) <= 0;
 }
 
+const MAX_CACHE_ENTRIES = 64;
+
+function setBounded<K, V>(cache: Map<K, V>, key: K, value: V): V {
+  if (cache.size >= MAX_CACHE_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) {
+      cache.delete(oldest);
+    }
+  }
+  cache.set(key, value);
+  return value;
+}
+
+const resolvedLocaleCache = new Map<string, string>();
+const monthYearFormatters = new Map<string, Intl.DateTimeFormat>();
+const dayAriaFormatters = new Map<string, Intl.DateTimeFormat>();
+const localeDateFormatters = new Map<string, Intl.DateTimeFormat>();
+const weekdayShortCache = new Map<string, readonly string[]>();
+const weekdayLongCache = new Map<string, readonly string[]>();
+const monthLongCache = new Map<string, readonly string[]>();
+const localeDatePatternCache = new Map<string, LocaleDatePattern>();
+
 export function resolveLocale(locale: string): string {
   const trimmed = locale.trim();
   if (trimmed.length === 0) {
     return DEFAULT_LOCALE;
   }
+  const cached = resolvedLocaleCache.get(trimmed);
+  if (cached !== undefined) {
+    return cached;
+  }
+  let resolved = DEFAULT_LOCALE;
   try {
     const canonical = Intl.getCanonicalLocales(trimmed)[0];
-    return canonical || DEFAULT_LOCALE;
+    if (canonical) {
+      resolved = canonical;
+    }
   } catch {
-    return DEFAULT_LOCALE;
+    resolved = DEFAULT_LOCALE;
   }
+  return setBounded(resolvedLocaleCache, trimmed, resolved);
 }
 
 function utcDate(date: CivilDate): Date {
   return new Date(Date.UTC(date.year, date.month - 1, date.day));
 }
 
-export function formatMonthYear(year: number, month: number, locale: string): string {
-  return new Intl.DateTimeFormat(resolveLocale(locale), {
-    month: 'long',
-    year: 'numeric',
+function getMonthYearFormatter(locale: string): Intl.DateTimeFormat {
+  const resolved = resolveLocale(locale);
+  const cached = monthYearFormatters.get(resolved);
+  if (cached) {
+    return cached;
+  }
+  return setBounded(
+    monthYearFormatters,
+    resolved,
+    new Intl.DateTimeFormat(resolved, {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+  );
+}
+
+function getDayAriaFormatter(locale: string): Intl.DateTimeFormat {
+  const resolved = resolveLocale(locale);
+  const cached = dayAriaFormatters.get(resolved);
+  if (cached) {
+    return cached;
+  }
+  return setBounded(
+    dayAriaFormatters,
+    resolved,
+    new Intl.DateTimeFormat(resolved, {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }),
+  );
+}
+
+function getWeekdayLabels(
+  cache: Map<string, readonly string[]>,
+  style: 'short' | 'long',
+  locale: string,
+): readonly string[] {
+  const resolved = resolveLocale(locale);
+  const cached = cache.get(resolved);
+  if (cached) {
+    return cached;
+  }
+  const formatter = new Intl.DateTimeFormat(resolved, {
+    weekday: style,
     timeZone: 'UTC',
-  }).format(utcDate({ year, month, day: 1 }));
+  });
+  // 2024-01-07 is a Sunday in UTC civil terms.
+  const labels = Array.from({ length: 7 }, (_, index) =>
+    formatter.format(utcDate({ year: 2024, month: 1, day: 7 + index })),
+  );
+  return setBounded(cache, resolved, labels);
+}
+
+export function formatMonthYear(year: number, month: number, locale: string): string {
+  return getMonthYearFormatter(locale).format(utcDate({ year, month, day: 1 }));
 }
 
 export function formatWeekdayShort(weekdayIndex: number, locale: string): string {
-  // 2024-01-07 is a Sunday in UTC civil terms.
-  const sunday: CivilDate = { year: 2024, month: 1, day: 7 };
-  const date = addDays(sunday, weekdayIndex);
-  return new Intl.DateTimeFormat(resolveLocale(locale), {
-    weekday: 'short',
-    timeZone: 'UTC',
-  }).format(utcDate(date));
+  const labels = getWeekdayLabels(weekdayShortCache, 'short', locale);
+  const normalized = ((Math.trunc(weekdayIndex) % 7) + 7) % 7;
+  return labels[normalized]!;
 }
 
 export function formatWeekdayLong(weekdayIndex: number, locale: string): string {
-  const sunday: CivilDate = { year: 2024, month: 1, day: 7 };
-  const date = addDays(sunday, weekdayIndex);
-  return new Intl.DateTimeFormat(resolveLocale(locale), {
-    weekday: 'long',
-    timeZone: 'UTC',
-  }).format(utcDate(date));
+  const labels = getWeekdayLabels(weekdayLongCache, 'long', locale);
+  const normalized = ((Math.trunc(weekdayIndex) % 7) + 7) % 7;
+  return labels[normalized]!;
 }
 
 export function formatDayAriaLabel(date: CivilDate, locale: string): string {
-  return new Intl.DateTimeFormat(resolveLocale(locale), {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(utcDate(date));
+  return getDayAriaFormatter(locale).format(utcDate(date));
 }
 
 export type LocaleDatePart = 'year' | 'month' | 'day';
@@ -323,12 +393,21 @@ export interface LocaleDatePattern {
 const RANGE_DISPLAY_SEPARATOR = ' – ';
 
 function localeDateFormatter(locale: string): Intl.DateTimeFormat {
-  return new Intl.DateTimeFormat(resolveLocale(locale), {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'UTC',
-  });
+  const resolved = resolveLocale(locale);
+  const cached = localeDateFormatters.get(resolved);
+  if (cached) {
+    return cached;
+  }
+  return setBounded(
+    localeDateFormatters,
+    resolved,
+    new Intl.DateTimeFormat(resolved, {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: 'UTC',
+    }),
+  );
 }
 
 function stripBidiMarks(value: string): string {
@@ -337,7 +416,12 @@ function stripBidiMarks(value: string): string {
 
 /** Locale date-part order and separators derived from `formatToParts`. */
 export function localeDatePattern(locale: string): LocaleDatePattern {
-  const parts = localeDateFormatter(locale).formatToParts(
+  const resolved = resolveLocale(locale);
+  const cached = localeDatePatternCache.get(resolved);
+  if (cached) {
+    return { order: [...cached.order], literals: [...cached.literals] };
+  }
+  const parts = localeDateFormatter(resolved).formatToParts(
     utcDate({ year: 2024, month: 1, day: 2 }),
   );
   const order: LocaleDatePart[] = [];
@@ -356,7 +440,8 @@ export function localeDatePattern(locale: string): LocaleDatePattern {
       pendingLiteral += part.value;
     }
   }
-  return { order, literals };
+  setBounded(localeDatePatternCache, resolved, { order, literals });
+  return { order: [...order], literals: [...literals] };
 }
 
 /** Formats a civil date with the locale numeric pattern, such as `03/15/2024`. */
@@ -472,7 +557,25 @@ export function parseLocaleRange(value: string, locale: string): IsoRange | null
 
 /** Localized long month name for caption dropdowns. */
 export function formatMonthLong(month: number, locale: string): string {
-  return new Intl.DateTimeFormat(resolveLocale(locale), {
+  const resolved = resolveLocale(locale);
+  let labels = monthLongCache.get(resolved);
+  if (!labels) {
+    const formatter = new Intl.DateTimeFormat(resolved, {
+      month: 'long',
+      timeZone: 'UTC',
+    });
+    labels = setBounded(
+      monthLongCache,
+      resolved,
+      Array.from({ length: 12 }, (_, index) =>
+        formatter.format(utcDate({ year: 2024, month: index + 1, day: 1 })),
+      ),
+    );
+  }
+  if (Number.isInteger(month) && month >= 1 && month <= 12) {
+    return labels[month - 1]!;
+  }
+  return new Intl.DateTimeFormat(resolved, {
     month: 'long',
     timeZone: 'UTC',
   }).format(utcDate({ year: 2024, month, day: 1 }));
