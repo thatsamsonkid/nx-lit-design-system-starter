@@ -21,6 +21,8 @@ describe('ds-data-table SSR import safety', () => {
       fs.readFileSync(new URL('./ds-data-table.ts', import.meta.url), 'utf8'),
     );
     expect(source).not.toMatch(/customElements\.define/);
+    expect(source).not.toMatch(/unsafeHTML/);
+    expect(source).not.toMatch(/innerHTML/);
   });
 
   test('package class entry imports when window, document, and customElements are undefined', () => {

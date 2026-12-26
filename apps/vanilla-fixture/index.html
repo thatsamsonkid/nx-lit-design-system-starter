@@ -271,7 +271,12 @@
           selectable="multi"
           sticky-header
           striped
-        ></ds-data-table>
+        >
+          <label slot="toolbar">
+            Filter roster
+            <input id="fixture-table-filter" type="search" />
+          </label>
+        </ds-data-table>
         <ds-pagination id="fixture-table-pagination" page="1" total-pages="3">
           <span slot="summary">Showing 1–4 of 12</span>
         </ds-pagination>

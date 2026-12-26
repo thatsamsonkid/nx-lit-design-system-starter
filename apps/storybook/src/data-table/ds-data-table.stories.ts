@@ -84,7 +84,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Semantic data table with TanStack sorting and row selection. `columns` and `rows` are JavaScript properties. Compose pagination with `<ds-pagination>`.',
+          'Semantic data table with TanStack sorting, filtering, column visibility, and row selection. `columns` and `rows` are JavaScript properties. Use `renderCell` for safe custom cells. Compose pagination with `<ds-pagination>`.',
       },
     },
   },
@@ -257,4 +257,82 @@ export const WithPagination: Story = {
 
 export const DarkTheme: Story = {
   globals: { theme: 'dark' },
+};
+
+export const Filtered: Story = {
+  render: (args) => html`
+    <ds-data-table
+      style="width: min(48rem, 100%);"
+      caption=${args.caption ?? 'Team roster'}
+      selectable="multi"
+      global-filter="analyst"
+    >
+      <label slot="toolbar">
+        Filter
+        <input data-filter type="search" value="analyst" />
+      </label>
+    </ds-data-table>
+  `,
+  play: async ({ canvasElement, userEvent, args }) => {
+    const host = bindTable(
+      canvasElement.querySelector('ds-data-table') as DsDataTable<Person> | null,
+      { ...(args as DataTableArgs), selectable: 'multi' },
+    );
+    host.selectable = 'multi';
+    host.setGlobalFilter('analyst');
+    await host.updateComplete;
+    const rows = host.shadowRoot?.querySelectorAll('tbody tr') ?? [];
+    await expect(rows).toHaveLength(1);
+    const input = canvasElement.querySelector('[data-filter]');
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error('filter input missing');
+    }
+    await userEvent.clear(input);
+    await userEvent.type(input, 'turing');
+    host.setGlobalFilter(input.value);
+    await host.updateComplete;
+    await expect(host.shadowRoot?.querySelector('tbody')?.textContent).toContain('Alan Turing');
+  },
+};
+
+export const ColumnVisibility: Story = {
+  play: async ({ canvasElement, args }) => {
+    const host = bindTable(
+      canvasElement.querySelector('ds-data-table') as DsDataTable<Person> | null,
+      args as DataTableArgs,
+    );
+    host.toggleColumnVisibility('notes');
+    await host.updateComplete;
+    const headers = Array.from(host.shadowRoot?.querySelectorAll('thead th') ?? []).map(
+      (cell) => cell.textContent?.trim() ?? '',
+    );
+    await expect(headers.some((header) => header.includes('Notes'))).toBe(false);
+    host.setColumnVisibility('notes', true);
+    await host.updateComplete;
+    const restored = Array.from(host.shadowRoot?.querySelectorAll('thead th') ?? []).map(
+      (cell) => cell.textContent?.trim() ?? '',
+    );
+    await expect(restored.some((header) => header.includes('Notes'))).toBe(true);
+  },
+};
+
+export const CustomCells: Story = {
+  play: async ({ canvasElement, args }) => {
+    const host = bindTable(
+      canvasElement.querySelector('ds-data-table') as DsDataTable<Person> | null,
+      args as DataTableArgs,
+    );
+    host.columns = [
+      { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
+      {
+        id: 'role',
+        header: 'Role',
+        accessorKey: 'role',
+        renderCell: ({ value }) => html`<ds-badge>${String(value)}</ds-badge>`,
+      },
+      { id: 'hours', header: 'Hours', accessorKey: 'hours', align: 'end' },
+    ];
+    await host.updateComplete;
+    await expect(host.shadowRoot?.querySelector('ds-badge')?.textContent).toContain('Analyst');
+  },
 };

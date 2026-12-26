@@ -1,9 +1,14 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   TableController,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createFilteredRowModel,
   createSortedRowModel,
+  filterFn_includesString,
+  globalFilteringFeature,
   rowSelectionFeature,
   rowSortingFeature,
   sortFn_alphanumeric,
@@ -12,6 +17,8 @@ import {
   sortFn_text,
   tableFeatures,
   type ColumnDef,
+  type ColumnFiltersState,
+  type ColumnVisibilityState,
   type RowSelectionState,
   type SortingState,
 } from '@tanstack/lit-table';
@@ -23,8 +30,11 @@ export type DsDataTableDensity = 'comfortable' | 'compact';
 export type DsDataTableSelectable = 'none' | 'single' | 'multi';
 export type DsDataTableSortDirection = 'asc' | 'desc' | null;
 export type DsDataTableSelectionSource = 'row' | 'select-all' | 'api';
+export type DsDataTableFilterSource = 'global' | 'column' | 'api';
 export type DsDataTableRow = object;
 export type DsDataTableSortingState = SortingState;
+export type DsDataTableColumnVisibilityState = ColumnVisibilityState;
+export type DsDataTableCellRenderResult = TemplateResult | Node | string | null | undefined;
 
 export type DsDataTableSortFn<T extends DsDataTableRow = DsDataTableRow> =
   | 'auto'
@@ -54,10 +64,42 @@ export interface DsDataTableColumn<T extends DsDataTableRow = DsDataTableRow> {
   /** Optional CSS min-width applied to the column cells. */
   minWidth?: string;
   /**
+   * When false, the column is skipped by global and column filters.
+   * Defaults to `true`.
+   */
+  filterable?: boolean;
+  /**
+   * When true, the column starts hidden unless `columnVisibility` overrides it.
+   * Defaults to visible.
+   */
+  hidden?: boolean;
+  /**
    * Optional text formatter. The return value is rendered as text, never HTML.
    * Defaults to a safe string conversion of the cell value.
+   * Used when `renderCell` is omitted or returns `null` / `undefined`.
    */
   format?: (value: unknown, row: T) => string | number | null | undefined;
+  /**
+   * Optional safe cell renderer. Return a Lit `TemplateResult`, DOM `Node`,
+   * or string. Strings render as escaped text. Never parse HTML strings.
+   */
+  renderCell?: (context: DsDataTableCellContext<T>) => DsDataTableCellRenderResult;
+}
+
+export interface DsDataTableCellContext<T extends DsDataTableRow = DsDataTableRow> {
+  row: T;
+  value: unknown;
+  column: DsDataTableColumn<T>;
+  rowIndex: number;
+}
+
+/**
+ * One column filter. Maps 1:1 to TanStack `ColumnFiltersState` entries.
+ * Empty `value` strings are treated as inactive and omitted from state.
+ */
+export interface DsDataTableColumnFilter {
+  id: string;
+  value: string;
 }
 
 export interface DsDataTableSortChangeDetail {
@@ -73,6 +115,19 @@ export interface DsDataTableSelectionChangeDetail<T extends DsDataTableRow = DsD
   source: DsDataTableSelectionSource;
 }
 
+export interface DsDataTableFilterChangeDetail {
+  globalFilter: string;
+  columnFilters: DsDataTableColumnFilter[];
+  source: DsDataTableFilterSource;
+  columnId?: string;
+}
+
+export interface DsDataTableColumnVisibilityChangeDetail {
+  columnVisibility: DsDataTableColumnVisibilityState;
+  columnId?: string;
+  visible?: boolean;
+}
+
 const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
@@ -83,10 +138,18 @@ const features = tableFeatures({
     basic: sortFn_basic,
   },
   rowSelectionFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+  },
+  columnVisibilityFeature,
 });
 
 const DEFAULT_LABEL = 'Data table';
 const DEFAULT_EMPTY = 'No rows to display.';
+const DEFAULT_FILTERED_EMPTY = 'No rows match the current filters.';
 const DEFAULT_LOADING = 'Loading table data…';
 
 function readRowField(row: object, key: string): unknown {
@@ -122,6 +185,45 @@ function sameStringArray(left: readonly string[], right: readonly string[]): boo
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
+function normalizeColumnFilters(
+  filters: readonly DsDataTableColumnFilter[] | undefined,
+): DsDataTableColumnFilter[] {
+  if (!Array.isArray(filters)) {
+    return [];
+  }
+  const next: DsDataTableColumnFilter[] = [];
+  const seen = new Set<string>();
+  for (const filter of filters) {
+    if (!filter || typeof filter.id !== 'string' || filter.id.length === 0) {
+      continue;
+    }
+    const value = filter.value == null ? '' : String(filter.value);
+    if (value.length === 0 || seen.has(filter.id)) {
+      continue;
+    }
+    seen.add(filter.id);
+    next.push({ id: filter.id, value });
+  }
+  return next;
+}
+
+function sameColumnFilters(
+  left: readonly DsDataTableColumnFilter[],
+  right: readonly DsDataTableColumnFilter[],
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every((entry, index) => {
+      const other = right[index];
+      return other !== undefined && entry.id === other.id && entry.value === other.value;
+    })
+  );
+}
+
+function toTanstackColumnFilters(filters: readonly DsDataTableColumnFilter[]): ColumnFiltersState {
+  return filters.map((filter) => ({ id: filter.id, value: filter.value }));
+}
+
 function ariaSortValue(sorted: false | 'asc' | 'desc'): 'none' | 'ascending' | 'descending' {
   if (sorted === 'asc') {
     return 'ascending';
@@ -133,20 +235,23 @@ function ariaSortValue(sorted: false | 'asc' | 'desc'): 'none' | 'ascending' | '
 }
 
 /**
- * Semantic data table powered by TanStack Table for sorting and row selection.
+ * Semantic data table powered by TanStack Table for sorting, filtering,
+ * column visibility, and row selection.
  *
  * Import `@acme-ds/ui/data-table` for the class, then
  * `@acme-ds/ui/data-table/define` to register `<ds-data-table>`.
  * `columns` and `rows` are JavaScript properties, never JSON attributes.
  * Row identity uses `getRowId`, then `rowIdKey`, then a row `id` field, then
  * the source index. Compose pagination with `<ds-pagination>` rather than
- * embedding page controls in the table.
+ * embedding page controls in the table. Filtering and column visibility are
+ * controlled properties; call `setGlobalFilter`, `setColumnFilter`,
+ * `setColumnVisibility`, or `toggleColumnVisibility` from host UI.
  *
  * @tagname ds-data-table
  *
  * @slot toolbar - Optional content above the table, such as filters or actions.
  * @slot caption - Optional rich caption. Falls back to the `caption` property.
- * @slot empty - Empty state shown when `rows` is empty and `loading` is false.
+ * @slot empty - Empty state shown when `rows` is empty, or when filters match no rows, and `loading` is false.
  * @slot loading - Loading state shown when `loading` is true.
  *
  * @csspart container - Outer table stack, including toolbar and status regions.
@@ -180,6 +285,8 @@ function ariaSortValue(sorted: false | 'asc' | 'desc'): 'none' | 'ascending' | '
  *
  * @fires {CustomEvent<DsDataTableSortChangeDetail>} ds-sort-change - Fired after the user changes sorting. `sorting` is the TanStack sorting state.
  * @fires {CustomEvent<DsDataTableSelectionChangeDetail>} ds-selection-change - Fired after row selection changes, including when invalid or excess ids are pruned. `source` is `row`, `select-all`, or `api`.
+ * @fires {CustomEvent<DsDataTableFilterChangeDetail>} ds-filter-change - Fired after `setGlobalFilter`, `setColumnFilter`, or `setColumnFilters`. Detail uses `DsDataTable*` types, never raw TanStack internals.
+ * @fires {CustomEvent<DsDataTableColumnVisibilityChangeDetail>} ds-column-visibility-change - Fired after `setColumnVisibility` or `toggleColumnVisibility`.
  */
 export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitElement {
   static override styles = css`
@@ -383,6 +490,27 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   @property({ attribute: false })
   selectedRowIds: string[] = [];
 
+  /**
+   * Case-insensitive global filter across filterable columns.
+   * Empty string disables the global filter.
+   */
+  @property({ attribute: 'global-filter' })
+  globalFilter = '';
+
+  /**
+   * Column filters as `{ id, value }` entries. JavaScript property only.
+   * Maps cleanly to TanStack `ColumnFiltersState`. Empty values are ignored.
+   */
+  @property({ attribute: false })
+  columnFilters: DsDataTableColumnFilter[] = [];
+
+  /**
+   * Column visibility map. `false` hides the column. Missing keys stay visible
+   * unless the column definition sets `hidden: true`.
+   */
+  @property({ attribute: false })
+  columnVisibility: DsDataTableColumnVisibilityState = {};
+
   /** Optional row field used as the stable row id. */
   @property({ attribute: false })
   rowIdKey?: string;
@@ -427,6 +555,13 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   @property({ attribute: 'empty-text' })
   emptyText = DEFAULT_EMPTY;
 
+  /**
+   * Empty copy when `rows` has items but filters match none.
+   * Falls back to the `empty` slot when that slot is filled.
+   */
+  @property({ attribute: 'filtered-empty-text' })
+  filteredEmptyText = DEFAULT_FILTERED_EMPTY;
+
   /** @internal */
   @state()
   private captionSlotFilled = false;
@@ -467,6 +602,9 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   /** @internal */
   private cachedRowIdentityVersion = -1;
 
+  /** @internal */
+  private visibleRowIds: string[] = [];
+
   override willUpdate(changed: Map<PropertyKey, unknown>): void {
     if (changed.has('getRowId') || changed.has('rowIdKey')) {
       this.rowIdentityVersion += 1;
@@ -486,9 +624,11 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     this.#emitPrunedSelectionIfNeeded();
     const selectAll = this.renderRoot.querySelector<HTMLInputElement>('[data-select-all]');
     if (selectAll) {
-      const selectableCount = this.rows.length;
-      const selectedCount = this.selectedRowIds.length;
-      selectAll.indeterminate = selectedCount > 0 && selectedCount < selectableCount;
+      const selectableCount = this.visibleRowIds.length;
+      const selectedVisibleCount = this.visibleRowIds.filter((id) =>
+        this.selectedRowIds.includes(id),
+      ).length;
+      selectAll.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < selectableCount;
     }
   }
 
@@ -504,14 +644,25 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
         enableSortingRemoval: true,
         enableRowSelection: this.selectable !== 'none',
         enableMultiRowSelection: this.selectable === 'multi',
+        enableFilters: true,
+        enableColumnFilters: true,
+        enableGlobalFilter: true,
+        enableHiding: true,
+        globalFilterFn: 'includesString',
         state: {
           sorting: this.sorting,
           rowSelection: selectionStateFromIds(this.selectedRowIds),
+          globalFilter: this.globalFilter,
+          columnFilters: toTanstackColumnFilters(normalizeColumnFilters(this.columnFilters)),
+          columnVisibility: this.#resolvedColumnVisibility(),
         },
       },
       (tableState) => ({
         sorting: tableState.sorting,
         rowSelection: tableState.rowSelection,
+        globalFilter: tableState.globalFilter,
+        columnFilters: tableState.columnFilters,
+        columnVisibility: tableState.columnVisibility,
       }),
     );
 
@@ -519,8 +670,15 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     const showCaption = this.captionSlotFilled || captionText.length > 0;
     const regionLabel = captionText || this.label.trim() || DEFAULT_LABEL;
     const tableLabel = showCaption ? undefined : this.label.trim() || DEFAULT_LABEL;
+    const visibleRows = this.loading ? [] : table.getRowModel().rows;
+    this.visibleRowIds = visibleRows.map((row) => row.id);
     const showEmpty = !this.loading && this.rows.length === 0;
-    const columnCount = this.columns.length + (this.selectable === 'none' ? 0 : 1);
+    const showFilteredEmpty = !this.loading && this.rows.length > 0 && visibleRows.length === 0;
+    const visibleColumnCount = table.getVisibleLeafColumns().length;
+    const columnCount = visibleColumnCount + (this.selectable === 'none' ? 0 : 1);
+    const bodyRowCount = this.loading || showEmpty || showFilteredEmpty ? 1 : visibleRows.length;
+    const ariaColCount = Math.max(columnCount, 1);
+    const ariaRowCount = 1 + bodyRowCount;
 
     return html`
       <div class="container" part="container">
@@ -544,6 +702,8 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
             part="table"
             aria-label=${ifDefined(tableLabel)}
             aria-busy=${this.loading ? 'true' : 'false'}
+            aria-colcount=${ariaColCount}
+            aria-rowcount=${ariaRowCount}
           >
             ${showCaption
               ? html`<caption>
@@ -568,8 +728,11 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                                 type="checkbox"
                                 data-select-all
                                 aria-label="Select all rows"
-                                .checked=${this.rows.length > 0 && this.selectedRowIds.length === this.rows.length}
-                                ?disabled=${this.loading || this.rows.length === 0}
+                                .checked=${
+                                  this.visibleRowIds.length > 0 &&
+                                  this.visibleRowIds.every((id) => this.selectedRowIds.includes(id))
+                                }
+                                ?disabled=${this.loading || this.visibleRowIds.length === 0}
                                 @change=${this.#onSelectAllChange}
                               />`
                             : html`<span class="visually-hidden">Select row</span>`}
@@ -615,17 +778,21 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                       </div>
                     </td>
                   </tr>`
-                : showEmpty
+                : showEmpty || showFilteredEmpty
                   ? html`<tr>
                       <td class="status" colspan=${Math.max(columnCount, 1)}>
                         <div part="empty" aria-live="polite">
                           <slot name="empty" @slotchange=${this.#onEmptySlotChange}
-                            >${this.emptySlotFilled ? nothing : this.emptyText}</slot
+                            >${this.emptySlotFilled
+                              ? nothing
+                              : showFilteredEmpty
+                                ? this.filteredEmptyText
+                                : this.emptyText}</slot
                           >
                         </div>
                       </td>
                     </tr>`
-                  : table.getRowModel().rows.map((row) => {
+                  : visibleRows.map((row) => {
                       const rowId = row.id;
                       const selected = this.selectedRowIds.includes(rowId);
                       const rowLabel = this.#rowLabel(row.original, rowId, row.index);
@@ -650,7 +817,7 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                                     @change=${() => this.#onRowToggle(rowId, true)}
                                   />`}
                             </td>`}
-                        ${row.getAllCells().map((cell) => {
+                        ${row.getVisibleCells().map((cell) => {
                           const column = this.#columnById(cell.column.id);
                           const align = column?.align ?? 'start';
                           return html`<td
@@ -659,7 +826,12 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                               column?.minWidth ? `min-width: ${column.minWidth}` : undefined,
                             )}
                           >
-                            ${this.#cellText(column, row.original, cell.getValue())}
+                            ${this.#renderCellContent(
+                              column,
+                              row.original,
+                              cell.getValue(),
+                              row.index,
+                            )}
                           </td>`;
                         })}
                       </tr>`;
@@ -701,6 +873,10 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
           column.accessorFn ??
           ((row: T) => (accessorKey ? readRowField(row, accessorKey) : undefined)),
         enableSorting: Boolean(column.sortable),
+        enableColumnFilter: column.filterable !== false,
+        enableGlobalFilter: column.filterable !== false,
+        enableHiding: true,
+        filterFn: 'includesString',
         sortFn:
           typeof sortFn === 'function'
             ? (rowA, rowB, currentColumnId) => sortFn(rowA.original, rowB.original, currentColumnId)
@@ -738,8 +914,25 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   }
 
   /** @internal */
+  #renderCellContent(
+    column: DsDataTableColumn<T> | undefined,
+    row: T,
+    value: unknown,
+    rowIndex: number,
+  ): DsDataTableCellRenderResult | string {
+    if (column?.renderCell) {
+      const rendered = column.renderCell({ row, value, column, rowIndex });
+      if (rendered !== null && rendered !== undefined) {
+        return rendered;
+      }
+    }
+    return this.#cellText(column, row, value);
+  }
+
+  /** @internal */
   #rowLabel(row: T, rowId: string, rowIndex: number): string {
-    const first = this.columns[0];
+    const first =
+      this.columns.find((column) => this.#isColumnVisible(columnId(column))) ?? this.columns[0];
     if (!first) {
       return rowId;
     }
@@ -748,6 +941,23 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
       : readRowField(row, first.accessorKey || first.key || first.id || '');
     const text = this.#cellText(first, row, value).trim();
     return text || rowId;
+  }
+
+  /** @internal */
+  #resolvedColumnVisibility(): DsDataTableColumnVisibilityState {
+    const next: DsDataTableColumnVisibilityState = { ...this.columnVisibility };
+    for (const column of this.columns) {
+      const id = columnId(column);
+      if (next[id] === undefined && column.hidden) {
+        next[id] = false;
+      }
+    }
+    return next;
+  }
+
+  /** @internal */
+  #isColumnVisible(id: string): boolean {
+    return this.#resolvedColumnVisibility()[id] !== false;
   }
 
   /** @internal */
@@ -802,7 +1012,10 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     if (!(input instanceof HTMLInputElement) || this.selectable !== 'multi') {
       return;
     }
-    const nextIds = input.checked ? this.rows.map((row, index) => this.#resolveRowId(row, index)) : [];
+    const visible = new Set(this.visibleRowIds);
+    const nextIds = input.checked
+      ? [...new Set([...this.selectedRowIds, ...this.visibleRowIds])]
+      : this.selectedRowIds.filter((id) => !visible.has(id));
     this.#commitSelection(nextIds, undefined, 'select-all');
   }
 
@@ -914,6 +1127,97 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     );
   }
 
+  /**
+   * Sets the global filter and fires `ds-filter-change`.
+   */
+  setGlobalFilter(value: string): void {
+    const next = value == null ? '' : String(value);
+    if (next === this.globalFilter) {
+      return;
+    }
+    this.globalFilter = next;
+    this.#emitFilterChange('global');
+  }
+
+  /**
+   * Sets one column filter. An empty value clears that column.
+   */
+  setColumnFilter(columnIdValue: string, value: string): void {
+    const current = normalizeColumnFilters(this.columnFilters);
+    const nextValue = value == null ? '' : String(value);
+    const without = current.filter((entry) => entry.id !== columnIdValue);
+    const next = nextValue.length === 0 ? without : [...without, { id: columnIdValue, value: nextValue }];
+    if (sameColumnFilters(current, next)) {
+      return;
+    }
+    this.columnFilters = next;
+    this.#emitFilterChange('column', columnIdValue);
+  }
+
+  /**
+   * Replaces the column filter list and fires `ds-filter-change`.
+   */
+  setColumnFilters(filters: readonly DsDataTableColumnFilter[]): void {
+    const next = normalizeColumnFilters(filters);
+    if (sameColumnFilters(normalizeColumnFilters(this.columnFilters), next)) {
+      return;
+    }
+    this.columnFilters = next;
+    this.#emitFilterChange('api');
+  }
+
+  /**
+   * Shows or hides a column and fires `ds-column-visibility-change`.
+   */
+  setColumnVisibility(columnIdValue: string, visible: boolean): void {
+    const current = this.#resolvedColumnVisibility();
+    if ((current[columnIdValue] !== false) === visible) {
+      return;
+    }
+    this.columnVisibility = { ...current, [columnIdValue]: visible };
+    this.#emitVisibilityChange(columnIdValue, visible);
+  }
+
+  /**
+   * Toggles a column's visibility and fires `ds-column-visibility-change`.
+   */
+  toggleColumnVisibility(columnIdValue: string): void {
+    this.setColumnVisibility(columnIdValue, !this.#isColumnVisible(columnIdValue));
+  }
+
+  /** @internal */
+  #emitFilterChange(source: DsDataTableFilterSource, columnIdValue?: string): void {
+    const detail: DsDataTableFilterChangeDetail = {
+      globalFilter: this.globalFilter,
+      columnFilters: normalizeColumnFilters(this.columnFilters),
+      source,
+      columnId: columnIdValue,
+    };
+    this.dispatchEvent(
+      new CustomEvent<DsDataTableFilterChangeDetail>('ds-filter-change', {
+        detail,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  /** @internal */
+  #emitVisibilityChange(columnIdValue: string, visible: boolean): void {
+    const detail: DsDataTableColumnVisibilityChangeDetail = {
+      columnVisibility: { ...this.#resolvedColumnVisibility() },
+      columnId: columnIdValue,
+      visible,
+    };
+    this.dispatchEvent(
+      new CustomEvent<DsDataTableColumnVisibilityChangeDetail>('ds-column-visibility-change', {
+        detail,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   /** @internal */
   #onCaptionSlotChange(event: Event): void {
     const slot = event.target;
@@ -955,5 +1259,7 @@ declare global {
   interface HTMLElementEventMap {
     'ds-sort-change': CustomEvent<DsDataTableSortChangeDetail>;
     'ds-selection-change': CustomEvent<DsDataTableSelectionChangeDetail>;
+    'ds-filter-change': CustomEvent<DsDataTableFilterChangeDetail>;
+    'ds-column-visibility-change': CustomEvent<DsDataTableColumnVisibilityChangeDetail>;
   }
 }

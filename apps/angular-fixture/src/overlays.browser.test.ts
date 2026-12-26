@@ -21,6 +21,7 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/badge/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/drawer/define'));

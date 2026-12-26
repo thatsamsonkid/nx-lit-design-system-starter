@@ -320,7 +320,7 @@ export class QuantityFieldExample {
   },
   'ds-data-table': {
     angularNote:
-      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[columns]` and `[rows]` as properties, `[(sorting)]` and `[(selectedRowIds)]` for two-way state. `(dsSortChange)` and `(dsSelectionChange)` emit typed detail. For custom cell templates, virtualization, or advanced filtering, layer `@tanstack/angular-table` over the shared `--ds-*` table tokens. React apps can do the same with `@tanstack/react-table`.',
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[columns]`, `[rows]`, `[globalFilter]`, `[columnFilters]`, and `[columnVisibility]`. `[(sorting)]` and `[(selectedRowIds)]` stay two-way. `(dsSortChange)`, `(dsSelectionChange)`, `(dsFilterChange)`, and `(dsColumnVisibilityChange)` emit typed detail. Custom cells use `renderCell` and must return a string, DOM node, or Lit template — never HTML strings assigned through `innerHTML`.',
     vanilla: `import '@acme-ds/ui/data-table/define';
 import '@acme-ds/ui/pagination/define';
 
@@ -331,22 +331,38 @@ import '@acme-ds/ui/pagination/define';
   const table = document.querySelector('#roster');
   table.columns = [
     { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
-    { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
+    {
+      id: 'role',
+      header: 'Role',
+      accessorKey: 'role',
+      sortable: true,
+      renderCell: ({ value }) => {
+        const badge = document.createElement('ds-badge');
+        badge.textContent = String(value ?? '');
+        return badge;
+      },
+    },
   ];
   table.rows = [
     { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
     { id: 'alan', name: 'Alan Turing', role: 'Scientist' },
   ];
+  table.setGlobalFilter('ada');
   table.addEventListener('ds-sort-change', (event) => {
     console.log(event.detail.sorting);
   });
   table.addEventListener('ds-selection-change', (event) => {
     console.log(event.detail.selectedRowIds, event.detail.selectedRows);
   });
+  table.addEventListener('ds-filter-change', (event) => {
+    console.log(event.detail.globalFilter, event.detail.columnFilters);
+  });
 </script>`,
     angular: `import { Component, signal } from '@angular/core';
 import type {
   DsDataTableColumn,
+  DsDataTableColumnVisibilityState,
+  DsDataTableFilterChangeDetail,
   DsDataTableSelectionChangeDetail,
   DsDataTableSortChangeDetail,
   DsDataTableSortingState,
@@ -375,19 +391,32 @@ interface Person {
       [columns]="columns"
       [rows]="rows()"
       [getRowId]="getRowId"
+      [globalFilter]="globalFilter()"
+      [columnVisibility]="columnVisibility()"
       [(sorting)]="sorting"
       [(selectedRowIds)]="selectedRowIds"
       (dsSortChange)="onSort($event)"
       (dsSelectionChange)="onSelect($event)"
+      (dsFilterChange)="onFilter($event)"
     >
-      <span slot="toolbar">Sort a column or select rows.</span>
+      <span slot="toolbar">Sort, filter, or select rows.</span>
     </ds-data-table>
   \`,
 })
 export class RosterTableExample {
   readonly columns: Array<DsDataTableColumn<Person>> = [
     { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
-    { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
+    {
+      id: 'role',
+      header: 'Role',
+      accessorKey: 'role',
+      sortable: true,
+      renderCell: ({ value }) => {
+        const badge = document.createElement('ds-badge');
+        badge.textContent = String(value ?? '');
+        return badge;
+      },
+    },
   ];
   readonly rows = signal<Person[]>([
     { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
@@ -395,6 +424,8 @@ export class RosterTableExample {
   ]);
   readonly sorting = signal<DsDataTableSortingState>([]);
   readonly selectedRowIds = signal<string[]>([]);
+  readonly globalFilter = signal('');
+  readonly columnVisibility = signal<DsDataTableColumnVisibilityState>({});
   readonly getRowId = (row: Person): string => row.id;
 
   onSort(detail: DsDataTableSortChangeDetail): void {
@@ -403,6 +434,10 @@ export class RosterTableExample {
 
   onSelect(detail: DsDataTableSelectionChangeDetail<Person>): void {
     console.log(detail.selectedRowIds, detail.selectedRows);
+  }
+
+  onFilter(detail: DsDataTableFilterChangeDetail): void {
+    this.globalFilter.set(detail.globalFilter);
   }
 }`,
   },

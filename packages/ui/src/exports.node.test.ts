@@ -764,6 +764,9 @@ describe('package exports and SSR hygiene', () => {
     expect(dataTableDts).toMatch(/export declare class DsDataTable/);
     expect(dataTableDts).toMatch(/DsDataTableSortChangeDetail/);
     expect(dataTableDts).toMatch(/DsDataTableSelectionChangeDetail/);
+    expect(dataTableDts).toMatch(/DsDataTableFilterChangeDetail/);
+    expect(dataTableDts).toMatch(/DsDataTableColumnVisibilityChangeDetail/);
+    expect(dataTableDts).toMatch(/DsDataTableCellContext/);
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
