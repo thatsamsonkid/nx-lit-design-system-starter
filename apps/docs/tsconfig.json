@@ -17,6 +17,7 @@
     "vite.config.ts"
   ],
   "references": [
-    { "path": "../../packages/ui" }
+    { "path": "../../packages/ui" },
+    { "path": "../../packages/ui-angular" }
   ]
 }

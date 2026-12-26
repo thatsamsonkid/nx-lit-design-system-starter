@@ -22,7 +22,7 @@ import { DocsNav } from './docs-nav';
 
     .shell {
       display: grid;
-      grid-template-columns: 16.5rem minmax(0, 1fr);
+      grid-template-columns: 16rem minmax(0, 1fr);
       min-height: 100vh;
     }
 

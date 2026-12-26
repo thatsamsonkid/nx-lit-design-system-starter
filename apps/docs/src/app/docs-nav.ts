@@ -1,12 +1,18 @@
 import {
   afterNextRender,
   Component,
+  CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
   inject,
   Injector,
   signal,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { DsSidebarDirective } from '@acme-ds/ui-angular';
+import type {
+  DsSidebarMode,
+  DsSidebarOpenChangeEventDetail,
+} from '@acme-ds/ui/sidebar';
 
 import { listComponentPageTags } from './cem';
 
@@ -46,9 +52,12 @@ if (groupedTags.join() !== pageTags.join()) {
   );
 }
 
+const MOBILE_NAV_QUERY = '(max-width: 800px)';
+
 @Component({
   selector: 'docs-nav',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, DsSidebarDirective],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div
       class="mobile-bar"
@@ -57,98 +66,83 @@ if (groupedTags.join() !== pageTags.join()) {
     >
       <a routerLink="/" class="brand">Acme DS</a>
       <div class="mobile-actions">
-        <button
-          type="button"
-          class="theme-toggle"
+        <ds-button
+          variant="secondary"
+          size="sm"
           data-theme-toggle
           [attr.aria-pressed]="theme() === 'dark'"
-          (click)="toggleTheme()"
+          (ds-press)="toggleTheme()"
         >
           {{ theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
-        </button>
-        <button
-          type="button"
-          class="menu-toggle"
+        </ds-button>
+        <ds-button
+          variant="secondary"
+          size="sm"
           data-nav-toggle
-          [attr.aria-expanded]="menuOpen()"
           aria-controls="docs-sidebar"
-          (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen()"
+          (ds-press)="toggleMenu()"
         >
           Menu
-        </button>
+        </ds-button>
       </div>
     </div>
 
-    @if (menuOpen()) {
-      <button
-        type="button"
-        class="backdrop"
-        aria-label="Close navigation"
-        (click)="closeMenuAndRestoreFocus()"
-      ></button>
-    }
-
-    <aside
+    <ds-sidebar
       id="docs-sidebar"
-      class="sidebar"
-      [class.open]="menuOpen()"
-      aria-label="Documentation"
+      label="Documentation"
+      close-label="Close navigation"
+      mode="rail"
+      [mode]="sidebarMode()"
+      [(open)]="menuOpen"
+      (dsOpenChange)="onSidebarOpenChange($event)"
     >
-      <div class="sidebar-header">
+      <div slot="header" class="sidebar-header">
         <a routerLink="/" class="brand" (click)="closeMenu()">Acme DS</a>
-        <button
-          type="button"
-          class="theme-toggle desktop-theme"
+        <ds-button
+          class="desktop-theme"
+          variant="secondary"
+          size="sm"
           data-theme-toggle
           [attr.aria-pressed]="theme() === 'dark'"
-          (click)="toggleTheme()"
+          (ds-press)="toggleTheme()"
         >
           {{ theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
-        </button>
-        <button
-          type="button"
-          class="menu-toggle drawer-close"
-          data-nav-close
-          (click)="closeMenuAndRestoreFocus()"
-        >
-          Close
-        </button>
+        </ds-button>
       </div>
 
-      <nav>
-        <a
-          routerLink="/"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="closeMenu()"
-          >Overview</a
-        >
-        <a routerLink="/tokens" routerLinkActive="active" (click)="closeMenu()"
-          >Tokens</a
-        >
-        <a
-          routerLink="/components"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="closeMenu()"
-          >Components</a
-        >
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenu()"
+        >Overview</a
+      >
+      <a routerLink="/tokens" routerLinkActive="active" (click)="closeMenu()"
+        >Tokens</a
+      >
+      <a
+        routerLink="/components"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenu()"
+        >Components</a
+      >
 
-        @for (group of groups; track group.label) {
-          <p class="group-label">{{ group.label }}</p>
-          @for (tag of group.tags; track tag) {
-            <a
-              [routerLink]="'/components/' + tag"
-              routerLinkActive="active"
-              (click)="closeMenu()"
-              >{{ tag }}</a
-            >
-          }
+      @for (group of groups; track group.label) {
+        <p class="group-label">{{ group.label }}</p>
+        @for (tag of group.tags; track tag) {
+          <a
+            [routerLink]="'/components/' + tag"
+            routerLinkActive="active"
+            (click)="closeMenu()"
+            >{{ tag }}</a
+          >
         }
+      }
 
-        <a [href]="storybookHref" (click)="closeMenu()">Storybook</a>
-      </nav>
-    </aside>
+      <a [href]="storybookHref" (click)="closeMenu()">Storybook</a>
+    </ds-sidebar>
   `,
   styles: `
     :host {
@@ -159,19 +153,10 @@ if (groupedTags.join() !== pageTags.join()) {
       display: none;
     }
 
-    .sidebar {
+    ds-sidebar {
       position: sticky;
       top: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ds-space-4);
-      width: 16.5rem;
-      max-width: 100%;
       height: 100vh;
-      overflow: auto;
-      padding: var(--ds-space-5) var(--ds-space-4);
-      border-right: 1px solid var(--ds-color-border);
-      background: var(--ds-color-bg-subtle);
     }
 
     .sidebar-header,
@@ -180,6 +165,7 @@ if (groupedTags.join() !== pageTags.join()) {
       align-items: center;
       justify-content: space-between;
       gap: var(--ds-space-2);
+      width: 100%;
     }
 
     .brand {
@@ -188,27 +174,14 @@ if (groupedTags.join() !== pageTags.join()) {
       text-decoration: none;
     }
 
-    nav {
-      display: grid;
-      gap: var(--ds-space-1);
-    }
-
-    nav a {
-      color: var(--ds-color-fg);
-      text-decoration: none;
-      padding: var(--ds-space-1) var(--ds-space-2);
-      border-radius: var(--ds-radius-sm);
-    }
-
-    nav a.active,
-    nav a:hover {
+    a.active,
+    a:hover {
       color: var(--ds-color-accent);
       background: var(--ds-color-accent-subtle);
     }
 
     .group-label {
       margin: var(--ds-space-3) 0 0;
-      padding: 0 var(--ds-space-2);
       color: var(--ds-color-muted);
       font-size: var(--ds-font-size-xs);
       font-weight: var(--ds-font-weight-semibold);
@@ -216,33 +189,10 @@ if (groupedTags.join() !== pageTags.join()) {
       text-transform: uppercase;
     }
 
-    .theme-toggle,
-    .menu-toggle {
-      appearance: none;
-      border: 1px solid var(--ds-color-border);
-      background: var(--ds-color-bg);
-      color: var(--ds-color-fg);
-      font: inherit;
-      font-size: var(--ds-font-size-sm);
-      padding: var(--ds-space-1) var(--ds-space-2);
-      border-radius: var(--ds-radius-sm);
-      cursor: pointer;
-    }
-
-    .drawer-close {
-      display: none;
-    }
-
-    .theme-toggle:focus-visible,
-    .menu-toggle:focus-visible,
-    nav a:focus-visible,
-    .brand:focus-visible {
+    .brand:focus-visible,
+    a:focus-visible {
       outline: 2px solid var(--ds-color-focus);
       outline-offset: 2px;
-    }
-
-    .backdrop {
-      display: none;
     }
 
     @media (max-width: 800px) {
@@ -263,39 +213,8 @@ if (groupedTags.join() !== pageTags.join()) {
         display: none;
       }
 
-      .drawer-close {
-        display: inline-flex;
-      }
-
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 30;
-        height: 100vh;
-        overflow: hidden;
-        transform: translateX(-105%);
-        transition: transform var(--ds-motion-duration-fast) var(--ds-motion-easing);
-        box-shadow: var(--ds-shadow-lg);
-      }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      .sidebar nav {
-        flex: 1;
-        min-height: 0;
-        overflow: auto;
-      }
-
-      .backdrop {
-        display: block;
-        position: fixed;
-        inset: 0;
-        z-index: 25;
-        border: 0;
-        background: var(--ds-color-backdrop);
+      ds-sidebar:not([mode='drawer']) {
+        display: none;
       }
     }
   `,
@@ -304,6 +223,7 @@ export class DocsNav {
   protected readonly storybookHref = `${import.meta.env.BASE_URL || '/'}storybook/`;
   protected readonly groups = NAV_GROUPS;
   protected readonly menuOpen = signal(false);
+  protected readonly sidebarMode = signal<DsSidebarMode>('rail');
   protected readonly theme = signal<'light' | 'dark'>('light');
   readonly #destroyRef = inject(DestroyRef);
   readonly #injector = inject(Injector);
@@ -318,78 +238,45 @@ export class DocsNav {
         this.theme.set(prefersDark ? 'dark' : 'light');
       }
 
-      const onKeydown = (event: KeyboardEvent) => {
-        if (!this.menuOpen()) {
-          return;
-        }
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          this.closeMenuAndRestoreFocus();
-          return;
-        }
-        if (event.key === 'Tab') {
-          this.trapDrawerFocus(event);
+      const media = window.matchMedia(MOBILE_NAV_QUERY);
+      const syncMode = () => {
+        const mobile = media.matches;
+        this.sidebarMode.set(mobile ? 'drawer' : 'rail');
+        if (!mobile) {
+          this.menuOpen.set(false);
         }
       };
-      document.addEventListener('keydown', onKeydown);
+      syncMode();
+      media.addEventListener('change', syncMode);
       this.#destroyRef.onDestroy(() => {
-        document.removeEventListener('keydown', onKeydown);
+        media.removeEventListener('change', syncMode);
       });
     });
   }
 
   protected toggleMenu(): void {
-    if (this.menuOpen()) {
-      this.closeMenuAndRestoreFocus();
-      return;
-    }
-    this.menuOpen.set(true);
-    this.focusAfterRender('[data-nav-close]');
+    this.menuOpen.update((open) => !open);
   }
 
   protected closeMenu(): void {
     this.menuOpen.set(false);
   }
 
-  protected closeMenuAndRestoreFocus(): void {
-    this.closeMenu();
-    this.focusAfterRender('[data-nav-toggle]');
+  protected onSidebarOpenChange(detail: DsSidebarOpenChangeEventDetail): void {
+    if (!detail.open && this.sidebarMode() === 'drawer') {
+      this.focusNavToggle();
+    }
   }
 
-  private focusAfterRender(selector: string): void {
+  private focusNavToggle(): void {
     afterNextRender(
       () => {
         requestAnimationFrame(() => {
-          document.querySelector<HTMLElement>(selector)?.focus();
+          document.querySelector<HTMLElement>('[data-nav-toggle]')?.focus();
         });
       },
       { injector: this.#injector },
     );
-  }
-
-  private trapDrawerFocus(event: KeyboardEvent): void {
-    const sidebar = document.getElementById('docs-sidebar');
-    if (!sidebar) {
-      return;
-    }
-    const focusable = [
-      ...sidebar.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ),
-    ].filter((element) => element.getClientRects().length > 0);
-    if (focusable.length === 0) {
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || !sidebar.contains(active))) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (active === last || !sidebar.contains(active))) {
-      event.preventDefault();
-      first.focus();
-    }
   }
 
   protected toggleTheme(): void {
@@ -398,4 +285,3 @@ export class DocsNav {
     document.documentElement.dataset['theme'] = next;
   }
 }
-

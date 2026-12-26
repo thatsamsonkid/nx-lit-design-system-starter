@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DsTextInputDirective } from '@acme-ds/ui-angular';
 
 import {
   angularWrapperStatus,
@@ -11,7 +12,8 @@ import { DocsInlineCode } from '../../inline-code';
 
 @Component({
   selector: 'docs-components-index',
-  imports: [RouterLink, DocsInlineCode],
+  imports: [RouterLink, DocsInlineCode, DsTextInputDirective],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <main class="docs-page">
       <h1>Components</h1>
@@ -21,30 +23,28 @@ import { DocsInlineCode } from '../../inline-code';
       </p>
 
       <div class="search">
-        <label for="component-search">Search components</label>
-        <input
-          id="component-search"
+        <ds-text-input
+          label="Search components"
           type="search"
           data-component-search
-          [value]="query()"
-          (input)="onSearch($event)"
           placeholder="Filter by tag or description"
-        />
+          [(value)]="query"
+        ></ds-text-input>
       </div>
 
       <p data-component-count>{{ filtered().length }} of {{ catalog.length }} custom elements</p>
 
       <div class="matrix">
         @for (item of filtered(); track item.tagName) {
-          <article [attr.data-component-tag]="item.tagName">
-            <header>
+          <ds-card variant="subtle" [attr.data-component-tag]="item.tagName">
+            <div slot="header" class="card-header">
               <h2>
                 <a [routerLink]="item.path">&lt;{{ item.tagName }}&gt;</a>
               </h2>
-              <span class="badge" [attr.data-wrapper-status]="item.status">{{
+              <ds-badge variant="accent" [attr.data-wrapper-status]="item.status">{{
                 item.status
-              }}</span>
-            </header>
+              }}</ds-badge>
+            </div>
             <p><docs-inline-code [text]="item.description" /></p>
             <dl>
               <div>
@@ -64,7 +64,7 @@ import { DocsInlineCode } from '../../inline-code';
                 <dd>{{ item.parts }}</dd>
               </div>
             </dl>
-          </article>
+          </ds-card>
         }
       </div>
     </main>
@@ -76,13 +76,8 @@ import { DocsInlineCode } from '../../inline-code';
       max-width: 28rem;
     }
 
-    input {
-      font: inherit;
-      padding: var(--ds-space-2) var(--ds-space-3);
-      border: 1px solid var(--ds-color-border);
-      border-radius: var(--ds-radius-md);
-      background: var(--ds-color-bg);
-      color: var(--ds-color-fg);
+    ds-text-input {
+      width: 100%;
     }
 
     .matrix {
@@ -90,16 +85,7 @@ import { DocsInlineCode } from '../../inline-code';
       gap: var(--ds-space-4);
     }
 
-    article {
-      display: grid;
-      gap: var(--ds-space-3);
-      padding: var(--ds-space-4);
-      border: 1px solid var(--ds-color-border);
-      border-radius: var(--ds-radius-md);
-      background: var(--ds-color-bg-subtle);
-    }
-
-    header {
+    .card-header {
       display: flex;
       flex-wrap: wrap;
       gap: var(--ds-space-3);
@@ -112,19 +98,11 @@ import { DocsInlineCode } from '../../inline-code';
       font-size: var(--ds-font-size-lg);
     }
 
-    .badge {
-      padding: 0 var(--ds-space-2);
-      border-radius: var(--ds-radius-full);
-      background: var(--ds-color-accent-subtle);
-      color: var(--ds-color-accent);
-      font-size: var(--ds-font-size-sm);
-    }
-
     dl {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
       gap: var(--ds-space-2);
-      margin: 0;
+      margin: var(--ds-space-3) 0 0;
     }
 
     dt {
@@ -165,9 +143,4 @@ export default class ComponentsIndexPage {
         item.description.toLowerCase().includes(needle),
     );
   });
-
-  protected onSearch(event: Event): void {
-    const target = event.target;
-    this.query.set(target instanceof HTMLInputElement ? target.value : '');
-  }
 }

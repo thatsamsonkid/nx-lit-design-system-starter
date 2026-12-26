@@ -229,6 +229,11 @@ async function main() {
     const overviewVisit = await collectPageIssues(overview, overviewUrl);
     assert(overviewVisit.response?.ok(), `Overview failed: ${overviewVisit.response?.status()}`);
     await overview.getByRole('heading', { name: 'Acme Design System Starter' }).waitFor();
+    await overview.locator('ds-sidebar#docs-sidebar[mode="rail"]').waitFor();
+    assert(
+      (await overview.locator('ds-card').count()) >= 6,
+      'Overview page did not render principle ds-card elements',
+    );
 
     const themeBefore = await overview.evaluate(() => document.documentElement.dataset.theme);
     await (await visibleThemeToggle(overview)).click();
@@ -271,7 +276,7 @@ async function main() {
       matrixDescriptions.every((text) => !text.includes('`')),
       `Components matrix still shows literal backticks: ${matrixDescriptions.filter((text) => text.includes('`')).join(' | ')}`,
     );
-    await matrix.locator('[data-component-search]').fill('checkbox');
+    await matrix.locator('[data-component-search] input').fill('checkbox');
     const filteredTags = await matrix.$$eval('[data-component-tag]', (nodes) =>
       nodes.map((node) => node.getAttribute('data-component-tag')),
     );
@@ -291,11 +296,16 @@ async function main() {
     assert(buttonVisit.response?.ok(), `ds-button page failed: ${buttonVisit.response?.status()}`);
 
     await buttonPage.getByRole('tab', { name: 'API' }).click();
-    await buttonPage.locator('#docs-tab-api[aria-selected="true"]').waitFor();
+    await buttonPage.locator('ds-tab[name="api"][aria-selected="true"]').waitFor();
     await buttonPage.getByRole('tab', { name: 'Usage' }).click();
-    await buttonPage.locator('#docs-tab-usage[aria-selected="true"]').waitFor();
+    await buttonPage.locator('ds-tab[name="usage"][aria-selected="true"]').waitFor();
     await buttonPage.getByRole('tab', { name: 'Examples' }).click();
-    await buttonPage.locator('#docs-tab-examples[aria-selected="true"]').waitFor();
+    await buttonPage.locator('ds-tab[name="examples"][aria-selected="true"]').waitFor();
+    await buttonPage.locator('ds-tab[name="examples"]').focus();
+    await buttonPage.keyboard.press('ArrowRight');
+    await buttonPage.locator('ds-tab[name="api"][aria-selected="true"]').waitFor();
+    await buttonPage.keyboard.press('ArrowLeft');
+    await buttonPage.locator('ds-tab[name="examples"][aria-selected="true"]').waitFor();
 
     const declaration = declarationFor('ds-button');
     const expected = {
@@ -340,12 +350,12 @@ async function main() {
     assert(presses.length >= 3, `Expected click/keyboard ds-press events, got ${presses.length}`);
 
     assert(
-      (await buttonPage.locator('.snippet-note').count()) === 0,
+      !(await buttonPage.locator('.snippet-note').isVisible()),
       'Vanilla snippet tab should hide the Angular note',
     );
     await buttonPage.locator('[data-snippet-tab="angular"]').click();
     await buttonPage.locator('[data-snippet-tab="angular"][aria-selected="true"]').waitFor();
-    const buttonAngular = await buttonPage.locator('[data-snippet-panel]').innerText();
+    const buttonAngular = await buttonPage.locator('[data-snippet-panel="angular"]').innerText();
     assert(
       buttonAngular.includes('CUSTOM_ELEMENTS_SCHEMA') &&
         buttonAngular.includes("import('@acme-ds/ui/button/define')"),
@@ -359,7 +369,7 @@ async function main() {
     );
     await buttonPage.locator('[data-snippet-tab="vanilla"]').click();
     await buttonPage.locator('[data-snippet-tab="vanilla"][aria-selected="true"]').waitFor();
-    const buttonVanilla = await buttonPage.locator('[data-snippet-panel]').innerText();
+    const buttonVanilla = await buttonPage.locator('[data-snippet-panel="vanilla"]').innerText();
     assert(
       buttonVanilla.includes('@acme-ds/ui/button/define'),
       'ds-button Vanilla snippet missing define import',
@@ -384,7 +394,7 @@ async function main() {
     );
     await checkboxPage.locator('[data-snippet-tab="angular"]').click();
     await checkboxPage.locator('[data-snippet-tab="angular"][aria-selected="true"]').waitFor();
-    const checkboxAngular = await checkboxPage.locator('[data-snippet-panel]').innerText();
+    const checkboxAngular = await checkboxPage.locator('[data-snippet-panel="angular"]').innerText();
     assert(
       checkboxAngular.includes('DsCheckboxDirective') &&
         checkboxAngular.includes('[formField]') &&
@@ -398,7 +408,7 @@ async function main() {
     );
     await checkboxPage.locator('[data-snippet-tab="vanilla"]').click();
     await checkboxPage.locator('[data-snippet-tab="vanilla"][aria-selected="true"]').waitFor();
-    const checkboxVanilla = await checkboxPage.locator('[data-snippet-panel]').innerText();
+    const checkboxVanilla = await checkboxPage.locator('[data-snippet-panel="vanilla"]').innerText();
     assert(
       checkboxVanilla.includes('@acme-ds/ui/checkbox/define'),
       'ds-checkbox Vanilla snippet missing define import',
@@ -421,7 +431,7 @@ async function main() {
     );
     await textareaPage.locator('[data-snippet-tab="angular"]').click();
     await textareaPage.locator('[data-snippet-tab="angular"][aria-selected="true"]').waitFor();
-    const textareaAngular = await textareaPage.locator('[data-snippet-panel]').innerText();
+    const textareaAngular = await textareaPage.locator('[data-snippet-panel="angular"]').innerText();
     assert(
       textareaAngular.includes('DsTextareaDirective') &&
         textareaAngular.includes('[formField]') &&
@@ -435,7 +445,7 @@ async function main() {
     );
     await textareaPage.locator('[data-snippet-tab="vanilla"]').click();
     await textareaPage.locator('[data-snippet-tab="vanilla"][aria-selected="true"]').waitFor();
-    const textareaVanilla = await textareaPage.locator('[data-snippet-panel]').innerText();
+    const textareaVanilla = await textareaPage.locator('[data-snippet-panel="vanilla"]').innerText();
     assert(
       textareaVanilla.includes('@acme-ds/ui/textarea/define'),
       'ds-textarea Vanilla snippet missing define import',
@@ -463,6 +473,14 @@ async function main() {
       !/aria-hidden\s*=\s*["']true["']/.test(prerenderMobileBar[0]),
       `Prerendered closed .mobile-bar should not include aria-hidden="true": ${prerenderMobileBar[0]}`,
     );
+    assert(
+      /<ds-sidebar\b[^>]*\bid="docs-sidebar"/.test(prerenderHtml),
+      'Prerendered overview HTML is missing ds-sidebar#docs-sidebar',
+    );
+    assert(
+      /<ds-card\b/.test(prerenderHtml),
+      'Prerendered overview HTML is missing ds-card',
+    );
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const mobileUrl = `${server.origin}${basePath}`;
@@ -470,51 +488,43 @@ async function main() {
     assert(mobileVisit.response?.ok(), `Mobile overview failed: ${mobileVisit.response?.status()}`);
 
     const navToggle = mobile.locator('[data-nav-toggle]');
-    const navClose = mobile.locator('[data-nav-close]');
+    const navClose = mobile.getByRole('button', { name: 'Close navigation' });
     const mobileBar = mobile.locator('.mobile-bar');
+    const sidebar = mobile.locator('ds-sidebar#docs-sidebar');
+
+    await sidebar.waitFor({ state: 'attached' });
+    await mobile.waitForFunction(
+      () => document.querySelector('ds-sidebar#docs-sidebar')?.getAttribute('mode') === 'drawer',
+    );
+    assert(
+      (await sidebar.getAttribute('mode')) === 'drawer',
+      `Mobile sidebar mode should be drawer, got ${await sidebar.getAttribute('mode')}`,
+    );
 
     async function assertDrawerOpen() {
-      await mobile.locator('#docs-sidebar.open').waitFor();
+      await mobile.locator('ds-sidebar#docs-sidebar[open]').waitFor({ state: 'attached' });
       await navClose.waitFor();
       assert(
         ((await navToggle.innerText()) ?? '').trim() === 'Menu',
         `Open drawer left [data-nav-toggle] labeled ${JSON.stringify(await navToggle.innerText())}`,
       );
-      assert(
-        await mobileBar.evaluate((bar) => bar.hasAttribute('inert')),
-        'Open drawer did not set inert on .mobile-bar',
-      );
-      assert(
-        (await mobileBar.getAttribute('aria-hidden')) === 'true',
-        `Open drawer did not set aria-hidden="true" on .mobile-bar, got ${await mobileBar.getAttribute('aria-hidden')}`,
-      );
-      const closeControls = await mobile.evaluate(() => {
-        const visibleClose = [...document.querySelectorAll('button')].filter((button) => {
-          const label = (button.textContent ?? '').trim();
-          const style = getComputedStyle(button);
-          return (
-            (label === 'Close' || label === 'Close menu') &&
-            style.display !== 'none' &&
-            style.visibility !== 'hidden' &&
-            !button.closest('[inert], [aria-hidden="true"]')
-          );
-        });
-        return visibleClose.map((button) => ({
-          label: (button.textContent ?? '').trim(),
-          close: button.hasAttribute('data-nav-close'),
-        }));
+      await mobile.waitForFunction(() => {
+        const host = document.querySelector('ds-sidebar#docs-sidebar');
+        const dialog = host?.shadowRoot?.querySelector('dialog');
+        return dialog instanceof HTMLDialogElement && dialog.open;
       });
-      assert(
-        closeControls.length === 1 && closeControls[0]?.close === true,
-        `Expected only [data-nav-close] as the exposed close control, got ${JSON.stringify(closeControls)}`,
-      );
-      await mobile.waitForFunction(
-        () => document.activeElement?.hasAttribute('data-nav-close') === true,
-      );
+      await mobile.waitForFunction(() => {
+        const host = document.querySelector('ds-sidebar#docs-sidebar');
+        const active = document.activeElement;
+        return Boolean(host && active && (host === active || host.contains(active)));
+      });
     }
 
     async function assertDrawerClosed(reason) {
-      await mobile.locator('#docs-sidebar:not(.open)').waitFor();
+      await mobile.locator('ds-sidebar#docs-sidebar:not([open])').waitFor({ state: 'attached' });
+      await mobile.waitForFunction(
+        () => document.querySelector('.mobile-bar')?.hasAttribute('inert') !== true,
+      );
       assert(
         !(await mobileBar.evaluate((bar) => bar.hasAttribute('inert'))),
         `${reason} did not clear inert on .mobile-bar`,
@@ -540,8 +550,14 @@ async function main() {
 
     await navToggle.click();
     await assertDrawerOpen();
-    await mobile.locator('.backdrop').click({ position: { x: 360, y: 400 } });
+    await mobile.mouse.click(360, 400);
     await assertDrawerClosed('Backdrop');
+
+    await navToggle.click();
+    await assertDrawerOpen();
+    await mobile.locator('ds-sidebar#docs-sidebar a', { hasText: 'Tokens' }).click();
+    await mobile.waitForURL(`**${basePath}tokens**`);
+    await mobile.locator('ds-sidebar#docs-sidebar:not([open])').waitFor({ state: 'attached' });
     await mobile.close();
 
     const storybook = await browser.newPage();
