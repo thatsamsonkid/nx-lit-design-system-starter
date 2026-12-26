@@ -141,61 +141,102 @@ export class DsDatePickerDirective implements FormValueControl<string> {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      element.disabled = this.disabled();
+      const disabled = this.disabled();
+      if (element.disabled !== disabled) {
+        element.disabled = disabled;
+      }
       applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
-        element.required = required;
+        if (element.required !== required) {
+          element.required = required;
+        }
       });
       applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
-        element.readonly = readonly;
+        if (element.readonly !== readonly) {
+          element.readonly = readonly;
+        }
       });
       applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
-        element.invalid = invalid;
+        if (element.invalid !== invalid) {
+          element.invalid = invalid;
+        }
       });
       applyOptionalValue(this.months(), (months) => {
-        element.months = months;
+        if (element.months !== months) {
+          element.months = months;
+        }
       });
       applyOptionalValue(this.minDays(), (minDays) => {
-        element.minDays = minDays;
+        if (element.minDays !== minDays) {
+          element.minDays = minDays;
+        }
       });
       applyOptionalValue(this.maxDays(), (maxDays) => {
-        element.maxDays = maxDays;
+        if (element.maxDays !== maxDays) {
+          element.maxDays = maxDays;
+        }
       });
       applyOptionalValue(this.disabledDates(), (disabledDates) => {
-        element.disabledDates = disabledDates;
+        if (element.disabledDates !== disabledDates) {
+          element.disabledDates = disabledDates;
+        }
       });
       applyOptionalValue(this.disabledDaysOfWeek(), (disabledDaysOfWeek) => {
-        element.disabledDaysOfWeek = disabledDaysOfWeek;
+        if (element.disabledDaysOfWeek !== disabledDaysOfWeek) {
+          element.disabledDaysOfWeek = disabledDaysOfWeek;
+        }
       });
       applyOptionalValue(this.isDateDisabled(), (isDateDisabled) => {
-        element.isDateDisabled = isDateDisabled;
+        if (element.isDateDisabled !== isDateDisabled) {
+          element.isDateDisabled = isDateDisabled;
+        }
       });
       applyOptionalValue(this.locale(), (locale) => {
-        element.locale = locale;
+        if (element.locale !== locale) {
+          element.locale = locale;
+        }
       });
       applyOptionalValue(this.firstDayOfWeek(), (firstDayOfWeek) => {
-        element.firstDayOfWeek = firstDayOfWeek as DsDatePickerFirstDayOfWeek;
+        const next = firstDayOfWeek as DsDatePickerFirstDayOfWeek;
+        if (element.firstDayOfWeek !== next) {
+          element.firstDayOfWeek = next;
+        }
       });
       applyOptionalValue(this.captionLayout(), (captionLayout) => {
-        element.captionLayout = captionLayout;
+        if (element.captionLayout !== captionLayout) {
+          element.captionLayout = captionLayout;
+        }
       });
       applyOptionalBoolean(readFormUiBoolean(this.clearable()), (clearable) => {
-        element.clearable = clearable;
+        if (element.clearable !== clearable) {
+          element.clearable = clearable;
+        }
       });
       applyOptionalValue(this.clearLabel(), (clearLabel) => {
-        element.clearLabel = clearLabel;
+        if (element.clearLabel !== clearLabel) {
+          element.clearLabel = clearLabel;
+        }
       });
+    });
+
+    afterRenderEffect(() => {
       applyCalendarRenderDay(
-        element,
+        this.#host.nativeElement,
         this.renderDay(),
         this.dayTemplate()?.renderDay,
         this.#renderDayBinding,
       );
+    });
+
+    afterRenderEffect(() => {
+      const element = this.#host.nativeElement;
       const next = asDatePickerValue(this.value());
       if (isRangeMode(element)) {
         applyRangeValue(element, next);
         return;
       }
-      element.value = next;
+      if (element.value !== next) {
+        element.value = next;
+      }
     });
   }
 

@@ -21,6 +21,27 @@ interface CachedDayView {
   host: HTMLElement;
 }
 
+function sameDayContext(
+  left: DsCalendarDayContext,
+  right: DsCalendarDayContext,
+): boolean {
+  return (
+    left.date === right.date &&
+    left.day === right.day &&
+    left.month === right.month &&
+    left.year === right.year &&
+    left.outsideMonth === right.outsideMonth &&
+    left.today === right.today &&
+    left.selected === right.selected &&
+    left.inRange === right.inRange &&
+    left.rangeStart === right.rangeStart &&
+    left.rangeEnd === right.rangeEnd &&
+    left.rangePreview === right.rangePreview &&
+    left.disabled === right.disabled &&
+    left.disabledReason === right.disabledReason
+  );
+}
+
 /**
  * Adapts an Angular `TemplateRef` into `<ds-calendar>` `renderDay`.
  *
@@ -55,8 +76,10 @@ export class CalendarDayTemplateAdapter {
 
     const existing = this.#views.get(context.date);
     if (existing) {
-      existing.view.context.$implicit = context;
-      existing.view.detectChanges();
+      if (!sameDayContext(existing.view.context.$implicit, context)) {
+        existing.view.context.$implicit = context;
+        existing.view.detectChanges();
+      }
       return existing.host;
     }
 
@@ -136,17 +159,23 @@ export function applyCalendarRenderDay(
   binding: CalendarRenderDayBinding,
 ): void {
   if (explicit !== undefined) {
-    element.renderDay = explicit;
+    if (element.renderDay !== explicit) {
+      element.renderDay = explicit;
+    }
     binding.wrote = true;
     return;
   }
   if (templateRenderDay) {
-    element.renderDay = templateRenderDay;
+    if (element.renderDay !== templateRenderDay) {
+      element.renderDay = templateRenderDay;
+    }
     binding.wrote = true;
     return;
   }
   if (binding.wrote) {
-    element.renderDay = undefined;
+    if (element.renderDay !== undefined) {
+      element.renderDay = undefined;
+    }
     binding.wrote = false;
   }
 }

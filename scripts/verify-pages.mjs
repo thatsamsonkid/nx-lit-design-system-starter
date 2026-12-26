@@ -372,13 +372,10 @@ async function main() {
     const hasShadow = await host.evaluate((element) => Boolean(element.shadowRoot));
     assert(hasShadow, 'Live ds-button did not render Shadow DOM');
 
-    const presses = [];
-    await buttonPage.exposeFunction('recordPress', (detail) => {
-      presses.push(detail);
-    });
     await buttonPage.evaluate(() => {
+      window.__docsPresses = [];
       document.body.addEventListener('ds-press', (event) => {
-        window.recordPress(event.detail?.originalEvent?.type ?? 'unknown');
+        window.__docsPresses.push(event.detail?.originalEvent?.type ?? 'unknown');
       });
     });
 
@@ -387,6 +384,7 @@ async function main() {
     await buttonPage.keyboard.press('Enter');
     await buttonPage.keyboard.press(' ');
 
+    const presses = await buttonPage.evaluate(() => window.__docsPresses);
     assert(presses.length >= 3, `Expected click/keyboard ds-press events, got ${presses.length}`);
 
     assert(

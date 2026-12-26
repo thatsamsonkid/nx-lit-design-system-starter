@@ -180,13 +180,75 @@ export class DsDataTableDirective<
         }
       });
       applyOptionalValue(this.rowIdKey(), (rowIdKey) => {
-        element.rowIdKey = rowIdKey;
+        if (element.rowIdKey !== rowIdKey) {
+          element.rowIdKey = rowIdKey;
+        }
       });
       applyOptionalValue(this.getRowId(), (getRowId) => {
         if (element.getRowId !== getRowId) {
           element.getRowId = getRowId;
         }
       });
+    });
+
+    // Apply selectable/presentation inputs before selectedRowIds so initial
+    // selection is not pruned while selectable is still at its default.
+    afterRenderEffect(() => {
+      const element = this.#host.nativeElement;
+      applyOptionalValue(this.caption(), (caption) => {
+        if (element.caption !== caption) {
+          element.caption = caption;
+        }
+      });
+      applyOptionalValue(this.label(), (label) => {
+        if (element.label !== label) {
+          element.label = label;
+        }
+      });
+      applyOptionalValue(this.selectable(), (selectable) => {
+        if (element.selectable !== selectable) {
+          element.selectable = selectable;
+        }
+      });
+      applyOptionalBoolean(this.stickyHeader(), (stickyHeader) => {
+        if (element.stickyHeader !== stickyHeader) {
+          element.stickyHeader = stickyHeader;
+        }
+      });
+      applyOptionalBoolean(this.striped(), (striped) => {
+        if (element.striped !== striped) {
+          element.striped = striped;
+        }
+      });
+      applyOptionalValue(this.density(), (density) => {
+        if (element.density !== density) {
+          element.density = density;
+        }
+      });
+      applyOptionalBoolean(this.loading(), (loading) => {
+        if (element.loading !== loading) {
+          element.loading = loading;
+        }
+      });
+      applyOptionalBoolean(this.manualSorting(), (manualSorting) => {
+        if (element.manualSorting !== manualSorting) {
+          element.manualSorting = manualSorting;
+        }
+      });
+      applyOptionalValue(this.emptyText(), (emptyText) => {
+        if (element.emptyText !== emptyText) {
+          element.emptyText = emptyText;
+        }
+      });
+      applyOptionalValue(this.filteredEmptyText(), (filteredEmptyText) => {
+        if (element.filteredEmptyText !== filteredEmptyText) {
+          element.filteredEmptyText = filteredEmptyText;
+        }
+      });
+    });
+
+    afterRenderEffect(() => {
+      const element = this.#host.nativeElement;
       const nextSorting = asSorting(this.sorting());
       if (!sameSorting(element.sorting, nextSorting)) {
         element.sorting = nextSorting.map((entry) => ({
@@ -194,10 +256,18 @@ export class DsDataTableDirective<
           desc: entry.desc,
         }));
       }
+    });
+
+    afterRenderEffect(() => {
+      const element = this.#host.nativeElement;
       const nextSelected = asStringArray(this.selectedRowIds());
       if (!sameStringArray(element.selectedRowIds, nextSelected)) {
         element.selectedRowIds = [...nextSelected];
       }
+    });
+
+    afterRenderEffect(() => {
+      const element = this.#host.nativeElement;
       applyOptionalValue(this.globalFilter(), (globalFilter) => {
         if (element.globalFilter !== globalFilter) {
           element.globalFilter = globalFilter;
@@ -211,40 +281,14 @@ export class DsDataTableDirective<
           }));
         }
       });
+    });
+
+    afterRenderEffect(() => {
+      const element = this.#host.nativeElement;
       applyOptionalValue(this.columnVisibility(), (columnVisibility) => {
         if (!sameVisibility(element.columnVisibility, columnVisibility)) {
           element.columnVisibility = { ...columnVisibility };
         }
-      });
-      applyOptionalValue(this.caption(), (caption) => {
-        element.caption = caption;
-      });
-      applyOptionalValue(this.label(), (label) => {
-        element.label = label;
-      });
-      applyOptionalValue(this.selectable(), (selectable) => {
-        element.selectable = selectable;
-      });
-      applyOptionalBoolean(this.stickyHeader(), (stickyHeader) => {
-        element.stickyHeader = stickyHeader;
-      });
-      applyOptionalBoolean(this.striped(), (striped) => {
-        element.striped = striped;
-      });
-      applyOptionalValue(this.density(), (density) => {
-        element.density = density;
-      });
-      applyOptionalBoolean(this.loading(), (loading) => {
-        element.loading = loading;
-      });
-      applyOptionalBoolean(this.manualSorting(), (manualSorting) => {
-        element.manualSorting = manualSorting;
-      });
-      applyOptionalValue(this.emptyText(), (emptyText) => {
-        element.emptyText = emptyText;
-      });
-      applyOptionalValue(this.filteredEmptyText(), (filteredEmptyText) => {
-        element.filteredEmptyText = filteredEmptyText;
       });
     });
   }
@@ -362,11 +406,22 @@ function sameVisibility(
   left: DsDataTableColumnVisibilityState | undefined,
   right: DsDataTableColumnVisibilityState | undefined,
 ): boolean {
+  if (left === right) {
+    return true;
+  }
   const a = left ?? {};
   const b = right ?? {};
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  for (const key of keys) {
-    if ((a[key] === false) !== (b[key] === false)) {
+  for (const key in a) {
+    if (Object.hasOwn(a, key) && (a[key] === false) !== (b[key] === false)) {
+      return false;
+    }
+  }
+  for (const key in b) {
+    if (
+      Object.hasOwn(b, key) &&
+      !Object.hasOwn(a, key) &&
+      b[key] === false
+    ) {
       return false;
     }
   }
