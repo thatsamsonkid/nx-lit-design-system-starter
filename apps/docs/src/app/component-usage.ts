@@ -170,8 +170,10 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
   },
   'ds-date-picker': {
     dos: [
-      'Use ISO `YYYY-MM-DD` values. Range mode uses `start-value` / `end-value` or a `YYYY-MM-DD/YYYY-MM-DD` form value.',
+      'Keep ISO `YYYY-MM-DD` values for `value`, events, and form submission. The typed field displays and parses the active `locale` pattern, with ISO as a fallback.',
       'Provide a `label`.',
+      'Set `clearable` when users should reset a committed date or range without editing the field.',
+      'Set `caption-layout="dropdown"` to jump by month and year. Forwarded calendar limits still apply.',
       'Set `months`, `min-days` / `max-days`, and blackout dates on the picker; the inner `<ds-calendar>` owns the grid.',
       'Customize a few cells with `day-YYYY-MM-DD` slots, or many cells with `renderDay`.',
       'In Angular, bind `[formField]` to a string model.',
@@ -183,7 +185,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Do not expect a blackout date to be selectable as the start or end of a range.',
     ],
     a11y: [
-      'Users can type the ISO field or open the calendar.',
+      'Users can type a locale or ISO date, clear the field when `clearable` is set, or open the calendar.',
       '`ds-open`, `ds-close`, and `ds-change` report calendar state.',
       'Arrow keys, Home, End, PageUp, and PageDown move the composed calendar grid. Escape closes the popover and restores focus.',
     ],
@@ -194,6 +196,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Treat `min-days` and `max-days` as inclusive civil-day counts: a same-day range is 1 day.',
       'Pass blackout dates through `disabledDates`, `disabledDaysOfWeek`, or `isDateDisabled`. Ranges may span those dates; they cannot be chosen as endpoints.',
       'Customize a few cells with `day-YYYY-MM-DD` slots, or many cells with `renderDay`.',
+      'Set `caption-layout="dropdown"` for localized month and year selectors bounded by `min` / `max`.',
       'In Angular, import `DsCalendarDirective` and optionally `DsCalendarDayDirective` for `ng-template[dsCalendarDay]`.',
     ],
     donts: [
@@ -203,6 +206,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     a11y: [
       'Each month is a `role="grid"` with a caption. Day buttons expose a full-date `aria-label`.',
       'Arrow keys, Home, End, PageUp, and PageDown move the roving tabindex. Enter or Space selects.',
+      'Dropdown captions use native month and year `<select>` controls with accessible names.',
     ],
   },
   'ds-link': {

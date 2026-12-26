@@ -301,6 +301,171 @@ export function formatDayAriaLabel(date: CivilDate, locale: string): string {
   }).format(utcDate(date));
 }
 
+export type LocaleDatePart = 'year' | 'month' | 'day';
+
+export interface LocaleDatePattern {
+  order: LocaleDatePart[];
+  literals: string[];
+}
+
+const RANGE_DISPLAY_SEPARATOR = ' – ';
+
+function localeDateFormatter(locale: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(resolveLocale(locale), {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'UTC',
+  });
+}
+
+function stripBidiMarks(value: string): string {
+  return value.replace(/[\u200e\u200f\u061c]/g, '');
+}
+
+/** Locale date-part order and separators derived from `formatToParts`. */
+export function localeDatePattern(locale: string): LocaleDatePattern {
+  const parts = localeDateFormatter(locale).formatToParts(
+    utcDate({ year: 2024, month: 1, day: 2 }),
+  );
+  const order: LocaleDatePart[] = [];
+  const literals: string[] = [];
+  let pendingLiteral = '';
+  for (const part of parts) {
+    if (part.type === 'year' || part.type === 'month' || part.type === 'day') {
+      if (order.length > 0) {
+        literals.push(pendingLiteral);
+      }
+      order.push(part.type);
+      pendingLiteral = '';
+      continue;
+    }
+    if (part.type === 'literal') {
+      pendingLiteral += part.value;
+    }
+  }
+  return { order, literals };
+}
+
+/** Formats a civil date with the locale numeric pattern, such as `03/15/2024`. */
+export function formatLocaleDate(date: CivilDate, locale: string): string {
+  return stripBidiMarks(localeDateFormatter(locale).format(utcDate(date)));
+}
+
+/** Formats a committed range for the typed field, keeping ISO values internal. */
+export function formatLocaleRange(start: CivilDate, end: CivilDate, locale: string): string {
+  const from = compareCivilDates(start, end) <= 0 ? start : end;
+  const to = compareCivilDates(start, end) <= 0 ? end : start;
+  return `${formatLocaleDate(from, locale)}${RANGE_DISPLAY_SEPARATOR}${formatLocaleDate(to, locale)}`;
+}
+
+/** Placeholder hint matching the locale numeric pattern, such as `MM/DD/YYYY`. */
+export function localeDatePlaceholder(locale: string): string {
+  const pattern = localeDatePattern(locale);
+  const tokens: Record<LocaleDatePart, string> = {
+    year: 'YYYY',
+    month: 'MM',
+    day: 'DD',
+  };
+  return pattern.order
+    .map((part, index) => `${tokens[part]}${pattern.literals[index] ?? ''}`)
+    .join('');
+}
+
+export function localeRangePlaceholder(locale: string): string {
+  const single = localeDatePlaceholder(locale);
+  return `${single}${RANGE_DISPLAY_SEPARATOR}${single}`;
+}
+
+function parseLocaleDateParts(value: string, locale: string): CivilDate | null {
+  const numbers = stripBidiMarks(value)
+    .trim()
+    .match(/\d+/g);
+  if (!numbers || numbers.length !== 3) {
+    return null;
+  }
+  const order = localeDatePattern(locale).order;
+  if (order.length !== 3) {
+    return null;
+  }
+  const assigned: Partial<Record<LocaleDatePart, number>> = {};
+  for (let index = 0; index < 3; index += 1) {
+    const part = order[index];
+    const raw = numbers[index];
+    if (!part || raw === undefined) {
+      return null;
+    }
+    if (part === 'year' && raw.length !== 4) {
+      return null;
+    }
+    assigned[part] = Number(raw);
+  }
+  const date: CivilDate = {
+    year: assigned.year ?? 0,
+    month: assigned.month ?? 0,
+    day: assigned.day ?? 0,
+  };
+  return isValidCivilDate(date) ? date : null;
+}
+
+/**
+ * Parses typed text as ISO `YYYY-MM-DD` first, then as the locale numeric
+ * pattern. Impossible civil dates such as February 30 are rejected.
+ */
+export function parseLocaleDate(value: string, locale: string): CivilDate | null {
+  const trimmed = stripBidiMarks(value).trim();
+  return parseIsoDate(trimmed) ?? parseLocaleDateParts(trimmed, locale);
+}
+
+function splitLocaleRange(value: string): [string, string] | null {
+  const separators = [RANGE_DISPLAY_SEPARATOR, ' - ', ' — '];
+  for (const separator of separators) {
+    const index = value.indexOf(separator);
+    if (index <= 0) {
+      continue;
+    }
+    const start = value.slice(0, index).trim();
+    const end = value.slice(index + separator.length).trim();
+    if (start && end) {
+      return [start, end];
+    }
+  }
+  return null;
+}
+
+/**
+ * Parses a typed range. ISO `YYYY-MM-DD/YYYY-MM-DD` remains a fallback.
+ * Locale endpoints may be separated by ` – `, ` - `, or ` — `.
+ */
+export function parseLocaleRange(value: string, locale: string): IsoRange | null {
+  const trimmed = stripBidiMarks(value).trim();
+  const iso = parseIsoRange(trimmed);
+  if (iso) {
+    return iso;
+  }
+  const parts = splitLocaleRange(trimmed);
+  if (!parts) {
+    return null;
+  }
+  const start = parseLocaleDate(parts[0], locale);
+  const end = parseLocaleDate(parts[1], locale);
+  if (!start || !end) {
+    return null;
+  }
+  if (compareCivilDates(start, end) <= 0) {
+    return { start, end };
+  }
+  return { start: end, end: start };
+}
+
+/** Localized long month name for caption dropdowns. */
+export function formatMonthLong(month: number, locale: string): string {
+  return new Intl.DateTimeFormat(resolveLocale(locale), {
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(utcDate({ year: 2024, month, day: 1 }));
+}
+
 /**
  * Local civil "today". Call only from client lifecycle such as `firstUpdated()`.
  * Uses local getters so the civil day matches the user's calendar, not UTC.

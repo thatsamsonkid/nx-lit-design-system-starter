@@ -113,6 +113,7 @@ export {
 } from './date-picker/ds-date-picker.js';
 export {
   DsCalendar,
+  type DsCalendarCaptionLayout,
   type DsCalendarChangeEventDetail,
   type DsCalendarDayContext,
   type DsCalendarDayRenderResult,

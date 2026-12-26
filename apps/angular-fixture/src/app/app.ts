@@ -877,6 +877,23 @@ const emptyFixtureModel = (): FixtureModel => ({
           first-day-of-week="1"
           label="Static calendar"
         ></ds-calendar>
+        <ds-calendar
+          data-testid="dropdown-calendar"
+          value="2024-03-15"
+          caption-layout="dropdown"
+          min="2023-01-01"
+          max="2025-12-31"
+          locale="de-DE"
+          label="Dropdown calendar"
+          (dsMonthChange)="onCalendarMonthChange($event)"
+        ></ds-calendar>
+        <ds-calendar
+          data-testid="bound-dropdown-calendar"
+          value="2024-03-15"
+          [captionLayout]="calendarCaptionLayout"
+          locale="en-US"
+          label="Bound dropdown calendar"
+        ></ds-calendar>
         <ds-date-picker
           data-testid="forwarded-date-picker"
           mode="range"
@@ -922,8 +939,39 @@ const emptyFixtureModel = (): FixtureModel => ({
           min-days="2"
           locale="en-US"
           first-day-of-week="1"
+          caption-layout="dropdown"
+          clearable
+          clear-label="Clear trip"
           label="Static months"
         ></ds-date-picker>
+        <ds-date-picker
+          data-testid="clearable-date-picker"
+          label="Clearable start"
+          locale="en-US"
+          [formField]="clearableDateForm.stay"
+          [clearable]="true"
+          [clearLabel]="'Reset stay'"
+        ></ds-date-picker>
+        <p data-testid="clearable-date-value">
+          {{ clearableDateModel().stay }}
+        </p>
+        <ds-date-picker
+          data-testid="locale-date-picker"
+          label="German date"
+          locale="de-DE"
+          [formField]="localeDateForm.stay"
+        ></ds-date-picker>
+        <p data-testid="locale-date-value">{{ localeDateModel().stay }}</p>
+        <ds-date-picker
+          data-testid="dropdown-date-picker"
+          label="Dropdown picker"
+          locale="en-US"
+          caption-layout="dropdown"
+          [formField]="dropdownDateForm.stay"
+        ></ds-date-picker>
+        <p data-testid="dropdown-date-value">
+          {{ dropdownDateModel().stay }}
+        </p>
       </section>
 
       <section data-testid="sidebar-section">
@@ -1466,6 +1514,13 @@ export class App {
   readonly templateDateForm = form(this.templateDateModel);
   readonly renderDayDateModel = signal({ stay: '2024-03-15' });
   readonly renderDayDateForm = form(this.renderDayDateModel);
+  readonly calendarCaptionLayout = 'dropdown' as const;
+  readonly clearableDateModel = signal({ stay: '2024-03-15' });
+  readonly clearableDateForm = form(this.clearableDateModel);
+  readonly localeDateModel = signal({ stay: '' });
+  readonly localeDateForm = form(this.localeDateModel);
+  readonly dropdownDateModel = signal({ stay: '2024-03-15' });
+  readonly dropdownDateForm = form(this.dropdownDateModel);
   readonly calendarRenderDay = (day: DsCalendarDayContext): string =>
     `R${day.day}`;
 

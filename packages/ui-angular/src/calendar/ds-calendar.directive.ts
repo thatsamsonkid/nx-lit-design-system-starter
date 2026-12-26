@@ -9,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 import type {
+  DsCalendarCaptionLayout,
   DsCalendarChangeEventDetail,
   DsCalendarDayContext,
   DsCalendarDayRenderResult,
@@ -40,6 +41,7 @@ interface DsCalendarHost extends HTMLElement {
   isDateDisabled: ((isoDate: string) => boolean) | undefined;
   locale: string;
   firstDayOfWeek: DsCalendarFirstDayOfWeek;
+  captionLayout: DsCalendarCaptionLayout;
   disabled: boolean;
   readonly: boolean;
   label: string;
@@ -106,6 +108,7 @@ export class DsCalendarDirective {
   readonly firstDayOfWeek = input(undefined, {
     transform: optionalNumberAttribute,
   });
+  readonly captionLayout = input<DsCalendarCaptionLayout | undefined>(undefined);
   readonly disabled = input(undefined, { transform: optionalBooleanAttribute });
   readonly readonly = input(undefined, { transform: optionalBooleanAttribute });
   readonly label = input<string | undefined>(undefined);
@@ -165,6 +168,9 @@ export class DsCalendarDirective {
       });
       applyOptionalValue(this.firstDayOfWeek(), (firstDayOfWeek) => {
         element.firstDayOfWeek = firstDayOfWeek as DsCalendarFirstDayOfWeek;
+      });
+      applyOptionalValue(this.captionLayout(), (captionLayout) => {
+        element.captionLayout = captionLayout;
       });
       applyOptionalBoolean(this.disabled(), (disabled) => {
         element.disabled = disabled;

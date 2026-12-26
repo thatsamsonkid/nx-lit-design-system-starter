@@ -1706,6 +1706,96 @@
         },
         {
           "kind": "function",
+          "name": "monthOverlapsBounds",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            }
+          ],
+          "description": "True when any civil day in the month sits inside optional min/max bounds."
+        },
+        {
+          "kind": "function",
+          "name": "calendarYearRange",
+          "return": {
+            "type": {
+              "text": "number[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "{\n  viewYear: number;\n  min: CivilDate | null;\n  max: CivilDate | null;\n}"
+              }
+            }
+          ],
+          "description": "Years offered by caption dropdowns. `min` / `max` bound the list when set;\notherwise the range is 100 years before and 10 years after the view year.\nThe active view year is always included."
+        },
+        {
+          "kind": "function",
+          "name": "clampCaptionMonth",
+          "return": {
+            "type": {
+              "text": "{ year: number; month: number }"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "CivilDate | null"
+              }
+            }
+          ],
+          "description": "Clamps a requested caption month so it still overlaps min/max when possible."
+        },
+        {
+          "kind": "function",
           "name": "getDayDisabledReason",
           "return": {
             "type": {
@@ -1819,6 +1909,30 @@
         },
         {
           "kind": "js",
+          "name": "monthOverlapsBounds",
+          "declaration": {
+            "name": "monthOverlapsBounds",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "calendarYearRange",
+          "declaration": {
+            "name": "calendarYearRange",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clampCaptionMonth",
+          "declaration": {
+            "name": "clampCaptionMonth",
+            "module": "src/calendar/calendar-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
           "name": "getDayDisabledReason",
           "declaration": {
             "name": "getDayDisabledReason",
@@ -1837,6 +1951,14 @@
           "name": "DsCalendar",
           "declaration": {
             "name": "DsCalendar",
+            "module": "./ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarCaptionLayout",
+          "declaration": {
+            "name": "DsCalendarCaptionLayout",
             "module": "./ds-calendar.js"
           }
         },
@@ -2006,6 +2128,14 @@
               "name": "header"
             },
             {
+              "description": "Month dropdown shown when `caption-layout=\"dropdown\"`.",
+              "name": "month-select"
+            },
+            {
+              "description": "Year dropdown shown when `caption-layout=\"dropdown\"`.",
+              "name": "year-select"
+            },
+            {
               "description": "One month `role=\"grid\"`.",
               "name": "grid"
             },
@@ -2093,6 +2223,17 @@
               "default": "1",
               "description": "Number of months rendered side by side. Values below `1` clamp to `1`.",
               "attribute": "months",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "captionLayout",
+              "type": {
+                "text": "DsCalendarCaptionLayout"
+              },
+              "default": "'label'",
+              "description": "Caption presentation. `label` shows a localized month-year string.\n`dropdown` shows native month and year `<select>` controls.",
+              "attribute": "caption-layout",
               "reflects": true
             },
             {
@@ -2343,6 +2484,15 @@
               "default": "1",
               "description": "Number of months rendered side by side. Values below `1` clamp to `1`.",
               "fieldName": "months"
+            },
+            {
+              "name": "caption-layout",
+              "type": {
+                "text": "DsCalendarCaptionLayout"
+              },
+              "default": "'label'",
+              "description": "Caption presentation. `label` shows a localized month-year string.\n`dropdown` shows native month and year `<select>` controls.",
+              "fieldName": "captionLayout"
             },
             {
               "name": "min",
@@ -5257,6 +5407,185 @@
         },
         {
           "kind": "function",
+          "name": "localeDatePattern",
+          "return": {
+            "type": {
+              "text": "LocaleDatePattern"
+            }
+          },
+          "parameters": [
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Locale date-part order and separators derived from `formatToParts`."
+        },
+        {
+          "kind": "function",
+          "name": "formatLocaleDate",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Formats a civil date with the locale numeric pattern, such as `03/15/2024`."
+        },
+        {
+          "kind": "function",
+          "name": "formatLocaleRange",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "start",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "text": "CivilDate"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Formats a committed range for the typed field, keeping ISO values internal."
+        },
+        {
+          "kind": "function",
+          "name": "localeDatePlaceholder",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Placeholder hint matching the locale numeric pattern, such as `MM/DD/YYYY`."
+        },
+        {
+          "kind": "function",
+          "name": "localeRangePlaceholder",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "parseLocaleDate",
+          "return": {
+            "type": {
+              "text": "CivilDate | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Parses typed text as ISO `YYYY-MM-DD` first, then as the locale numeric\npattern. Impossible civil dates such as February 30 are rejected."
+        },
+        {
+          "kind": "function",
+          "name": "parseLocaleRange",
+          "return": {
+            "type": {
+              "text": "IsoRange | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Parses a typed range. ISO `YYYY-MM-DD/YYYY-MM-DD` remains a fallback.\nLocale endpoints may be separated by ` – `, ` - `, or ` — `."
+        },
+        {
+          "kind": "function",
+          "name": "formatMonthLong",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Localized long month name for caption dropdowns."
+        },
+        {
+          "kind": "function",
           "name": "todayCivilDate",
           "return": {
             "type": {
@@ -5558,6 +5887,70 @@
         },
         {
           "kind": "js",
+          "name": "localeDatePattern",
+          "declaration": {
+            "name": "localeDatePattern",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatLocaleDate",
+          "declaration": {
+            "name": "formatLocaleDate",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatLocaleRange",
+          "declaration": {
+            "name": "formatLocaleRange",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "localeDatePlaceholder",
+          "declaration": {
+            "name": "localeDatePlaceholder",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "localeRangePlaceholder",
+          "declaration": {
+            "name": "localeRangePlaceholder",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseLocaleDate",
+          "declaration": {
+            "name": "parseLocaleDate",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseLocaleRange",
+          "declaration": {
+            "name": "parseLocaleRange",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatMonthLong",
+          "declaration": {
+            "name": "formatMonthLong",
+            "module": "src/date-picker/date-utils.ts"
+          }
+        },
+        {
+          "kind": "js",
           "name": "todayCivilDate",
           "declaration": {
             "name": "todayCivilDate",
@@ -5584,6 +5977,14 @@
           "name": "DsDatePicker",
           "declaration": {
             "name": "DsDatePicker",
+            "module": "./ds-date-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarCaptionLayout",
+          "declaration": {
+            "name": "DsCalendarCaptionLayout",
             "module": "./ds-date-picker.js"
           }
         },
@@ -5651,7 +6052,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated date picker with a typed ISO field and a calendar\ndialog composed from `<ds-calendar>`. `mode=\"single\"` submits\n`YYYY-MM-DD`. `mode=\"range\"` submits `YYYY-MM-DD/YYYY-MM-DD` when both\nendpoints are set.\n\nImport `@acme-ds/ui/date-picker` for the class, then\n`@acme-ds/ui/date-picker/define` to register `<ds-date-picker>` and\n`<ds-calendar>`. HTML `value`, `start-value`, and `end-value` attributes\nseed reset defaults; live edits update properties without rewriting those\nattributes. `ds-change` and `ds-close` are not added to the global\n`HTMLElementEventMap` because other controls emit different detail shapes.\n\nCalendar grid rendering, range selection, keyboard navigation, and day\nmath live on the inner `<ds-calendar>`. Forwarded calendar capabilities\ninclude `months`, `min` / `max`, `min-days` / `max-days`, blackout dates,\n`renderDay`, and `day-YYYY-MM-DD` named slots.",
+          "description": "A form-associated date picker with a typed field and a calendar\ndialog composed from `<ds-calendar>`. The field displays dates in the\nactive `locale` numeric pattern and still accepts ISO `YYYY-MM-DD`.\n`mode=\"single\"` submits `YYYY-MM-DD`. `mode=\"range\"` submits\n`YYYY-MM-DD/YYYY-MM-DD` when both endpoints are set.\n\nImport `@acme-ds/ui/date-picker` for the class, then\n`@acme-ds/ui/date-picker/define` to register `<ds-date-picker>` and\n`<ds-calendar>`. HTML `value`, `start-value`, and `end-value` attributes\nseed reset defaults; live edits update properties without rewriting those\nattributes. `ds-change` and `ds-close` are not added to the global\n`HTMLElementEventMap` because other controls emit different detail shapes.\n\nCalendar grid rendering, range selection, keyboard navigation, and day\nmath live on the inner `<ds-calendar>`. Forwarded calendar capabilities\ninclude `months`, `min` / `max`, `min-days` / `max-days`, blackout dates,\n`caption-layout`, `renderDay`, and `day-YYYY-MM-DD` named slots.",
           "name": "DsDatePicker",
           "cssProperties": [
             {
@@ -5741,8 +6142,12 @@
               "name": "field"
             },
             {
-              "description": "Native text input for ISO dates.",
+              "description": "Native text input for typed dates.",
               "name": "input"
+            },
+            {
+              "description": "Optional button that clears the current selection.",
+              "name": "clear"
             },
             {
               "description": "Button that opens the calendar dialog.",
@@ -5903,12 +6308,23 @@
             },
             {
               "kind": "field",
+              "name": "captionLayout",
+              "type": {
+                "text": "DsCalendarCaptionLayout"
+              },
+              "default": "'label'",
+              "description": "Caption presentation forwarded to the inner calendar.\n`dropdown` shows native month and year selectors.",
+              "attribute": "caption-layout",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "locale",
               "type": {
                 "text": "string"
               },
               "default": "''",
-              "description": "BCP 47 locale for month and weekday labels. An empty value falls back\ndeterministically to `en-US`.",
+              "description": "BCP 47 locale for month and weekday labels and for typed date display\nand parsing. An empty value falls back deterministically to `en-US`.",
               "attribute": "locale",
               "reflects": true
             },
@@ -5990,12 +6406,33 @@
             },
             {
               "kind": "field",
+              "name": "clearable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows a clear button when a value is present and the field is editable.",
+              "attribute": "clearable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "clearLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear date'",
+              "description": "Accessible name for the optional clear button.",
+              "attribute": "clear-label"
+            },
+            {
+              "kind": "field",
               "name": "placeholder",
               "type": {
                 "text": "string"
               },
               "default": "''",
-              "description": "Input placeholder. Empty uses an ISO hint for the current mode.",
+              "description": "Input placeholder. Empty uses a locale hint for the current mode.",
               "attribute": "placeholder",
               "reflects": true
             },
@@ -6227,12 +6664,21 @@
               "fieldName": "months"
             },
             {
+              "name": "caption-layout",
+              "type": {
+                "text": "DsCalendarCaptionLayout"
+              },
+              "default": "'label'",
+              "description": "Caption presentation forwarded to the inner calendar.\n`dropdown` shows native month and year selectors.",
+              "fieldName": "captionLayout"
+            },
+            {
               "name": "locale",
               "type": {
                 "text": "string"
               },
               "default": "''",
-              "description": "BCP 47 locale for month and weekday labels. An empty value falls back\ndeterministically to `en-US`.",
+              "description": "BCP 47 locale for month and weekday labels and for typed date display\nand parsing. An empty value falls back deterministically to `en-US`.",
               "fieldName": "locale"
             },
             {
@@ -6299,12 +6745,30 @@
               "fieldName": "label"
             },
             {
+              "name": "clearable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows a clear button when a value is present and the field is editable.",
+              "fieldName": "clearable"
+            },
+            {
+              "name": "clear-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear date'",
+              "description": "Accessible name for the optional clear button.",
+              "fieldName": "clearLabel"
+            },
+            {
               "name": "placeholder",
               "type": {
                 "text": "string"
               },
               "default": "''",
-              "description": "Input placeholder. Empty uses an ISO hint for the current mode.",
+              "description": "Input placeholder. Empty uses a locale hint for the current mode.",
               "fieldName": "placeholder"
             }
           ],
@@ -6317,6 +6781,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "DsCalendarCaptionLayout",
+          "declaration": {
+            "name": "DsCalendarCaptionLayout",
+            "module": "src/date-picker/ds-date-picker.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "DsDatePicker",
@@ -7518,6 +7990,14 @@
           "name": "DsCalendar",
           "declaration": {
             "name": "DsCalendar",
+            "module": "./calendar/ds-calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsCalendarCaptionLayout",
+          "declaration": {
+            "name": "DsCalendarCaptionLayout",
             "module": "./calendar/ds-calendar.js"
           }
         },

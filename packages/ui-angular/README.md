@@ -193,16 +193,18 @@ omitted values `undefined` rather than `NaN`.
 omitted bindings never overwrite static HTML attributes. User commits
 write `ds-change` detail back to those models and re-emit typed
 `dsChange` / `dsMonthChange`. Optional calendar inputs default to
-`undefined`. `DsCalendarDayDirective` (`selector: 'ng-template[dsCalendarDay]'`)
+`undefined`, including `captionLayout`. `DsCalendarDayDirective` (`selector: 'ng-template[dsCalendarDay]'`)
 adapts a typed `DsCalendarDayContext` template into `renderDay`, caching
 embedded views by ISO date. An explicit `[renderDay]` binding wins over
 the template. Sparse `slot="day-YYYY-MM-DD"` projection still works when
 neither `renderDay` nor the day template is provided.
 
 `DsDatePickerDirective` forwards `months`, `minDays`, `maxDays`,
-blackout dates, `locale`, `firstDayOfWeek`, `renderDay`, and the same
+blackout dates, `locale`, `firstDayOfWeek`, `captionLayout`,
+`clearable`, `clearLabel`, `renderDay`, and the same
 `ng-template[dsCalendarDay]` support. `min` / `max` stay HTML attributes
-on the picker so Signal Forms `NG8022` remains intact.
+on the picker so Signal Forms `NG8022` remains intact. The typed field
+follows `locale`; form values stay ISO `YYYY-MM-DD`.
 
 `DsSidebarDirective` (`selector: 'ds-sidebar'`) is not a form control.
 `open` and `collapsed` are `model()`s defaulting to `false`, so

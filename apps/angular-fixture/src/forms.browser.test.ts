@@ -1960,6 +1960,13 @@ describe('Angular 22 fixture forms', () => {
     expect(datePickerHost('static-months-date-picker').months).toBe(2);
     expect(datePickerHost('static-months-date-picker').minDays).toBe(2);
     expect(host('static-months-date-picker').getAttribute('months')).toBe('2');
+    expect(host('static-months-date-picker').getAttribute('caption-layout')).toBe(
+      'dropdown',
+    );
+    expect(host('static-months-date-picker').hasAttribute('clearable')).toBe(true);
+    expect(host('static-months-date-picker').getAttribute('clear-label')).toBe(
+      'Clear trip',
+    );
     expect(host('static-required-date').getAttribute('min')).toBe('2024-01-01');
     expect(host('static-required-date').getAttribute('max')).toBe('2024-12-31');
 
@@ -2006,6 +2013,85 @@ describe('Angular 22 fixture forms', () => {
     expect(
       dateDay('render-day-date-picker', '2024-03-15').textContent,
     ).toContain('R15');
+  });
+
+  test('clears, parses locale dates, and navigates caption dropdowns from Angular', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, [
+      'clearable-date-picker',
+      'locale-date-picker',
+      'dropdown-date-picker',
+      'static-months-date-picker',
+    ]);
+    await waitForCalendar(appRef, ['dropdown-calendar', 'bound-dropdown-calendar']);
+
+    expect(dateInput('clearable-date-picker').value).toBe('03/15/2024');
+    const clear = host('clearable-date-picker').shadowRoot?.querySelector(
+      '[part="clear"]',
+    );
+    if (!(clear instanceof HTMLButtonElement)) {
+      throw new Error('missing Angular clear button');
+    }
+    expect(clear.getAttribute('aria-label')).toBe('Reset stay');
+    clear.click();
+    await appRef.whenStable();
+    await waitForHostUpdate('clearable-date-picker');
+    expect(app.clearableDateModel().stay).toBe('');
+    expect(datePickerHost('clearable-date-picker').value).toBe('');
+    expect(dateInput('clearable-date-picker').value).toBe('');
+
+    await typeDateValue(appRef, 'locale-date-picker', '15.03.2024');
+    expect(app.localeDateModel().stay).toBe('2024-03-15');
+    expect(datePickerHost('locale-date-picker').value).toBe('2024-03-15');
+    expect(dateInput('locale-date-picker').value).toBe('15.03.2024');
+
+    await typeDateValue(appRef, 'locale-date-picker', '2024-04-02');
+    expect(app.localeDateModel().stay).toBe('2024-04-02');
+    expect(dateInput('locale-date-picker').value).toBe('02.04.2024');
+
+    const month = host('dropdown-calendar').shadowRoot?.querySelector(
+      '[part="month-select"]',
+    );
+    const year = host('dropdown-calendar').shadowRoot?.querySelector(
+      '[part="year-select"]',
+    );
+    if (!(month instanceof HTMLSelectElement) || !(year instanceof HTMLSelectElement)) {
+      throw new Error('missing Angular calendar dropdowns');
+    }
+    expect(month.selectedOptions[0]?.textContent?.trim()).toBe('März');
+    month.value = '6';
+    month.dispatchEvent(new Event('change', { bubbles: true }));
+    await appRef.whenStable();
+    await waitForCalendarHost('dropdown-calendar');
+    expect(app.calendarMonth()).toBe(6);
+    expect(calendarDay('dropdown-calendar', '2024-06-15')).toBeTruthy();
+
+    expect(
+      (
+        host('bound-dropdown-calendar') as HTMLElement & {
+          captionLayout: string;
+        }
+      ).captionLayout,
+    ).toBe('dropdown');
+
+    await openDatePicker(appRef, 'dropdown-date-picker');
+    const pickerMonth = host('dropdown-date-picker')
+      .shadowRoot?.querySelector('ds-calendar')
+      ?.shadowRoot?.querySelector('[part="month-select"]');
+    if (!(pickerMonth instanceof HTMLSelectElement)) {
+      throw new Error('missing picker month dropdown');
+    }
+    pickerMonth.value = '5';
+    pickerMonth.dispatchEvent(new Event('change', { bubbles: true }));
+    await appRef.whenStable();
+    await waitForHostUpdate('dropdown-date-picker');
+    dateDay('dropdown-date-picker', '2024-05-20').click();
+    await appRef.whenStable();
+    await waitForHostUpdate('dropdown-date-picker');
+    expect(app.dropdownDateModel().stay).toBe('2024-05-20');
+    expect(dateInput('dropdown-date-picker').value).toBe('05/20/2024');
   });
 
   test('ds-sidebar syncs [(open)] and [(collapsed)] and preserves static attributes', async () => {

@@ -530,6 +530,21 @@ describe('ds-date-picker', () => {
     applyTheme('light');
   });
 
+  test('clearable and dropdown states have no axe-core violations', async () => {
+    const picker = await mount(html`
+      <ds-date-picker
+        value="2024-03-15"
+        clearable
+        caption-layout="dropdown"
+        locale="en-US"
+        label="Accessible extras"
+      ></ds-date-picker>
+    `);
+    expect((await axe.run(picker)).violations).toEqual([]);
+    await openPicker(picker);
+    expect((await axe.run(picker)).violations).toEqual([]);
+  });
+
   test('renders months="2" side by side inside the popover without clipping', async () => {
     const previousViewport = { width: window.innerWidth, height: window.innerHeight };
     await page.viewport(1280, 800);
@@ -761,6 +776,216 @@ describe('ds-date-picker', () => {
     await calendarOf(picker).updateComplete;
     expect(picker.value).toBe('2024-03-15');
     expect(calendarOf(picker).value).toBe('2024-03-15');
+  });
+
+  test('shows a clear button only when clearable, valued, and editable', async () => {
+    const picker = await mount(html`
+      <ds-date-picker value="2024-03-15" clearable label="Start date"></ds-date-picker>
+    `);
+    const clear = picker.shadowRoot?.querySelector('[part="clear"]');
+    expect(clear).toBeInstanceOf(HTMLButtonElement);
+    expect(clear?.getAttribute('aria-label')).toBe('Clear date');
+
+    picker.clearable = false;
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.querySelector('[part="clear"]')).toBeNull();
+
+    picker.clearable = true;
+    picker.disabled = true;
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.querySelector('[part="clear"]')).toBeNull();
+
+    picker.disabled = false;
+    picker.readonly = true;
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.querySelector('[part="clear"]')).toBeNull();
+
+    picker.readonly = false;
+    picker.value = '';
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.querySelector('[part="clear"]')).toBeNull();
+  });
+
+  test('clears single and range values, restores focus, and updates FormData', async () => {
+    render(html`
+      <form id="clear-form">
+        <ds-date-picker
+          name="start"
+          value="2024-03-15"
+          clearable
+          clear-label="Reset start"
+          label="Start"
+        ></ds-date-picker>
+        <ds-date-picker
+          name="trip"
+          mode="range"
+          start-value="2024-04-01"
+          end-value="2024-04-05"
+          clearable
+          label="Trip"
+        ></ds-date-picker>
+      </form>
+    `);
+    const form = document.querySelector('#clear-form') as HTMLFormElement;
+    const single = form.querySelector('ds-date-picker[name="start"]') as DsDatePicker;
+    const range = form.querySelector('ds-date-picker[name="trip"]') as DsDatePicker;
+    await single.updateComplete;
+    await range.updateComplete;
+
+    const events: DsDatePickerChangeEventDetail[] = [];
+    single.addEventListener('ds-change', (event) => {
+      events.push((event as CustomEvent<DsDatePickerChangeEventDetail>).detail);
+    });
+    const clear = single.shadowRoot?.querySelector('[part="clear"]');
+    if (!(clear instanceof HTMLButtonElement)) {
+      throw new Error('clear button missing');
+    }
+    expect(clear.getAttribute('aria-label')).toBe('Reset start');
+    clear.click();
+    await single.updateComplete;
+    expect(single.value).toBe('');
+    expect(inputOf(single).value).toBe('');
+    expect(single.shadowRoot?.activeElement).toBe(inputOf(single));
+    expect(events[0]?.value).toBe('');
+    expect(new FormData(form).get('start')).toBeNull();
+
+    const rangeClear = range.shadowRoot?.querySelector('[part="clear"]');
+    if (!(rangeClear instanceof HTMLButtonElement)) {
+      throw new Error('range clear button missing');
+    }
+    rangeClear.click();
+    await range.updateComplete;
+    expect(range.startValue).toBe('');
+    expect(range.endValue).toBe('');
+    expect(inputOf(range).value).toBe('');
+    expect(new FormData(form).get('trip')).toBeNull();
+  });
+
+  test('forwards caption dropdowns and emits month changes from the inner calendar', async () => {
+    const picker = await mount(html`
+      <ds-date-picker
+        value="2024-03-15"
+        caption-layout="dropdown"
+        locale="en-US"
+        min="2024-01-01"
+        max="2024-12-31"
+        label="Start date"
+      ></ds-date-picker>
+    `);
+    await openPicker(picker);
+    const calendar = calendarOf(picker);
+    expect(calendar.captionLayout).toBe('dropdown');
+    const month = calendar.shadowRoot?.querySelector('[part="month-select"]');
+    const year = calendar.shadowRoot?.querySelector('[part="year-select"]');
+    if (!(month instanceof HTMLSelectElement) || !(year instanceof HTMLSelectElement)) {
+      throw new Error('picker caption dropdowns missing');
+    }
+    expect([...year.options].map((option) => option.value)).toEqual(['2024']);
+    const monthEvents: Array<{ month: number; year: number }> = [];
+    calendar.addEventListener('ds-month-change', (event) => {
+      const detail = (event as CustomEvent<{ month: number; year: number }>).detail;
+      monthEvents.push(detail);
+    });
+    month.value = '5';
+    month.dispatchEvent(new Event('change', { bubbles: true }));
+    await picker.updateComplete;
+    await calendar.updateComplete;
+    expect(calendar.displayMonth).toBe('2024-05');
+    expect(dayOf(picker, '2024-05-15')).toBeTruthy();
+    expect(monthEvents[0]?.month).toBe(5);
+    expect(picker.open).toBe(true);
+  });
+
+  test('displays and parses locale dates while submitting ISO FormData', async () => {
+    render(html`
+      <form id="locale-form">
+        <ds-date-picker
+          id="en-picker"
+          name="start"
+          value="2024-03-15"
+          locale="en-US"
+          label="Start"
+        ></ds-date-picker>
+        <ds-date-picker
+          id="de-picker"
+          name="de"
+          locale="de-DE"
+          label="Datum"
+        ></ds-date-picker>
+        <ds-date-picker
+          id="range-picker"
+          name="trip"
+          mode="range"
+          locale="en-US"
+          label="Trip"
+        ></ds-date-picker>
+      </form>
+    `);
+    const form = document.querySelector('#locale-form') as HTMLFormElement;
+    const english = document.querySelector('#en-picker') as DsDatePicker;
+    const german = document.querySelector('#de-picker') as DsDatePicker;
+    const range = document.querySelector('#range-picker') as DsDatePicker;
+    await english.updateComplete;
+    await german.updateComplete;
+    await range.updateComplete;
+
+    expect(inputOf(english).value).toBe('03/15/2024');
+    expect(new FormData(form).get('start')).toBe('2024-03-15');
+
+    const germanInput = inputOf(german);
+    germanInput.focus();
+    await userEvent.type(germanInput, '15.03.2024');
+    await userEvent.keyboard('{Enter}');
+    await german.updateComplete;
+    expect(german.value).toBe('2024-03-15');
+    expect(inputOf(german).value).toBe('15.03.2024');
+    expect(new FormData(form).get('de')).toBe('2024-03-15');
+
+    germanInput.focus();
+    await userEvent.clear(germanInput);
+    await userEvent.type(germanInput, '2024-04-02');
+    await userEvent.keyboard('{Enter}');
+    await german.updateComplete;
+    expect(german.value).toBe('2024-04-02');
+    expect(inputOf(german).value).toBe('02.04.2024');
+
+    germanInput.focus();
+    await userEvent.clear(germanInput);
+    await userEvent.type(germanInput, '30.02.2024');
+    await userEvent.keyboard('{Enter}');
+    await german.updateComplete;
+    expect(german.value).toBe('2024-04-02');
+    expect(germanInput.getAttribute('aria-invalid')).toBe('true');
+
+    const rangeInput = inputOf(range);
+    rangeInput.focus();
+    await userEvent.type(rangeInput, '03/10/2024 – 03/14/2024');
+    await userEvent.keyboard('{Enter}');
+    await range.updateComplete;
+    expect(range.startValue).toBe('2024-03-10');
+    expect(range.endValue).toBe('2024-03-14');
+    expect(inputOf(range).value).toBe('03/10/2024 – 03/14/2024');
+    expect(new FormData(form).get('trip')).toBe('2024-03-10/2024-03-14');
+  });
+
+  test('rejects typed dates outside min and max', async () => {
+    const picker = await mount(html`
+      <ds-date-picker
+        value="2024-03-15"
+        min="2024-03-10"
+        max="2024-03-20"
+        locale="en-US"
+        label="Bounded"
+      ></ds-date-picker>
+    `);
+    const input = inputOf(picker);
+    input.focus();
+    await userEvent.clear(input);
+    await userEvent.type(input, '03/01/2024');
+    await userEvent.keyboard('{Enter}');
+    await picker.updateComplete;
+    expect(picker.value).toBe('2024-03-15');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
   });
 
   test('keeps Previous and Next focus inside the open popover', async () => {

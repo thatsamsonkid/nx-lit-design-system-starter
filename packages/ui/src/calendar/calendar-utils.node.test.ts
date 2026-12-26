@@ -1,11 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { parseIsoDate } from '../date-picker/date-utils.js';
 import {
+  calendarYearRange,
+  clampCaptionMonth,
   clampMonths,
   getDayDisabledReason,
   getEndpointDisabledReason,
   inclusiveDayCount,
   isRangeLengthAllowed,
+  monthOverlapsBounds,
   normalizeDayLimit,
   normalizeDisabledDates,
   normalizeDisabledDaysOfWeek,
@@ -121,5 +124,25 @@ describe('calendar-utils range and disabled math', () => {
         rangeSelecting: false,
       }),
     ).toBeUndefined();
+  });
+
+  test('builds caption year ranges and clamps months to min/max', () => {
+    expect(
+      calendarYearRange({
+        viewYear: 2024,
+        min: parseIsoDate('2020-01-01'),
+        max: parseIsoDate('2026-12-31'),
+      }),
+    ).toEqual([2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+    const unbounded = calendarYearRange({ viewYear: 2024, min: null, max: null });
+    expect(unbounded[0]).toBe(1924);
+    expect(unbounded.at(-1)).toBe(2034);
+    expect(unbounded).toContain(2024);
+    expect(
+      monthOverlapsBounds(2024, 2, parseIsoDate('2024-03-01'), parseIsoDate('2024-03-31')),
+    ).toBe(false);
+    expect(
+      clampCaptionMonth(2024, 2, parseIsoDate('2024-03-01'), parseIsoDate('2024-03-31')),
+    ).toEqual({ year: 2024, month: 3 });
   });
 });

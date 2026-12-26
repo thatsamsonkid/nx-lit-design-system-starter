@@ -11,6 +11,7 @@ interface CalendarArgs {
   months: number;
   minDays: number | undefined;
   maxDays: number | undefined;
+  captionLayout: 'label' | 'dropdown';
   disabled: boolean;
   readonly: boolean;
 }
@@ -27,6 +28,7 @@ const meta = {
       months=${args.months ?? 1}
       min-days=${args.minDays ?? ''}
       max-days=${args.maxDays ?? ''}
+      caption-layout=${args.captionLayout ?? 'label'}
       label="Stay dates"
       ?disabled=${Boolean(args.disabled)}
       ?readonly=${Boolean(args.readonly)}
@@ -40,6 +42,7 @@ const meta = {
     months: 1,
     minDays: undefined,
     maxDays: undefined,
+    captionLayout: 'label',
     disabled: false,
     readonly: false,
   },
@@ -50,7 +53,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Inline calendar for single dates and ranges. `min-days` / `max-days` are inclusive civil-day counts. Blackout dates cannot be range endpoints; ranges may span them by default.',
+          'Inline calendar for single dates and ranges. `min-days` / `max-days` are inclusive civil-day counts. Blackout dates cannot be range endpoints; ranges may span them by default. `caption-layout="dropdown"` adds localized month and year selectors.',
       },
     },
   },
@@ -156,6 +159,25 @@ export const Disabled: Story = {
 
 export const Readonly: Story = {
   args: { readonly: true },
+};
+
+export const DropdownCaption: Story = {
+  args: {
+    value: '2024-03-15',
+    captionLayout: 'dropdown',
+  },
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('ds-calendar') as DsCalendar | null;
+    if (!host) {
+      throw new Error('ds-calendar did not render');
+    }
+    const month = host.shadowRoot?.querySelector('[part="month-select"]');
+    if (!(month instanceof HTMLSelectElement)) {
+      throw new Error('month dropdown missing');
+    }
+    await userEvent.selectOptions(month, '4');
+    await expect(host.displayMonth).toBe('2024-04');
+  },
 };
 
 export const DarkTheme: Story = {

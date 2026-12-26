@@ -23,6 +23,12 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           min-days="2"
           label="Booking window"
         ></ds-calendar>
+        <ds-calendar
+          value="2024-03-15"
+          caption-layout="dropdown"
+          locale="en-US"
+          label="Dropdown caption"
+        ></ds-calendar>
         <ds-calendar value="2024-03-15" label="Disabled" disabled></ds-calendar>
       </div>
       <pre id="docs-calendar-log" aria-live="polite">{{ changeLog }}</pre>

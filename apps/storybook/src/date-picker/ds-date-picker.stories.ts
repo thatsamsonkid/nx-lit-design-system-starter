@@ -11,6 +11,8 @@ interface DatePickerArgs {
   months: number;
   minDays: number | undefined;
   maxDays: number | undefined;
+  captionLayout: 'label' | 'dropdown';
+  clearable: boolean;
   disabled: boolean;
   required: boolean;
   invalid: boolean;
@@ -38,12 +40,15 @@ const meta = {
       months=${args.months ?? 1}
       min-days=${args.minDays ?? ''}
       max-days=${args.maxDays ?? ''}
+      caption-layout=${args.captionLayout ?? 'label'}
+      locale="en-US"
       label="Start date"
+      ?clearable=${Boolean(args.clearable)}
       ?disabled=${Boolean(args.disabled)}
       ?required=${Boolean(args.required)}
       ?invalid=${Boolean(args.invalid)}
     >
-      <span slot="help">Use YYYY-MM-DD.</span>
+      <span slot="help">Type MM/DD/YYYY or YYYY-MM-DD.</span>
     </ds-date-picker>
   `,
   args: {
@@ -54,6 +59,8 @@ const meta = {
     months: 1,
     minDays: undefined,
     maxDays: undefined,
+    captionLayout: 'label',
+    clearable: false,
     disabled: false,
     required: false,
     invalid: false,
@@ -312,6 +319,40 @@ export const NamedDaySlots: Story = {
     const slot = dayOf(host, '2024-03-15').querySelector('slot[name="day-2024-03-15"]');
     const assigned = slot instanceof HTMLSlotElement ? slot.assignedNodes({ flatten: true }) : [];
     await expect(assigned.some((node) => node.textContent?.includes('★ 15'))).toBe(true);
+  },
+};
+
+export const Clearable: Story = {
+  args: { clearable: true, value: '2024-03-15' },
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('ds-date-picker') as DsDatePicker | null;
+    if (!host) {
+      throw new Error('ds-date-picker did not render');
+    }
+    const clear = host.shadowRoot?.querySelector('[part="clear"]');
+    if (!(clear instanceof HTMLElement)) {
+      throw new Error('clear button missing');
+    }
+    await userEvent.click(clear);
+    await expect(host.value).toBe('');
+  },
+};
+
+export const DropdownCaption: Story = {
+  args: { captionLayout: 'dropdown', value: '2024-03-15' },
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('ds-date-picker') as DsDatePicker | null;
+    if (!host) {
+      throw new Error('ds-date-picker did not render');
+    }
+    const toggle = host.shadowRoot?.querySelector('[part="toggle"]');
+    if (!(toggle instanceof HTMLElement)) {
+      throw new Error('calendar toggle missing');
+    }
+    await userEvent.click(toggle);
+    await expect(host.open).toBe(true);
+    const calendar = host.shadowRoot?.querySelector('ds-calendar');
+    await expect(calendar?.getAttribute('caption-layout')).toBe('dropdown');
   },
 };
 

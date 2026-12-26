@@ -410,8 +410,8 @@ export class RosterTableExample {
     angularNote: WRAPPED_NOTE,
     vanilla: `import '@acme-ds/ui/date-picker/define';
 
-<ds-date-picker name="start" value="2024-03-15" label="Start date">
-  <span slot="help">Use YYYY-MM-DD.</span>
+<ds-date-picker name="start" value="2024-03-15" locale="en-US" clearable label="Start date">
+  <span slot="help">Type MM/DD/YYYY or YYYY-MM-DD.</span>
 </ds-date-picker>
 <ds-date-picker
   mode="range"
@@ -440,6 +440,8 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/date-picker/define'));
     <ds-date-picker
       label="Start date"
       locale="en-US"
+      clearable
+      caption-layout="dropdown"
       [formField]="dateForm.startDate"
       (ds-change)="onDateChange($event)"
     ></ds-date-picker>
@@ -477,6 +479,12 @@ export class StartDateFieldExample {
     vanilla: `import '@acme-ds/ui/calendar/define';
 
 <ds-calendar value="2024-03-15" label="Stay dates"></ds-calendar>
+<ds-calendar
+  value="2024-03-15"
+  caption-layout="dropdown"
+  locale="en-US"
+  label="Dropdown caption"
+></ds-calendar>
 <ds-calendar
   mode="range"
   start-value="2024-03-10"

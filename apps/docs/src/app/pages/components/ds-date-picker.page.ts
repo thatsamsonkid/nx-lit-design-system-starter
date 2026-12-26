@@ -23,8 +23,19 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           label="Start date"
           (ds-change)="onChange($event)"
         >
-          <span slot="help">Use YYYY-MM-DD.</span>
+          <span slot="help">Type a locale date or YYYY-MM-DD.</span>
         </ds-date-picker>
+        <ds-date-picker
+          value="2024-03-15"
+          locale="en-US"
+          clearable
+          caption-layout="dropdown"
+          label="Clearable date"
+        ></ds-date-picker>
+        <ds-date-picker
+          locale="de-DE"
+          label="German date"
+        ></ds-date-picker>
         <ds-date-picker
           mode="range"
           start-value="2024-04-01"
