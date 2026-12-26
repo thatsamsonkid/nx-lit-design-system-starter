@@ -120,10 +120,12 @@ export default class ComponentsIndexPage {
   protected readonly query = signal('');
   protected readonly catalog = listCustomElementDeclarations().map((declaration) => {
     const tagName = declaration.tagName ?? '';
+    const description = firstSentence(declaration.description);
     return {
       tagName,
       path: componentDocPath(tagName),
-      description: firstSentence(declaration.description),
+      description,
+      searchText: `${tagName} ${description}`.toLowerCase(),
       status: angularWrapperStatus(tagName),
       attributes: (declaration.attributes ?? []).length,
       events: (declaration.events ?? []).length,
@@ -137,10 +139,6 @@ export default class ComponentsIndexPage {
     if (!needle) {
       return this.catalog;
     }
-    return this.catalog.filter(
-      (item) =>
-        item.tagName.toLowerCase().includes(needle) ||
-        item.description.toLowerCase().includes(needle),
-    );
+    return this.catalog.filter((item) => item.searchText.includes(needle));
   });
 }

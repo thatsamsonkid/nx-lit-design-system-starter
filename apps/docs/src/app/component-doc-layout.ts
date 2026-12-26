@@ -1,4 +1,11 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, input, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  input,
+  signal,
+} from '@angular/core';
 import {
   DsTabDirective,
   DsTabPanelDirective,
@@ -16,6 +23,7 @@ import {
 import { getComponentSnippets } from './component-snippets';
 import { getComponentUsage } from './component-usage';
 import { DocsInlineCode } from './inline-code';
+import { registerComponentElement } from './register-elements';
 
 type DocTab = 'examples' | 'api' | 'usage';
 type SnippetKind = 'vanilla' | 'angular';
@@ -39,11 +47,11 @@ interface ChildApiTable {
     <main class="doc docs-page">
       <p class="eyebrow">Component</p>
       <h1>&lt;{{ tagName() }}&gt;</h1>
-      <p class="lede"><docs-inline-code [text]="summary" /></p>
+      <p class="lede"><docs-inline-code [text]="summary()" /></p>
       <p class="import-note">
-        Import <code>@acme-ds/ui/{{ packageName }}</code> for the class, then
-        <code>@acme-ds/ui/{{ packageName }}/define</code> to register the
-        custom element{{ childTags.length ? 's' : '' }}.
+        Import <code>@acme-ds/ui/{{ packageName() }}</code> for the class, then
+        <code>@acme-ds/ui/{{ packageName() }}/define</code> to register the
+        custom element{{ childTags().length ? 's' : '' }}.
       </p>
 
       <ds-tabs label="Component documentation" [(activeTab)]="activeTab">
@@ -88,21 +96,21 @@ interface ChildApiTable {
               Angular
             </ds-tab>
             <ds-tab-panel name="vanilla">
-              <pre data-snippet-panel="vanilla"><code>{{ snippets.vanilla }}</code></pre>
+              <pre data-snippet-panel="vanilla"><code>{{ snippets().vanilla }}</code></pre>
             </ds-tab-panel>
             <ds-tab-panel name="angular">
-              <p class="snippet-note"><docs-inline-code [text]="snippets.angularNote" /></p>
-              <pre data-snippet-panel="angular"><code>{{ snippets.angular }}</code></pre>
+              <p class="snippet-note"><docs-inline-code [text]="snippets().angularNote" /></p>
+              <pre data-snippet-panel="angular"><code>{{ snippets().angular }}</code></pre>
             </ds-tab-panel>
           </ds-tabs>
         </div>
       </ds-tab-panel>
 
       <ds-tab-panel name="api">
-        @if (angularExport) {
+        @if (angularExport(); as exportNames) {
           <p class="angular-export">
             Angular directive:
-            <code>{{ angularExport }}</code>
+            <code>{{ exportNames }}</code>
             from <code>@acme-ds/ui-angular</code>.
           </p>
         }
@@ -118,7 +126,7 @@ interface ChildApiTable {
             </tr>
           </thead>
           <tbody>
-            @for (attribute of declaration.attributes ?? []; track attribute.name) {
+            @for (attribute of declaration().attributes ?? []; track attribute.name) {
               <tr [attr.data-name]="attribute.name">
                 <td><code>{{ attribute.name }}</code></td>
                 <td><code>{{ attribute.type?.text ?? '' }}</code></td>
@@ -141,7 +149,7 @@ interface ChildApiTable {
             </tr>
           </thead>
           <tbody>
-            @for (property of properties; track property.name) {
+            @for (property of properties(); track property.name) {
               <tr [attr.data-name]="property.name">
                 <td><code>{{ property.name }}</code></td>
                 <td><code>{{ property.attribute ?? '' }}</code></td>
@@ -163,7 +171,7 @@ interface ChildApiTable {
             </tr>
           </thead>
           <tbody>
-            @for (event of declaration.events ?? []; track event.name) {
+            @for (event of declaration().events ?? []; track event.name) {
               <tr [attr.data-name]="event.name">
                 <td><code>{{ event.name }}</code></td>
                 <td><code>{{ event.type?.text ?? '' }}</code></td>
@@ -182,7 +190,7 @@ interface ChildApiTable {
             </tr>
           </thead>
           <tbody>
-            @for (slot of declaration.slots ?? []; track slot.name) {
+            @for (slot of declaration().slots ?? []; track slot.name) {
               <tr [attr.data-name]="slot.name === '' ? '(default)' : slot.name">
                 <td><code>{{ slot.name === '' ? '(default)' : slot.name }}</code></td>
                 <td><docs-inline-code [text]="slot.description ?? ''" /></td>
@@ -200,7 +208,7 @@ interface ChildApiTable {
             </tr>
           </thead>
           <tbody>
-            @for (part of declaration.cssParts ?? []; track part.name) {
+            @for (part of declaration().cssParts ?? []; track part.name) {
               <tr [attr.data-name]="part.name">
                 <td><code>{{ part.name }}</code></td>
                 <td><docs-inline-code [text]="part.description ?? ''" /></td>
@@ -218,7 +226,7 @@ interface ChildApiTable {
             </tr>
           </thead>
           <tbody>
-            @for (property of declaration.cssProperties ?? []; track property.name) {
+            @for (property of declaration().cssProperties ?? []; track property.name) {
               <tr [attr.data-name]="property.name">
                 <td><code>{{ property.name }}</code></td>
                 <td><docs-inline-code [text]="property.description ?? ''" /></td>
@@ -227,7 +235,7 @@ interface ChildApiTable {
           </tbody>
         </table>
 
-        @for (child of childTables; track child.tagName) {
+        @for (child of childTables(); track child.tagName) {
           <h2>&lt;{{ child.tagName }}&gt; attributes</h2>
           <table [attr.data-api]="child.apiPrefix + '-attributes'">
             <thead>
@@ -299,19 +307,19 @@ interface ChildApiTable {
       <ds-tab-panel name="usage">
         <h2>Do</h2>
         <ul>
-          @for (item of usage.dos; track item) {
+          @for (item of usage().dos; track item) {
             <li><docs-inline-code [text]="item" /></li>
           }
         </ul>
         <h2>Don't</h2>
         <ul>
-          @for (item of usage.donts; track item) {
+          @for (item of usage().donts; track item) {
             <li><docs-inline-code [text]="item" /></li>
           }
         </ul>
         <h2>Accessibility</h2>
         <ul>
-          @for (item of usage.a11y; track item) {
+          @for (item of usage().a11y; track item) {
             <li><docs-inline-code [text]="item" /></li>
           }
         </ul>
@@ -426,49 +434,55 @@ export class ComponentDocLayout {
   protected readonly snippetKind = signal<SnippetKind>('vanilla');
   protected readonly copyStatus = signal('');
 
-  protected get declaration(): CemDeclaration {
-    return getCustomElementDeclaration(this.tagName());
-  }
+  protected readonly declaration = computed<CemDeclaration>(() =>
+    getCustomElementDeclaration(this.tagName()),
+  );
 
-  protected get properties() {
-    return getPublicProperties(this.declaration);
-  }
+  protected readonly properties = computed(() =>
+    getPublicProperties(this.declaration()),
+  );
 
-  protected get summary(): string {
-    return firstSentence(this.declaration.description);
-  }
+  protected readonly summary = computed(() =>
+    firstSentence(this.declaration().description),
+  );
 
-  protected get packageName(): string {
-    return this.tagName().replace(/^ds-/, '');
-  }
+  protected readonly packageName = computed(() =>
+    this.tagName().replace(/^ds-/, ''),
+  );
 
-  protected get childTags(): string[] {
-    return PARENT_CHILD_TAGS[this.tagName()] ?? [];
-  }
+  protected readonly childTags = computed(
+    () => PARENT_CHILD_TAGS[this.tagName()] ?? [],
+  );
 
-  protected get childTables(): ChildApiTable[] {
-    return this.childTags.map((tagName) => ({
+  protected readonly childTables = computed<ChildApiTable[]>(() =>
+    this.childTags().map((tagName) => ({
       tagName,
       declaration: getCustomElementDeclaration(tagName),
       apiPrefix: childApiPrefix(tagName),
-    }));
-  }
+    })),
+  );
 
-  protected get snippets() {
-    return getComponentSnippets(this.tagName());
-  }
+  protected readonly snippets = computed(() =>
+    getComponentSnippets(this.tagName()),
+  );
 
-  protected get usage() {
-    return getComponentUsage(this.tagName());
-  }
+  protected readonly usage = computed(() => getComponentUsage(this.tagName()));
 
-  protected get angularExport(): string | null {
-    return ANGULAR_EXPORTS[this.tagName()] ?? null;
-  }
+  protected readonly angularExport = computed(
+    () => ANGULAR_EXPORTS[this.tagName()] ?? null,
+  );
 
   protected readonly activeSnippet = computed(() =>
-    this.snippetKind() === 'vanilla' ? this.snippets.vanilla : this.snippets.angular,
+    this.snippetKind() === 'vanilla'
+      ? this.snippets().vanilla
+      : this.snippets().angular,
   );
+
+  constructor() {
+    afterRenderEffect(() => {
+      registerComponentElement(this.tagName());
+    });
+  }
 
   protected onSnippetTabChange(_detail: DsTabChangeEventDetail): void {
     this.copyStatus.set('');
@@ -495,20 +509,25 @@ export class ComponentDocLayout {
 }
 
 const ANGULAR_EXPORTS: Record<string, string> = {
+  'ds-accordion': 'DsAccordionDirective, DsAccordionItemDirective',
   'ds-calendar': 'DsCalendarDirective, DsCalendarDayDirective',
   'ds-carousel': 'DsCarouselDirective',
-  'ds-data-table': 'DsDataTableDirective',
   'ds-checkbox': 'DsCheckboxDirective',
   'ds-counter': 'DsCounterDirective',
+  'ds-data-table': 'DsDataTableDirective',
   'ds-date-picker': 'DsDatePickerDirective, DsCalendarDayDirective',
+  'ds-drawer': 'DsDrawerDirective',
+  'ds-modal': 'DsModalDirective',
   'ds-pagination': 'DsPaginationDirective',
   'ds-radio-group': 'DsRadioGroupDirective, DsRadioDirective',
   'ds-select':
     'DsSelectDirective, DsMultiSelectDirective, DsOptionDirective, DsOptionGroupDirective',
   'ds-sidebar': 'DsSidebarDirective',
   'ds-switch': 'DsSwitchDirective',
+  'ds-tabs': 'DsTabsDirective, DsTabDirective, DsTabPanelDirective',
   'ds-text-input': 'DsTextInputDirective',
   'ds-textarea': 'DsTextareaDirective',
+  'ds-tooltip': 'DsTooltipDirective',
 };
 
 function childApiPrefix(tagName: string): string {
