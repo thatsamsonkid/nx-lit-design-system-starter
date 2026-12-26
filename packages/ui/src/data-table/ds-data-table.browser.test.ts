@@ -806,6 +806,37 @@ describe('ds-data-table', () => {
     expect(cellTexts(element).map((row) => row[0])).toEqual(['Ada Lovelace']);
   });
 
+  test('reuses keyed row DOM nodes when sorting changes row order', async () => {
+    const element = await configuredTable({ selectable: 'multi' });
+    const before = new Map<string, HTMLTableRowElement>();
+    for (const row of bodyRows(element)) {
+      const name = row.querySelectorAll('td')[1]?.textContent?.trim();
+      if (name) {
+        before.set(name, row);
+      }
+    }
+
+    const nameSortButton = element.shadowRoot?.querySelector('thead th:nth-child(2) button');
+    if (!(nameSortButton instanceof HTMLButtonElement)) {
+      throw new Error('name sort button missing');
+    }
+    nameSortButton.click();
+    await element.updateComplete;
+    nameSortButton.click();
+    await element.updateComplete;
+
+    const afterRows = bodyRows(element);
+    expect(afterRows.map((row) => row.querySelectorAll('td')[1]?.textContent?.trim())).toEqual([
+      'Grace Hopper',
+      'Alan Turing',
+      'Ada Lovelace',
+    ]);
+    for (const row of afterRows) {
+      const name = row.querySelectorAll('td')[1]?.textContent?.trim();
+      expect(row).toBe(before.get(name ?? ''));
+    }
+  });
+
   test('has no axe-core violations when filtered or custom-rendered', async () => {
     const customColumns: Array<DsDataTableColumn<Person>> = [
       { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },

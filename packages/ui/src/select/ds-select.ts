@@ -652,19 +652,18 @@ export class DsSelect extends LitElement {
   }
 
   /** @internal */
-  #isOptionSelected(option: DsOption): boolean {
-    if (!option.value) {
-      return false;
-    }
-    if (this.multiple) {
-      return this.values.includes(option.value);
-    }
-    return option.value === this.value;
-  }
-
-  /** @internal */
   #selectedIndex(): number {
-    return this.#options.findIndex((option) => this.#isOptionSelected(option));
+    if (this.multiple) {
+      if (this.values.length === 0) {
+        return -1;
+      }
+      const selected = new Set(this.values);
+      return this.#options.findIndex((option) => option.value !== '' && selected.has(option.value));
+    }
+    if (!this.value) {
+      return -1;
+    }
+    return this.#options.findIndex((option) => option.value === this.value);
   }
 
   /** @internal */
@@ -743,10 +742,18 @@ export class DsSelect extends LitElement {
       this.#activeIndex = -1;
     }
 
+    const selectedSet = this.multiple ? new Set(this.values) : null;
+    const isSelected = (option: DsOption): boolean => {
+      if (!option.value) {
+        return false;
+      }
+      return selectedSet ? selectedSet.has(option.value) : option.value === this.value;
+    };
+
     const items = this.#options.map((option) => ({
       disabled: this.#optionDisabled(option),
     }));
-    const selectedIndex = this.#selectedIndex();
+    const selectedIndex = this.#options.findIndex(isSelected);
     if (this.open && this.#activeIndex < 0) {
       this.#activeIndex = getTabStopIndex(items, selectedIndex);
     }
@@ -754,7 +761,7 @@ export class DsSelect extends LitElement {
 
     this.#options.forEach((option, index) => {
       option.setOptionState({
-        selected: this.#isOptionSelected(option),
+        selected: isSelected(option),
         active: this.open && index === this.#activeIndex,
         tabIndex: this.open ? tabindexFor(index, tabStopIndex) : -1,
       });
@@ -808,17 +815,26 @@ export class DsSelect extends LitElement {
 
   /** @internal */
   #displayValue(): { text: string; placeholder: boolean } {
-    const options = this.#options.length > 0 ? this.#options : this.#queryOptions();
     if (this.multiple) {
-      const selected = this.values
-        .map((value) => options.find((option) => option.value === value))
-        .filter((option): option is DsOption => option instanceof DsOption);
-      if (selected.length === 0 && this.values.length === 0) {
+      if (this.values.length === 0) {
         return { text: this.placeholder, placeholder: this.placeholder.length > 0 };
       }
-      if (selected.length > 2 || this.values.length > 2) {
-        const count = Math.max(selected.length, this.values.length);
-        return { text: `${count} selected`, placeholder: false };
+      if (this.values.length > 2) {
+        return { text: `${this.values.length} selected`, placeholder: false };
+      }
+      const options = this.#options.length > 0 ? this.#options : this.#queryOptions();
+      const optionByValue = new Map<string, DsOption>();
+      for (const option of options) {
+        if (!optionByValue.has(option.value)) {
+          optionByValue.set(option.value, option);
+        }
+      }
+      const selected: DsOption[] = [];
+      for (const value of this.values) {
+        const match = optionByValue.get(value);
+        if (match) {
+          selected.push(match);
+        }
       }
       const labels =
         selected.length > 0
@@ -827,6 +843,7 @@ export class DsSelect extends LitElement {
       return { text: labels.join(', '), placeholder: false };
     }
 
+    const options = this.#options.length > 0 ? this.#options : this.#queryOptions();
     const selected = options.find(
       (option) => option.value === this.value && this.value !== '',
     );

@@ -17,7 +17,6 @@ import {
   formatMonthYear,
   formatWeekdayLong,
   formatWeekdayShort,
-  isDateInRange,
   normalizeFirstDayOfWeek,
   parseIsoDate,
   resolveLocale,
@@ -79,6 +78,17 @@ export interface DsCalendarMonthChangeEventDetail {
   month: number;
   months: number;
   visibleMonths: Array<{ year: number; month: number }>;
+}
+
+interface CalendarRenderFrame {
+  locale: string;
+  min: CivilDate | null;
+  max: CivilDate | null;
+  bounds: { start: CivilDate | null; end: CivilDate | null };
+  rangeFrom: CivilDate | null;
+  rangeTo: CivilDate | null;
+  weekdayHeaders: ReadonlyArray<{ short: string; long: string }>;
+  visibleCount: number;
 }
 
 const firstDayConverter = {
@@ -635,6 +645,51 @@ export class DsCalendar extends LitElement {
   /** @internal */
   #disabledWeekdaySet: ReadonlySet<number> = new Set();
 
+  /** @internal */
+  #cachedDisabledDatesRef: readonly string[] | undefined = undefined;
+
+  /** @internal */
+  #cachedDisabledWeekdaysRef: readonly number[] | undefined = undefined;
+
+  /** @internal */
+  #cachedMinRaw = '';
+
+  /** @internal */
+  #cachedMinParsed: CivilDate | null = null;
+
+  /** @internal */
+  #cachedMaxRaw = '';
+
+  /** @internal */
+  #cachedMaxParsed: CivilDate | null = null;
+
+  /** @internal */
+  #cachedValueRaw = '';
+
+  /** @internal */
+  #cachedValueParsed: CivilDate | null = null;
+
+  /** @internal */
+  #cachedStartRaw = '';
+
+  /** @internal */
+  #cachedStartParsed: CivilDate | null = null;
+
+  /** @internal */
+  #cachedEndRaw = '';
+
+  /** @internal */
+  #cachedEndParsed: CivilDate | null = null;
+
+  /** @internal */
+  #captionSyncForced = true;
+
+  /** @internal */
+  #lastSyncedCaptionYear = -1;
+
+  /** @internal */
+  #lastSyncedCaptionMonth = -1;
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('keydown', this.#onKeyDown);
@@ -645,12 +700,21 @@ export class DsCalendar extends LitElement {
     super.disconnectedCallback();
   }
 
-  override willUpdate(): void {
+  override willUpdate(changed: Map<PropertyKey, unknown>): void {
     this.months = clampMonths(this.months);
     this.minDays = normalizeDayLimit(this.minDays);
     this.maxDays = normalizeDayLimit(this.maxDays);
-    this.#disabledDateSet = normalizeDisabledDates(this.disabledDates);
-    this.#disabledWeekdaySet = normalizeDisabledDaysOfWeek(this.disabledDaysOfWeek);
+    if (this.#cachedDisabledDatesRef !== this.disabledDates) {
+      this.#cachedDisabledDatesRef = this.disabledDates;
+      this.#disabledDateSet = normalizeDisabledDates(this.disabledDates);
+    }
+    if (this.#cachedDisabledWeekdaysRef !== this.disabledDaysOfWeek) {
+      this.#cachedDisabledWeekdaysRef = this.disabledDaysOfWeek;
+      this.#disabledWeekdaySet = normalizeDisabledDaysOfWeek(this.disabledDaysOfWeek);
+    }
+    if (changed.has('captionLayout') || changed.has('min') || changed.has('max')) {
+      this.#captionSyncForced = true;
+    }
     if (!this.#viewSeeded) {
       this.#seedView();
     }
@@ -666,7 +730,17 @@ export class DsCalendar extends LitElement {
   }
 
   override updated(): void {
-    this.#syncCaptionSelects();
+    if (
+      this.captionLayout === 'dropdown' &&
+      (this.#captionSyncForced ||
+        this.#lastSyncedCaptionYear !== this.#viewYear ||
+        this.#lastSyncedCaptionMonth !== this.#viewMonth)
+    ) {
+      this.#captionSyncForced = false;
+      this.#lastSyncedCaptionYear = this.#viewYear;
+      this.#lastSyncedCaptionMonth = this.#viewMonth;
+      this.#syncCaptionSelects();
+    }
     if (!this.#restoreFocus) {
       return;
     }
@@ -729,6 +803,35 @@ export class DsCalendar extends LitElement {
     const visibleMonths = visibleMonthWindows(this.#viewYear, this.#viewMonth, months);
     const caption = this.#headerCaption(visibleMonths, locale);
     const groupLabel = this.label.trim() || 'Calendar';
+    const min = this.#minDate();
+    const max = this.#maxDate();
+    const bounds = this.#selectionBounds();
+    const hasOrderedRange =
+      this.mode === 'range' && bounds.start !== null && bounds.end !== null;
+    const rangeFrom = hasOrderedRange
+      ? compareCivilDates(bounds.start!, bounds.end!) <= 0
+        ? bounds.start!
+        : bounds.end!
+      : null;
+    const rangeTo = hasOrderedRange
+      ? compareCivilDates(bounds.start!, bounds.end!) <= 0
+        ? bounds.end!
+        : bounds.start!
+      : null;
+    const weekdayHeaders = weekdayOrder(this.firstDayOfWeek).map((day) => ({
+      short: formatWeekdayShort(day, locale),
+      long: formatWeekdayLong(day, locale),
+    }));
+    const frame: CalendarRenderFrame = {
+      locale: locale,
+      min: min,
+      max: max,
+      bounds: bounds,
+      rangeFrom: rangeFrom,
+      rangeTo: rangeTo,
+      weekdayHeaders: weekdayHeaders,
+      visibleCount: visibleMonths.length,
+    };
 
     return html`
       <div
@@ -747,7 +850,7 @@ export class DsCalendar extends LitElement {
             ‹
           </button>
           ${this.captionLayout === 'dropdown'
-            ? this.#renderCaptionDropdowns(locale, caption)
+            ? this.#renderCaptionDropdowns(locale, caption, min, max)
             : html`<div class="caption" id=${this.#captionId} aria-live="polite">${caption}</div>`}
           <button
             class="nav"
@@ -761,7 +864,7 @@ export class DsCalendar extends LitElement {
         </div>
         <div class="months">
           ${visibleMonths.map((entry) =>
-            this.#renderMonth(entry.year, entry.month, locale, visibleMonths.length),
+            this.#renderMonth(entry.year, entry.month, frame),
           )}
         </div>
       </div>
@@ -769,9 +872,12 @@ export class DsCalendar extends LitElement {
   }
 
   /** @internal */
-  #renderCaptionDropdowns(locale: string, caption: string) {
-    const min = this.#minDate();
-    const max = this.#maxDate();
+  #renderCaptionDropdowns(
+    locale: string,
+    caption: string,
+    min: CivilDate | null,
+    max: CivilDate | null,
+  ) {
     const years = calendarYearRange({
       viewYear: this.#viewYear,
       min,
@@ -822,26 +928,25 @@ export class DsCalendar extends LitElement {
   }
 
   /** @internal */
-  #renderMonth(year: number, month: number, locale: string, visibleCount: number) {
+  #renderMonth(year: number, month: number, frame: CalendarRenderFrame) {
     const weeks = buildMonthGrid(year, month, this.firstDayOfWeek);
-    const weekdays = weekdayOrder(this.firstDayOfWeek);
-    const caption = formatMonthYear(year, month, locale);
+    const caption = formatMonthYear(year, month, frame.locale);
     const captionId = `${this.#captionId}-${year}-${month}`;
-    const captionClass = visibleCount === 1 ? 'month-caption vh' : 'month-caption';
+    const captionClass = frame.visibleCount === 1 ? 'month-caption vh' : 'month-caption';
 
     return html`
       <div class="month">
         <div class=${captionClass} id=${captionId}>${caption}</div>
         <div class="grid" part="grid" role="grid" aria-labelledby=${captionId}>
           <div class="weekdays" role="row">
-            ${weekdays.map(
-              (day) => html`
+            ${frame.weekdayHeaders.map(
+              (weekdayHeader) => html`
                 <div
                   class="weekday"
                   role="columnheader"
-                  aria-label=${formatWeekdayLong(day, locale)}
+                  aria-label=${weekdayHeader.long}
                 >
-                  ${formatWeekdayShort(day, locale)}
+                  ${weekdayHeader.short}
                 </div>
               `,
             )}
@@ -849,7 +954,7 @@ export class DsCalendar extends LitElement {
           ${weeks.map(
             (week) => html`
               <div class="week" role="row">
-                ${week.map((date) => this.#renderDayCell(date, year, month, locale))}
+                ${week.map((date) => this.#renderDayCell(date, year, month, frame))}
               </div>
             `,
           )}
@@ -867,14 +972,19 @@ export class DsCalendar extends LitElement {
   }
 
   /** @internal */
-  #renderDayCell(date: CivilDate, year: number, month: number, locale: string) {
+  #renderDayCell(
+    date: CivilDate,
+    year: number,
+    month: number,
+    frame: CalendarRenderFrame,
+  ) {
     if (this.#isDuplicateVisibleDay(date, year, month)) {
       return html`<div class="empty" role="gridcell"></div>`;
     }
 
     const iso = formatIsoDate(date);
     const outsideMonth = date.month !== month || date.year !== year;
-    const context = this.#dayContext(date, outsideMonth);
+    const context = this.#dayContext(date, iso, outsideMonth, frame);
     const focused = civilDatesEqual(date, this.#focused);
     const classes = [
       'day',
@@ -897,32 +1007,42 @@ export class DsCalendar extends LitElement {
           tabindex=${focused && !this.disabled ? 0 : -1}
           aria-disabled=${context.disabled || this.disabled ? 'true' : 'false'}
           aria-current=${ifDefined(context.today ? 'date' : undefined)}
-          @click=${(event: MouseEvent) => this.#onDayClick(date, event)}
-          @focus=${() => this.#onDayFocus(date)}
-          @pointerenter=${() => this.#onDayPreview(date)}
+          @click=${this.#onDayButtonClick}
+          @focus=${this.#onDayButtonFocus}
+          @pointerenter=${this.#onDayButtonPointerEnter}
         >
-          <span class="vh">${this.#dayAriaLabel(date, locale, context)}</span>
-          ${this.#renderDayContent(date, context)}
+          <span class="vh">${this.#dayAriaLabel(date, frame.locale, context)}</span>
+          ${this.#renderDayContent(date, iso, context)}
         </button>
       </div>
     `;
   }
 
   /** @internal */
-  #renderDayContent(date: CivilDate, context: DsCalendarDayContext) {
+  #renderDayContent(date: CivilDate, iso: string, context: DsCalendarDayContext) {
     const rendered = this.renderDay?.(context);
     if (rendered !== null && rendered !== undefined) {
       return rendered;
     }
-    return html`<slot name="day-${formatIsoDate(date)}">${date.day}</slot>`;
+    return html`<slot name="day-${iso}">${date.day}</slot>`;
   }
 
   /** @internal */
-  #dayContext(date: CivilDate, outsideMonth: boolean): DsCalendarDayContext {
-    const iso = formatIsoDate(date);
-    const reason = this.#disabledReason(date);
-    const selected = this.#isSelected(date);
-    const bounds = this.#selectionBounds();
+  #dayContext(
+    date: CivilDate,
+    iso: string,
+    outsideMonth: boolean,
+    frame: CalendarRenderFrame,
+  ): DsCalendarDayContext {
+    const reason = this.#disabledReason(date, frame.min, frame.max);
+    const { bounds, rangeFrom, rangeTo } = frame;
+    const selected = this.#isSelected(date, bounds);
+    const inRange = Boolean(
+      rangeFrom &&
+        rangeTo &&
+        compareCivilDates(date, rangeFrom) >= 0 &&
+        compareCivilDates(date, rangeTo) <= 0,
+    );
     return {
       date: iso,
       day: date.day,
@@ -931,7 +1051,7 @@ export class DsCalendar extends LitElement {
       outsideMonth,
       today: this.#today !== null && civilDatesEqual(date, this.#today),
       selected,
-      inRange: this.#isInDisplayedRange(date),
+      inRange,
       rangeStart: Boolean(bounds.start && civilDatesEqual(date, bounds.start)),
       rangeEnd: Boolean(bounds.end && civilDatesEqual(date, bounds.end) && this.mode === 'range'),
       rangePreview: Boolean(
@@ -983,19 +1103,58 @@ export class DsCalendar extends LitElement {
 
   /** @internal */
   #minDate(): CivilDate | null {
-    return parseIsoDate(this.min);
+    if (this.#cachedMinRaw !== this.min) {
+      this.#cachedMinRaw = this.min;
+      this.#cachedMinParsed = parseIsoDate(this.min);
+    }
+    return this.#cachedMinParsed;
   }
 
   /** @internal */
   #maxDate(): CivilDate | null {
-    return parseIsoDate(this.max);
+    if (this.#cachedMaxRaw !== this.max) {
+      this.#cachedMaxRaw = this.max;
+      this.#cachedMaxParsed = parseIsoDate(this.max);
+    }
+    return this.#cachedMaxParsed;
   }
 
   /** @internal */
-  #disabledReason(date: CivilDate): DsCalendarDisabledReason | undefined {
+  #valueDate(): CivilDate | null {
+    if (this.#cachedValueRaw !== this.value) {
+      this.#cachedValueRaw = this.value;
+      this.#cachedValueParsed = parseIsoDate(this.value);
+    }
+    return this.#cachedValueParsed;
+  }
+
+  /** @internal */
+  #startValueDate(): CivilDate | null {
+    if (this.#cachedStartRaw !== this.startValue) {
+      this.#cachedStartRaw = this.startValue;
+      this.#cachedStartParsed = parseIsoDate(this.startValue);
+    }
+    return this.#cachedStartParsed;
+  }
+
+  /** @internal */
+  #endValueDate(): CivilDate | null {
+    if (this.#cachedEndRaw !== this.endValue) {
+      this.#cachedEndRaw = this.endValue;
+      this.#cachedEndParsed = parseIsoDate(this.endValue);
+    }
+    return this.#cachedEndParsed;
+  }
+
+  /** @internal */
+  #disabledReason(
+    date: CivilDate,
+    min = this.#minDate(),
+    max = this.#maxDate(),
+  ): DsCalendarDisabledReason | undefined {
     return getDayDisabledReason(date, {
-      min: this.#minDate(),
-      max: this.#maxDate(),
+      min,
+      max,
       disabledDates: this.disabledDates,
       disabledDaysOfWeek: this.disabledDaysOfWeek,
       disabledDateSet: this.#disabledDateSet,
@@ -1010,9 +1169,7 @@ export class DsCalendar extends LitElement {
 
   /** @internal */
   #hasExplicitViewSeed(): boolean {
-    return Boolean(
-      parseIsoDate(this.value) || parseIsoDate(this.startValue) || parseIsoDate(this.min),
-    );
+    return Boolean(this.#valueDate() || this.#startValueDate() || this.#minDate());
   }
 
   /** @internal */
@@ -1043,37 +1200,29 @@ export class DsCalendar extends LitElement {
         return { start: this.#pendingStart, end: this.#previewDate };
       }
       return {
-        start: parseIsoDate(this.startValue),
-        end: parseIsoDate(this.endValue),
+        start: this.#startValueDate(),
+        end: this.#endValueDate(),
       };
     }
-    const value = parseIsoDate(this.value);
+    const value = this.#valueDate();
     return { start: value, end: value };
   }
 
   /** @internal */
-  #isSelected(date: CivilDate): boolean {
+  #isSelected(
+    date: CivilDate,
+    bounds: { start: CivilDate | null; end: CivilDate | null },
+  ): boolean {
     if (this.mode === 'range') {
       if (this.#rangeSelecting && this.#pendingStart) {
         return civilDatesEqual(date, this.#pendingStart);
       }
-      const start = parseIsoDate(this.startValue);
-      const end = parseIsoDate(this.endValue);
       return Boolean(
-        (start && civilDatesEqual(date, start)) || (end && civilDatesEqual(date, end)),
+        (bounds.start && civilDatesEqual(date, bounds.start)) ||
+          (bounds.end && civilDatesEqual(date, bounds.end)),
       );
     }
-    const value = parseIsoDate(this.value);
-    return Boolean(value && civilDatesEqual(date, value));
-  }
-
-  /** @internal */
-  #isInDisplayedRange(date: CivilDate): boolean {
-    if (this.mode !== 'range') {
-      return false;
-    }
-    const bounds = this.#selectionBounds();
-    return isDateInRange(date, bounds.start, bounds.end);
+    return Boolean(bounds.start && civilDatesEqual(date, bounds.start));
   }
 
   /** @internal */
@@ -1282,6 +1431,7 @@ export class DsCalendar extends LitElement {
     if (!(select instanceof HTMLSelectElement)) {
       return;
     }
+    this.#captionSyncForced = true;
     this.#jumpToMonth(this.#viewYear, Number(select.value));
   };
 
@@ -1291,7 +1441,42 @@ export class DsCalendar extends LitElement {
     if (!(select instanceof HTMLSelectElement)) {
       return;
     }
+    this.#captionSyncForced = true;
     this.#jumpToMonth(Number(select.value), this.#viewMonth);
+  };
+
+  /** @internal */
+  #dateFromButtonEvent(event: Event): CivilDate | null {
+    const target = event.currentTarget;
+    if (!(target instanceof HTMLButtonElement)) {
+      return null;
+    }
+    const iso = target.dataset.iso;
+    return iso ? parseIsoDate(iso) : null;
+  }
+
+  /** @internal */
+  #onDayButtonClick = (event: MouseEvent): void => {
+    const date = this.#dateFromButtonEvent(event);
+    if (date) {
+      this.#onDayClick(date, event);
+    }
+  };
+
+  /** @internal */
+  #onDayButtonFocus = (event: FocusEvent): void => {
+    const date = this.#dateFromButtonEvent(event);
+    if (date) {
+      this.#onDayFocus(date);
+    }
+  };
+
+  /** @internal */
+  #onDayButtonPointerEnter = (event: PointerEvent): void => {
+    const date = this.#dateFromButtonEvent(event);
+    if (date) {
+      this.#onDayPreview(date);
+    }
   };
 
   /** @internal */
@@ -1315,6 +1500,9 @@ export class DsCalendar extends LitElement {
       return;
     }
     if (this.#rangeSelecting) {
+      if (this.#previewDate && civilDatesEqual(this.#previewDate, date)) {
+        return;
+      }
       this.#previewDate = date;
       this.requestUpdate();
     }
@@ -1323,6 +1511,9 @@ export class DsCalendar extends LitElement {
   /** @internal */
   #onDayPreview(date: CivilDate): void {
     if (!this.#rangeSelecting) {
+      return;
+    }
+    if (this.#previewDate && civilDatesEqual(this.#previewDate, date)) {
       return;
     }
     this.#previewDate = date;

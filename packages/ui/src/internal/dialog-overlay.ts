@@ -80,21 +80,37 @@ export function applyDialogClosedBy(dialog: DialogWithClosedBy, dismissible: boo
  */
 export function collectDialogFocusable(dialog: HTMLDialogElement): HTMLElement[] {
   const items: HTMLElement[] = [];
-  collectFocusable(dialog, items);
+  const view = dialog.ownerDocument.defaultView;
+  collectFocusable(dialog, items, view);
   return items;
 }
 
-function collectFocusable(root: ParentNode, items: HTMLElement[]): void {
-  for (const child of Array.from(root.children)) {
-    visitFocusable(child, items);
+function collectFocusable(
+  root: ParentNode,
+  items: HTMLElement[],
+  view: (Window & typeof globalThis) | null,
+): void {
+  for (let child = root.firstElementChild; child !== null; child = child.nextElementSibling) {
+    visitFocusable(child, items, view);
   }
 }
 
-function isHiddenOrInert(element: HTMLElement): boolean {
-  if (element.hasAttribute('hidden') || element.hasAttribute('inert') || element.inert) {
+function isHiddenByAttributeOrInert(element: HTMLElement): boolean {
+  return element.hasAttribute('hidden') || element.hasAttribute('inert') || element.inert;
+}
+
+function isHiddenByStyle(
+  element: HTMLElement,
+  view: (Window & typeof globalThis) | null,
+): boolean {
+  const inlineDisplay = element.style.display;
+  if (inlineDisplay === 'none') {
     return true;
   }
-  const view = element.ownerDocument.defaultView;
+  const inlineVisibility = element.style.visibility;
+  if (inlineVisibility === 'hidden') {
+    return true;
+  }
   if (view && typeof view.getComputedStyle === 'function') {
     const style = view.getComputedStyle(element);
     if (style.display === 'none' || style.visibility === 'hidden') {
@@ -104,26 +120,47 @@ function isHiddenOrInert(element: HTMLElement): boolean {
   return false;
 }
 
-function visitFocusable(node: Element, items: HTMLElement[]): void {
+function visitFocusable(
+  node: Element,
+  items: HTMLElement[],
+  view: (Window & typeof globalThis) | null,
+): void {
   if (node instanceof HTMLSlotElement) {
     for (const assigned of node.assignedElements({ flatten: true })) {
-      visitFocusable(assigned, items);
+      visitFocusable(assigned, items, view);
     }
     return;
   }
-  if (!(node instanceof HTMLElement) || isHiddenOrInert(node) || isDisabledElement(node)) {
+  if (
+    !(node instanceof HTMLElement) ||
+    isHiddenByAttributeOrInert(node) ||
+    isDisabledElement(node)
+  ) {
     return;
   }
-  if (isTabStop(node)) {
+  const tabStop = isTabStop(node);
+  const hasShadow = node.shadowRoot !== null;
+  const hasChildren = node.childElementCount > 0;
+  // Non-tabbable leaf elements cannot contribute focus stops or descendants;
+  // skip getComputedStyle() to avoid forcing style recalc across static DOM.
+  if (!tabStop && !hasShadow && !hasChildren) {
+    return;
+  }
+  if (isHiddenByStyle(node, view)) {
+    return;
+  }
+  if (tabStop) {
     items.push(node);
     if (node.shadowRoot?.delegatesFocus) {
       return;
     }
   }
-  if (node.shadowRoot) {
-    collectFocusable(node.shadowRoot, items);
+  if (hasShadow && node.shadowRoot) {
+    collectFocusable(node.shadowRoot, items, view);
   }
-  collectFocusable(node, items);
+  if (hasChildren) {
+    collectFocusable(node, items, view);
+  }
 }
 
 function isDisabledElement(element: HTMLElement): boolean {

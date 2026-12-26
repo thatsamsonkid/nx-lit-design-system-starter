@@ -344,6 +344,11 @@ export class DsCarousel extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('keydown', this.#onKeyDown);
+    if (this.hasUpdated) {
+      this.#attachBrowserSync();
+      this.#syncSlides();
+      this.#scrollToActive(true);
+    }
   }
 
   override disconnectedCallback(): void {
@@ -354,9 +359,7 @@ export class DsCarousel extends LitElement {
   }
 
   protected override firstUpdated(): void {
-    this.#track = this.#queryTrack();
-    this.#track?.addEventListener('scroll', this.#onScroll, { passive: true });
-    this.#track?.addEventListener('scrollend', this.#onScrollEnd);
+    this.#attachBrowserSync();
     this.#syncSlides();
     this.#scrollToActive(true);
     this.#hydrated = true;
@@ -487,9 +490,10 @@ export class DsCarousel extends LitElement {
         class="indicator"
         part="indicator"
         type="button"
+        data-index=${index}
         aria-label=${`Go to slide ${index + 1}`}
         aria-current=${selected ? 'true' : 'false'}
-        @click=${() => this.#goTo(index, 'indicator')}
+        @click=${this.#onIndicatorClick}
       ></button>
     `;
   }
@@ -691,8 +695,9 @@ export class DsCarousel extends LitElement {
   /** @internal */
   #syncSlides(): void {
     const slides = this.#slides();
+    const slideSet = new Set(slides);
     for (const previous of this.#managedSlides) {
-      if (!slides.includes(previous)) {
+      if (!slideSet.has(previous)) {
         this.#clearSlideSemantics(previous);
       }
     }
@@ -711,6 +716,19 @@ export class DsCarousel extends LitElement {
       this.#changeSource = 'api';
       this.activeIndex = clamped;
     }
+  }
+
+  /** @internal */
+  #attachBrowserSync(): void {
+    const track = this.#queryTrack();
+    if (this.#track === track && track !== null) {
+      return;
+    }
+    this.#track?.removeEventListener('scroll', this.#onScroll);
+    this.#track?.removeEventListener('scrollend', this.#onScrollEnd);
+    this.#track = track;
+    this.#track?.addEventListener('scroll', this.#onScroll, { passive: true });
+    this.#track?.addEventListener('scrollend', this.#onScrollEnd);
   }
 
   /** @internal */
@@ -758,6 +776,18 @@ export class DsCarousel extends LitElement {
   #onSlotChange = (): void => {
     this.#syncSlides();
     this.#scrollToActive(true);
+  };
+
+  /** @internal */
+  #onIndicatorClick = (event: MouseEvent): void => {
+    const button = event.currentTarget;
+    if (!(button instanceof HTMLButtonElement)) {
+      return;
+    }
+    const index = Number(button.dataset.index);
+    if (Number.isInteger(index)) {
+      this.#goTo(index, 'indicator');
+    }
   };
 
   /** @internal */

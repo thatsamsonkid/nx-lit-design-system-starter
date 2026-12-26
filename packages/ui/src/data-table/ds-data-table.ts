@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { repeat } from 'lit/directives/repeat.js';
 import {
   TableController,
   columnFilteringFeature,
@@ -257,6 +258,13 @@ function ariaSortValue(sorted: false | 'asc' | 'desc'): 'none' | 'ascending' | '
     return 'descending';
   }
   return 'none';
+}
+
+interface ColumnMeta<T extends DsDataTableRow> {
+  id: string;
+  column: DsDataTableColumn<T>;
+  alignClass: string;
+  minWidthStyle: string | undefined;
 }
 
 /**
@@ -630,6 +638,51 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   /** @internal */
   private visibleRowIds: string[] = [];
 
+  /** @internal */
+  #cachedColumnsRef: Array<DsDataTableColumn<T>> | null = null;
+
+  /** @internal */
+  #cachedTanstackColumns: Array<ColumnDef<typeof features, T>> = [];
+
+  /** @internal */
+  #cachedColumnMeta: Map<string, ColumnMeta<T>> = new Map();
+
+  /** @internal */
+  #cachedSelectedIdsRef: string[] | null = null;
+
+  /** @internal */
+  #cachedSelectedIdSet: ReadonlySet<string> = new Set();
+
+  /** @internal */
+  #cachedRowSelectionState: RowSelectionState = Object.create(null) as RowSelectionState;
+
+  /** @internal */
+  #cachedColumnFiltersRef: DsDataTableColumnFilter[] | null = null;
+
+  /** @internal */
+  #cachedNormalizedColumnFilters: DsDataTableColumnFilter[] = [];
+
+  /** @internal */
+  #cachedTanstackColumnFilters: ColumnFiltersState = [];
+
+  /** @internal */
+  #cachedVisibilityColumnsRef: Array<DsDataTableColumn<T>> | null = null;
+
+  /** @internal */
+  #cachedVisibilityInputRef: DsDataTableColumnVisibilityState | null = null;
+
+  /** @internal */
+  #cachedResolvedVisibility: DsDataTableColumnVisibilityState = {};
+
+  /** @internal */
+  #cachedFirstVisibleColumn: DsDataTableColumn<T> | undefined = undefined;
+
+  /** @internal */
+  #selectedVisibleCount = 0;
+
+  /** @internal */
+  readonly #getTableRowId = (row: T, index: number): string => this.#resolveRowId(row, index);
+
   override willUpdate(changed: Map<PropertyKey, unknown>): void {
     if (changed.has('getRowId') || changed.has('rowIdKey')) {
       this.rowIdentityVersion += 1;
@@ -650,20 +703,23 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     const selectAll = this.renderRoot.querySelector<HTMLInputElement>('[data-select-all]');
     if (selectAll) {
       const selectableCount = this.visibleRowIds.length;
-      const selectedVisibleCount = this.visibleRowIds.filter((id) =>
-        this.selectedRowIds.includes(id),
-      ).length;
-      selectAll.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < selectableCount;
+      selectAll.indeterminate =
+        this.#selectedVisibleCount > 0 && this.#selectedVisibleCount < selectableCount;
     }
   }
 
   protected override render() {
+    this.#syncColumnsCache();
+    this.#syncSelectionCache();
+    this.#syncColumnFiltersCache();
+    this.#syncVisibilityCache();
+
     const table = this.tableController.table(
       {
         features,
-        columns: this.#tanstackColumns(),
+        columns: this.#cachedTanstackColumns,
         data: this.#dataForTable(),
-        getRowId: (row, index) => this.#resolveRowId(row, index),
+        getRowId: this.#getTableRowId,
         manualSorting: this.manualSorting,
         enableSorting: true,
         enableSortingRemoval: true,
@@ -676,10 +732,10 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
         globalFilterFn: 'includesString',
         state: {
           sorting: this.sorting,
-          rowSelection: selectionStateFromIds(this.selectedRowIds),
+          rowSelection: this.#cachedRowSelectionState,
           globalFilter: this.globalFilter,
-          columnFilters: toTanstackColumnFilters(normalizeColumnFilters(this.columnFilters)),
-          columnVisibility: this.#resolvedColumnVisibility(),
+          columnFilters: this.#cachedTanstackColumnFilters,
+          columnVisibility: this.#cachedResolvedVisibility,
         },
       },
       (tableState) => ({
@@ -696,7 +752,22 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
     const regionLabel = captionText || this.label.trim() || DEFAULT_LABEL;
     const tableLabel = showCaption ? undefined : this.label.trim() || DEFAULT_LABEL;
     const visibleRows = this.loading ? [] : table.getRowModel().rows;
-    this.visibleRowIds = visibleRows.map((row) => row.id);
+    const selectedSet = this.#cachedSelectedIdSet;
+    const visibleRowIds: string[] = [];
+    let selectedVisibleCount = 0;
+    for (const row of visibleRows) {
+      const id = row.id;
+      visibleRowIds.push(id);
+      if (selectedSet.has(id)) {
+        selectedVisibleCount += 1;
+      }
+    }
+    this.visibleRowIds = visibleRowIds;
+    this.#selectedVisibleCount = selectedVisibleCount;
+    const selectAllChecked =
+      visibleRowIds.length > 0 && selectedVisibleCount === visibleRowIds.length;
+    const columnMeta = this.#cachedColumnMeta;
+    const labelColumn = this.#cachedFirstVisibleColumn;
     const showEmpty = !this.loading && this.rows.length === 0;
     const showFilteredEmpty = !this.loading && this.rows.length > 0 && visibleRows.length === 0;
     const visibleColumnCount = table.getVisibleLeafColumns().length;
@@ -753,33 +824,30 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                                 type="checkbox"
                                 data-select-all
                                 aria-label="Select all rows"
-                                .checked=${
-                                  this.visibleRowIds.length > 0 &&
-                                  this.visibleRowIds.every((id) => this.selectedRowIds.includes(id))
-                                }
-                                ?disabled=${this.loading || this.visibleRowIds.length === 0}
+                                .checked=${selectAllChecked}
+                                ?disabled=${this.loading || visibleRowIds.length === 0}
                                 @change=${this.#onSelectAllChange}
                               />`
                             : html`<span class="visually-hidden">Select row</span>`}
                         </th>`}
                     ${headerGroup.headers.map((header) => {
-                      const column = this.#columnById(header.column.id);
+                      const meta = columnMeta.get(header.column.id);
+                      const column = meta?.column;
                       const sortable = Boolean(column?.sortable) && header.column.getCanSort();
                       const sorted = header.column.getIsSorted();
-                      const align = column?.align ?? 'start';
-                      const minWidth = sanitizeCssLength(column?.minWidth);
                       return html`<th
                         scope="col"
-                        class=${align === 'start' ? '' : `align-${align}`}
-                        style=${ifDefined(minWidth ? `min-width: ${minWidth}` : undefined)}
+                        class=${meta?.alignClass ?? ''}
+                        style=${ifDefined(meta?.minWidthStyle)}
                         aria-sort=${ifDefined(sortable ? ariaSortValue(sorted) : undefined)}
                       >
                         ${sortable
                           ? html`<button
                               type="button"
                               class="sort-button"
+                              data-column-id=${header.column.id}
                               aria-label=${this.#sortButtonLabel(column?.header ?? header.column.id, sorted)}
-                              @click=${() => this.#onSortClick(header.column.id)}
+                              @click=${this.#onSortButtonClick}
                             >
                               ${column?.header ?? header.column.id}
                               <span class="sort-indicator" aria-hidden="true"
@@ -818,51 +886,56 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                         </div>
                       </td>
                     </tr>`
-                  : visibleRows.map((row) => {
-                      const rowId = row.id;
-                      const selected = this.selectedRowIds.includes(rowId);
-                      const rowLabel = this.#rowLabel(row.original, rowId, row.index);
-                      return html`<tr aria-selected=${ifDefined(this.selectable === 'none' ? undefined : selected ? 'true' : 'false')}>
-                        ${this.selectable === 'none'
-                          ? nothing
-                          : html`<td class="select-cell">
-                              ${this.selectable === 'multi'
-                                ? html`<input
-                                    type="checkbox"
-                                    aria-label=${`Select row ${rowLabel}`}
-                                    .checked=${selected}
-                                    ?disabled=${this.loading || !row.getCanSelect()}
-                                    @change=${() => this.#onRowToggle(rowId, !selected)}
-                                  />`
-                                : html`<input
-                                    type="radio"
-                                    name=${this.radioGroupName}
-                                    aria-label=${`Select row ${rowLabel}`}
-                                    .checked=${selected}
-                                    ?disabled=${this.loading || !row.getCanSelect()}
-                                    @change=${() => this.#onRowToggle(rowId, true)}
-                                  />`}
-                            </td>`}
-                        ${row.getVisibleCells().map((cell) => {
-                          const column = this.#columnById(cell.column.id);
-                          const align = column?.align ?? 'start';
-                          const minWidth = sanitizeCssLength(column?.minWidth);
-                          return html`<td
-                            class=${align === 'start' ? '' : `align-${align}`}
-                            style=${ifDefined(
-                              minWidth ? `min-width: ${minWidth}` : undefined,
-                            )}
-                          >
-                            ${this.#renderCellContent(
-                              column,
-                              row.original,
-                              cell.getValue(),
-                              row.index,
-                            )}
-                          </td>`;
-                        })}
-                      </tr>`;
-                    })}
+                  : repeat(
+                      visibleRows,
+                      (row) => row.id,
+                      (row) => {
+                        const rowId = row.id;
+                        const selected = selectedSet.has(rowId);
+                        const rowLabel =
+                          this.selectable === 'none'
+                            ? ''
+                            : this.#rowLabel(row.original, rowId, row.index, labelColumn);
+                        return html`<tr aria-selected=${ifDefined(this.selectable === 'none' ? undefined : selected ? 'true' : 'false')}>
+                          ${this.selectable === 'none'
+                            ? nothing
+                            : html`<td class="select-cell">
+                                ${this.selectable === 'multi'
+                                  ? html`<input
+                                      type="checkbox"
+                                      data-row-id=${rowId}
+                                      aria-label=${`Select row ${rowLabel}`}
+                                      .checked=${selected}
+                                      ?disabled=${this.loading || !row.getCanSelect()}
+                                      @change=${this.#onRowInputChange}
+                                    />`
+                                  : html`<input
+                                      type="radio"
+                                      name=${this.radioGroupName}
+                                      data-row-id=${rowId}
+                                      aria-label=${`Select row ${rowLabel}`}
+                                      .checked=${selected}
+                                      ?disabled=${this.loading || !row.getCanSelect()}
+                                      @change=${this.#onRowInputChange}
+                                    />`}
+                              </td>`}
+                          ${row.getVisibleCells().map((cell) => {
+                            const meta = columnMeta.get(cell.column.id);
+                            return html`<td
+                              class=${meta?.alignClass ?? ''}
+                              style=${ifDefined(meta?.minWidthStyle)}
+                            >
+                              ${this.#renderCellContent(
+                                meta?.column,
+                                row.original,
+                                cell.getValue(),
+                                row.index,
+                              )}
+                            </td>`;
+                          })}
+                        </tr>`;
+                      },
+                    )}
             </tbody>
           </table>
         </div>
@@ -888,12 +961,28 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   }
 
   /** @internal */
-  #tanstackColumns(): Array<ColumnDef<typeof features, T>> {
-    return this.columns.map((column) => {
+  #syncColumnsCache(): void {
+    if (this.#cachedColumnsRef === this.columns) {
+      return;
+    }
+    this.#cachedColumnsRef = this.columns;
+    const tanstack: Array<ColumnDef<typeof features, T>> = [];
+    const meta = new Map<string, ColumnMeta<T>>();
+    for (const column of this.columns) {
       const id = columnId(column);
       const accessorKey = column.accessorKey || column.key || column.id;
       const sortFn = column.sortFn;
-      return {
+      const align = column.align ?? 'start';
+      const minWidth = sanitizeCssLength(column.minWidth);
+      if (!meta.has(id)) {
+        meta.set(id, {
+          id,
+          column,
+          alignClass: align === 'start' ? '' : `align-${align}`,
+          minWidthStyle: minWidth ? `min-width: ${minWidth}` : undefined,
+        });
+      }
+      tanstack.push({
         id,
         header: column.header,
         accessorFn:
@@ -908,13 +997,56 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
           typeof sortFn === 'function'
             ? (rowA, rowB, currentColumnId) => sortFn(rowA.original, rowB.original, currentColumnId)
             : sortFn,
-      };
-    });
+      });
+    }
+    this.#cachedTanstackColumns = tanstack;
+    this.#cachedColumnMeta = meta;
   }
 
   /** @internal */
-  #columnById(id: string): DsDataTableColumn<T> | undefined {
-    return this.columns.find((column) => columnId(column) === id);
+  #syncSelectionCache(): void {
+    if (this.#cachedSelectedIdsRef === this.selectedRowIds) {
+      return;
+    }
+    this.#cachedSelectedIdsRef = this.selectedRowIds;
+    this.#cachedSelectedIdSet = new Set(this.selectedRowIds);
+    this.#cachedRowSelectionState = selectionStateFromIds(this.selectedRowIds);
+  }
+
+  /** @internal */
+  #syncColumnFiltersCache(): void {
+    if (this.#cachedColumnFiltersRef === this.columnFilters) {
+      return;
+    }
+    this.#cachedColumnFiltersRef = this.columnFilters;
+    const normalized = normalizeColumnFilters(this.columnFilters);
+    this.#cachedNormalizedColumnFilters = normalized;
+    this.#cachedTanstackColumnFilters = toTanstackColumnFilters(normalized);
+  }
+
+  /** @internal */
+  #syncVisibilityCache(): void {
+    if (
+      this.#cachedVisibilityColumnsRef === this.columns &&
+      this.#cachedVisibilityInputRef === this.columnVisibility
+    ) {
+      return;
+    }
+    this.#cachedVisibilityColumnsRef = this.columns;
+    this.#cachedVisibilityInputRef = this.columnVisibility;
+    const next: DsDataTableColumnVisibilityState = { ...this.columnVisibility };
+    let firstVisible: DsDataTableColumn<T> | undefined;
+    for (const column of this.columns) {
+      const id = columnId(column);
+      if (next[id] === undefined && column.hidden) {
+        next[id] = false;
+      }
+      if (firstVisible === undefined && next[id] !== false) {
+        firstVisible = column;
+      }
+    }
+    this.#cachedResolvedVisibility = next;
+    this.#cachedFirstVisibleColumn = firstVisible ?? this.columns[0];
   }
 
   /** @internal */
@@ -957,9 +1089,12 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
   }
 
   /** @internal */
-  #rowLabel(row: T, rowId: string, rowIndex: number): string {
-    const first =
-      this.columns.find((column) => this.#isColumnVisible(columnId(column))) ?? this.columns[0];
+  #rowLabel(
+    row: T,
+    rowId: string,
+    rowIndex: number,
+    first: DsDataTableColumn<T> | undefined,
+  ): string {
     if (!first) {
       return rowId;
     }
@@ -972,14 +1107,8 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
 
   /** @internal */
   #resolvedColumnVisibility(): DsDataTableColumnVisibilityState {
-    const next: DsDataTableColumnVisibilityState = { ...this.columnVisibility };
-    for (const column of this.columns) {
-      const id = columnId(column);
-      if (next[id] === undefined && column.hidden) {
-        next[id] = false;
-      }
-    }
-    return next;
+    this.#syncVisibilityCache();
+    return this.#cachedResolvedVisibility;
   }
 
   /** @internal */
@@ -996,6 +1125,31 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
       return `Sort by ${header}, sorted descending`;
     }
     return `Sort by ${header}`;
+  }
+
+  /** @internal */
+  #onSortButtonClick(event: MouseEvent): void {
+    const button = event.currentTarget;
+    if (!(button instanceof HTMLButtonElement)) {
+      return;
+    }
+    const id = button.dataset.columnId;
+    if (id !== undefined) {
+      this.#onSortClick(id);
+    }
+  }
+
+  /** @internal */
+  #onRowInputChange(event: Event): void {
+    const input = event.currentTarget;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    const rowId = input.dataset.rowId;
+    if (rowId === undefined) {
+      return;
+    }
+    this.#onRowToggle(rowId, this.selectable === 'single' ? true : input.checked);
   }
 
   /** @internal */
@@ -1170,7 +1324,8 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
    * Sets one column filter. An empty value clears that column.
    */
   setColumnFilter(columnIdValue: string, value: string): void {
-    const current = normalizeColumnFilters(this.columnFilters);
+    this.#syncColumnFiltersCache();
+    const current = this.#cachedNormalizedColumnFilters;
     const nextValue = value == null ? '' : String(value);
     const without = current.filter((entry) => entry.id !== columnIdValue);
     const next = nextValue.length === 0 ? without : [...without, { id: columnIdValue, value: nextValue }];
@@ -1185,8 +1340,9 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
    * Replaces the column filter list and fires `ds-filter-change`.
    */
   setColumnFilters(filters: readonly DsDataTableColumnFilter[]): void {
+    this.#syncColumnFiltersCache();
     const next = normalizeColumnFilters(filters);
-    if (sameColumnFilters(normalizeColumnFilters(this.columnFilters), next)) {
+    if (sameColumnFilters(this.#cachedNormalizedColumnFilters, next)) {
       return;
     }
     this.columnFilters = next;
@@ -1214,9 +1370,10 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
 
   /** @internal */
   #emitFilterChange(source: DsDataTableFilterSource, columnIdValue?: string): void {
+    this.#syncColumnFiltersCache();
     const detail: DsDataTableFilterChangeDetail = {
       globalFilter: this.globalFilter,
-      columnFilters: normalizeColumnFilters(this.columnFilters),
+      columnFilters: this.#cachedNormalizedColumnFilters.map((entry) => ({ ...entry })),
       source,
       columnId: columnIdValue,
     };

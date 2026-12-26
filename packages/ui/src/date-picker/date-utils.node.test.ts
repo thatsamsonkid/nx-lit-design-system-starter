@@ -9,18 +9,24 @@ import {
   daysFromCivil,
   daysInMonth,
   endOfWeek,
+  formatDayAriaLabel,
   formatIsoDate,
   formatIsoRange,
   formatLocaleDate,
   formatLocaleRange,
   formatMonthLong,
+  formatMonthYear,
+  formatWeekdayLong,
+  formatWeekdayShort,
   isLeapYear,
   isOutOfBounds,
+  localeDatePattern,
   localeDatePlaceholder,
   parseIsoDate,
   parseIsoRange,
   parseLocaleDate,
   parseLocaleRange,
+  resolveLocale,
   seedViewDate,
   SSR_FALLBACK_DATE,
   startOfWeek,
@@ -238,5 +244,22 @@ describe('date-utils civil calendar math', () => {
       month: 8,
       day: 1,
     });
+  });
+
+  test('caches locale formatting cleanly and protects cached patterns from mutation', () => {
+    expect(resolveLocale('en_INVALID')).toBe('en-US');
+    expect(resolveLocale('en-us')).toBe('en-US');
+    expect(formatMonthYear(2024, 3, 'en-US')).toBe('March 2024');
+    expect(formatDayAriaLabel({ year: 2024, month: 3, day: 15 }, 'en-US')).toContain('March 15, 2024');
+    expect(formatWeekdayShort(0, 'en-US')).toBe('Sun');
+    expect(formatWeekdayShort(7, 'en-US')).toBe('Sun');
+    expect(formatWeekdayLong(1, 'en-US')).toBe('Monday');
+
+    const firstPattern = localeDatePattern('en-US');
+    firstPattern.order.reverse();
+    firstPattern.literals.push('mutated');
+    const secondPattern = localeDatePattern('en-US');
+    expect(secondPattern.order).toEqual(['month', 'day', 'year']);
+    expect(secondPattern.literals).toEqual(['/', '/']);
   });
 });
