@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'docs-overview',
   imports: [RouterLink],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <main class="docs-page">
       <section class="hero">
@@ -17,56 +18,62 @@ import { RouterLink } from '@angular/router';
         <div class="actions">
           <a class="button" routerLink="/components">Explore components</a>
           <a class="button secondary" routerLink="/tokens">View tokens</a>
-          <a class="button secondary" [href]="storybookHref">Open Storybook</a>
+          <ds-link
+            class="storybook-link"
+            [attr.href]="storybookHref"
+            variant="subtle"
+            underline="none"
+            >Open Storybook</ds-link
+          >
         </div>
       </section>
 
       <section>
         <h2>Principles</h2>
         <div class="grid">
-          <article>
-            <h3>Framework-agnostic Lit core</h3>
+          <ds-card variant="subtle">
+            <h3 slot="header">Framework-agnostic Lit core</h3>
             <p>
               Components ship as standard custom elements. Vanilla HTML and
               JavaScript can use them without a framework runtime.
             </p>
-          </article>
-          <article>
-            <h3>Semantic CSS tokens</h3>
+          </ds-card>
+          <ds-card variant="subtle">
+            <h3 slot="header">Semantic CSS tokens</h3>
             <p>
               Color, space, type, and motion live in
               <code>--ds-*</code> custom properties from
               <code>@acme-ds/tokens</code>.
             </p>
-          </article>
-          <article>
-            <h3>Angular 22 Signal Forms</h3>
+          </ds-card>
+          <ds-card variant="subtle">
+            <h3 slot="header">Angular 22 Signal Forms</h3>
             <p>
-              Seven form controls have standalone directives that implement
+              Form controls ship standalone directives that implement
               <code>FormValueControl</code> or <code>FormCheckboxControl</code>.
             </p>
-          </article>
-          <article>
-            <h3>Automated a11y and browser tests</h3>
+          </ds-card>
+          <ds-card variant="subtle">
+            <h3 slot="header">Automated a11y and browser tests</h3>
             <p>
               Component tests run in Chromium with <code>axe-core</code>, and
               Storybook stories keep the same accessibility bar.
             </p>
-          </article>
-          <article>
-            <h3>SSR-safe registration</h3>
+          </ds-card>
+          <ds-card variant="subtle">
+            <h3 slot="header">SSR-safe registration</h3>
             <p>
               Class modules do not call <code>customElements.define()</code>.
               Browser registration stays behind <code>/define</code> imports.
             </p>
-          </article>
-          <article>
-            <h3>Single-source CEM</h3>
+          </ds-card>
+          <ds-card variant="subtle">
+            <h3 slot="header">Single-source CEM</h3>
             <p>
               API tables on this site, Storybook controls, and verification
               scripts all read <code>custom-elements.json</code>.
             </p>
-          </article>
+          </ds-card>
         </div>
       </section>
 
@@ -130,6 +137,7 @@ import { RouterLink } from '@angular/router';
       display: flex;
       flex-wrap: wrap;
       gap: var(--ds-space-3);
+      align-items: center;
     }
 
     .button {
@@ -149,19 +157,17 @@ import { RouterLink } from '@angular/router';
       border: 1px solid var(--ds-color-border);
     }
 
+    .storybook-link {
+      padding: var(--ds-space-2) var(--ds-space-4);
+      border-radius: var(--ds-radius-md);
+      background: var(--ds-color-bg-subtle);
+      border: 1px solid var(--ds-color-border);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
       gap: var(--ds-space-4);
-    }
-
-    article {
-      display: grid;
-      gap: var(--ds-space-2);
-      padding: var(--ds-space-4);
-      border: 1px solid var(--ds-color-border);
-      border-radius: var(--ds-radius-md);
-      background: var(--ds-color-bg-subtle);
     }
 
     h3,

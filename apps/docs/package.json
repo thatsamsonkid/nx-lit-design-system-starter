@@ -12,11 +12,13 @@
   "dependencies": {
     "@acme-ds/tokens": "workspace:*",
     "@acme-ds/ui": "workspace:*",
+    "@acme-ds/ui-angular": "workspace:*",
     "@analogjs/content": "3.2.0",
     "@analogjs/router": "3.2.0",
     "@angular/common": "22.3.2",
     "@angular/compiler": "22.3.2",
     "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
     "@angular/platform-browser": "22.3.2",
     "@angular/platform-server": "22.3.2",
     "@angular/router": "22.3.2",

@@ -1,4 +1,10 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, input, signal } from '@angular/core';
+import {
+  DsTabDirective,
+  DsTabPanelDirective,
+  DsTabsDirective,
+} from '@acme-ds/ui-angular';
+import type { DsTabChangeEventDetail } from '@acme-ds/ui/tabs';
 
 import {
   PARENT_CHILD_TAGS,
@@ -22,7 +28,13 @@ interface ChildApiTable {
 
 @Component({
   selector: 'docs-component-doc-layout',
-  imports: [DocsInlineCode],
+  imports: [
+    DocsInlineCode,
+    DsTabsDirective,
+    DsTabDirective,
+    DsTabPanelDirective,
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <main class="doc docs-page">
       <p class="eyebrow">Component</p>
@@ -34,34 +46,14 @@ interface ChildApiTable {
         custom element{{ childTags.length ? 's' : '' }}.
       </p>
 
-      <div
-        class="tabs"
-        role="tablist"
-        aria-label="Component documentation"
-        (keydown)="onTabKeydown($event)"
-      >
+      <ds-tabs label="Component documentation" [(activeTab)]="activeTab">
         @for (tab of tabs; track tab.id) {
-          <button
-            type="button"
-            role="tab"
-            [id]="'docs-tab-' + tab.id"
-            [attr.aria-selected]="activeTab() === tab.id"
-            [attr.aria-controls]="'docs-panel-' + tab.id"
-            [attr.tabindex]="activeTab() === tab.id ? 0 : -1"
-            [class.active]="activeTab() === tab.id"
-            (click)="selectTab(tab.id)"
-          >
-            {{ tab.label }}
-          </button>
+          <ds-tab slot="tab" [attr.name]="tab.id" [attr.data-doc-tab]="tab.id">{{
+            tab.label
+          }}</ds-tab>
         }
-      </div>
 
-      <section
-        role="tabpanel"
-        id="docs-panel-examples"
-        aria-labelledby="docs-tab-examples"
-        [hidden]="activeTab() !== 'examples'"
-      >
+      <ds-tab-panel name="examples">
         <h2>Live demo</h2>
         <p>
           This demo uses the vanilla custom element
@@ -73,70 +65,40 @@ interface ChildApiTable {
 
         <div class="snippet">
           <div class="snippet-toolbar">
-            <div
-              class="tabs snippet-tabs"
-              role="tablist"
-              aria-label="Code snippet language"
-              (keydown)="onSnippetKeydown($event)"
-            >
-              <button
-                type="button"
-                role="tab"
-                id="docs-snippet-tab-vanilla"
-                data-snippet-tab="vanilla"
-                [attr.aria-selected]="snippetKind() === 'vanilla'"
-                aria-controls="docs-snippet-panel"
-                [attr.tabindex]="snippetKind() === 'vanilla' ? 0 : -1"
-                [class.active]="snippetKind() === 'vanilla'"
-                (click)="selectSnippet('vanilla')"
-              >
-                Vanilla HTML/JS
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="docs-snippet-tab-angular"
-                data-snippet-tab="angular"
-                [attr.aria-selected]="snippetKind() === 'angular'"
-                aria-controls="docs-snippet-panel"
-                [attr.tabindex]="snippetKind() === 'angular' ? 0 : -1"
-                [class.active]="snippetKind() === 'angular'"
-                (click)="selectSnippet('angular')"
-              >
-                Angular
-              </button>
-            </div>
             <div class="copy-actions">
-              <button type="button" class="copy" data-copy-snippet (click)="copySnippet()">
+              <ds-button variant="secondary" size="sm" data-copy-snippet (ds-press)="copySnippet()">
                 Copy
-              </button>
+              </ds-button>
               <span class="copy-status" data-copy-status aria-live="polite">{{
                 copyStatus()
               }}</span>
             </div>
           </div>
-          @if (snippetKind() === 'angular') {
-            <p class="snippet-note"><docs-inline-code [text]="snippets.angularNote" /></p>
-          }
-          <pre
-            id="docs-snippet-panel"
-            role="tabpanel"
-            [attr.aria-labelledby]="
-              snippetKind() === 'vanilla'
-                ? 'docs-snippet-tab-vanilla'
-                : 'docs-snippet-tab-angular'
-            "
-            data-snippet-panel
-          ><code>{{ activeSnippet() }}</code></pre>
+          <ds-tabs
+            class="snippet-tabs"
+            label="Code snippet language"
+            [(activeTab)]="snippetKind"
+            (dsTabChange)="onSnippetTabChange($event)"
+            (keydown)="$event.stopPropagation()"
+          >
+            <ds-tab slot="tab" name="vanilla" data-snippet-tab="vanilla">
+              Vanilla HTML/JS
+            </ds-tab>
+            <ds-tab slot="tab" name="angular" data-snippet-tab="angular">
+              Angular
+            </ds-tab>
+            <ds-tab-panel name="vanilla">
+              <pre data-snippet-panel="vanilla"><code>{{ snippets.vanilla }}</code></pre>
+            </ds-tab-panel>
+            <ds-tab-panel name="angular">
+              <p class="snippet-note"><docs-inline-code [text]="snippets.angularNote" /></p>
+              <pre data-snippet-panel="angular"><code>{{ snippets.angular }}</code></pre>
+            </ds-tab-panel>
+          </ds-tabs>
         </div>
-      </section>
+      </ds-tab-panel>
 
-      <section
-        role="tabpanel"
-        id="docs-panel-api"
-        aria-labelledby="docs-tab-api"
-        [hidden]="activeTab() !== 'api'"
-      >
+      <ds-tab-panel name="api">
         @if (angularExport) {
           <p class="angular-export">
             Angular directive:
@@ -332,14 +294,9 @@ interface ChildApiTable {
             </table>
           }
         }
-      </section>
+      </ds-tab-panel>
 
-      <section
-        role="tabpanel"
-        id="docs-panel-usage"
-        aria-labelledby="docs-tab-usage"
-        [hidden]="activeTab() !== 'usage'"
-      >
+      <ds-tab-panel name="usage">
         <h2>Do</h2>
         <ul>
           @for (item of usage.dos; track item) {
@@ -358,7 +315,8 @@ interface ChildApiTable {
             <li><docs-inline-code [text]="item" /></li>
           }
         </ul>
-      </section>
+      </ds-tab-panel>
+      </ds-tabs>
     </main>
   `,
   styles: `
@@ -398,45 +356,8 @@ interface ChildApiTable {
       color: var(--ds-color-muted);
     }
 
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--ds-space-2);
-      border-bottom: 1px solid var(--ds-color-border);
-    }
-
-    .tabs button,
-    .copy {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ds-color-fg);
-      font: inherit;
-      padding: var(--ds-space-2) var(--ds-space-3);
-      border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0;
-      cursor: pointer;
-    }
-
-    .tabs button.active {
-      color: var(--ds-color-accent);
-      border-color: var(--ds-color-border);
-      border-bottom-color: var(--ds-color-bg);
-      background: var(--ds-color-bg);
-    }
-
-    .tabs button:focus-visible,
-    .copy:focus-visible {
-      outline: 2px solid var(--ds-color-focus);
-      outline-offset: 2px;
-    }
-
-    section[role='tabpanel'] {
-      display: grid;
-      gap: var(--ds-space-3);
-    }
-
-    section[hidden] {
-      display: none;
+    ds-tab-panel > * + * {
+      margin-top: var(--ds-space-3);
     }
 
     .demo-surface {
@@ -456,25 +377,19 @@ interface ChildApiTable {
       flex-wrap: wrap;
       gap: var(--ds-space-3);
       align-items: center;
+      justify-content: flex-end;
       width: 100%;
-      border-bottom: 1px solid var(--ds-color-border);
     }
 
     .snippet-tabs {
-      border-bottom: 0;
+      display: block;
+      min-width: 0;
     }
 
     .copy-actions {
       display: flex;
       align-items: center;
       gap: var(--ds-space-2);
-      margin-left: auto;
-    }
-
-    .copy {
-      border-color: var(--ds-color-border);
-      border-radius: var(--ds-radius-sm);
-      background: var(--ds-color-bg);
     }
 
     .copy-status {
@@ -555,28 +470,8 @@ export class ComponentDocLayout {
     this.snippetKind() === 'vanilla' ? this.snippets.vanilla : this.snippets.angular,
   );
 
-  protected selectTab(tab: DocTab): void {
-    this.activeTab.set(tab);
-  }
-
-  protected selectSnippet(kind: SnippetKind): void {
-    this.snippetKind.set(kind);
+  protected onSnippetTabChange(_detail: DsTabChangeEventDetail): void {
     this.copyStatus.set('');
-  }
-
-  protected onTabKeydown(event: KeyboardEvent): void {
-    this.moveTab(event, this.tabs.map((tab) => tab.id), this.activeTab(), (tab) =>
-      this.selectTab(tab),
-    );
-  }
-
-  protected onSnippetKeydown(event: KeyboardEvent): void {
-    this.moveTab(
-      event,
-      ['vanilla', 'angular'],
-      this.snippetKind(),
-      (kind) => this.selectSnippet(kind),
-    );
   }
 
   protected async copySnippet(): Promise<void> {
@@ -595,30 +490,6 @@ export class ComponentDocLayout {
       } catch {
         this.copyStatus.set('Copy failed');
       }
-    }
-  }
-
-  private moveTab<T extends string>(
-    event: KeyboardEvent,
-    order: T[],
-    current: T,
-    select: (value: T) => void,
-  ): void {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
-      return;
-    }
-    event.preventDefault();
-    const index = order.indexOf(current);
-    const delta = event.key === 'ArrowRight' ? 1 : -1;
-    const next = order[(index + delta + order.length) % order.length];
-    if (!next) {
-      return;
-    }
-    select(next);
-    const tablist = event.currentTarget;
-    if (tablist instanceof HTMLElement) {
-      const buttons = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-      buttons[order.indexOf(next)]?.focus();
     }
   }
 }
