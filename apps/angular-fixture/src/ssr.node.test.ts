@@ -17,6 +17,7 @@ describe('Angular SSR', () => {
     });
 
     expect(html).toContain('ds-text-input');
+    expect(html).toContain('ds-textarea');
     expect(html).toContain('ds-checkbox');
     expect(html).toContain('<ds-switch');
     expect(html).toContain('<ds-radio-group');

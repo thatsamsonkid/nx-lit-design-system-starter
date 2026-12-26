@@ -637,6 +637,7 @@ const ANGULAR_EXPORTS: Record<string, string> = {
   'ds-sidebar': 'DsSidebarDirective',
   'ds-switch': 'DsSwitchDirective',
   'ds-text-input': 'DsTextInputDirective',
+  'ds-textarea': 'DsTextareaDirective',
 };
 
 function childApiPrefix(tagName: string): string {

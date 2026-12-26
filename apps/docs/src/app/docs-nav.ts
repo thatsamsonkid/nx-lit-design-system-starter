@@ -22,6 +22,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Forms',
     tags: [
       'ds-text-input',
+      'ds-textarea',
       'ds-checkbox',
       'ds-switch',
       'ds-radio-group',

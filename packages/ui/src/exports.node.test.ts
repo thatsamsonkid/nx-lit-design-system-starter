@@ -14,6 +14,7 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsLink).toBeTypeOf('function');
     expect(barrel.DsBadge).toBeTypeOf('function');
     expect(barrel.DsTextInput).toBeTypeOf('function');
+    expect(barrel.DsTextarea).toBeTypeOf('function');
     expect(barrel.DsCheckbox).toBeTypeOf('function');
     expect(barrel.DsSwitch).toBeTypeOf('function');
     expect(barrel.DsAlert).toBeTypeOf('function');
@@ -87,6 +88,20 @@ describe('package exports and SSR hygiene', () => {
 
     await import('@acme-ds/ui/text-input/define');
     expect(customElements.get('ds-text-input')).toBe(classModule.DsTextInput);
+  });
+
+  test('class entry does not register ds-textarea, define entry does', async () => {
+    const classModule = await import('@acme-ds/ui/textarea');
+    expect(classModule.DsTextarea).toBeTypeOf('function');
+    expect(
+      readFileSync(join(packageRoot, 'dist/textarea/ds-textarea.js'), 'utf8'),
+    ).not.toMatch(/customElements\.define/);
+    expect(readFileSync(join(packageRoot, 'dist/textarea/index.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
+
+    await import('@acme-ds/ui/textarea/define');
+    expect(customElements.get('ds-textarea')).toBe(classModule.DsTextarea);
   });
 
   test('class entry does not register ds-checkbox, define entry does', async () => {
@@ -380,6 +395,7 @@ describe('package exports and SSR hygiene', () => {
 
   test('form-associated classes construct under Node without throwing', async () => {
     const { DsTextInput } = await import('@acme-ds/ui/text-input');
+    const { DsTextarea } = await import('@acme-ds/ui/textarea');
     const { DsCheckbox } = await import('@acme-ds/ui/checkbox');
     const { DsSwitch } = await import('@acme-ds/ui/switch');
     const { DsRadioGroup, DsRadio } = await import('@acme-ds/ui/radio-group');
@@ -399,6 +415,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsDataTable } = await import('@acme-ds/ui/data-table');
 
     expect(() => new DsTextInput()).not.toThrow();
+    expect(() => new DsTextarea()).not.toThrow();
     expect(() => new DsCheckbox()).not.toThrow();
     expect(() => new DsSwitch()).not.toThrow();
     expect(() => new DsRadioGroup()).not.toThrow();
@@ -435,6 +452,9 @@ describe('package exports and SSR hygiene', () => {
       join(packageRoot, 'dist/text-input/define.js'),
       'utf8',
     );
+    const textareaJs = readFileSync(join(packageRoot, 'dist/textarea/ds-textarea.js'), 'utf8');
+    const textareaIndexJs = readFileSync(join(packageRoot, 'dist/textarea/index.js'), 'utf8');
+    const textareaDefineJs = readFileSync(join(packageRoot, 'dist/textarea/define.js'), 'utf8');
     const checkboxJs = readFileSync(join(packageRoot, 'dist/checkbox/ds-checkbox.js'), 'utf8');
     const checkboxDefineJs = readFileSync(join(packageRoot, 'dist/checkbox/define.js'), 'utf8');
     const switchJs = readFileSync(join(packageRoot, 'dist/switch/ds-switch.js'), 'utf8');
@@ -496,6 +516,11 @@ describe('package exports and SSR hygiene', () => {
       join(packageRoot, 'dist/text-input/ds-text-input.d.ts'),
       'utf8',
     );
+    const textareaDts = readFileSync(
+      join(packageRoot, 'dist/textarea/ds-textarea.d.ts'),
+      'utf8',
+    );
+    const textareaIndexDts = readFileSync(join(packageRoot, 'dist/textarea/index.d.ts'), 'utf8');
     const checkboxDts = readFileSync(join(packageRoot, 'dist/checkbox/ds-checkbox.d.ts'), 'utf8');
     const switchDts = readFileSync(join(packageRoot, 'dist/switch/ds-switch.d.ts'), 'utf8');
     const alertDts = readFileSync(join(packageRoot, 'dist/alert/ds-alert.d.ts'), 'utf8');
@@ -557,6 +582,9 @@ describe('package exports and SSR hygiene', () => {
       badgeDefineJs,
       textInputJs,
       textInputDefineJs,
+      textareaJs,
+      textareaIndexJs,
+      textareaDefineJs,
       checkboxJs,
       checkboxDefineJs,
       switchJs,
@@ -615,6 +643,9 @@ describe('package exports and SSR hygiene', () => {
     expect(badgeDefineJs).toMatch(/customElements\.define/);
     expect(textInputJs).not.toMatch(/customElements\.define/);
     expect(textInputDefineJs).toMatch(/customElements\.define/);
+    expect(textareaJs).not.toMatch(/customElements\.define/);
+    expect(textareaIndexJs).not.toMatch(/customElements\.define/);
+    expect(textareaDefineJs).toMatch(/customElements\.define/);
     expect(checkboxJs).not.toMatch(/customElements\.define/);
     expect(checkboxDefineJs).toMatch(/customElements\.define/);
     expect(switchJs).not.toMatch(/customElements\.define/);
@@ -665,6 +696,9 @@ describe('package exports and SSR hygiene', () => {
     expect(badgeDts).toMatch(/export declare class DsBadge/);
     expect(textInputDts).toMatch(/export declare class DsTextInput/);
     expect(textInputDts).toMatch(/DsTextInputEventDetail/);
+    expect(textareaDts).toMatch(/export declare class DsTextarea/);
+    expect(textareaDts).toMatch(/DsTextareaEventDetail/);
+    expect(textareaIndexDts).toMatch(/DsTextarea/);
     expect(checkboxDts).toMatch(/export declare class DsCheckbox/);
     expect(checkboxDts).toMatch(/DsCheckboxChangeEventDetail/);
     expect(switchDts).toMatch(/export declare class DsSwitch/);
@@ -733,6 +767,7 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsLink/);
     expect(indexDts).toMatch(/DsBadge/);
     expect(indexDts).toMatch(/DsTextInput/);
+    expect(indexDts).toMatch(/DsTextarea/);
     expect(indexDts).toMatch(/DsCheckbox/);
     expect(indexDts).toMatch(/DsSwitch/);
     expect(indexDts).toMatch(/DsAlert/);
@@ -788,6 +823,8 @@ describe('package exports and SSR hygiene', () => {
     expect(pkg.exports).toHaveProperty('./badge/define');
     expect(pkg.exports).toHaveProperty('./text-input');
     expect(pkg.exports).toHaveProperty('./text-input/define');
+    expect(pkg.exports).toHaveProperty('./textarea');
+    expect(pkg.exports).toHaveProperty('./textarea/define');
     expect(pkg.exports).toHaveProperty('./checkbox');
     expect(pkg.exports).toHaveProperty('./checkbox/define');
     expect(pkg.exports).toHaveProperty('./switch');
@@ -862,6 +899,7 @@ describe('package exports and SSR hygiene', () => {
       'src/link/ds-link.ts',
       'src/badge/ds-badge.ts',
       'src/text-input/ds-text-input.ts',
+      'src/textarea/ds-textarea.ts',
       'src/checkbox/ds-checkbox.ts',
       'src/switch/ds-switch.ts',
       'src/alert/ds-alert.ts',

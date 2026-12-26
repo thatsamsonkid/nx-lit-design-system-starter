@@ -1226,6 +1226,35 @@ export class NameFieldExample {
   readonly profileForm = form(this.model);
 }`,
   },
+  'ds-textarea': {
+    angularNote: WRAPPED_NOTE,
+    vanilla: `import '@acme-ds/ui/textarea/define';
+
+<ds-textarea label="Notes" placeholder="Write a short note">
+  <span slot="help">Keep it under 200 characters.</span>
+</ds-textarea>
+<ds-textarea label="Disabled" value="Locked" disabled></ds-textarea>`,
+    angular: `import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import {
+  DsTextareaDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
+
+await importDefineWhenBrowser(() => import('@acme-ds/ui/textarea/define'));
+
+@Component({
+  selector: 'app-notes-field',
+  imports: [FormField, DsTextareaDirective],
+  template: \`
+    <ds-textarea label="Notes" [formField]="profileForm.notes"></ds-textarea>
+  \`,
+})
+export class NotesFieldExample {
+  readonly model = signal({ notes: '' });
+  readonly profileForm = form(this.model);
+}`,
+  },
   'ds-tooltip': {
     angularNote:
       'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[(open)]` for two-way visibility. `(dsShow)` and `(dsHide)` emit when the tooltip opens or closes.',

@@ -5,6 +5,7 @@ ships SSR-safe registration helpers, the Signal Forms contract, and production
 element-selector directives:
 
 - `#53` `DsTextInputDirective` for `<ds-text-input>`
+- `#121` `DsTextareaDirective` for `<ds-textarea>`
 - `#54` `DsCheckboxDirective` for `<ds-checkbox>`
 - `#55` `DsSwitchDirective` for `<ds-switch>`
 - `#56` `DsRadioGroupDirective` for `<ds-radio-group>` and `DsRadioDirective` for slotted `<ds-radio>`
@@ -86,6 +87,7 @@ import {
   DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
+  DsTextareaDirective,
   DsModalDirective,
   DsDrawerDirective,
   DsTabsDirective,
@@ -95,6 +97,7 @@ import {
 } from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/text-input/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/textarea/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/checkbox/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/switch/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
@@ -117,6 +120,10 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/tooltip/define'));
 `FormValueControl<string>` with `value`, `disabled`, and `touch`. User input
 writes `ds-input` `detail.value` back to `value`. `ds-change` carries the same
 committed string after `ds-input`, so the directive does not bind it.
+
+`DsTextareaDirective` (`selector: 'ds-textarea'`) implements
+`FormValueControl<string>` with `value`, `disabled`, and `touch`. User input
+writes `ds-input` and `ds-change` `detail.value` back to `value`.
 
 `DsCheckboxDirective` (`selector: 'ds-checkbox'`) implements
 `FormCheckboxControl` with `checked`, `disabled`, `indeterminate`, and
@@ -287,6 +294,7 @@ form-state input defaulting to `false`.
 | Directive | Forwards when the Lit element defines it | Left on the custom element |
 | --- | --- | --- |
 | `ds-text-input` | `required`, `readonly`, `invalid`, `errors` → `errorMessage`, `minLength` → `minlength`, `maxLength` → `maxlength`, `pattern` (`RegExp[]` → string) | `label`, `placeholder`, `type`, `size`; no Lit `min` / `max` |
+| `ds-textarea` | `required`, `readonly`, `invalid`, `errors` → `errorMessage`, `minLength` → `minlength`, `maxLength` → `maxlength` | `label`, `placeholder`, `rows`, `resize`, `size`; no Lit `min` / `max` / `pattern` |
 | `ds-checkbox` | `required`, `readonly`, `invalid` | `size`; no Lit `errorMessage` |
 | `ds-switch` | `required`, `readonly`, `invalid` | `label-position`, `size`; no Lit `errorMessage` |
 | `ds-radio-group` | `required`, `readonly`, `invalid` | `orientation`; no Lit `errorMessage` |

@@ -21,6 +21,12 @@ export {
   type DsTextInputType,
 } from './text-input/ds-text-input.js';
 export {
+  DsTextarea,
+  type DsTextareaEventDetail,
+  type DsTextareaResize,
+  type DsTextareaSize,
+} from './textarea/index.js';
+export {
   DsCheckbox,
   type DsCheckboxChangeEventDetail,
   type DsCheckboxSize,

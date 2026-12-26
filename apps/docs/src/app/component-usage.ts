@@ -394,6 +394,21 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       '`ds-input` fires as the value changes; `ds-change` fires on commit.',
     ],
   },
+  'ds-textarea': {
+    dos: [
+      'Provide `label` and optional `help` slot text.',
+      'Set `rows` and `resize` to match the expected writing length.',
+      'In Angular, import `DsTextareaDirective` and bind `[formField]` to a string model.',
+    ],
+    donts: [
+      'Do not combine `DsTextareaDirective` with `ControlValueAccessor`.',
+      'Do not declare a `checked` input on the Angular textarea directive; it implements `FormValueControl<string>`.',
+    ],
+    a11y: [
+      'The host uses a native `<textarea>` in Shadow DOM.',
+      '`ds-input` fires as the value changes; `ds-change` fires on commit.',
+    ],
+  },
   'ds-tooltip': {
     dos: [
       'Wrap a single focusable trigger in the default slot.',
