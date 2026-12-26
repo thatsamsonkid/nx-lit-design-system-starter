@@ -128,65 +128,109 @@ export class DsCalendarDirective {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
       applyOptionalValue(this.mode(), (mode) => {
-        element.mode = mode;
-      });
-      applyOptionalValue(this.value(), (value) => {
-        element.value = value;
-      });
-      applyOptionalValue(this.startValue(), (startValue) => {
-        element.startValue = startValue;
-      });
-      applyOptionalValue(this.endValue(), (endValue) => {
-        element.endValue = endValue;
+        if (element.mode !== mode) {
+          element.mode = mode;
+        }
       });
       applyOptionalValue(this.months(), (months) => {
-        element.months = months;
+        if (element.months !== months) {
+          element.months = months;
+        }
       });
       applyOptionalValue(this.min(), (min) => {
-        element.min = min;
+        if (element.min !== min) {
+          element.min = min;
+        }
       });
       applyOptionalValue(this.max(), (max) => {
-        element.max = max;
+        if (element.max !== max) {
+          element.max = max;
+        }
       });
       applyOptionalValue(this.minDays(), (minDays) => {
-        element.minDays = minDays;
+        if (element.minDays !== minDays) {
+          element.minDays = minDays;
+        }
       });
       applyOptionalValue(this.maxDays(), (maxDays) => {
-        element.maxDays = maxDays;
+        if (element.maxDays !== maxDays) {
+          element.maxDays = maxDays;
+        }
       });
       applyOptionalValue(this.disabledDates(), (disabledDates) => {
-        element.disabledDates = disabledDates;
+        if (element.disabledDates !== disabledDates) {
+          element.disabledDates = disabledDates;
+        }
       });
       applyOptionalValue(this.disabledDaysOfWeek(), (disabledDaysOfWeek) => {
-        element.disabledDaysOfWeek = disabledDaysOfWeek;
+        if (element.disabledDaysOfWeek !== disabledDaysOfWeek) {
+          element.disabledDaysOfWeek = disabledDaysOfWeek;
+        }
       });
       applyOptionalValue(this.isDateDisabled(), (isDateDisabled) => {
-        element.isDateDisabled = isDateDisabled;
+        if (element.isDateDisabled !== isDateDisabled) {
+          element.isDateDisabled = isDateDisabled;
+        }
       });
       applyOptionalValue(this.locale(), (locale) => {
-        element.locale = locale;
+        if (element.locale !== locale) {
+          element.locale = locale;
+        }
       });
       applyOptionalValue(this.firstDayOfWeek(), (firstDayOfWeek) => {
-        element.firstDayOfWeek = firstDayOfWeek as DsCalendarFirstDayOfWeek;
+        const next = firstDayOfWeek as DsCalendarFirstDayOfWeek;
+        if (element.firstDayOfWeek !== next) {
+          element.firstDayOfWeek = next;
+        }
       });
       applyOptionalValue(this.captionLayout(), (captionLayout) => {
-        element.captionLayout = captionLayout;
+        if (element.captionLayout !== captionLayout) {
+          element.captionLayout = captionLayout;
+        }
       });
       applyOptionalBoolean(this.disabled(), (disabled) => {
-        element.disabled = disabled;
+        if (element.disabled !== disabled) {
+          element.disabled = disabled;
+        }
       });
       applyOptionalBoolean(this.readonly(), (readonly) => {
-        element.readonly = readonly;
+        if (element.readonly !== readonly) {
+          element.readonly = readonly;
+        }
       });
       applyOptionalValue(this.label(), (label) => {
-        element.label = label;
+        if (element.label !== label) {
+          element.label = label;
+        }
       });
+    });
+
+    afterRenderEffect(() => {
       applyCalendarRenderDay(
-        element,
+        this.#host.nativeElement,
         this.renderDay(),
         this.dayTemplate()?.renderDay,
         this.#renderDayBinding,
       );
+    });
+
+    afterRenderEffect(() => {
+      const element = this.#host.nativeElement;
+      applyOptionalValue(this.value(), (value) => {
+        if (element.value !== value) {
+          element.value = value;
+        }
+      });
+      applyOptionalValue(this.startValue(), (startValue) => {
+        if (element.startValue !== startValue) {
+          element.startValue = startValue;
+        }
+      });
+      applyOptionalValue(this.endValue(), (endValue) => {
+        if (element.endValue !== endValue) {
+          element.endValue = endValue;
+        }
+      });
     });
   }
 
