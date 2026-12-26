@@ -23,7 +23,10 @@ function isWithinRoot(targetPath, root) {
 function streamFile(filePath, statusCode, contentType, response) {
   const stream = createReadStream(filePath);
   stream.once('open', () => {
-    response.writeHead(statusCode, { 'content-type': contentType });
+    response.writeHead(statusCode, {
+      'content-type': contentType,
+      'cache-control': 'public, max-age=3600, immutable',
+    });
     stream.pipe(response);
   });
   stream.once('error', () => {

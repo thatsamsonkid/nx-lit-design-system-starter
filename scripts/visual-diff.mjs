@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -16,13 +17,13 @@ import {
   publishPrArtifact,
   resolvePublishTarget,
 } from './lib/publish-pr-artifact.mjs';
-import { runCommand } from './lib/run.mjs';
+import { runCommandAsync } from './lib/run.mjs';
 import { serveStatic } from './lib/static-server.mjs';
 import { formatGlobals, resolveStoryGlobals } from './lib/storybook-globals.mjs';
 import { renderVisualDiffHtml } from './lib/visual-diff-html.mjs';
 import {
   addWorktree,
-  installWorktreeDependencies,
+  installWorktreeDependenciesAsync,
   removeWorktree,
   unlinkNodeModules,
 } from './lib/worktree.mjs';
@@ -32,6 +33,7 @@ const outputDir = join(workspaceRoot, '.pr-artifacts');
 const outputFile = join(outputDir, 'visual-diff.html');
 const VIEWPORT = { width: 1280, height: 800 };
 const STORYBOOK_DIST = join('apps', 'storybook', 'dist');
+const MAX_CAPTURE_WORKERS = 2;
 
 export async function generateVisualDiff(options) {
   if (options.publishOnly) {
@@ -63,14 +65,16 @@ export async function generateVisualDiff(options) {
   let browser;
 
   try {
-    const baseRoot = prepareRevisionRoot({
+    // Create git worktrees sequentially to avoid .git index lock contention,
+    // then install dependencies and build base & head Storybooks in parallel.
+    const baseWorktree = allocateRevisionRoot({
       sha: baseSha,
       currentSha,
       useWorkingTree: false,
       label: 'base',
       worktrees,
     });
-    const headRoot = prepareRevisionRoot({
+    const headWorktree = allocateRevisionRoot({
       sha: headSha,
       currentSha,
       useWorkingTree: headSha === currentSha,
@@ -78,8 +82,13 @@ export async function generateVisualDiff(options) {
       worktrees,
     });
 
-    buildStorybook(baseRoot);
-    buildStorybook(headRoot);
+    await Promise.all([
+      prepareAndBuildStorybook(baseWorktree, 'base', baseSha),
+      prepareAndBuildStorybook(headWorktree, 'head', headSha),
+    ]);
+
+    const baseRoot = baseWorktree.dir;
+    const headRoot = headWorktree.dir;
 
     const baseDist = join(baseRoot, STORYBOOK_DIST);
     const headDist = join(headRoot, STORYBOOK_DIST);
@@ -90,18 +99,16 @@ export async function generateVisualDiff(options) {
       throw new Error(`Head Storybook build is missing ${join(STORYBOOK_DIST, 'index.json')}`);
     }
 
-    const baseServer = await serveStatic(baseDist);
-    const headServer = await serveStatic(headDist);
+    const [baseServer, headServer] = await Promise.all([
+      serveStatic(baseDist),
+      serveStatic(headDist),
+    ]);
     servers.push(baseServer, headServer);
 
-    const baseStories = await loadStories(
-      baseServer.origin,
-      join(baseRoot, 'apps', 'storybook'),
-    );
-    const headStories = await loadStories(
-      headServer.origin,
-      join(headRoot, 'apps', 'storybook'),
-    );
+    const [baseStories, headStories] = await Promise.all([
+      loadStories(baseServer.origin, join(baseRoot, 'apps', 'storybook')),
+      loadStories(headServer.origin, join(headRoot, 'apps', 'storybook')),
+    ]);
     const storyIds = [...new Set([...baseStories.keys(), ...headStories.keys()])].sort();
 
     browser = await chromium.launch({ headless: true });
@@ -111,38 +118,65 @@ export async function generateVisualDiff(options) {
     });
 
     /** @type {object[]} */
-    const stories = [];
-    for (const id of storyIds) {
-      const baseStory = baseStories.get(id);
-      const headStory = headStories.get(id);
-      const metaStory = headStory ?? baseStory;
-      const baseShot = baseStory
-        ? await captureStory(context, baseServer.origin, baseStory)
-        : null;
-      const headShot = headStory
-        ? await captureStory(context, headServer.origin, headStory)
-        : null;
+    const stories = new Array(storyIds.length);
+    const workerCount = Math.min(
+      MAX_CAPTURE_WORKERS,
+      Math.max(1, Math.floor(availableParallelism() / 2)),
+      Math.max(1, storyIds.length),
+    );
+    let nextIndex = 0;
 
-      let status = 'unchanged';
-      if (!baseShot && headShot) status = 'added';
-      else if (baseShot && !headShot) status = 'removed';
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        const [basePage, headPage] = await Promise.all([
+          context.newPage(),
+          context.newPage(),
+        ]);
+        try {
+          while (true) {
+            const index = nextIndex;
+            nextIndex += 1;
+            if (index >= storyIds.length) {
+              break;
+            }
+            const id = storyIds[index];
+            const baseStory = baseStories.get(id);
+            const headStory = headStories.get(id);
+            const metaStory = headStory ?? baseStory;
+            const [baseShot, headShot] = await Promise.all([
+              baseStory
+                ? captureStory(basePage, baseServer.origin, baseStory)
+                : Promise.resolve(null),
+              headStory
+                ? captureStory(headPage, headServer.origin, headStory)
+                : Promise.resolve(null),
+            ]);
 
-      const diff = diffPngBuffers(baseShot, headShot);
-      if (status === 'unchanged' && diff.mismatchedPixels > 0) {
-        status = 'changed';
-      }
+            let status = 'unchanged';
+            if (!baseShot && headShot) status = 'added';
+            else if (baseShot && !headShot) status = 'removed';
 
-      stories.push({
-        id,
-        title: metaStory?.title ?? id,
-        name: metaStory?.name ?? id,
-        status,
-        mismatchPercent: status === 'unchanged' ? 0 : diff.mismatchPercent,
-        baseImage: baseShot ? pngToDataUri(baseShot) : undefined,
-        headImage: headShot ? pngToDataUri(headShot) : undefined,
-        diffImage: pngToDataUri(diff.diffPng),
-      });
-    }
+            const diff = diffPngBuffers(baseShot, headShot);
+            if (status === 'unchanged' && diff.mismatchedPixels > 0) {
+              status = 'changed';
+            }
+
+            stories[index] = {
+              id,
+              title: metaStory?.title ?? id,
+              name: metaStory?.name ?? id,
+              status,
+              mismatchPercent: status === 'unchanged' ? 0 : diff.mismatchPercent,
+              baseImage: baseShot ? pngToDataUri(baseShot) : undefined,
+              headImage: headShot ? pngToDataUri(headShot) : undefined,
+              diffImage: pngToDataUri(diff.diffPng),
+            };
+          }
+        } finally {
+          await Promise.all([basePage.close(), headPage.close()]);
+        }
+      }),
+    );
 
     await context.close();
 
@@ -199,21 +233,31 @@ export async function generateVisualDiff(options) {
   }
 }
 
-function prepareRevisionRoot({ sha, currentSha, useWorkingTree, label, worktrees }) {
+function allocateRevisionRoot({ sha, currentSha, useWorkingTree, label, worktrees }) {
   if (useWorkingTree && sha === currentSha) {
-    return workspaceRoot;
+    return { dir: workspaceRoot, needsInstall: false, entry: null };
   }
   const dir = addWorktree(workspaceRoot, sha, label);
-  const install = installWorktreeDependencies(workspaceRoot, dir);
-  worktrees.push({ dir, links: install.links, owned: true });
-  console.log(
-    `Prepared ${label} worktree at ${sha.slice(0, 7)} using ${install.mode} dependencies.`,
-  );
-  return dir;
+  const entry = { dir, links: [], owned: true };
+  worktrees.push(entry);
+  return { dir, needsInstall: true, entry };
 }
 
-function buildStorybook(root) {
-  const result = runCommand(
+async function prepareAndBuildStorybook(revision, label, sha) {
+  if (revision.needsInstall) {
+    const install = await installWorktreeDependenciesAsync(workspaceRoot, revision.dir);
+    if (revision.entry) {
+      revision.entry.links = install.links;
+    }
+    console.log(
+      `Prepared ${label} worktree at ${sha.slice(0, 7)} using ${install.mode} dependencies.`,
+    );
+  }
+  await buildStorybook(revision.dir);
+}
+
+async function buildStorybook(root) {
+  const result = await runCommandAsync(
     'pnpm',
     ['exec', 'nx', 'build', '@acme-ds/storybook', '--skip-nx-cache'],
     { cwd: root },
@@ -232,52 +276,62 @@ async function loadStories(origin, storybookRoot) {
   const entries = index?.entries && typeof index.entries === 'object' ? index.entries : {};
   /** @type {Map<string, { id: string, title: string, name: string, globals?: string }>} */
   const stories = new Map();
+  /** @type {Map<string, string | null>} */
+  const fileCache = new Map();
   for (const entry of Object.values(entries)) {
     if (!entry || typeof entry !== 'object' || entry.type !== 'story') continue;
     stories.set(entry.id, {
       id: entry.id,
       title: entry.title ?? entry.id,
       name: entry.name ?? entry.id,
-      globals: formatGlobals(resolveStoryGlobals(storybookRoot, entry)),
+      globals: formatGlobals(resolveStoryGlobals(storybookRoot, entry, fileCache)),
     });
   }
   return stories;
 }
 
-async function captureStory(context, origin, story) {
-  const page = await context.newPage();
-  try {
-    const params = new URLSearchParams({
-      id: story.id,
-      viewMode: 'story',
-    });
-    if (story.globals) {
-      params.set('globals', story.globals);
-    }
-    await page.goto(`${origin}/iframe.html?${params.toString()}`, {
-      waitUntil: 'networkidle',
-    });
-    await page.addStyleTag({
-      content:
-        '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;}',
-    });
-    await page.waitForFunction(() => {
-      const hosts = [...document.querySelectorAll('*')].filter((element) =>
-        element.tagName.includes('-'),
-      );
-      return hosts.every((element) => element.matches(':defined'));
-    });
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-    });
-    const buffer = await page.screenshot({
-      type: 'png',
-      animations: 'disabled',
-    });
-    return buffer;
-  } finally {
-    await page.close();
+async function captureStory(page, origin, story) {
+  const params = new URLSearchParams({
+    id: story.id,
+    viewMode: 'story',
+  });
+  if (story.globals) {
+    params.set('globals', story.globals);
   }
+  await page.goto(`${origin}/iframe.html?${params.toString()}`, {
+    waitUntil: 'load',
+  });
+  await page.addStyleTag({
+    content:
+      '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;}',
+  });
+  await page.waitForFunction(() => {
+    const root = document.querySelector('#storybook-root');
+    if (!root || root.childElementCount === 0) {
+      return false;
+    }
+    const hosts = [...document.querySelectorAll('*')].filter((element) =>
+      element.tagName.includes('-'),
+    );
+    return hosts.every((element) => element.matches(':defined'));
+  });
+  await page.evaluate(async () => {
+    const hosts = [...document.querySelectorAll('*')].filter((element) =>
+      element.tagName.includes('-'),
+    );
+    await Promise.all(
+      hosts.map((element) =>
+        'updateComplete' in element && element.updateComplete
+          ? element.updateComplete
+          : undefined,
+      ),
+    );
+    await document.fonts.ready;
+  });
+  return page.screenshot({
+    type: 'png',
+    animations: 'disabled',
+  });
 }
 
 async function publishExistingVisualDiff(options) {

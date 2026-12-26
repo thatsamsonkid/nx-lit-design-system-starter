@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { PNG } from 'pngjs';
 import { escapeHtml } from './lib/escape.mjs';
+import { diffPngBuffers, encodePng } from './lib/png-diff.mjs';
 import {
   artifactPutEndpoint,
   formatGhApiError,
@@ -275,5 +277,70 @@ export const DarkTheme: Story = {
       ),
       '',
     );
+  });
+
+  test('reuses cached CSF file contents when fileCache is provided', () => {
+    const fileCache = new Map([
+      [
+        '/virtual/src/button.stories.ts',
+        `export const Dark = { globals: { theme: 'dark' } };`,
+      ],
+    ]);
+    assert.deepEqual(
+      resolveStoryGlobals(
+        '/virtual',
+        {
+          importPath: './src/button.stories.ts',
+          exportName: 'Dark',
+        },
+        fileCache,
+      ),
+      { theme: 'dark' },
+    );
+  });
+});
+
+function makeSolidPng(width, height, rgba) {
+  const png = new PNG({ width, height });
+  for (let i = 0; i < png.data.length; i += 4) {
+    png.data[i] = rgba[0];
+    png.data[i + 1] = rgba[1];
+    png.data[i + 2] = rgba[2];
+    png.data[i + 3] = rgba[3];
+  }
+  return encodePng(png);
+}
+
+describe('diffPngBuffers', () => {
+  test('short-circuits byte-identical PNG buffers without re-encoding', () => {
+    const shot = makeSolidPng(12, 8, [30, 60, 90, 255]);
+    const copy = Buffer.from(shot);
+    const result = diffPngBuffers(shot, copy);
+    assert.equal(result.width, 12);
+    assert.equal(result.height, 8);
+    assert.equal(result.mismatchedPixels, 0);
+    assert.equal(result.mismatchPercent, 0);
+    assert.equal(result.diffPng, shot);
+  });
+
+  test('returns present buffer directly for added or removed screenshots', () => {
+    const shot = makeSolidPng(10, 6, [200, 100, 50, 255]);
+    const added = diffPngBuffers(null, shot);
+    assert.equal(added.width, 10);
+    assert.equal(added.height, 6);
+    assert.equal(added.mismatchedPixels, 60);
+    assert.equal(added.mismatchPercent, 100);
+    assert.equal(added.diffPng, shot);
+  });
+
+  test('detects pixel differences when PNG buffers differ', () => {
+    const base = makeSolidPng(4, 4, [0, 0, 0, 255]);
+    const head = makeSolidPng(4, 4, [255, 255, 255, 255]);
+    const diff = diffPngBuffers(base, head);
+    assert.equal(diff.width, 4);
+    assert.equal(diff.height, 4);
+    assert.equal(diff.mismatchedPixels, 16);
+    assert.equal(diff.mismatchPercent, 100);
+    assert.ok(Buffer.isBuffer(diff.diffPng));
   });
 });

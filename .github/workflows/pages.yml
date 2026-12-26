@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
@@ -46,10 +50,7 @@ jobs:
           DOCS_BASE_PATH="$(node scripts/normalize-docs-base-path.mjs "${PAGES_BASE_PATH}")"
           echo "DOCS_BASE_PATH=${DOCS_BASE_PATH}"
           export DOCS_BASE_PATH
-          pnpm exec nx build @acme-ds/tokens
-          pnpm exec nx build @acme-ds/ui
-          pnpm exec nx build @acme-ds/storybook
-          pnpm exec nx build @acme-ds/docs
+          pnpm exec nx run-many -t build -p @acme-ds/storybook @acme-ds/docs
 
       - name: Assemble Pages artifact
         run: node scripts/assemble-pages.mjs

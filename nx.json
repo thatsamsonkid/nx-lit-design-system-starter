@@ -45,7 +45,8 @@
   "targetDefaults": {
     "build": {
       "cache": true,
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
     },
     "lint": {
       "cache": true
@@ -56,10 +57,12 @@
     },
     "test": {
       "cache": true,
-      "dependsOn": ["build"]
+      "dependsOn": ["build"],
+      "inputs": ["default", "^production"]
     },
     "cem": {
-      "cache": true
+      "cache": true,
+      "inputs": ["production", "^production"]
     }
   }
 }
