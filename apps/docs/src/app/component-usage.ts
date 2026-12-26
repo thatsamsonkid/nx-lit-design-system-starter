@@ -11,6 +11,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Use `multiple` when more than one section may stay open.',
       'Set `hidden-until-found` on the accordion or item so Find-in-Page can expand closed panels.',
       'Register both tags with `@acme-ds/ui/accordion/define`.',
+      'In Angular, import `DsAccordionItemDirective`, then bind `[(open)]`. `(dsToggle)` emits typed toggle detail.',
     ],
     donts: [
       'Do not invent a separate `./accordion-item` import path.',
@@ -132,6 +133,8 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Set `placement` to `end`, `start`, or `bottom`. The default is `end`.',
       'Slot `header` and `footer` content, and keep a visible title.',
       'Let the host app choose `<ds-drawer>` or `<ds-modal>` at its own breakpoint with CSS or `matchMedia`. The primitive does not switch automatically.',
+      'Listen for `ds-dismiss-attempt` when `dismissible` is `false` and the page should react to a blocked Escape or backdrop click.',
+      'In Angular, import `DsDrawerDirective`, then bind `[(open)]`. `(dsDismissAttempt)` reports blocked dismissal.',
     ],
     donts: [
       'Do not open the drawer during SSR; `showModal()` is a browser API.',
@@ -141,6 +144,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     a11y: [
       'The host uses the native `<dialog>` element and `showModal()`.',
       '`ds-close` includes the dialog `returnValue`. Escape closes the drawer when `dismissible` is true.',
+      'When `dismissible` is `false`, Escape and backdrop clicks keep the drawer open and fire `ds-dismiss-attempt`.',
       'Focus is trapped inside the open drawer and returns to the opener on close.',
     ],
   },
@@ -233,6 +237,8 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     dos: [
       'Call `showModal()` to open and `close()` to dismiss.',
       'Slot `header` and `footer` content, and keep a visible title.',
+      'Listen for `ds-dismiss-attempt` when `dismissible` is `false` and the page should react to a blocked Escape or backdrop click.',
+      'In Angular, import `DsModalDirective`, then bind `[(open)]`. `(dsDismissAttempt)` reports blocked dismissal.',
     ],
     donts: [
       'Do not open the dialog during SSR; `showModal()` is a browser API.',
@@ -240,6 +246,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     a11y: [
       'The host uses the native `<dialog>` element and `showModal()`.',
       '`ds-close` includes the dialog `returnValue`. Escape closes the dialog.',
+      'When `dismissible` is `false`, Escape and backdrop clicks keep the dialog open and fire `ds-dismiss-attempt`.',
     ],
   },
   'ds-pagination': {
@@ -353,6 +360,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Pair each `<ds-tab>` with a `<ds-tab-panel>` that shares the same `name`.',
       'Set `hidden-until-found` on the tabs or panel so Find-in-Page can activate a matching tab.',
       'Register tabs with `@acme-ds/ui/tabs/define`.',
+      'In Angular, import `DsTabsDirective`, then bind `[(activeTab)]`. `(dsTabChange)` emits typed tab-change detail.',
     ],
     donts: [
       'Do not invent separate `./tab` or `./tab-panel` import paths.',
@@ -360,6 +368,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     a11y: [
       'Arrow keys move among tabs. Manual activation waits for Enter or Space.',
       '`ds-tab-change` reports `name` and `previousName`.',
+      'Horizontal overflow shows previous and next buttons and scrolls the focused tab into view.',
     ],
   },
   'ds-text-input': {
@@ -381,6 +390,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
       'Wrap a single focusable trigger in the default slot.',
       'Provide concise `content` text.',
       'Use `mode="label"` when the trigger has no accessible name of its own.',
+      'In Angular, import `DsTooltipDirective`, then bind `[(open)]`. `(dsShow)` and `(dsHide)` report visibility.',
     ],
     donts: [
       'Do not put essential instructions only in the tooltip.',

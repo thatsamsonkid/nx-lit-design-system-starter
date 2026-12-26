@@ -4,7 +4,11 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, test } from 'vitest';
 import axe from 'axe-core';
 import type { DsButton } from '../button/ds-button.js';
-import type { DsModal, DsModalCloseEventDetail } from './ds-modal.js';
+import type {
+  DsModal,
+  DsModalCloseEventDetail,
+  DsModalDismissAttemptEventDetail,
+} from './ds-modal.js';
 
 async function mount(template: ReturnType<typeof html>) {
   render(template);
@@ -173,6 +177,46 @@ describe('ds-modal', () => {
     modal.close();
     await modal.updateComplete;
     expect(modal.open).toBe(false);
+  });
+
+  test('emits ds-dismiss-attempt for blocked Escape and backdrop clicks', async () => {
+    const modal = await mount(html`
+      <ds-modal label="Required" dismissible="false">
+        Must acknowledge
+      </ds-modal>
+    `);
+    const attempts: DsModalDismissAttemptEventDetail[] = [];
+    const requestCloses: Event[] = [];
+    const closes: Event[] = [];
+    modal.addEventListener('ds-dismiss-attempt', (event) => {
+      attempts.push((event as CustomEvent<DsModalDismissAttemptEventDetail>).detail);
+    });
+    modal.addEventListener('ds-request-close', (event) => requestCloses.push(event));
+    modal.addEventListener('ds-close', (event) => closes.push(event));
+
+    modal.showModal();
+    await modal.updateComplete;
+    await userEvent.keyboard('{Escape}');
+    await modal.updateComplete;
+    expect(modal.open).toBe(true);
+    expect(dialogOf(modal).open).toBe(true);
+    expect(attempts).toHaveLength(1);
+    expect(attempts[0]?.source).toBe('escape');
+    expect(attempts[0]?.originalEvent).toBeInstanceOf(Event);
+    expect(requestCloses).toHaveLength(0);
+    expect(closes).toHaveLength(0);
+
+    const dialog = dialogOf(modal);
+    dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await modal.updateComplete;
+    expect(modal.open).toBe(true);
+    expect(attempts).toHaveLength(2);
+    expect(attempts[1]?.source).toBe('backdrop');
+    expect(attempts[1]?.originalEvent).toBeInstanceOf(Event);
+    expect(requestCloses).toHaveLength(0);
+    expect(closes).toHaveLength(0);
+    modal.close();
   });
 
   test('lets ds-request-close cancel closing', async () => {

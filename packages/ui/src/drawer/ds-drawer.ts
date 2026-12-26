@@ -4,6 +4,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   applyDialogClosedBy,
   deepActiveElement,
+  dispatchDismissAttempt,
   dismissibleConverter,
   handleDialogTabKey,
   type DialogWithClosedBy,
@@ -14,6 +15,12 @@ import { slotHasContent } from '../internal/slot.js';
 export type DsDrawerPlacement = 'bottom' | 'end' | 'start';
 export type DsDrawerRole = 'dialog' | 'alertdialog';
 export type DsDrawerCloseSource = 'escape' | 'backdrop' | 'close-button' | 'api';
+export type DsDrawerDismissAttemptSource = 'escape' | 'backdrop';
+
+export interface DsDrawerDismissAttemptEventDetail {
+  source: DsDrawerDismissAttemptSource;
+  originalEvent: Event;
+}
 
 export interface DsDrawerCloseEventDetail {
   source: DsDrawerCloseSource;
@@ -73,6 +80,7 @@ export interface DsDrawerClosedEventDetail {
  * @fires {CustomEvent<DsDrawerCloseEventDetail>} ds-request-close - Fired before closing. Cancelable. `preventDefault()` keeps the drawer open.
  * @fires {CustomEvent<void>} ds-open - Fired after the drawer opens.
  * @fires {CustomEvent<DsDrawerClosedEventDetail>} ds-close - Fired after the drawer closes.
+ * @fires {CustomEvent<DsDrawerDismissAttemptEventDetail>} ds-dismiss-attempt - Fired when Escape or a backdrop click is blocked because `dismissible` is `false`.
  */
 export class DsDrawer extends LitElement {
   static override styles = css`
@@ -335,6 +343,9 @@ export class DsDrawer extends LitElement {
   /** @internal */
   #closeEmitted = false;
 
+  /** @internal */
+  #escapeAttemptEmitted = false;
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('keydown', this.#onDialogKeyDown);
@@ -448,7 +459,11 @@ export class DsDrawer extends LitElement {
       return false;
     }
     if (source !== 'api' && !this.dismissible) {
-      originalEvent.preventDefault();
+      if (source === 'escape' || source === 'backdrop') {
+        this.#emitDismissAttempt(source, originalEvent);
+      } else {
+        originalEvent.preventDefault();
+      }
       return false;
     }
 
@@ -502,9 +517,28 @@ export class DsDrawer extends LitElement {
   }
 
   /** @internal */
+  #emitDismissAttempt(source: DsDrawerDismissAttemptSource, originalEvent: Event): void {
+    if (!this.open) {
+      originalEvent.preventDefault();
+      return;
+    }
+    if (source === 'escape') {
+      if (this.#escapeAttemptEmitted) {
+        originalEvent.preventDefault();
+        return;
+      }
+      this.#escapeAttemptEmitted = true;
+      queueMicrotask(() => {
+        this.#escapeAttemptEmitted = false;
+      });
+    }
+    dispatchDismissAttempt(this, source, originalEvent);
+  }
+
+  /** @internal */
   #onCancel = (event: Event): void => {
     if (!this.dismissible) {
-      event.preventDefault();
+      this.#emitDismissAttempt('escape', event);
       return;
     }
     const allowed = this.#requestClose('escape', this.#returnValue, event);
@@ -532,6 +566,9 @@ export class DsDrawer extends LitElement {
       dialog: this.#dialog(),
       ownerDocument: this.ownerDocument,
     });
+    if (event.key === 'Escape' && this.open && !this.dismissible) {
+      this.#emitDismissAttempt('escape', event);
+    }
   };
 
   /** @internal */

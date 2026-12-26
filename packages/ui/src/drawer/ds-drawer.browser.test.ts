@@ -4,7 +4,12 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, test } from 'vitest';
 import axe from 'axe-core';
 import type { DsButton } from '../button/ds-button.js';
-import type { DsDrawer, DsDrawerCloseEventDetail, DsDrawerPlacement } from './ds-drawer.js';
+import type {
+  DsDrawer,
+  DsDrawerCloseEventDetail,
+  DsDrawerDismissAttemptEventDetail,
+  DsDrawerPlacement,
+} from './ds-drawer.js';
 
 async function mount(template: ReturnType<typeof html>) {
   render(template);
@@ -255,6 +260,46 @@ describe('ds-drawer', () => {
     drawer.close();
     await drawer.updateComplete;
     expect(drawer.open).toBe(false);
+  });
+
+  test('emits ds-dismiss-attempt for blocked Escape and backdrop clicks', async () => {
+    const drawer = await mount(html`
+      <ds-drawer label="Required" dismissible="false">
+        Must acknowledge
+      </ds-drawer>
+    `);
+    const attempts: DsDrawerDismissAttemptEventDetail[] = [];
+    const requestCloses: Event[] = [];
+    const closes: Event[] = [];
+    drawer.addEventListener('ds-dismiss-attempt', (event) => {
+      attempts.push((event as CustomEvent<DsDrawerDismissAttemptEventDetail>).detail);
+    });
+    drawer.addEventListener('ds-request-close', (event) => requestCloses.push(event));
+    drawer.addEventListener('ds-close', (event) => closes.push(event));
+
+    drawer.showModal();
+    await drawer.updateComplete;
+    await userEvent.keyboard('{Escape}');
+    await drawer.updateComplete;
+    expect(drawer.open).toBe(true);
+    expect(dialogOf(drawer).open).toBe(true);
+    expect(attempts).toHaveLength(1);
+    expect(attempts[0]?.source).toBe('escape');
+    expect(attempts[0]?.originalEvent).toBeInstanceOf(Event);
+    expect(requestCloses).toHaveLength(0);
+    expect(closes).toHaveLength(0);
+
+    const dialog = dialogOf(drawer);
+    dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await drawer.updateComplete;
+    expect(drawer.open).toBe(true);
+    expect(attempts).toHaveLength(2);
+    expect(attempts[1]?.source).toBe('backdrop');
+    expect(attempts[1]?.originalEvent).toBeInstanceOf(Event);
+    expect(requestCloses).toHaveLength(0);
+    expect(closes).toHaveLength(0);
+    drawer.close();
   });
 
   test('lets ds-request-close cancel closing', async () => {

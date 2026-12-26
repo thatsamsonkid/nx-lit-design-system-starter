@@ -82,6 +82,8 @@ export {
   type DsModalCloseEventDetail,
   type DsModalClosedEventDetail,
   type DsModalCloseSource,
+  type DsModalDismissAttemptEventDetail,
+  type DsModalDismissAttemptSource,
   type DsModalSize,
 } from './modal/ds-modal.js';
 export {
@@ -89,6 +91,8 @@ export {
   type DsDrawerCloseEventDetail,
   type DsDrawerClosedEventDetail,
   type DsDrawerCloseSource,
+  type DsDrawerDismissAttemptEventDetail,
+  type DsDrawerDismissAttemptSource,
   type DsDrawerPlacement,
   type DsDrawerRole,
 } from './drawer/ds-drawer.js';

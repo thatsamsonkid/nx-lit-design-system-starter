@@ -16,6 +16,11 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/drawer/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/tabs/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/accordion/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/tooltip/define'));
 
 bootstrapApplication(App, appConfig).catch((error: unknown) => {
   console.error(error);

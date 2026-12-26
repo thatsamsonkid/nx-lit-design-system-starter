@@ -18,6 +18,19 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           <ds-button slot="footer" variant="secondary" (ds-press)="closeDrawer()">Cancel</ds-button>
           <ds-button slot="footer" (ds-press)="closeDrawer()">Apply</ds-button>
         </ds-drawer>
+        <ds-button id="docs-open-required-drawer" (ds-press)="openRequiredDrawer()">
+          Open required drawer
+        </ds-button>
+        <ds-drawer
+          id="docs-required-drawer"
+          dismissible="false"
+          label="Unsaved filters"
+          (ds-dismiss-attempt)="onDismissAttempt($event)"
+        >
+          <h2 slot="header">Unsaved filters</h2>
+          Escape and backdrop clicks stay blocked and fire ds-dismiss-attempt.
+          <ds-button slot="footer" (ds-press)="closeRequiredDrawer()">Keep editing</ds-button>
+        </ds-drawer>
       </div>
       <pre id="docs-drawer-log" aria-live="polite">{{ closeLog }}</pre>
     </docs-component-doc-layout>
@@ -45,8 +58,27 @@ export default class DsDrawerPage {
     }
   }
 
+  protected openRequiredDrawer(): void {
+    const drawer = document.querySelector('#docs-required-drawer');
+    if (drawer && 'showModal' in drawer && typeof drawer.showModal === 'function') {
+      drawer.showModal();
+    }
+  }
+
+  protected closeRequiredDrawer(): void {
+    const drawer = document.querySelector('#docs-required-drawer');
+    if (drawer && 'close' in drawer && typeof drawer.close === 'function') {
+      drawer.close();
+    }
+  }
+
   protected onClose(event: Event): void {
     const detail = (event as CustomEvent<{ returnValue: string }>).detail;
     this.closeLog = `ds-close returnValue=${detail.returnValue}`;
+  }
+
+  protected onDismissAttempt(event: Event): void {
+    const detail = (event as CustomEvent<{ source: string }>).detail;
+    this.closeLog = `ds-dismiss-attempt source=${detail.source}`;
   }
 }

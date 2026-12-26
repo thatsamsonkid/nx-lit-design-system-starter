@@ -1,5 +1,5 @@
 import { LitElement, css, html } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   getNextEnabledIndex,
@@ -18,6 +18,8 @@ export interface DsTabChangeEventDetail {
   originalEvent: Event;
 }
 
+const SCROLL_EDGE_EPSILON = 1;
+
 /**
  * A WAI-ARIA tabs composite that owns slotted `<ds-tab>` and
  * `<ds-tab-panel>` elements paired by `name`.
@@ -25,6 +27,10 @@ export interface DsTabChangeEventDetail {
  * Import `@acme-ds/ui/tabs` for the classes, then `@acme-ds/ui/tabs/define`
  * to register `<ds-tabs>`, `<ds-tab>`, and `<ds-tab-panel>`. There is no
  * separate `./tab` or `./tab-panel` subpath.
+ *
+ * Horizontal tab lists scroll when they overflow. Previous/next buttons
+ * appear only while the list is wider than its container. Vertical
+ * orientation is unchanged.
  *
  * @tagname ds-tabs
  *
@@ -34,14 +40,20 @@ export interface DsTabChangeEventDetail {
  * @csspart base - Outer tabs wrapper.
  * @csspart tablist - Tab list wrapping the `tab` slot.
  * @csspart panels - Panel region wrapping the default slot.
+ * @csspart scroll-button - Previous/next overflow scroll buttons.
  *
  * @cssprop --ds-color-bg - Tabs surface.
  * @cssprop --ds-color-fg - Tabs text color.
+ * @cssprop --ds-color-muted - Overflow button color.
  * @cssprop --ds-color-border - Tab list divider.
+ * @cssprop --ds-color-focus - Focus ring color.
  * @cssprop --ds-space-2 - Compact gap.
  * @cssprop --ds-space-3 - Vertical tab list gap.
  * @cssprop --ds-font-sans - Font family.
  * @cssprop --ds-line-height - Text line height.
+ * @cssprop --ds-opacity-disabled - Disabled overflow button opacity.
+ * @cssprop --ds-motion-duration-fast - Overflow button transition duration.
+ * @cssprop --ds-motion-easing - Overflow button transition easing.
  *
  * @fires {CustomEvent<DsTabChangeEventDetail>} ds-tab-change - Fired when the active tab changes. Not fired for a disabled tab or when re-selecting the current tab.
  */
@@ -69,18 +81,82 @@ export class DsTabs extends LitElement {
       gap: var(--ds-space-3, 0.75rem);
     }
 
+    .tablist-bar {
+      display: flex;
+      align-items: stretch;
+      gap: var(--ds-space-2, 0.5rem);
+      min-width: 0;
+    }
+
     .tablist {
       display: flex;
-      flex-wrap: wrap;
+      flex: 1 1 auto;
+      flex-wrap: nowrap;
       gap: var(--ds-space-2, 0.5rem);
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
       border-bottom: 1px solid var(--ds-color-border, #d1d5db);
+    }
+
+    .tablist ::slotted(ds-tab) {
+      flex: 0 0 auto;
+    }
+
+    :host([orientation='vertical']) .tablist-bar {
+      display: contents;
     }
 
     :host([orientation='vertical']) .tablist {
       flex-direction: column;
       flex-wrap: nowrap;
+      overflow: visible;
+      scroll-behavior: auto;
       border-bottom: 0;
       border-inline-end: 1px solid var(--ds-color-border, #d1d5db);
+    }
+
+    .scroll-button {
+      appearance: none;
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      border: 0;
+      padding: var(--ds-space-2, 0.5rem);
+      background: transparent;
+      color: var(--ds-color-muted, #4b5563);
+      font: inherit;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .scroll-button:focus-visible {
+      outline: 2px solid var(--ds-color-focus, #2563eb);
+      outline-offset: 2px;
+    }
+
+    .scroll-button:disabled {
+      cursor: not-allowed;
+      opacity: var(--ds-opacity-disabled, 0.5);
+    }
+
+    .scroll-button[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tablist {
+        scroll-behavior: auto;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .scroll-button:focus-visible {
+        outline-color: Highlight;
+      }
     }
   `;
 
@@ -108,6 +184,18 @@ export class DsTabs extends LitElement {
   hiddenUntilFound = false;
 
   /** @internal */
+  @state()
+  private overflowing = false;
+
+  /** @internal */
+  @state()
+  private canScrollPrev = false;
+
+  /** @internal */
+  @state()
+  private canScrollNext = false;
+
+  /** @internal */
   #tabs: DsTab[] = [];
 
   /** @internal */
@@ -119,6 +207,9 @@ export class DsTabs extends LitElement {
   /** @internal */
   #syncing = false;
 
+  /** @internal */
+  #resizeObserver: ResizeObserver | undefined;
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('keydown', this.#onKeyDown);
@@ -128,6 +219,9 @@ export class DsTabs extends LitElement {
   override disconnectedCallback(): void {
     this.removeEventListener('keydown', this.#onKeyDown);
     this.removeEventListener('focusin', this.#onFocusIn);
+    this.#tablist()?.removeEventListener('scroll', this.#onTablistScroll);
+    this.#resizeObserver?.disconnect();
+    this.#resizeObserver = undefined;
     super.disconnectedCallback();
   }
 
@@ -140,23 +234,52 @@ export class DsTabs extends LitElement {
 
   override firstUpdated(): void {
     this.#sync();
+    this.#observeOverflow();
   }
 
   override updated(): void {
     this.#sync();
+    this.#updateOverflowState();
   }
 
   override render() {
+    const horizontal = this.orientation !== 'vertical';
+    const showScroll = horizontal && this.overflowing;
+
     return html`
       <div class="base" part="base">
-        <div
-          class="tablist"
-          part="tablist"
-          role="tablist"
-          aria-orientation=${this.orientation}
-          aria-label=${ifDefined(this.label || undefined)}
-        >
-          <slot name="tab" @slotchange=${this.#onSlotChange}></slot>
+        <div class="tablist-bar">
+          <button
+            class="scroll-button"
+            part="scroll-button"
+            type="button"
+            aria-label="Previous tabs"
+            ?hidden=${!showScroll}
+            ?disabled=${!this.canScrollPrev}
+            @click=${this.#onScrollPrev}
+          >
+            ‹
+          </button>
+          <div
+            class="tablist"
+            part="tablist"
+            role="tablist"
+            aria-orientation=${this.orientation}
+            aria-label=${ifDefined(this.label || undefined)}
+          >
+            <slot name="tab" @slotchange=${this.#onSlotChange}></slot>
+          </div>
+          <button
+            class="scroll-button"
+            part="scroll-button"
+            type="button"
+            aria-label="Next tabs"
+            ?hidden=${!showScroll}
+            ?disabled=${!this.canScrollNext}
+            @click=${this.#onScrollNext}
+          >
+            ›
+          </button>
         </div>
         <div class="panels" part="panels">
           <slot @slotchange=${this.#onSlotChange}></slot>
@@ -185,6 +308,7 @@ export class DsTabs extends LitElement {
     const previousName = this.#resolvedActiveName();
     if (previousName === tab.name && tab.selected) {
       tab.focus();
+      this.#scrollTabIntoView(tab);
       return;
     }
 
@@ -192,6 +316,7 @@ export class DsTabs extends LitElement {
     this.#focusedName = tab.name;
     this.#sync();
     tab.focus();
+    this.#scrollTabIntoView(tab);
     this.dispatchEvent(
       new CustomEvent<DsTabChangeEventDetail>('ds-tab-change', {
         bubbles: true,
@@ -293,9 +418,101 @@ export class DsTabs extends LitElement {
   }
 
   /** @internal */
+  #tablist(): HTMLElement | null {
+    const tablist = this.shadowRoot?.querySelector('[part="tablist"]');
+    return tablist instanceof HTMLElement ? tablist : null;
+  }
+
+  /** @internal */
+  #observeOverflow(): void {
+    const tablist = this.#tablist();
+    if (!tablist) {
+      return;
+    }
+    tablist.addEventListener('scroll', this.#onTablistScroll, { passive: true });
+    if (typeof ResizeObserver === 'function') {
+      this.#resizeObserver = new ResizeObserver(() => {
+        this.#updateOverflowState();
+      });
+      this.#resizeObserver.observe(tablist);
+      this.#resizeObserver.observe(this);
+    }
+    this.#updateOverflowState();
+  }
+
+  /** @internal */
+  #updateOverflowState(): void {
+    const tablist = this.#tablist();
+    if (!tablist || this.orientation === 'vertical') {
+      this.overflowing = false;
+      this.canScrollPrev = false;
+      this.canScrollNext = false;
+      return;
+    }
+
+    const maxScroll = Math.max(0, tablist.scrollWidth - tablist.clientWidth);
+    const offset = Math.abs(tablist.scrollLeft);
+    this.overflowing = maxScroll > SCROLL_EDGE_EPSILON;
+    this.canScrollPrev = this.overflowing && offset > SCROLL_EDGE_EPSILON;
+    this.canScrollNext = this.overflowing && offset < maxScroll - SCROLL_EDGE_EPSILON;
+  }
+
+  /** @internal */
+  #scrollBehavior(): ScrollBehavior {
+    const view = this.ownerDocument.defaultView;
+    if (view?.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return 'auto';
+    }
+    return 'smooth';
+  }
+
+  /** @internal */
+  #scrollTabIntoView(tab: DsTab): void {
+    if (this.orientation === 'vertical') {
+      return;
+    }
+    tab.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: this.#scrollBehavior(),
+    });
+  }
+
+  /** @internal */
+  #scrollByPage(direction: -1 | 1): void {
+    const tablist = this.#tablist();
+    if (!tablist || this.orientation === 'vertical') {
+      return;
+    }
+    const amount = Math.max(tablist.clientWidth * 0.8, 64);
+    const rtl = tablist.matches(':dir(rtl)');
+    const signed = (rtl ? -direction : direction) * amount;
+    tablist.scrollBy({
+      left: signed,
+      behavior: this.#scrollBehavior(),
+    });
+  }
+
+  /** @internal */
   #onSlotChange(): void {
     this.#sync();
+    this.#updateOverflowState();
   }
+
+  /** @internal */
+  #onTablistScroll = (): void => {
+    this.#updateOverflowState();
+  };
+
+  /** @internal */
+  #onScrollPrev = (): void => {
+    this.#scrollByPage(-1);
+  };
+
+  /** @internal */
+  #onScrollNext = (): void => {
+    this.#scrollByPage(1);
+  };
 
   /** @internal */
   #onFocusIn = (event: FocusEvent): void => {
@@ -355,6 +572,7 @@ export class DsTabs extends LitElement {
 
     this.#sync();
     nextTab.focus();
+    this.#scrollTabIntoView(nextTab);
   };
 }
 

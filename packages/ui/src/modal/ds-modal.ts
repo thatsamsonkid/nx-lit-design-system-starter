@@ -4,6 +4,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   applyDialogClosedBy,
   deepActiveElement,
+  dispatchDismissAttempt,
   dismissibleConverter,
   handleDialogTabKey,
   type DialogWithClosedBy,
@@ -14,6 +15,12 @@ import { slotHasContent } from '../internal/slot.js';
 export type DsModalSize = 'sm' | 'md' | 'lg';
 export type DsModalRole = 'dialog' | 'alertdialog';
 export type DsModalCloseSource = 'escape' | 'backdrop' | 'close-button' | 'api';
+export type DsModalDismissAttemptSource = 'escape' | 'backdrop';
+
+export interface DsModalDismissAttemptEventDetail {
+  source: DsModalDismissAttemptSource;
+  originalEvent: Event;
+}
 
 export interface DsModalCloseEventDetail {
   source: DsModalCloseSource;
@@ -68,6 +75,7 @@ export interface DsModalClosedEventDetail {
  * @fires {CustomEvent<DsModalCloseEventDetail>} ds-request-close - Fired before closing. Cancelable. `preventDefault()` keeps the modal open.
  * @fires {CustomEvent<void>} ds-open - Fired after the modal opens.
  * @fires {CustomEvent<DsModalClosedEventDetail>} ds-close - Fired after the modal closes.
+ * @fires {CustomEvent<DsModalDismissAttemptEventDetail>} ds-dismiss-attempt - Fired when Escape or a backdrop click is blocked because `dismissible` is `false`.
  */
 export class DsModal extends LitElement {
   static override styles = css`
@@ -249,6 +257,9 @@ export class DsModal extends LitElement {
   /** @internal */
   #closeEmitted = false;
 
+  /** @internal */
+  #escapeAttemptEmitted = false;
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('keydown', this.#onDialogKeyDown);
@@ -362,7 +373,11 @@ export class DsModal extends LitElement {
       return false;
     }
     if (source !== 'api' && !this.dismissible) {
-      originalEvent.preventDefault();
+      if (source === 'escape' || source === 'backdrop') {
+        this.#emitDismissAttempt(source, originalEvent);
+      } else {
+        originalEvent.preventDefault();
+      }
       return false;
     }
 
@@ -416,9 +431,28 @@ export class DsModal extends LitElement {
   }
 
   /** @internal */
+  #emitDismissAttempt(source: DsModalDismissAttemptSource, originalEvent: Event): void {
+    if (!this.open) {
+      originalEvent.preventDefault();
+      return;
+    }
+    if (source === 'escape') {
+      if (this.#escapeAttemptEmitted) {
+        originalEvent.preventDefault();
+        return;
+      }
+      this.#escapeAttemptEmitted = true;
+      queueMicrotask(() => {
+        this.#escapeAttemptEmitted = false;
+      });
+    }
+    dispatchDismissAttempt(this, source, originalEvent);
+  }
+
+  /** @internal */
   #onCancel = (event: Event): void => {
     if (!this.dismissible) {
-      event.preventDefault();
+      this.#emitDismissAttempt('escape', event);
       return;
     }
     const allowed = this.#requestClose('escape', this.#returnValue, event);
@@ -446,6 +480,9 @@ export class DsModal extends LitElement {
       dialog: this.#dialog(),
       ownerDocument: this.ownerDocument,
     });
+    if (event.key === 'Escape' && this.open && !this.dismissible) {
+      this.#emitDismissAttempt('escape', event);
+    }
   };
 
   /** @internal */
@@ -499,5 +536,6 @@ declare global {
     'ds-request-close': CustomEvent<DsModalCloseEventDetail>;
     'ds-open': CustomEvent<void>;
     'ds-close': CustomEvent<DsModalClosedEventDetail>;
+    'ds-dismiss-attempt': CustomEvent<DsModalDismissAttemptEventDetail>;
   }
 }

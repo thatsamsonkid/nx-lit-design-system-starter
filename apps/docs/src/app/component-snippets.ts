@@ -12,7 +12,8 @@ const UNWRAPPED_NOTE =
 
 export const COMPONENT_SNIPPETS: Record<string, ComponentSnippets> = {
   'ds-accordion': {
-    angularNote: UNWRAPPED_NOTE,
+    angularNote:
+      'This control has a standalone directive from `@acme-ds/ui-angular` for `<ds-accordion-item>`. Bind `[(open)]` for two-way expanded state. `(dsToggle)` emits typed `DsAccordionToggleEventDetail`.',
     vanilla: `import '@acme-ds/ui/accordion/define';
 
 <ds-accordion>
@@ -34,33 +35,43 @@ export const COMPONENT_SNIPPETS: Record<string, ComponentSnippets> = {
     console.log(event.detail.open);
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type { DsAccordionToggleEventDetail } from '@acme-ds/ui/accordion';
+import {
+  DsAccordionDirective,
+  DsAccordionItemDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/accordion/define'));
 
 @Component({
   selector: 'app-faq',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsAccordionDirective, DsAccordionItemDirective],
   template: \`
-    <ds-accordion (ds-toggle)="onToggle($event)">
-      <ds-accordion-item heading="Shipping" open>
+    <ds-accordion>
+      <ds-accordion-item
+        heading="Shipping"
+        [(open)]="shippingOpen"
+        (dsToggle)="onToggle($event)"
+      >
         Ships in 2–3 business days.
       </ds-accordion-item>
-      <ds-accordion-item heading="Returns">
+      <ds-accordion-item heading="Returns" [open]="false">
         Returns accepted within 30 days.
       </ds-accordion-item>
     </ds-accordion>
     <ds-accordion hidden-until-found>
-      <ds-accordion-item heading="Hidden until found">
+      <ds-accordion-item heading="Hidden until found" [open]="false">
         Search for “return window” to expand this section.
       </ds-accordion-item>
     </ds-accordion>
   \`,
 })
 export class FaqExample {
-  onToggle(event: Event): void {
-    const detail = (event as CustomEvent<{ open: boolean }>).detail;
+  readonly shippingOpen = signal(true);
+
+  onToggle(detail: DsAccordionToggleEventDetail): void {
     console.log(detail.open);
   }
 }`,
@@ -528,7 +539,8 @@ export class StayCalendarExample {
 }`,
   },
   'ds-drawer': {
-    angularNote: UNWRAPPED_NOTE,
+    angularNote:
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[(open)]` for two-way state. `(dsOpen)`, `(dsClose)`, and `(dsDismissAttempt)` emit typed detail. `(dsRequestClose)` re-emits the live cancelable event so `$event.preventDefault()` keeps the drawer open.',
     vanilla: `import '@acme-ds/ui/button/define';
 import '@acme-ds/ui/drawer/define';
 import '@acme-ds/ui/modal/define';
@@ -572,8 +584,17 @@ import '@acme-ds/ui/modal/define';
     modal?.close();
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, viewChild } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type {
+  DsDrawerClosedEventDetail,
+  DsDrawerDismissAttemptEventDetail,
+} from '@acme-ds/ui/drawer';
+import type { DsModalClosedEventDetail } from '@acme-ds/ui/modal';
+import {
+  DsDrawerDirective,
+  DsModalDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/drawer/define'));
@@ -581,53 +602,50 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
 
 @Component({
   selector: 'app-filters-overlay',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsDrawerDirective, DsModalDirective],
   template: \`
-    <ds-button (ds-press)="openFilters()">Open filters</ds-button>
-    <ds-drawer #filters placement="bottom" (ds-close)="onClose($event)">
+    <button type="button" (click)="openFilters()">Open filters</button>
+    <ds-drawer
+      placement="bottom"
+      [(open)]="drawerOpen"
+      (dsClose)="onDrawerClose($event)"
+      (dsDismissAttempt)="onDismissAttempt($event)"
+    >
       <h2 slot="header">Filters</h2>
       Narrow the current results.
-      <ds-button slot="footer" variant="secondary" (ds-press)="closeFilters()">
+      <button slot="footer" type="button" (click)="drawerOpen.set(false)">
         Cancel
-      </ds-button>
-      <ds-button slot="footer" (ds-press)="closeFilters()">Apply</ds-button>
+      </button>
     </ds-drawer>
-    <ds-modal #filtersModal (ds-close)="onClose($event)">
+    <ds-modal [(open)]="modalOpen" (dsClose)="onModalClose($event)">
       <h2 slot="header">Filters</h2>
       Narrow the current results.
-      <ds-button slot="footer" variant="secondary" (ds-press)="closeFilters()">
+      <button slot="footer" type="button" (click)="modalOpen.set(false)">
         Cancel
-      </ds-button>
-      <ds-button slot="footer" (ds-press)="closeFilters()">Apply</ds-button>
+      </button>
     </ds-modal>
   \`,
 })
 export class FiltersOverlayExample {
-  private readonly filters = viewChild<ElementRef<HTMLElement>>('filters');
-  private readonly filtersModal = viewChild<ElementRef<HTMLElement>>('filtersModal');
+  readonly drawerOpen = signal(false);
+  readonly modalOpen = signal(false);
 
   openFilters(): void {
     if (typeof window === 'undefined') {
       return;
     }
     const compact = window.matchMedia('(max-width: 48rem)').matches;
-    const overlay = compact
-      ? this.filters()?.nativeElement
-      : this.filtersModal()?.nativeElement;
-    if (overlay && 'showModal' in overlay && typeof overlay.showModal === 'function') {
-      overlay.showModal();
-    }
+    this.drawerOpen.set(compact);
+    this.modalOpen.set(!compact);
   }
 
-  closeFilters(): void {
-    for (const overlay of [this.filters()?.nativeElement, this.filtersModal()?.nativeElement]) {
-      if (overlay && 'close' in overlay && typeof overlay.close === 'function') {
-        overlay.close();
-      }
-    }
-  }
+  onDrawerClose(_detail: DsDrawerClosedEventDetail): void {}
 
-  onClose(_event: Event): void {}
+  onModalClose(_detail: DsModalClosedEventDetail): void {}
+
+  onDismissAttempt(detail: DsDrawerDismissAttemptEventDetail): void {
+    console.log(detail.source);
+  }
 }`,
   },
   'ds-link': {
@@ -693,7 +711,8 @@ export class MailboxListExample {
 }`,
   },
   'ds-modal': {
-    angularNote: UNWRAPPED_NOTE,
+    angularNote:
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[(open)]` for two-way state. `(dsOpen)`, `(dsClose)`, and `(dsDismissAttempt)` emit typed detail. `(dsRequestClose)` re-emits the live cancelable event so `$event.preventDefault()` keeps the modal open.',
     vanilla: `import '@acme-ds/ui/button/define';
 import '@acme-ds/ui/modal/define';
 
@@ -717,43 +736,43 @@ import '@acme-ds/ui/modal/define';
     modal?.close();
   });
 </script>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type {
+  DsModalClosedEventDetail,
+  DsModalDismissAttemptEventDetail,
+} from '@acme-ds/ui/modal';
+import {
+  DsModalDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
-await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
 
 @Component({
   selector: 'app-confirm-dialog',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsModalDirective],
   template: \`
-    <ds-button (ds-press)="openModal()">Open modal</ds-button>
-    <ds-modal id="confirm" (ds-close)="onClose($event)">
+    <button type="button" (click)="open.set(true)">Open modal</button>
+    <ds-modal
+      [(open)]="open"
+      (dsClose)="onClose($event)"
+      (dsDismissAttempt)="onDismissAttempt($event)"
+    >
       <h2 slot="header">Confirm changes</h2>
       Save the current documentation settings?
-      <ds-button slot="footer" variant="secondary" (ds-press)="closeModal()">
-        Cancel
-      </ds-button>
-      <ds-button slot="footer" (ds-press)="closeModal()">Save</ds-button>
+      <button slot="footer" type="button" (click)="open.set(false)">Cancel</button>
+      <button slot="footer" type="button" (click)="open.set(false)">Save</button>
     </ds-modal>
   \`,
 })
 export class ConfirmDialogExample {
-  openModal(): void {
-    const modal = document.querySelector('#confirm');
-    if (modal && 'showModal' in modal && typeof modal.showModal === 'function') {
-      modal.showModal();
-    }
-  }
+  readonly open = signal(false);
 
-  closeModal(): void {
-    const modal = document.querySelector('#confirm');
-    if (modal && 'close' in modal && typeof modal.close === 'function') {
-      modal.close();
-    }
-  }
+  onClose(_detail: DsModalClosedEventDetail): void {}
 
-  onClose(_event: Event): void {}
+  onDismissAttempt(detail: DsModalDismissAttemptEventDetail): void {
+    console.log(detail.source);
+  }
 }`,
   },
   'ds-pagination': {
@@ -1078,7 +1097,8 @@ export class NotificationsFieldExample {
 }`,
   },
   'ds-tabs': {
-    angularNote: UNWRAPPED_NOTE,
+    angularNote:
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[(activeTab)]` for two-way selected-tab state. `(dsTabChange)` emits typed `DsTabChangeEventDetail`.',
     vanilla: `import '@acme-ds/ui/tabs/define';
 
 <ds-tabs label="Account">
@@ -1093,16 +1113,26 @@ export class NotificationsFieldExample {
   <ds-tab-panel name="overview">Searchable overview copy.</ds-tab-panel>
   <ds-tab-panel name="notes">Search for “renewal date” to activate this tab.</ds-tab-panel>
 </ds-tabs>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import type { DsTabChangeEventDetail } from '@acme-ds/ui/tabs';
+import {
+  DsTabDirective,
+  DsTabPanelDirective,
+  DsTabsDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
 await importDefineWhenBrowser(() => import('@acme-ds/ui/tabs/define'));
 
 @Component({
   selector: 'app-account-tabs',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsTabsDirective, DsTabDirective, DsTabPanelDirective],
   template: \`
-    <ds-tabs label="Account" (ds-tab-change)="onChange($event)">
+    <ds-tabs
+      label="Account"
+      [(activeTab)]="activeTab"
+      (dsTabChange)="onChange($event)"
+    >
       <ds-tab slot="tab" name="profile">Profile</ds-tab>
       <ds-tab slot="tab" name="billing">Billing</ds-tab>
       <ds-tab-panel name="profile">
@@ -1112,7 +1142,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/tabs/define'));
         Billing history and payment methods.
       </ds-tab-panel>
     </ds-tabs>
-    <ds-tabs hidden-until-found label="Find in page">
+    <ds-tabs hidden-until-found label="Find in page" activeTab="overview">
       <ds-tab slot="tab" name="overview">Overview</ds-tab>
       <ds-tab slot="tab" name="notes">Notes</ds-tab>
       <ds-tab-panel name="overview">Searchable overview copy.</ds-tab-panel>
@@ -1121,7 +1151,11 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/tabs/define'));
   \`,
 })
 export class AccountTabsExample {
-  onChange(_event: Event): void {}
+  readonly activeTab = signal('profile');
+
+  onChange(detail: DsTabChangeEventDetail): void {
+    console.log(detail.name, detail.previousName);
+  }
 }`,
   },
   'ds-text-input': {
@@ -1154,7 +1188,8 @@ export class NameFieldExample {
 }`,
   },
   'ds-tooltip': {
-    angularNote: UNWRAPPED_NOTE,
+    angularNote:
+      'This control has a standalone directive from `@acme-ds/ui-angular`. Bind `[(open)]` for two-way visibility. `(dsShow)` and `(dsHide)` emit when the tooltip opens or closes.',
     vanilla: `import '@acme-ds/ui/button/define';
 import '@acme-ds/ui/tooltip/define';
 
@@ -1169,30 +1204,43 @@ import '@acme-ds/ui/tooltip/define';
     <span aria-hidden="true">×</span>
   </button>
 </ds-tooltip>`,
-    angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
+    angular: `import { Component, signal } from '@angular/core';
+import {
+  DsTooltipDirective,
+  importDefineWhenBrowser,
+} from '@acme-ds/ui-angular';
 
-await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/tooltip/define'));
 
 @Component({
   selector: 'app-save-tooltip',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [DsTooltipDirective],
   template: \`
-    <ds-tooltip content="Saves the current documentation settings">
-      <ds-button>Save</ds-button>
+    <ds-tooltip
+      content="Saves the current documentation settings"
+      [(open)]="saveOpen"
+      (dsShow)="onShow()"
+      (dsHide)="onHide()"
+    >
+      <button type="button">Save</button>
     </ds-tooltip>
-    <ds-tooltip content="Opens below the trigger" placement="bottom">
-      <ds-button variant="secondary">More</ds-button>
+    <ds-tooltip content="Opens below the trigger" placement="bottom" [open]="false">
+      <button type="button">More</button>
     </ds-tooltip>
-    <ds-tooltip mode="label" content="Close dialog">
+    <ds-tooltip mode="label" content="Close dialog" [open]="false">
       <button type="button">
         <span aria-hidden="true">×</span>
       </button>
     </ds-tooltip>
   \`,
 })
-export class SaveTooltipExample {}`,
+export class SaveTooltipExample {
+  readonly saveOpen = signal(false);
+
+  onShow(): void {}
+
+  onHide(): void {}
+}`,
   },
 };
 
