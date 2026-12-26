@@ -23,6 +23,11 @@ export const COMPONENT_SNIPPETS: Record<string, ComponentSnippets> = {
     Returns accepted within 30 days.
   </ds-accordion-item>
 </ds-accordion>
+<ds-accordion hidden-until-found>
+  <ds-accordion-item heading="Hidden until found">
+    Search for “return window” to expand this section.
+  </ds-accordion-item>
+</ds-accordion>
 
 <script type="module">
   document.querySelector('ds-accordion')?.addEventListener('ds-toggle', (event) => {
@@ -44,6 +49,11 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/accordion/define'));
       </ds-accordion-item>
       <ds-accordion-item heading="Returns">
         Returns accepted within 30 days.
+      </ds-accordion-item>
+    </ds-accordion>
+    <ds-accordion hidden-until-found>
+      <ds-accordion-item heading="Hidden until found">
+        Search for “return window” to expand this section.
       </ds-accordion-item>
     </ds-accordion>
   \`,
@@ -118,6 +128,7 @@ export class StatusBadgesExample {}`,
 <ds-button id="save">Press me</ds-button>
 <ds-button variant="secondary">Secondary</ds-button>
 <ds-button disabled>Disabled</ds-button>
+<ds-button disabled focusable-when-disabled>Publish</ds-button>
 
 <script type="module">
   document.querySelector('#save')?.addEventListener('ds-press', (event) => {
@@ -136,6 +147,7 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/button/define'));
     <ds-button (ds-press)="onPress($event)">Press me</ds-button>
     <ds-button variant="secondary">Secondary</ds-button>
     <ds-button disabled>Disabled</ds-button>
+    <ds-button disabled focusable-when-disabled>Publish</ds-button>
   \`,
 })
 export class SaveActionExample {
@@ -1074,6 +1086,12 @@ export class NotificationsFieldExample {
   <ds-tab slot="tab" name="billing">Billing</ds-tab>
   <ds-tab-panel name="profile">Profile details for the signed-in user.</ds-tab-panel>
   <ds-tab-panel name="billing">Billing history and payment methods.</ds-tab-panel>
+</ds-tabs>
+<ds-tabs hidden-until-found label="Find in page">
+  <ds-tab slot="tab" name="overview">Overview</ds-tab>
+  <ds-tab slot="tab" name="notes">Notes</ds-tab>
+  <ds-tab-panel name="overview">Searchable overview copy.</ds-tab-panel>
+  <ds-tab-panel name="notes">Search for “renewal date” to activate this tab.</ds-tab-panel>
 </ds-tabs>`,
     angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
@@ -1093,6 +1111,12 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/tabs/define'));
       <ds-tab-panel name="billing">
         Billing history and payment methods.
       </ds-tab-panel>
+    </ds-tabs>
+    <ds-tabs hidden-until-found label="Find in page">
+      <ds-tab slot="tab" name="overview">Overview</ds-tab>
+      <ds-tab slot="tab" name="notes">Notes</ds-tab>
+      <ds-tab-panel name="overview">Searchable overview copy.</ds-tab-panel>
+      <ds-tab-panel name="notes">Search for “renewal date” to activate this tab.</ds-tab-panel>
     </ds-tabs>
   \`,
 })
@@ -1139,6 +1163,11 @@ import '@acme-ds/ui/tooltip/define';
 </ds-tooltip>
 <ds-tooltip content="Opens below the trigger" placement="bottom">
   <ds-button variant="secondary">More</ds-button>
+</ds-tooltip>
+<ds-tooltip mode="label" content="Close dialog">
+  <button type="button">
+    <span aria-hidden="true">×</span>
+  </button>
 </ds-tooltip>`,
     angular: `import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { importDefineWhenBrowser } from '@acme-ds/ui-angular';
@@ -1155,6 +1184,11 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/tooltip/define'));
     </ds-tooltip>
     <ds-tooltip content="Opens below the trigger" placement="bottom">
       <ds-button variant="secondary">More</ds-button>
+    </ds-tooltip>
+    <ds-tooltip mode="label" content="Close dialog">
+      <button type="button">
+        <span aria-hidden="true">×</span>
+      </button>
     </ds-tooltip>
   \`,
 })

@@ -92,7 +92,7 @@ export {
   type DsDrawerPlacement,
   type DsDrawerRole,
 } from './drawer/ds-drawer.js';
-export { DsTooltip, type DsTooltipPlacement } from './tooltip/ds-tooltip.js';
+export { DsTooltip, type DsTooltipMode, type DsTooltipPlacement } from './tooltip/ds-tooltip.js';
 export {
   DsOption,
   DsSelect,

@@ -100,6 +100,13 @@ export class DsTabs extends LitElement {
   @property()
   label = '';
 
+  /**
+   * Cascades `hidden="until-found"` to inactive child panels so Find-in-Page
+   * can reveal matching tabs.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'hidden-until-found' })
+  hiddenUntilFound = false;
+
   /** @internal */
   #tabs: DsTab[] = [];
 

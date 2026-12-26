@@ -63,7 +63,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A single disclosure section used inside `<ds-accordion>`.\n\nImport `@acme-ds/ui/accordion` for the class, then\n`@acme-ds/ui/accordion/define` to register `<ds-accordion-item>` and\n`<ds-accordion>`. There is no separate `./accordion-item` subpath.",
+          "description": "A single disclosure section used inside `<ds-accordion>`.\n\nImport `@acme-ds/ui/accordion` for the class, then\n`@acme-ds/ui/accordion/define` to register `<ds-accordion-item>` and\n`<ds-accordion>`. There is no separate `./accordion-item` subpath.\nSet `hidden-until-found` on the item or parent accordion to hide closed\npanels with `hidden=\"until-found\"` so Find-in-Page can expand them.",
           "name": "DsAccordionItem",
           "cssProperties": [
             {
@@ -208,6 +208,17 @@
               "reflects": true
             },
             {
+              "kind": "field",
+              "name": "hiddenUntilFound",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When closed, hide the panel with `hidden=\"until-found\"` instead of\n`inert` so Find-in-Page can match and expand the item.",
+              "attribute": "hidden-until-found",
+              "reflects": true
+            },
+            {
               "kind": "method",
               "name": "toggle",
               "return": {
@@ -263,6 +274,15 @@
               "default": "3",
               "description": "Heading tag wrapping the trigger button.",
               "fieldName": "headingLevel"
+            },
+            {
+              "name": "hidden-until-found",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When closed, hide the panel with `hidden=\"until-found\"` instead of\n`inert` so Find-in-Page can match and expand the item.",
+              "fieldName": "hiddenUntilFound"
             }
           ],
           "superclass": {
@@ -348,6 +368,17 @@
               "description": "Heading level propagated to child items.",
               "attribute": "heading-level",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hiddenUntilFound",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Cascades `hidden=\"until-found\"` to closed child panels so Find-in-Page\ncan reveal matching sections.",
+              "attribute": "hidden-until-found",
+              "reflects": true
             }
           ],
           "attributes": [
@@ -368,6 +399,15 @@
               "default": "3",
               "description": "Heading level propagated to child items.",
               "fieldName": "headingLevel"
+            },
+            {
+              "name": "hidden-until-found",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Cascades `hidden=\"until-found\"` to closed child panels so Find-in-Page\ncan reveal matching sections.",
+              "fieldName": "hiddenUntilFound"
             }
           ],
           "superclass": {
@@ -1111,7 +1151,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A starter button built on a native `<button>` in Shadow DOM.\n\nImport `@acme-ds/ui/button` for the class, then `@acme-ds/ui/button/define`\nto register `<ds-button>`. Set `toggle` to expose `aria-pressed` and flip\n`pressed` on activation. Standard buttons omit `aria-pressed`.",
+          "description": "A starter button built on a native `<button>` in Shadow DOM.\n\nImport `@acme-ds/ui/button` for the class, then `@acme-ds/ui/button/define`\nto register `<ds-button>`. Set `toggle` to expose `aria-pressed` and flip\n`pressed` on activation. Standard buttons omit `aria-pressed`. Set\n`focusable-when-disabled` with `disabled` to keep the control in tab order\nvia `aria-disabled` instead of native `disabled`.",
           "name": "DsButton",
           "cssProperties": [
             {
@@ -1251,6 +1291,17 @@
             },
             {
               "kind": "field",
+              "name": "focusableWhenDisabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When `disabled` is also set, keep the inner button focusable with\n`aria-disabled=\"true\"` instead of native `disabled`.",
+              "attribute": "focusable-when-disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "type",
               "type": {
                 "text": "DsButtonType"
@@ -1319,6 +1370,15 @@
               "default": "false",
               "description": "Prevents activation and suppresses `ds-press`.",
               "fieldName": "disabled"
+            },
+            {
+              "name": "focusable-when-disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When `disabled` is also set, keep the inner button focusable with\n`aria-disabled=\"true\"` instead of native `disabled`.",
+              "fieldName": "focusableWhenDisabled"
             },
             {
               "name": "type",
@@ -7288,6 +7348,14 @@
         },
         {
           "kind": "js",
+          "name": "DsTooltipMode",
+          "declaration": {
+            "name": "DsTooltipMode",
+            "module": "./tooltip/ds-tooltip.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsTooltipPlacement",
           "declaration": {
             "name": "DsTooltipPlacement",
@@ -12230,7 +12298,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A tab panel paired with a `<ds-tab>` by `name`. Inactive panels use\n`hidden` so their contents are not tab-reachable.\n\nImport `@acme-ds/ui/tabs` for the class, then `@acme-ds/ui/tabs/define`\nto register `<ds-tab-panel>`, `<ds-tab>`, and `<ds-tabs>`. There is no\nseparate `./tab-panel` subpath.",
+          "description": "A tab panel paired with a `<ds-tab>` by `name`. Inactive panels use\n`hidden` so their contents are not tab-reachable. Set `hidden-until-found`\non the panel or parent tabs to use `hidden=\"until-found\"` instead, so\nFind-in-Page can activate the matching tab.\n\nImport `@acme-ds/ui/tabs` for the class, then `@acme-ds/ui/tabs/define`\nto register `<ds-tab-panel>`, `<ds-tab>`, and `<ds-tabs>`. There is no\nseparate `./tab-panel` subpath.",
           "name": "DsTabPanel",
           "cssProperties": [
             {
@@ -12288,6 +12356,17 @@
               "description": "Active state. Managed by the parent `ds-tabs`.",
               "attribute": "active",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hiddenUntilFound",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When inactive, hide with `hidden=\"until-found\"` so Find-in-Page can\nmatch panel text and activate the paired tab.",
+              "attribute": "hidden-until-found",
+              "reflects": true
             }
           ],
           "attributes": [
@@ -12308,6 +12387,15 @@
               "default": "false",
               "description": "Active state. Managed by the parent `ds-tabs`.",
               "fieldName": "active"
+            },
+            {
+              "name": "hidden-until-found",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When inactive, hide with `hidden=\"until-found\"` so Find-in-Page can\nmatch panel text and activate the paired tab.",
+              "fieldName": "hiddenUntilFound"
             }
           ],
           "superclass": {
@@ -12597,6 +12685,17 @@
               "attribute": "label"
             },
             {
+              "kind": "field",
+              "name": "hiddenUntilFound",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Cascades `hidden=\"until-found\"` to inactive child panels so Find-in-Page\ncan reveal matching tabs.",
+              "attribute": "hidden-until-found",
+              "reflects": true
+            },
+            {
               "kind": "method",
               "name": "selectTab",
               "return": {
@@ -12660,6 +12759,15 @@
               "default": "''",
               "description": "Accessible name for the tab list.",
               "fieldName": "label"
+            },
+            {
+              "name": "hidden-until-found",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Cascades `hidden=\"until-found\"` to inactive child panels so Find-in-Page\ncan reveal matching tabs.",
+              "fieldName": "hiddenUntilFound"
             }
           ],
           "superclass": {
@@ -13341,6 +13449,14 @@
         },
         {
           "kind": "js",
+          "name": "DsTooltipMode",
+          "declaration": {
+            "name": "DsTooltipMode",
+            "module": "./ds-tooltip.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsTooltipPlacement",
           "declaration": {
             "name": "DsTooltipPlacement",
@@ -13363,7 +13479,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A non-interactive tooltip that wraps a single trigger in the default slot.\n\nImport `@acme-ds/ui/tooltip` for the class, then `@acme-ds/ui/tooltip/define`\nto register `<ds-tooltip>`.",
+          "description": "A non-interactive tooltip that wraps a single trigger in the default slot.\n\nImport `@acme-ds/ui/tooltip` for the class, then `@acme-ds/ui/tooltip/define`\nto register `<ds-tooltip>`. `mode=\"description\"` (default) associates the\ntooltip with `aria-describedby`. `mode=\"label\"` uses `aria-labelledby` so\nicon-only triggers can take their accessible name from the tooltip text.",
           "name": "DsTooltip",
           "cssProperties": [
             {
@@ -13455,6 +13571,17 @@
               "default": "'top'",
               "description": "Preferred side relative to the trigger. Flips on viewport overflow.",
               "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "DsTooltipMode"
+              },
+              "default": "'description'",
+              "description": "How the tooltip associates with its trigger.\n`description` uses `aria-describedby`; `label` uses `aria-labelledby`.",
+              "attribute": "mode",
               "reflects": true
             },
             {
@@ -13556,6 +13683,15 @@
               "default": "'top'",
               "description": "Preferred side relative to the trigger. Flips on viewport overflow.",
               "fieldName": "placement"
+            },
+            {
+              "name": "mode",
+              "type": {
+                "text": "DsTooltipMode"
+              },
+              "default": "'description'",
+              "description": "How the tooltip associates with its trigger.\n`description` uses `aria-describedby`; `label` uses `aria-labelledby`.",
+              "fieldName": "mode"
             },
             {
               "name": "open",

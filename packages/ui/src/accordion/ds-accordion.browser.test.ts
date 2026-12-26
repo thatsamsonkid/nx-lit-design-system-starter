@@ -203,6 +203,71 @@ describe('ds-accordion', () => {
     expect(styleText).toContain('grid-template-rows');
   });
 
+  test('keeps default closed panels inert when hidden-until-found is unset', async () => {
+    const accordion = await mount(html`
+      <ds-accordion>
+        <ds-accordion-item heading="First">First panel</ds-accordion-item>
+      </ds-accordion>
+    `);
+    const item = queryItems(accordion)[0]!;
+    expect(panel(item).hasAttribute('inert')).toBe(true);
+    expect(panel(item).hasAttribute('hidden')).toBe(false);
+  });
+
+  test('uses hidden=until-found and expands on beforematch', async () => {
+    const accordion = await mount(html`
+      <ds-accordion hidden-until-found>
+        <ds-accordion-item heading="First" open>First panel</ds-accordion-item>
+        <ds-accordion-item heading="Second">Secret shipping details</ds-accordion-item>
+        <ds-accordion-item heading="Locked" disabled>Locked panel</ds-accordion-item>
+      </ds-accordion>
+    `);
+    const items = queryItems(accordion);
+    const events: DsAccordionToggleEventDetail[] = [];
+    accordion.addEventListener('ds-toggle', (event) => {
+      events.push((event as CustomEvent<DsAccordionToggleEventDetail>).detail);
+    });
+
+    expect(panel(items[1]!).getAttribute('hidden')).toBe('until-found');
+    expect(panel(items[1]!).hasAttribute('inert')).toBe(false);
+    expect(panel(items[2]!).getAttribute('hidden')).toBe('until-found');
+
+    panel(items[2]!).dispatchEvent(new Event('beforematch', { cancelable: true }));
+    await items[2]!.updateComplete;
+    expect(items[2]?.open).toBe(false);
+    expect(events).toHaveLength(0);
+
+    panel(items[1]!).dispatchEvent(new Event('beforematch', { cancelable: true }));
+    await Promise.all(items.map((item) => item.updateComplete));
+    expect(items[1]?.open).toBe(true);
+    expect(items[0]?.open).toBe(false);
+    expect(panel(items[1]!).hasAttribute('hidden')).toBe(false);
+    expect(events).toHaveLength(1);
+    expect(events[0]?.open).toBe(true);
+
+    trigger(items[1]!).click();
+    await items[1]!.updateComplete;
+    expect(items[1]?.open).toBe(false);
+    expect(panel(items[1]!).getAttribute('hidden')).toBe('until-found');
+
+    const results = await axe.run(accordion);
+    expect(results.violations).toEqual([]);
+  });
+
+  test('honors hidden-until-found on a single item', async () => {
+    const accordion = await mount(html`
+      <ds-accordion multiple>
+        <ds-accordion-item heading="Plain">Plain panel</ds-accordion-item>
+        <ds-accordion-item heading="Findable" hidden-until-found>Findable panel</ds-accordion-item>
+      </ds-accordion>
+    `);
+    const items = queryItems(accordion);
+    expect(panel(items[0]!).hasAttribute('inert')).toBe(true);
+    expect(panel(items[0]!).hasAttribute('hidden')).toBe(false);
+    expect(panel(items[1]!).getAttribute('hidden')).toBe('until-found');
+    expect(panel(items[1]!).hasAttribute('inert')).toBe(false);
+  });
+
   test('has no axe-core violations in light and dark themes', async () => {
     const accordion = await mount(html`
       <ds-accordion>

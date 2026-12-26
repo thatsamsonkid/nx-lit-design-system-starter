@@ -63,6 +63,28 @@ export const Manual: Story = {
   args: { activation: 'manual' },
 };
 
+export const HiddenUntilFound: Story = {
+  render: () => html`
+    <ds-tabs hidden-until-found label="Account" style="min-width: 24rem;">
+      <ds-tab slot="tab" name="profile">Profile</ds-tab>
+      <ds-tab slot="tab" name="billing">Billing</ds-tab>
+      <ds-tab-panel name="profile">Profile details for the signed-in user.</ds-tab-panel>
+      <ds-tab-panel name="billing">Billing history and payment methods.</ds-tab-panel>
+    </ds-tabs>
+  `,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('ds-tabs') as DsTabs | null;
+    const billingPanel = canvasElement.querySelector('ds-tab-panel[name="billing"]');
+    if (!host || !(billingPanel instanceof HTMLElement)) {
+      throw new Error('hidden-until-found tabs did not render');
+    }
+    await expect(billingPanel.getAttribute('hidden')).toBe('until-found');
+    billingPanel.dispatchEvent(new Event('beforematch', { cancelable: true }));
+    await host.updateComplete;
+    await expect(host.activeTab).toBe('billing');
+  },
+};
+
 export const DarkTheme: Story = {
   globals: { theme: 'dark' },
 };

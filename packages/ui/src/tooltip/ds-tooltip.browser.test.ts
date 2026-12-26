@@ -163,6 +163,76 @@ describe('ds-tooltip', () => {
     expect(tooltip.open).toBe(false);
   });
 
+  test('uses aria-labelledby in label mode and preserves unrelated ARIA tokens', async () => {
+    const tooltip = await mount(html`
+      <ds-tooltip mode="label" content="Close dialog">
+        <button type="button" aria-labelledby="existing-label" aria-describedby="existing-desc">
+          <span aria-hidden="true">×</span>
+        </button>
+      </ds-tooltip>
+    `);
+    const trigger = tooltip.querySelector('button');
+    if (!(trigger instanceof HTMLButtonElement)) {
+      throw new Error('trigger missing');
+    }
+    const descriptionId = tooltip.querySelector('[slot="ds-tooltip-description"]')?.id ?? '';
+    expect(descriptionId.length).toBeGreaterThan(0);
+    expect((trigger.getAttribute('aria-labelledby') ?? '').split(/\s+/)).toEqual(
+      expect.arrayContaining(['existing-label', descriptionId]),
+    );
+    expect(trigger.getAttribute('aria-describedby')).toBe('existing-desc');
+    await expect.element(page.getByRole('button', { name: 'Close dialog' })).toHaveAccessibleName(
+      'Close dialog',
+    );
+
+    tooltip.mode = 'description';
+    await tooltip.updateComplete;
+    expect((trigger.getAttribute('aria-labelledby') ?? '').split(/\s+/)).toEqual(['existing-label']);
+    expect((trigger.getAttribute('aria-describedby') ?? '').split(/\s+/)).toEqual(
+      expect.arrayContaining(['existing-desc', descriptionId]),
+    );
+    await expect.element(page.getByRole('button')).toHaveAccessibleDescription('Close dialog');
+
+    tooltip.mode = 'label';
+    await tooltip.updateComplete;
+    trigger.setAttribute('aria-labelledby', `existing-label ${descriptionId} extra-label`);
+    tooltip.remove();
+    expect(trigger.getAttribute('aria-labelledby')).toBe('existing-label extra-label');
+    expect(trigger.getAttribute('aria-describedby')).toBe('existing-desc');
+  });
+
+  test('cleans only the tooltip id from aria-describedby when disconnected', async () => {
+    const tooltip = await mount(html`
+      <ds-tooltip content="Saves the current form">
+        <button type="button" aria-describedby="keep-desc">Save</button>
+      </ds-tooltip>
+    `);
+    const trigger = tooltip.querySelector('button');
+    if (!(trigger instanceof HTMLButtonElement)) {
+      throw new Error('trigger missing');
+    }
+    const descriptionId = tooltip.querySelector('[slot="ds-tooltip-description"]')?.id ?? '';
+    expect((trigger.getAttribute('aria-describedby') ?? '').split(/\s+/)).toEqual(
+      expect.arrayContaining(['keep-desc', descriptionId]),
+    );
+    tooltip.remove();
+    expect(trigger.getAttribute('aria-describedby')).toBe('keep-desc');
+  });
+
+  test('has no axe-core violations for label mode on an icon-only trigger', async () => {
+    const tooltip = await mount(html`
+      <ds-tooltip mode="label" content="Close dialog">
+        <button type="button">
+          <span aria-hidden="true">×</span>
+        </button>
+      </ds-tooltip>
+    `);
+    tooltip.show();
+    await tooltip.updateComplete;
+    const results = await axe.run(tooltip);
+    expect(results.violations).toEqual([]);
+  });
+
   test('has no axe-core violations when open in light and dark themes', async () => {
     const tooltip = await mount(html`
       <ds-tooltip content="Saves the current form">

@@ -15,6 +15,11 @@ import { ComponentDocLayout } from '../../component-doc-layout';
         <ds-tooltip content="Opens below the trigger" placement="bottom">
           <ds-button variant="secondary">More</ds-button>
         </ds-tooltip>
+        <ds-tooltip mode="label" content="Close dialog">
+          <button type="button">
+            <span aria-hidden="true">×</span>
+          </button>
+        </ds-tooltip>
       </div>
     </docs-component-doc-layout>
   `,

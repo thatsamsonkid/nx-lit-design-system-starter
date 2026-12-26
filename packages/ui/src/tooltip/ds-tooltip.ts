@@ -8,6 +8,7 @@ import {
 import { slotHasContent } from '../internal/slot.js';
 
 export type DsTooltipPlacement = DsFloatingPlacement;
+export type DsTooltipMode = 'description' | 'label';
 
 type PopoverMode = 'hint' | 'manual';
 
@@ -28,7 +29,9 @@ function detectPopoverMode(owner: Document): PopoverMode {
  * A non-interactive tooltip that wraps a single trigger in the default slot.
  *
  * Import `@acme-ds/ui/tooltip` for the class, then `@acme-ds/ui/tooltip/define`
- * to register `<ds-tooltip>`.
+ * to register `<ds-tooltip>`. `mode="description"` (default) associates the
+ * tooltip with `aria-describedby`. `mode="label"` uses `aria-labelledby` so
+ * icon-only triggers can take their accessible name from the tooltip text.
  *
  * @tagname ds-tooltip
  *
@@ -71,6 +74,18 @@ export class DsTooltip extends LitElement {
       max-width: 100%;
     }
 
+    .association {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .tooltip {
       position: fixed;
       inset: auto;
@@ -108,6 +123,13 @@ export class DsTooltip extends LitElement {
   /** Preferred side relative to the trigger. Flips on viewport overflow. */
   @property({ reflect: true })
   placement: DsTooltipPlacement = 'top';
+
+  /**
+   * How the tooltip associates with its trigger.
+   * `description` uses `aria-describedby`; `label` uses `aria-labelledby`.
+   */
+  @property({ reflect: true })
+  mode: DsTooltipMode = 'description';
 
   /** Current open state. Supports controlled usage. */
   @property({ type: Boolean, reflect: true })
@@ -150,13 +172,13 @@ export class DsTooltip extends LitElement {
   #mirror: HTMLElement | null = null;
 
   /** @internal */
-  #previousDescribedBy: string | null = null;
-
-  /** @internal */
   #previousDescription: string | null = null;
 
   /** @internal */
   #descriptionBound = false;
+
+  /** @internal */
+  #boundMode: DsTooltipMode | null = null;
 
   /** @internal */
   #popoverMode: PopoverMode = 'manual';
@@ -209,6 +231,9 @@ export class DsTooltip extends LitElement {
     return html`
       <span class="base" part="base">
         <slot @slotchange=${this.#onTriggerSlotChange}></slot>
+        <span class="association">
+          <slot name="ds-tooltip-description"></slot>
+        </span>
         <div
           class="tooltip"
           part="tooltip"
@@ -271,6 +296,43 @@ export class DsTooltip extends LitElement {
   }
 
   /** @internal */
+  #resolvedMode(): DsTooltipMode {
+    return this.mode === 'label' ? 'label' : 'description';
+  }
+
+  /** @internal */
+  #associationAttribute(mode: DsTooltipMode): 'aria-describedby' | 'aria-labelledby' {
+    return mode === 'label' ? 'aria-labelledby' : 'aria-describedby';
+  }
+
+  /** @internal */
+  #idTokens(value: string | null): string[] {
+    return (value ?? '')
+      .split(/\s+/)
+      .map((token) => token.trim())
+      .filter((token) => token.length > 0);
+  }
+
+  /** @internal */
+  #addIdToken(element: HTMLElement, attribute: string, id: string): void {
+    const tokens = this.#idTokens(element.getAttribute(attribute));
+    if (!tokens.includes(id)) {
+      tokens.push(id);
+    }
+    element.setAttribute(attribute, tokens.join(' '));
+  }
+
+  /** @internal */
+  #removeIdToken(element: HTMLElement, attribute: string, id: string): void {
+    const tokens = this.#idTokens(element.getAttribute(attribute)).filter((token) => token !== id);
+    if (tokens.length > 0) {
+      element.setAttribute(attribute, tokens.join(' '));
+    } else {
+      element.removeAttribute(attribute);
+    }
+  }
+
+  /** @internal */
   #syncDescription(): void {
     const trigger = this.#queryTrigger();
     const text = this.#descriptionText();
@@ -287,48 +349,50 @@ export class DsTooltip extends LitElement {
       const mirror = this.ownerDocument.createElement('span');
       mirror.id = this.#descriptionId;
       mirror.setAttribute('slot', 'ds-tooltip-description');
-      mirror.setAttribute('hidden', '');
       this.append(mirror);
       this.#mirror = mirror;
     }
     this.#mirror.textContent = text;
 
+    const mode = this.#resolvedMode();
+    if (this.#boundMode && this.#boundMode !== mode) {
+      this.#removeIdToken(trigger, this.#associationAttribute(this.#boundMode), this.#descriptionId);
+    }
+    this.#boundMode = mode;
+
     if (!this.#descriptionBound) {
-      this.#previousDescribedBy = trigger.getAttribute('aria-describedby');
       this.#previousDescription = trigger.getAttribute('aria-description');
       this.#descriptionBound = true;
     }
 
-    const describedBy = [this.#previousDescribedBy, this.#descriptionId]
-      .filter((value): value is string => Boolean(value && value.trim()))
-      .join(' ');
-    trigger.setAttribute('aria-describedby', describedBy);
-    if (this.#previousDescription) {
-      trigger.setAttribute('aria-description', this.#previousDescription);
-    } else {
-      trigger.removeAttribute('aria-description');
+    this.#addIdToken(trigger, this.#associationAttribute(mode), this.#descriptionId);
+    if (mode === 'description') {
+      if (this.#previousDescription) {
+        trigger.setAttribute('aria-description', this.#previousDescription);
+      } else {
+        trigger.removeAttribute('aria-description');
+      }
     }
   }
 
   /** @internal */
   #teardownDescription(): void {
     if (this.#trigger) {
-      if (this.#previousDescribedBy) {
-        this.#trigger.setAttribute('aria-describedby', this.#previousDescribedBy);
-      } else {
-        this.#trigger.removeAttribute('aria-describedby');
-      }
-      if (this.#previousDescription) {
-        this.#trigger.setAttribute('aria-description', this.#previousDescription);
-      } else {
-        this.#trigger.removeAttribute('aria-description');
+      this.#removeIdToken(this.#trigger, 'aria-describedby', this.#descriptionId);
+      this.#removeIdToken(this.#trigger, 'aria-labelledby', this.#descriptionId);
+      if (this.#descriptionBound) {
+        if (this.#previousDescription) {
+          this.#trigger.setAttribute('aria-description', this.#previousDescription);
+        } else {
+          this.#trigger.removeAttribute('aria-description');
+        }
       }
     }
     this.#mirror?.remove();
     this.#mirror = null;
-    this.#previousDescribedBy = null;
     this.#previousDescription = null;
     this.#descriptionBound = false;
+    this.#boundMode = null;
   }
 
   /** @internal */

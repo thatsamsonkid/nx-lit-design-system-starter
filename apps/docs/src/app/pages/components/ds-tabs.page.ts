@@ -23,6 +23,12 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           <ds-tab-panel name="one">Arrow keys move focus. Enter or Space selects.</ds-tab-panel>
           <ds-tab-panel name="two">Second panel.</ds-tab-panel>
         </ds-tabs>
+        <ds-tabs hidden-until-found label="Find in page">
+          <ds-tab slot="tab" name="overview">Overview</ds-tab>
+          <ds-tab slot="tab" name="notes">Notes</ds-tab>
+          <ds-tab-panel name="overview">Searchable overview copy.</ds-tab-panel>
+          <ds-tab-panel name="notes">Search for “renewal date” to activate this tab.</ds-tab-panel>
+        </ds-tabs>
       </div>
       <pre id="docs-tabs-log" aria-live="polite">{{ changeLog }}</pre>
     </docs-component-doc-layout>
