@@ -7,10 +7,10 @@ import {
 } from '@angular/core';
 import type { DsAccordionHeadingLevel } from '@acme-ds/ui/accordion';
 import {
-  applyOptionalBoolean,
   applyOptionalValue,
   optionalBooleanAttribute,
   optionalNumberAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsAccordionHost extends HTMLElement {
@@ -50,9 +50,7 @@ export class DsAccordionDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      applyOptionalBoolean(this.multiple(), (multiple) => {
-        element.multiple = multiple;
-      });
+      syncHostProperty(element, 'multiple', this.multiple());
       applyOptionalValue(this.headingLevel(), (headingLevel) => {
         if (
           headingLevel === 2 ||
@@ -61,12 +59,10 @@ export class DsAccordionDirective {
           headingLevel === 5 ||
           headingLevel === 6
         ) {
-          element.headingLevel = headingLevel;
+          syncHostProperty(element, 'headingLevel', headingLevel);
         }
       });
-      applyOptionalBoolean(this.hiddenUntilFound(), (hiddenUntilFound) => {
-        element.hiddenUntilFound = hiddenUntilFound;
-      });
+      syncHostProperty(element, 'hiddenUntilFound', this.hiddenUntilFound());
     });
   }
 }

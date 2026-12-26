@@ -16,8 +16,6 @@ import type {
 import type { DsTextInputEventDetail } from '@acme-ds/ui/text-input';
 import {
   ErrorMessageBinding,
-  applyOptionalBoolean,
-  applyOptionalValue,
   htmlPatternFromSignal,
   optionalBooleanAttribute,
   optionalNumberAttribute,
@@ -25,6 +23,7 @@ import {
   readFormUiBoolean,
   readFormUiErrors,
   readFormUiPattern,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsTextInputHost extends HTMLElement {
@@ -94,23 +93,13 @@ export class DsTextInputDirective implements FormValueControl<string> {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      element.value = this.value();
-      element.disabled = this.disabled();
-      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
-        element.required = required;
-      });
-      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
-        element.readonly = readonly;
-      });
-      applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
-        element.invalid = invalid;
-      });
-      applyOptionalValue(this.minLength(), (minLength) => {
-        element.minlength = minLength;
-      });
-      applyOptionalValue(this.maxLength(), (maxLength) => {
-        element.maxlength = maxLength;
-      });
+      syncHostProperty(element, 'value', this.value());
+      syncHostProperty(element, 'disabled', this.disabled());
+      syncHostProperty(element, 'required', readFormUiBoolean(this.required()));
+      syncHostProperty(element, 'readonly', readFormUiBoolean(this.readonly()));
+      syncHostProperty(element, 'invalid', readFormUiBoolean(this.invalid()));
+      syncHostProperty(element, 'minlength', this.minLength());
+      syncHostProperty(element, 'maxlength', this.maxLength());
       const pattern = htmlPatternFromSignal(readFormUiPattern(this.pattern()));
       if (pattern !== undefined) {
         element.pattern = pattern.length > 0 ? pattern : undefined;

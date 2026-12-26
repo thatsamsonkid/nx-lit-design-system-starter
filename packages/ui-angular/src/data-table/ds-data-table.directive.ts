@@ -23,9 +23,9 @@ import type {
   DsDataTableSortingState,
 } from '@acme-ds/ui/data-table';
 import {
-  applyOptionalBoolean,
   applyOptionalValue,
   optionalBooleanAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 export type {
@@ -169,82 +169,26 @@ export class DsDataTableDirective<
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      applyOptionalValue(this.columns(), (columns) => {
-        if (element.columns !== columns) {
-          element.columns = columns;
-        }
-      });
-      applyOptionalValue(this.rows(), (rows) => {
-        if (element.rows !== rows) {
-          element.rows = rows;
-        }
-      });
-      applyOptionalValue(this.rowIdKey(), (rowIdKey) => {
-        if (element.rowIdKey !== rowIdKey) {
-          element.rowIdKey = rowIdKey;
-        }
-      });
-      applyOptionalValue(this.getRowId(), (getRowId) => {
-        if (element.getRowId !== getRowId) {
-          element.getRowId = getRowId;
-        }
-      });
+      syncHostProperty(element, 'columns', this.columns());
+      syncHostProperty(element, 'rows', this.rows());
+      syncHostProperty(element, 'rowIdKey', this.rowIdKey());
+      syncHostProperty(element, 'getRowId', this.getRowId());
     });
 
     // Apply selectable/presentation inputs before selectedRowIds so initial
     // selection is not pruned while selectable is still at its default.
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      applyOptionalValue(this.caption(), (caption) => {
-        if (element.caption !== caption) {
-          element.caption = caption;
-        }
-      });
-      applyOptionalValue(this.label(), (label) => {
-        if (element.label !== label) {
-          element.label = label;
-        }
-      });
-      applyOptionalValue(this.selectable(), (selectable) => {
-        if (element.selectable !== selectable) {
-          element.selectable = selectable;
-        }
-      });
-      applyOptionalBoolean(this.stickyHeader(), (stickyHeader) => {
-        if (element.stickyHeader !== stickyHeader) {
-          element.stickyHeader = stickyHeader;
-        }
-      });
-      applyOptionalBoolean(this.striped(), (striped) => {
-        if (element.striped !== striped) {
-          element.striped = striped;
-        }
-      });
-      applyOptionalValue(this.density(), (density) => {
-        if (element.density !== density) {
-          element.density = density;
-        }
-      });
-      applyOptionalBoolean(this.loading(), (loading) => {
-        if (element.loading !== loading) {
-          element.loading = loading;
-        }
-      });
-      applyOptionalBoolean(this.manualSorting(), (manualSorting) => {
-        if (element.manualSorting !== manualSorting) {
-          element.manualSorting = manualSorting;
-        }
-      });
-      applyOptionalValue(this.emptyText(), (emptyText) => {
-        if (element.emptyText !== emptyText) {
-          element.emptyText = emptyText;
-        }
-      });
-      applyOptionalValue(this.filteredEmptyText(), (filteredEmptyText) => {
-        if (element.filteredEmptyText !== filteredEmptyText) {
-          element.filteredEmptyText = filteredEmptyText;
-        }
-      });
+      syncHostProperty(element, 'caption', this.caption());
+      syncHostProperty(element, 'label', this.label());
+      syncHostProperty(element, 'selectable', this.selectable());
+      syncHostProperty(element, 'stickyHeader', this.stickyHeader());
+      syncHostProperty(element, 'striped', this.striped());
+      syncHostProperty(element, 'density', this.density());
+      syncHostProperty(element, 'loading', this.loading());
+      syncHostProperty(element, 'manualSorting', this.manualSorting());
+      syncHostProperty(element, 'emptyText', this.emptyText());
+      syncHostProperty(element, 'filteredEmptyText', this.filteredEmptyText());
     });
 
     afterRenderEffect(() => {
@@ -268,11 +212,7 @@ export class DsDataTableDirective<
 
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      applyOptionalValue(this.globalFilter(), (globalFilter) => {
-        if (element.globalFilter !== globalFilter) {
-          element.globalFilter = globalFilter;
-        }
-      });
+      syncHostProperty(element, 'globalFilter', this.globalFilter());
       applyOptionalValue(this.columnFilters(), (columnFilters) => {
         if (!sameColumnFilters(element.columnFilters, columnFilters)) {
           element.columnFilters = columnFilters.map((filter) => ({

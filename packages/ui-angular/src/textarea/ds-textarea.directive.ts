@@ -16,12 +16,11 @@ import type {
 import type { DsTextareaEventDetail } from '@acme-ds/ui/textarea';
 import {
   ErrorMessageBinding,
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
   optionalNumberAttribute,
   readFormUiBoolean,
   readFormUiErrors,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsTextareaHost extends HTMLElement {
@@ -88,23 +87,13 @@ export class DsTextareaDirective implements FormValueControl<string> {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      element.value = this.value();
-      element.disabled = this.disabled();
-      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
-        element.required = required;
-      });
-      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
-        element.readonly = readonly;
-      });
-      applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
-        element.invalid = invalid;
-      });
-      applyOptionalValue(this.minLength(), (minLength) => {
-        element.minlength = minLength;
-      });
-      applyOptionalValue(this.maxLength(), (maxLength) => {
-        element.maxlength = maxLength;
-      });
+      syncHostProperty(element, 'value', this.value());
+      syncHostProperty(element, 'disabled', this.disabled());
+      syncHostProperty(element, 'required', readFormUiBoolean(this.required()));
+      syncHostProperty(element, 'readonly', readFormUiBoolean(this.readonly()));
+      syncHostProperty(element, 'invalid', readFormUiBoolean(this.invalid()));
+      syncHostProperty(element, 'minlength', this.minLength());
+      syncHostProperty(element, 'maxlength', this.maxLength());
       this.#errorMessage.apply(element, readFormUiErrors(this.errors()));
     });
   }

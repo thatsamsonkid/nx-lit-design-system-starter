@@ -1,7 +1,96 @@
+import { css, type ReactiveController, type ReactiveControllerHost } from 'lit';
+
 /**
  * Shared native `<dialog>` overlay helpers for modal and drawer primitives.
  * Excluded from CEM via `src/internal/**`.
  */
+
+export const dialogOverlaySharedStyles = css`
+  dialog::backdrop {
+    background: var(--ds-color-backdrop, rgb(17 24 39 / 0.5));
+  }
+
+  .header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--ds-space-3, 0.75rem);
+    padding: var(--ds-space-4, 1rem) var(--ds-space-6, 1.5rem) 0;
+  }
+
+  .title {
+    min-width: 0;
+    font-size: var(--ds-font-size-lg, 1.125rem);
+    font-weight: var(--ds-font-weight-semibold, 600);
+  }
+
+  .close-button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 0;
+    padding: var(--ds-space-1, 0.25rem);
+    background: transparent;
+    color: var(--ds-color-muted, #4b5563);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .close-button:focus-visible {
+    outline: 2px solid var(--ds-color-focus, #2563eb);
+    outline-offset: 2px;
+  }
+
+  .body {
+    padding: var(--ds-space-4, 1rem) var(--ds-space-6, 1.5rem);
+    overflow: auto;
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ds-space-3, 0.75rem);
+    padding: 0 var(--ds-space-6, 1.5rem) var(--ds-space-4, 1rem);
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open] {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    dialog {
+      border-color: CanvasText;
+    }
+
+    .close-button:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+`;
+
+export interface DialogOverlayHost extends ReactiveControllerHost, HTMLElement {
+  open: boolean;
+  dismissible: boolean;
+}
+
+export interface DialogOverlayCloseEventDetail {
+  source: DialogOverlayCloseSource;
+  returnValue: string;
+}
+
+export interface DialogOverlayClosedEventDetail {
+  returnValue: string;
+}
 
 /**
  * Lit boolean attributes treat a missing attribute as `false`. `dismissible`
@@ -258,4 +347,213 @@ export function handleDialogTabKey(
     event.preventDefault();
     items[0]?.focus();
   }
+}
+
+/**
+ * Shared `<dialog>` lifecycle controller for modal and drawer overlays:
+ * syncs `open`/`closedBy`, restores opener focus, traps Tab, guards backdrop
+ * clicks, deduplicates Escape `ds-dismiss-attempt`, and dispatches
+ * `ds-open`, cancelable `ds-request-close`, and `ds-close`.
+ */
+export class DialogOverlayController implements ReactiveController {
+  readonly #host: DialogOverlayHost;
+  #opener: HTMLElement | null = null;
+  #returnValue = '';
+  #pointerDownOnDialog = false;
+  #syncing = false;
+  #closeEmitted = false;
+  #escapeAttemptEmitted = false;
+
+  constructor(host: DialogOverlayHost) {
+    this.#host = host;
+    host.addController(this);
+  }
+
+  hostConnected(): void {
+    this.#host.addEventListener('keydown', this.#onDialogKeyDown);
+  }
+
+  hostDisconnected(): void {
+    this.#host.removeEventListener('keydown', this.#onDialogKeyDown);
+  }
+
+  hostUpdated(): void {
+    this.#syncDialog();
+  }
+
+  requestClose(
+    source: DialogOverlayCloseSource,
+    returnValue: string,
+    originalEvent: Event,
+  ): boolean {
+    if (!this.#host.open) {
+      return false;
+    }
+    if (source !== 'api' && !this.#host.dismissible) {
+      if (source === 'escape' || source === 'backdrop') {
+        this.#emitDismissAttempt(source, originalEvent);
+      } else {
+        originalEvent.preventDefault();
+      }
+      return false;
+    }
+
+    const event = new CustomEvent<DialogOverlayCloseEventDetail>('ds-request-close', {
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+      detail: { source, returnValue },
+    });
+    this.#host.dispatchEvent(event);
+    if (event.defaultPrevented) {
+      originalEvent.preventDefault();
+      return false;
+    }
+
+    this.#returnValue = returnValue;
+    const dialog = this.#dialog();
+    if (dialog?.open && typeof dialog.close === 'function') {
+      dialog.close(returnValue);
+    }
+    this.#host.open = false;
+    this.#emitClose();
+    return true;
+  }
+
+  onCancel = (event: Event): void => {
+    if (!this.#host.dismissible) {
+      this.#emitDismissAttempt('escape', event);
+      return;
+    }
+    const allowed = this.requestClose('escape', this.#returnValue, event);
+    if (!allowed) {
+      event.preventDefault();
+    }
+  };
+
+  onNativeClose = (): void => {
+    const dialog = this.#dialog();
+    this.#returnValue = dialog?.returnValue || this.#returnValue;
+    if (this.#host.open) {
+      this.#syncing = true;
+      this.#host.open = false;
+      this.#syncing = false;
+    }
+    this.#emitClose();
+  };
+
+  onPointerDown = (event: PointerEvent): void => {
+    this.#pointerDownOnDialog = event.target === this.#dialog();
+  };
+
+  onClick = (event: MouseEvent): void => {
+    const dialog = this.#dialog();
+    const clickedDialog = event.target === dialog;
+    const startedOnDialog = this.#pointerDownOnDialog;
+    this.#pointerDownOnDialog = false;
+    if (!clickedDialog || !startedOnDialog) {
+      return;
+    }
+    this.requestClose('backdrop', this.#returnValue, event);
+  };
+
+  onCloseButton = (event: MouseEvent): void => {
+    event.stopPropagation();
+    this.requestClose('close-button', this.#returnValue, event);
+  };
+
+  #dialog(): DialogWithClosedBy | null {
+    const dialog = this.#host.shadowRoot?.querySelector('dialog');
+    return dialog instanceof HTMLDialogElement ? dialog : null;
+  }
+
+  #syncDialog(): void {
+    const dialog = this.#dialog();
+    if (!dialog || this.#syncing) {
+      return;
+    }
+
+    applyDialogClosedBy(dialog, this.#host.dismissible);
+
+    if (this.#host.open && !dialog.open) {
+      if (!this.#host.isConnected || typeof dialog.showModal !== 'function') {
+        return;
+      }
+      this.#opener = deepActiveElement(this.#host.ownerDocument);
+      this.#closeEmitted = false;
+      dialog.showModal();
+      this.#host.dispatchEvent(
+        new CustomEvent<void>('ds-open', {
+          bubbles: true,
+          composed: true,
+        }),
+      );
+      return;
+    }
+
+    if (!this.#host.open && dialog.open) {
+      if (typeof dialog.close !== 'function') {
+        return;
+      }
+      dialog.close(this.#returnValue);
+      this.#emitClose();
+    }
+  }
+
+  #restoreFocus(): void {
+    const opener = this.#opener;
+    this.#opener = null;
+    if (opener?.isConnected) {
+      opener.focus();
+    }
+  }
+
+  #emitClose(): void {
+    if (this.#closeEmitted) {
+      return;
+    }
+    this.#closeEmitted = true;
+    const returnValue = this.#returnValue;
+    this.#restoreFocus();
+    this.#host.dispatchEvent(
+      new CustomEvent<DialogOverlayClosedEventDetail>('ds-close', {
+        bubbles: true,
+        composed: true,
+        detail: { returnValue },
+      }),
+    );
+    this.#returnValue = '';
+  }
+
+  #emitDismissAttempt(
+    source: DialogDismissAttemptSource,
+    originalEvent: Event,
+  ): void {
+    if (!this.#host.open) {
+      originalEvent.preventDefault();
+      return;
+    }
+    if (source === 'escape') {
+      if (this.#escapeAttemptEmitted) {
+        originalEvent.preventDefault();
+        return;
+      }
+      this.#escapeAttemptEmitted = true;
+      queueMicrotask(() => {
+        this.#escapeAttemptEmitted = false;
+      });
+    }
+    dispatchDismissAttempt(this.#host, source, originalEvent);
+  }
+
+  #onDialogKeyDown = (event: KeyboardEvent): void => {
+    handleDialogTabKey(event, {
+      open: this.#host.open,
+      dialog: this.#dialog(),
+      ownerDocument: this.#host.ownerDocument,
+    });
+    if (event.key === 'Escape' && this.#host.open && !this.#host.dismissible) {
+      this.#emitDismissAttempt('escape', event);
+    }
+  };
 }

@@ -98,6 +98,20 @@ export function applyOptionalValue<T>(
   }
 }
 
+/**
+ * Writes a host property only when the Angular input is defined and differs
+ * from the host's current value.
+ */
+export function syncHostProperty<T extends object, K extends keyof T>(
+  element: T,
+  key: K,
+  value: T[K] | undefined,
+): void {
+  if (value !== undefined && element[key] !== value) {
+    element[key] = value;
+  }
+}
+
 export interface FormUiError {
   readonly kind: string;
   readonly message?: string;

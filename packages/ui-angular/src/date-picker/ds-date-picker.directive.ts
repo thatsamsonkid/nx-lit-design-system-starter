@@ -18,11 +18,10 @@ import type {
   DsDatePickerFirstDayOfWeek,
 } from '@acme-ds/ui/date-picker';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
   optionalNumberAttribute,
   readFormUiBoolean,
+  syncHostProperty,
 } from '../internal/attributes.js';
 import { applyCalendarRenderDay } from '../internal/calendar-day-template.js';
 import { DsCalendarDayDirective } from '../calendar/ds-calendar-day.directive.js';
@@ -141,81 +140,29 @@ export class DsDatePickerDirective implements FormValueControl<string> {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      const disabled = this.disabled();
-      if (element.disabled !== disabled) {
-        element.disabled = disabled;
-      }
-      applyOptionalBoolean(readFormUiBoolean(this.required()), (required) => {
-        if (element.required !== required) {
-          element.required = required;
-        }
-      });
-      applyOptionalBoolean(readFormUiBoolean(this.readonly()), (readonly) => {
-        if (element.readonly !== readonly) {
-          element.readonly = readonly;
-        }
-      });
-      applyOptionalBoolean(readFormUiBoolean(this.invalid()), (invalid) => {
-        if (element.invalid !== invalid) {
-          element.invalid = invalid;
-        }
-      });
-      applyOptionalValue(this.months(), (months) => {
-        if (element.months !== months) {
-          element.months = months;
-        }
-      });
-      applyOptionalValue(this.minDays(), (minDays) => {
-        if (element.minDays !== minDays) {
-          element.minDays = minDays;
-        }
-      });
-      applyOptionalValue(this.maxDays(), (maxDays) => {
-        if (element.maxDays !== maxDays) {
-          element.maxDays = maxDays;
-        }
-      });
-      applyOptionalValue(this.disabledDates(), (disabledDates) => {
-        if (element.disabledDates !== disabledDates) {
-          element.disabledDates = disabledDates;
-        }
-      });
-      applyOptionalValue(this.disabledDaysOfWeek(), (disabledDaysOfWeek) => {
-        if (element.disabledDaysOfWeek !== disabledDaysOfWeek) {
-          element.disabledDaysOfWeek = disabledDaysOfWeek;
-        }
-      });
-      applyOptionalValue(this.isDateDisabled(), (isDateDisabled) => {
-        if (element.isDateDisabled !== isDateDisabled) {
-          element.isDateDisabled = isDateDisabled;
-        }
-      });
-      applyOptionalValue(this.locale(), (locale) => {
-        if (element.locale !== locale) {
-          element.locale = locale;
-        }
-      });
-      applyOptionalValue(this.firstDayOfWeek(), (firstDayOfWeek) => {
-        const next = firstDayOfWeek as DsDatePickerFirstDayOfWeek;
-        if (element.firstDayOfWeek !== next) {
-          element.firstDayOfWeek = next;
-        }
-      });
-      applyOptionalValue(this.captionLayout(), (captionLayout) => {
-        if (element.captionLayout !== captionLayout) {
-          element.captionLayout = captionLayout;
-        }
-      });
-      applyOptionalBoolean(readFormUiBoolean(this.clearable()), (clearable) => {
-        if (element.clearable !== clearable) {
-          element.clearable = clearable;
-        }
-      });
-      applyOptionalValue(this.clearLabel(), (clearLabel) => {
-        if (element.clearLabel !== clearLabel) {
-          element.clearLabel = clearLabel;
-        }
-      });
+      syncHostProperty(element, 'disabled', this.disabled());
+      syncHostProperty(element, 'required', readFormUiBoolean(this.required()));
+      syncHostProperty(element, 'readonly', readFormUiBoolean(this.readonly()));
+      syncHostProperty(element, 'invalid', readFormUiBoolean(this.invalid()));
+      syncHostProperty(element, 'months', this.months());
+      syncHostProperty(element, 'minDays', this.minDays());
+      syncHostProperty(element, 'maxDays', this.maxDays());
+      syncHostProperty(element, 'disabledDates', this.disabledDates());
+      syncHostProperty(element, 'disabledDaysOfWeek', this.disabledDaysOfWeek());
+      syncHostProperty(element, 'isDateDisabled', this.isDateDisabled());
+      syncHostProperty(element, 'locale', this.locale());
+      syncHostProperty(
+        element,
+        'firstDayOfWeek',
+        this.firstDayOfWeek() as DsDatePickerFirstDayOfWeek | undefined,
+      );
+      syncHostProperty(element, 'captionLayout', this.captionLayout());
+      syncHostProperty(
+        element,
+        'clearable',
+        readFormUiBoolean(this.clearable()),
+      );
+      syncHostProperty(element, 'clearLabel', this.clearLabel());
     });
 
     afterRenderEffect(() => {

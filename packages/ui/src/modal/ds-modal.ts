@@ -2,12 +2,9 @@ import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import {
-  applyDialogClosedBy,
-  deepActiveElement,
-  dispatchDismissAttempt,
+  DialogOverlayController,
+  dialogOverlaySharedStyles,
   dismissibleConverter,
-  handleDialogTabKey,
-  type DialogWithClosedBy,
 } from '../internal/dialog-overlay.js';
 import { createId } from '../internal/id.js';
 import { slotHasContent } from '../internal/slot.js';
@@ -72,131 +69,63 @@ export interface DsModalClosedEventDetail {
  * @cssprop --ds-motion-duration-fast - Open transition duration.
  * @cssprop --ds-motion-easing - Open transition easing.
  *
- * @fires {CustomEvent<DsModalCloseEventDetail>} ds-request-close - Fired before closing. Cancelable. `preventDefault()` keeps the modal open.
  * @fires {CustomEvent<void>} ds-open - Fired after the modal opens.
  * @fires {CustomEvent<DsModalClosedEventDetail>} ds-close - Fired after the modal closes.
+ * @fires {CustomEvent<DsModalCloseEventDetail>} ds-request-close - Fired before closing. Cancelable. `preventDefault()` keeps the modal open.
  * @fires {CustomEvent<DsModalDismissAttemptEventDetail>} ds-dismiss-attempt - Fired when Escape or a backdrop click is blocked because `dismissible` is `false`.
  */
 export class DsModal extends LitElement {
-  static override styles = css`
-    :host {
-      display: block;
-      color: var(--ds-color-fg, #111827);
-      font-family: var(--ds-font-sans, ui-sans-serif, system-ui, sans-serif);
-      line-height: var(--ds-line-height, 1.5);
-    }
-
-    dialog {
-      box-sizing: border-box;
-      width: min(100% - 2rem, 32rem);
-      max-width: calc(100% - 2rem);
-      max-height: calc(100% - 2rem);
-      margin: auto;
-      padding: 0;
-      border: 1px solid var(--ds-color-border, #d1d5db);
-      border-radius: var(--ds-radius-lg, 0.75rem);
-      background: var(--ds-color-bg, #ffffff);
-      color: inherit;
-      box-shadow: var(--ds-shadow-lg, 0 16px 40px rgb(17 24 39 / 0.18));
-    }
-
-    dialog[open] {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      animation: ds-modal-in var(--ds-motion-duration-fast, 150ms)
-        var(--ds-motion-easing, cubic-bezier(0.2, 0, 0, 1));
-    }
-
-    :host([size='sm']) dialog {
-      width: min(100% - 2rem, 24rem);
-    }
-
-    :host([size='lg']) dialog {
-      width: min(100% - 2rem, 48rem);
-    }
-
-    dialog::backdrop {
-      background: var(--ds-color-backdrop, rgb(17 24 39 / 0.5));
-    }
-
-    .header {
-      display: flex;
-      align-items: start;
-      justify-content: space-between;
-      gap: var(--ds-space-3, 0.75rem);
-      padding: var(--ds-space-4, 1rem) var(--ds-space-6, 1.5rem) 0;
-    }
-
-    .title {
-      min-width: 0;
-      font-size: var(--ds-font-size-lg, 1.125rem);
-      font-weight: var(--ds-font-weight-semibold, 600);
-    }
-
-    .close-button {
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0;
-      border: 0;
-      padding: var(--ds-space-1, 0.25rem);
-      background: transparent;
-      color: var(--ds-color-muted, #4b5563);
-      font: inherit;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .close-button:focus-visible {
-      outline: 2px solid var(--ds-color-focus, #2563eb);
-      outline-offset: 2px;
-    }
-
-    .body {
-      padding: var(--ds-space-4, 1rem) var(--ds-space-6, 1.5rem);
-      overflow: auto;
-    }
-
-    .footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: var(--ds-space-3, 0.75rem);
-      padding: 0 var(--ds-space-6, 1.5rem) var(--ds-space-4, 1rem);
-    }
-
-    [hidden] {
-      display: none;
-    }
-
-    @keyframes ds-modal-in {
-      from {
-        opacity: 0;
-        transform: translateY(0.5rem) scale(0.98);
+  static override styles = [
+    dialogOverlaySharedStyles,
+    css`
+      :host {
+        display: block;
+        color: var(--ds-color-fg, #111827);
+        font-family: var(--ds-font-sans, ui-sans-serif, system-ui, sans-serif);
+        line-height: var(--ds-line-height, 1.5);
       }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-      dialog[open] {
-        animation: none;
-      }
-    }
-
-    @media (forced-colors: active) {
       dialog {
-        border-color: CanvasText;
+        box-sizing: border-box;
+        width: min(100% - 2rem, 32rem);
+        max-width: calc(100% - 2rem);
+        max-height: calc(100% - 2rem);
+        margin: auto;
+        padding: 0;
+        border: 1px solid var(--ds-color-border, #d1d5db);
+        border-radius: var(--ds-radius-lg, 0.75rem);
+        background: var(--ds-color-bg, #ffffff);
+        color: inherit;
+        box-shadow: var(--ds-shadow-lg, 0 16px 40px rgb(17 24 39 / 0.18));
       }
 
-      .close-button:focus-visible {
-        outline-color: Highlight;
+      dialog[open] {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        animation: ds-modal-in var(--ds-motion-duration-fast, 150ms)
+          var(--ds-motion-easing, cubic-bezier(0.2, 0, 0, 1));
       }
-    }
-  `;
+
+      :host([size='sm']) dialog {
+        width: min(100% - 2rem, 24rem);
+      }
+
+      :host([size='lg']) dialog {
+        width: min(100% - 2rem, 48rem);
+      }
+
+      @keyframes ds-modal-in {
+        from {
+          opacity: 0;
+          transform: translateY(0.5rem) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    `,
+  ];
 
   /** Opens or closes the native modal dialog. */
   @property({ type: Boolean, reflect: true })
@@ -234,6 +163,9 @@ export class DsModal extends LitElement {
   readonly #bodyId = createId('ds-modal-body');
 
   /** @internal */
+  readonly #overlay = new DialogOverlayController(this);
+
+  /** @internal */
   #hasHeader = false;
 
   /** @internal */
@@ -241,38 +173,6 @@ export class DsModal extends LitElement {
 
   /** @internal */
   #hasFooter = false;
-
-  /** @internal */
-  #opener: HTMLElement | null = null;
-
-  /** @internal */
-  #returnValue = '';
-
-  /** @internal */
-  #pointerDownOnDialog = false;
-
-  /** @internal */
-  #syncing = false;
-
-  /** @internal */
-  #closeEmitted = false;
-
-  /** @internal */
-  #escapeAttemptEmitted = false;
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    this.addEventListener('keydown', this.#onDialogKeyDown);
-  }
-
-  override disconnectedCallback(): void {
-    this.removeEventListener('keydown', this.#onDialogKeyDown);
-    super.disconnectedCallback();
-  }
-
-  override updated(): void {
-    this.#syncDialog();
-  }
 
   override render() {
     const labelledBy = this.#hasHeader ? this.#titleId : undefined;
@@ -287,10 +187,10 @@ export class DsModal extends LitElement {
         aria-labelledby=${ifDefined(labelledBy)}
         aria-label=${ifDefined(ariaLabel)}
         aria-describedby=${ifDefined(describedBy)}
-        @cancel=${this.#onCancel}
-        @close=${this.#onNativeClose}
-        @pointerdown=${this.#onPointerDown}
-        @click=${this.#onClick}
+        @cancel=${this.#overlay.onCancel}
+        @close=${this.#overlay.onNativeClose}
+        @pointerdown=${this.#overlay.onPointerDown}
+        @click=${this.#overlay.onClick}
       >
         <div class="header" part="header" ?hidden=${!this.#hasHeader && this.dismissible === false}>
           <div class="title" part="title" id=${this.#titleId} ?hidden=${!this.#hasHeader}>
@@ -302,7 +202,7 @@ export class DsModal extends LitElement {
             type="button"
             aria-label=${this.closeLabel}
             ?hidden=${!this.dismissible}
-            @click=${this.#onCloseButton}
+            @click=${this.#overlay.onCloseButton}
           >
             ×
           </button>
@@ -324,189 +224,8 @@ export class DsModal extends LitElement {
 
   /** Requests close and, if allowed, closes the modal. */
   close(returnValue = ''): void {
-    this.#requestClose('api', returnValue, new Event('close'));
+    this.#overlay.requestClose('api', returnValue, new Event('close'));
   }
-
-  /** @internal */
-  #dialog(): DialogWithClosedBy | null {
-    const dialog = this.shadowRoot?.querySelector('dialog');
-    return dialog instanceof HTMLDialogElement ? dialog : null;
-  }
-
-  /** @internal */
-  #syncDialog(): void {
-    const dialog = this.#dialog();
-    if (!dialog || this.#syncing) {
-      return;
-    }
-
-    applyDialogClosedBy(dialog, this.dismissible);
-
-    if (this.open && !dialog.open) {
-      if (!this.isConnected || typeof dialog.showModal !== 'function') {
-        return;
-      }
-      this.#opener = deepActiveElement(this.ownerDocument);
-      this.#closeEmitted = false;
-      dialog.showModal();
-      this.dispatchEvent(
-        new CustomEvent<void>('ds-open', {
-          bubbles: true,
-          composed: true,
-        }),
-      );
-      return;
-    }
-
-    if (!this.open && dialog.open) {
-      if (typeof dialog.close !== 'function') {
-        return;
-      }
-      dialog.close(this.#returnValue);
-      this.#emitClose();
-    }
-  }
-
-  /** @internal */
-  #requestClose(source: DsModalCloseSource, returnValue: string, originalEvent: Event): boolean {
-    if (!this.open) {
-      return false;
-    }
-    if (source !== 'api' && !this.dismissible) {
-      if (source === 'escape' || source === 'backdrop') {
-        this.#emitDismissAttempt(source, originalEvent);
-      } else {
-        originalEvent.preventDefault();
-      }
-      return false;
-    }
-
-    const event = new CustomEvent<DsModalCloseEventDetail>('ds-request-close', {
-      bubbles: true,
-      composed: true,
-      cancelable: true,
-      detail: { source, returnValue },
-    });
-    this.dispatchEvent(event);
-    if (event.defaultPrevented) {
-      originalEvent.preventDefault();
-      return false;
-    }
-
-    this.#returnValue = returnValue;
-    const dialog = this.#dialog();
-    if (dialog?.open && typeof dialog.close === 'function') {
-      dialog.close(returnValue);
-    }
-    this.open = false;
-    this.#emitClose();
-    return true;
-  }
-
-  /** @internal */
-  #restoreFocus(): void {
-    const opener = this.#opener;
-    this.#opener = null;
-    if (opener?.isConnected) {
-      opener.focus();
-    }
-  }
-
-  /** @internal */
-  #emitClose(): void {
-    if (this.#closeEmitted) {
-      return;
-    }
-    this.#closeEmitted = true;
-    const returnValue = this.#returnValue;
-    this.#restoreFocus();
-    this.dispatchEvent(
-      new CustomEvent<DsModalClosedEventDetail>('ds-close', {
-        bubbles: true,
-        composed: true,
-        detail: { returnValue },
-      }),
-    );
-    this.#returnValue = '';
-  }
-
-  /** @internal */
-  #emitDismissAttempt(source: DsModalDismissAttemptSource, originalEvent: Event): void {
-    if (!this.open) {
-      originalEvent.preventDefault();
-      return;
-    }
-    if (source === 'escape') {
-      if (this.#escapeAttemptEmitted) {
-        originalEvent.preventDefault();
-        return;
-      }
-      this.#escapeAttemptEmitted = true;
-      queueMicrotask(() => {
-        this.#escapeAttemptEmitted = false;
-      });
-    }
-    dispatchDismissAttempt(this, source, originalEvent);
-  }
-
-  /** @internal */
-  #onCancel = (event: Event): void => {
-    if (!this.dismissible) {
-      this.#emitDismissAttempt('escape', event);
-      return;
-    }
-    const allowed = this.#requestClose('escape', this.#returnValue, event);
-    if (!allowed) {
-      event.preventDefault();
-    }
-  };
-
-  /** @internal */
-  #onNativeClose = (): void => {
-    const dialog = this.#dialog();
-    this.#returnValue = dialog?.returnValue || this.#returnValue;
-    if (this.open) {
-      this.#syncing = true;
-      this.open = false;
-      this.#syncing = false;
-    }
-    this.#emitClose();
-  };
-
-  /** @internal */
-  #onDialogKeyDown = (event: KeyboardEvent): void => {
-    handleDialogTabKey(event, {
-      open: this.open,
-      dialog: this.#dialog(),
-      ownerDocument: this.ownerDocument,
-    });
-    if (event.key === 'Escape' && this.open && !this.dismissible) {
-      this.#emitDismissAttempt('escape', event);
-    }
-  };
-
-  /** @internal */
-  #onPointerDown = (event: PointerEvent): void => {
-    this.#pointerDownOnDialog = event.target === this.#dialog();
-  };
-
-  /** @internal */
-  #onClick = (event: MouseEvent): void => {
-    const dialog = this.#dialog();
-    const clickedDialog = event.target === dialog;
-    const startedOnDialog = this.#pointerDownOnDialog;
-    this.#pointerDownOnDialog = false;
-    if (!clickedDialog || !startedOnDialog) {
-      return;
-    }
-    this.#requestClose('backdrop', this.#returnValue, event);
-  };
-
-  /** @internal */
-  #onCloseButton = (event: MouseEvent): void => {
-    event.stopPropagation();
-    this.#requestClose('close-button', this.#returnValue, event);
-  };
 
   /** @internal */
   #onHeaderSlotChange(event: Event): void {

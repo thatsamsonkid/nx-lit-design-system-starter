@@ -16,9 +16,8 @@ import type {
   DsModalSize,
 } from '@acme-ds/ui/modal';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsModalHost extends HTMLElement {
@@ -89,25 +88,12 @@ export class DsModalDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      const nextOpen = asBoolean(this.open());
-      if (element.open !== nextOpen) {
-        element.open = nextOpen;
-      }
-      applyOptionalValue(this.size(), (size) => {
-        element.size = size;
-      });
-      applyOptionalValue(this.label(), (label) => {
-        element.label = label;
-      });
-      applyOptionalBoolean(this.dismissible(), (dismissible) => {
-        element.dismissible = dismissible;
-      });
-      applyOptionalValue(this.dialogRole(), (dialogRole) => {
-        element.dialogRole = dialogRole;
-      });
-      applyOptionalValue(this.closeLabel(), (closeLabel) => {
-        element.closeLabel = closeLabel;
-      });
+      syncHostProperty(element, 'open', booleanAttribute(this.open()));
+      syncHostProperty(element, 'size', this.size());
+      syncHostProperty(element, 'label', this.label());
+      syncHostProperty(element, 'dismissible', this.dismissible());
+      syncHostProperty(element, 'dialogRole', this.dialogRole());
+      syncHostProperty(element, 'closeLabel', this.closeLabel());
     });
   }
 
@@ -151,8 +137,4 @@ export class DsModalDirective {
       this.dsDismissAttempt.emit(detail);
     }
   }
-}
-
-function asBoolean(value: unknown): boolean {
-  return booleanAttribute(value);
 }

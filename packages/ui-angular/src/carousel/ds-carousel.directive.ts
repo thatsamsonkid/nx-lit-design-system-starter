@@ -9,9 +9,8 @@ import {
 } from '@angular/core';
 import type { DsCarouselSlideChangeEventDetail } from '@acme-ds/ui/carousel';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsCarouselHost extends HTMLElement {
@@ -86,31 +85,14 @@ export class DsCarouselDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      const nextIndex = asIndex(this.activeIndex());
-      if (element.activeIndex !== nextIndex) {
-        element.activeIndex = nextIndex;
-      }
-      applyOptionalBoolean(this.loop(), (loop) => {
-        element.loop = loop;
-      });
-      applyOptionalValue(this.label(), (label) => {
-        element.label = label;
-      });
-      applyOptionalBoolean(this.showControls(), (showControls) => {
-        element.showControls = showControls;
-      });
-      applyOptionalBoolean(this.showIndicators(), (showIndicators) => {
-        element.showIndicators = showIndicators;
-      });
-      applyOptionalBoolean(this.showCounter(), (showCounter) => {
-        element.showCounter = showCounter;
-      });
-      applyOptionalValue(this.prevLabel(), (prevLabel) => {
-        element.prevLabel = prevLabel;
-      });
-      applyOptionalValue(this.nextLabel(), (nextLabel) => {
-        element.nextLabel = nextLabel;
-      });
+      syncHostProperty(element, 'activeIndex', asIndex(this.activeIndex()));
+      syncHostProperty(element, 'loop', this.loop());
+      syncHostProperty(element, 'label', this.label());
+      syncHostProperty(element, 'showControls', this.showControls());
+      syncHostProperty(element, 'showIndicators', this.showIndicators());
+      syncHostProperty(element, 'showCounter', this.showCounter());
+      syncHostProperty(element, 'prevLabel', this.prevLabel());
+      syncHostProperty(element, 'nextLabel', this.nextLabel());
     });
   }
 

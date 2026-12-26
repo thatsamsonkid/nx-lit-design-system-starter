@@ -13,10 +13,10 @@ import type {
   DsAccordionToggleEventDetail,
 } from '@acme-ds/ui/accordion';
 import {
-  applyOptionalBoolean,
   applyOptionalValue,
   optionalBooleanAttribute,
   optionalNumberAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsAccordionItemHost extends HTMLElement {
@@ -78,16 +78,9 @@ export class DsAccordionItemDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      const nextOpen = asBoolean(this.open());
-      if (element.open !== nextOpen) {
-        element.open = nextOpen;
-      }
-      applyOptionalBoolean(this.disabled(), (disabled) => {
-        element.disabled = disabled;
-      });
-      applyOptionalValue(this.heading(), (heading) => {
-        element.heading = heading;
-      });
+      syncHostProperty(element, 'open', booleanAttribute(this.open()));
+      syncHostProperty(element, 'disabled', this.disabled());
+      syncHostProperty(element, 'heading', this.heading());
       applyOptionalValue(this.headingLevel(), (headingLevel) => {
         if (
           headingLevel === 2 ||
@@ -96,12 +89,10 @@ export class DsAccordionItemDirective {
           headingLevel === 5 ||
           headingLevel === 6
         ) {
-          element.headingLevel = headingLevel;
+          syncHostProperty(element, 'headingLevel', headingLevel);
         }
       });
-      applyOptionalBoolean(this.hiddenUntilFound(), (hiddenUntilFound) => {
-        element.hiddenUntilFound = hiddenUntilFound;
-      });
+      syncHostProperty(element, 'hiddenUntilFound', this.hiddenUntilFound());
     });
   }
 
@@ -117,8 +108,4 @@ export class DsAccordionItemDirective {
       this.dsToggle.emit(detail);
     }
   }
-}
-
-function asBoolean(value: unknown): boolean {
-  return booleanAttribute(value);
 }

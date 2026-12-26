@@ -16,9 +16,8 @@ import type {
   DsDrawerRole,
 } from '@acme-ds/ui/drawer';
 import {
-  applyOptionalBoolean,
-  applyOptionalValue,
   optionalBooleanAttribute,
+  syncHostProperty,
 } from '../internal/attributes.js';
 
 interface DsDrawerHost extends HTMLElement {
@@ -89,25 +88,12 @@ export class DsDrawerDirective {
   constructor() {
     afterRenderEffect(() => {
       const element = this.#host.nativeElement;
-      const nextOpen = asBoolean(this.open());
-      if (element.open !== nextOpen) {
-        element.open = nextOpen;
-      }
-      applyOptionalValue(this.placement(), (placement) => {
-        element.placement = placement;
-      });
-      applyOptionalValue(this.label(), (label) => {
-        element.label = label;
-      });
-      applyOptionalBoolean(this.dismissible(), (dismissible) => {
-        element.dismissible = dismissible;
-      });
-      applyOptionalValue(this.dialogRole(), (dialogRole) => {
-        element.dialogRole = dialogRole;
-      });
-      applyOptionalValue(this.closeLabel(), (closeLabel) => {
-        element.closeLabel = closeLabel;
-      });
+      syncHostProperty(element, 'open', booleanAttribute(this.open()));
+      syncHostProperty(element, 'placement', this.placement());
+      syncHostProperty(element, 'label', this.label());
+      syncHostProperty(element, 'dismissible', this.dismissible());
+      syncHostProperty(element, 'dialogRole', this.dialogRole());
+      syncHostProperty(element, 'closeLabel', this.closeLabel());
     });
   }
 
@@ -151,8 +137,4 @@ export class DsDrawerDirective {
       this.dsDismissAttempt.emit(detail);
     }
   }
-}
-
-function asBoolean(value: unknown): boolean {
-  return booleanAttribute(value);
 }
