@@ -760,6 +760,37 @@ describe('ds-data-table', () => {
     expect(element.shadowRoot?.innerHTML ?? '').not.toContain('<img src=x');
   });
 
+  test('rejects unsafe minWidth CSS declarations and prototype property reads', async () => {
+    const columns: Array<DsDataTableColumn<Person>> = [
+      {
+        id: 'name',
+        header: 'Name',
+        accessorKey: 'name',
+        minWidth: '10rem; background-image: url(https://example.com/leak)',
+      },
+      {
+        id: 'proto',
+        header: 'Proto',
+        accessorKey: 'constructor',
+        minWidth: '8rem',
+      },
+    ];
+    const element = await configuredTable({
+      columns,
+      selectable: 'multi',
+      rows: [{ id: '__proto__', name: 'Ada Lovelace', role: 'Analyst', hours: 32 }],
+      selectedRowIds: ['__proto__'],
+    });
+    const headers = Array.from(element.shadowRoot?.querySelectorAll('thead th') ?? []);
+    expect(headers[1]?.getAttribute('style')).toBeNull();
+    expect(headers[2]?.getAttribute('style')).toBe('min-width: 8rem');
+
+    const firstRowCells = Array.from(bodyRows(element)[0]?.querySelectorAll('td') ?? []);
+    expect(firstRowCells[1]?.getAttribute('style')).toBeNull();
+    expect(firstRowCells[2]?.textContent?.trim()).toBe('');
+    expect(element.selectedRowIds).toEqual(['__proto__']);
+  });
+
   test('skips non-filterable columns during global filtering', async () => {
     const mixed: Array<DsDataTableColumn<Person>> = [
       { id: 'name', header: 'Name', accessorKey: 'name' },

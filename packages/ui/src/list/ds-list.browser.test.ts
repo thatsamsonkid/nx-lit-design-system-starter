@@ -201,10 +201,25 @@ describe('ds-list', () => {
     if (!(link instanceof HTMLAnchorElement)) {
       throw new Error('disabled link missing');
     }
+    expect(link.hasAttribute('href')).toBe(false);
     expect(link.getAttribute('aria-disabled')).toBe('true');
     expect(link.tabIndex).toBe(-1);
     link.click();
     expect(selects).toBe(0);
+  });
+
+  test('drops unsafe URL schemes from link list items', async () => {
+    const list = await mount(html`
+      <ds-list>
+        <ds-list-item href="javascript:void(0)">Blocked</ds-list-item>
+        <ds-list-item href="https://example.com">Allowed</ds-list-item>
+      </ds-list>
+    `);
+    const items = queryItems(list);
+    expect(items[0]?.shadowRoot?.querySelector('a')?.hasAttribute('href')).toBe(false);
+    expect(items[1]?.shadowRoot?.querySelector('a')?.getAttribute('href')).toBe(
+      'https://example.com',
+    );
   });
 
   test('activates interactive rows from the keyboard', async () => {

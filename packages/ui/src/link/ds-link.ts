@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { sanitizeHref } from '../internal/safe-url.js';
 
 export type DsLinkVariant = 'default' | 'subtle' | 'danger';
 export type DsLinkSize = 'sm' | 'md' | 'lg';
@@ -137,9 +138,9 @@ export class DsLink extends LitElement {
   target: DsLinkTarget = '_self';
 
   /**
-   * Link relationship forwarded to the inner anchor. When unset and
-   * `target` is `_blank`, the inner anchor uses `noopener noreferrer`
-   * without mutating this property.
+   * Link relationship forwarded to the inner anchor. When `target` is `_blank`,
+   * `noopener` and `noreferrer` are ensured on the inner anchor without
+   * mutating this property.
    */
   @property()
   rel: string | undefined = undefined;
@@ -165,10 +166,11 @@ export class DsLink extends LitElement {
   disabled = false;
 
   override render() {
+    const safeHref = this.disabled ? undefined : sanitizeHref(this.href);
     return html`
       <a
         part="base"
-        href=${this.disabled ? nothing : this.href}
+        href=${safeHref ?? nothing}
         target=${this.target}
         rel=${ifDefined(this.#resolveRel())}
         download=${ifDefined(this.download)}
@@ -185,13 +187,18 @@ export class DsLink extends LitElement {
 
   /** @internal */
   #resolveRel(): string | undefined {
-    if (this.rel !== undefined) {
-      return this.rel;
-    }
     if (this.target === '_blank') {
-      return 'noopener noreferrer';
+      const tokens = (this.rel ?? '').trim().split(/\s+/).filter(Boolean);
+      const lower = new Set(tokens.map((token) => token.toLowerCase()));
+      if (!lower.has('noopener')) {
+        tokens.push('noopener');
+      }
+      if (!lower.has('noreferrer')) {
+        tokens.push('noreferrer');
+      }
+      return tokens.join(' ');
     }
-    return undefined;
+    return this.rel;
   }
 
   /** @internal */

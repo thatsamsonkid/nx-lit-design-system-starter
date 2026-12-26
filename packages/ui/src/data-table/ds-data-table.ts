@@ -152,8 +152,33 @@ const DEFAULT_EMPTY = 'No rows to display.';
 const DEFAULT_FILTERED_EMPTY = 'No rows match the current filters.';
 const DEFAULT_LOADING = 'Loading table data…';
 
+const SAFE_CSS_LENGTH_PATTERN = /^[0-9a-zA-Z.%(),\s+\-/*]+$/;
+
+function sanitizeCssLength(value: string | undefined): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || trimmed.length > 64) {
+    return undefined;
+  }
+  if (!SAFE_CSS_LENGTH_PATTERN.test(trimmed)) {
+    return undefined;
+  }
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.includes('url(') ||
+    lower.includes('expression(') ||
+    lower.includes('/*') ||
+    lower.includes('*/')
+  ) {
+    return undefined;
+  }
+  return trimmed;
+}
+
 function readRowField(row: object, key: string): unknown {
-  return (row as Record<string, unknown>)[key];
+  return Object.hasOwn(row, key) ? (row as Record<string, unknown>)[key] : undefined;
 }
 
 function columnId<T extends DsDataTableRow>(column: DsDataTableColumn<T>): string {
@@ -174,7 +199,7 @@ function formatCellText(value: unknown): string {
 }
 
 function selectionStateFromIds(ids: readonly string[]): RowSelectionState {
-  const next: RowSelectionState = {};
+  const next = Object.create(null) as RowSelectionState;
   for (const id of ids) {
     next[id] = true;
   }
@@ -742,10 +767,11 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                       const sortable = Boolean(column?.sortable) && header.column.getCanSort();
                       const sorted = header.column.getIsSorted();
                       const align = column?.align ?? 'start';
+                      const minWidth = sanitizeCssLength(column?.minWidth);
                       return html`<th
                         scope="col"
                         class=${align === 'start' ? '' : `align-${align}`}
-                        style=${ifDefined(column?.minWidth ? `min-width: ${column.minWidth}` : undefined)}
+                        style=${ifDefined(minWidth ? `min-width: ${minWidth}` : undefined)}
                         aria-sort=${ifDefined(sortable ? ariaSortValue(sorted) : undefined)}
                       >
                         ${sortable
@@ -820,10 +846,11 @@ export class DsDataTable<T extends DsDataTableRow = DsDataTableRow> extends LitE
                         ${row.getVisibleCells().map((cell) => {
                           const column = this.#columnById(cell.column.id);
                           const align = column?.align ?? 'start';
+                          const minWidth = sanitizeCssLength(column?.minWidth);
                           return html`<td
                             class=${align === 'start' ? '' : `align-${align}`}
                             style=${ifDefined(
-                              column?.minWidth ? `min-width: ${column.minWidth}` : undefined,
+                              minWidth ? `min-width: ${minWidth}` : undefined,
                             )}
                           >
                             ${this.#renderCellContent(

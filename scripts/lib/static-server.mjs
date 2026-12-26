@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, realpathSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 
@@ -16,19 +16,47 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
 };
 
+function isWithinRoot(targetPath, root) {
+  return targetPath === root || targetPath.startsWith(root + sep);
+}
+
+function streamFile(filePath, statusCode, contentType, response) {
+  const stream = createReadStream(filePath);
+  stream.once('open', () => {
+    response.writeHead(statusCode, { 'content-type': contentType });
+    stream.pipe(response);
+  });
+  stream.once('error', () => {
+    if (!response.headersSent) {
+      response.writeHead(500);
+      response.end('Server error');
+    } else {
+      response.destroy();
+    }
+  });
+}
+
 /**
  * Serve a static directory on an ephemeral localhost port.
  * @param {string} rootDir
  * @returns {Promise<{ origin: string, close: () => Promise<void> }>}
  */
 export function serveStatic(rootDir) {
-  const root = resolve(rootDir);
+  const resolvedRoot = resolve(rootDir);
+  const root = existsSync(resolvedRoot) ? realpathSync(resolvedRoot) : resolvedRoot;
   const server = createServer((request, response) => {
     try {
       const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-      const relativePath = decodeURIComponent(url.pathname);
+      let relativePath;
+      try {
+        relativePath = decodeURIComponent(url.pathname);
+      } catch {
+        response.writeHead(400);
+        response.end('Bad request');
+        return;
+      }
       const unsafePath = normalize(join(root, relativePath));
-      if (unsafePath !== root && !unsafePath.startsWith(root + sep)) {
+      if (!isWithinRoot(unsafePath, root)) {
         response.writeHead(403);
         response.end('Forbidden');
         return;
@@ -44,12 +72,22 @@ export function serveStatic(rootDir) {
         return;
       }
 
-      const type = MIME_TYPES[extname(filePath)] ?? 'application/octet-stream';
-      response.writeHead(200, { 'content-type': type });
-      createReadStream(filePath).pipe(response);
+      const realFilePath = realpathSync(filePath);
+      if (!isWithinRoot(realFilePath, root)) {
+        response.writeHead(403);
+        response.end('Forbidden');
+        return;
+      }
+
+      const type = MIME_TYPES[extname(realFilePath)] ?? 'application/octet-stream';
+      streamFile(realFilePath, 200, type, response);
     } catch {
-      response.writeHead(500);
-      response.end('Server error');
+      if (!response.headersSent) {
+        response.writeHead(500);
+        response.end('Server error');
+      } else {
+        response.destroy();
+      }
     }
   });
 
