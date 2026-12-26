@@ -6,6 +6,8 @@ import axe from 'axe-core';
 import type {
   DsDataTable,
   DsDataTableColumn,
+  DsDataTableColumnVisibilityChangeDetail,
+  DsDataTableFilterChangeDetail,
   DsDataTableSelectionChangeDetail,
   DsDataTableSortChangeDetail,
 } from './ds-data-table.js';
@@ -65,9 +67,11 @@ function bodyRows(element: DsDataTable<Person>): HTMLTableRowElement[] {
 }
 
 function cellTexts(element: DsDataTable<Person>): string[][] {
-  return bodyRows(element).map((row) =>
-    Array.from(row.querySelectorAll('td')).map((cell) => cell.textContent?.trim() ?? ''),
-  );
+  return bodyRows(element)
+    .filter((row) => row.querySelectorAll('td').length > 1)
+    .map((row) =>
+      Array.from(row.querySelectorAll('td')).map((cell) => cell.textContent?.trim() ?? ''),
+    );
 }
 
 function applyTheme(theme: 'light' | 'dark'): void {
@@ -115,6 +119,18 @@ async function configuredTable(
   }
   if (extras.getRowId) {
     element.getRowId = extras.getRowId;
+  }
+  if (extras.globalFilter) {
+    element.globalFilter = extras.globalFilter;
+  }
+  if (extras.columnFilters) {
+    element.columnFilters = extras.columnFilters;
+  }
+  if (extras.columnVisibility) {
+    element.columnVisibility = extras.columnVisibility;
+  }
+  if (extras.filteredEmptyText) {
+    element.filteredEmptyText = extras.filteredEmptyText;
   }
   await element.updateComplete;
   return element;
@@ -594,5 +610,187 @@ describe('ds-data-table', () => {
     await element.updateComplete;
     expect((await axe.run(element)).violations).toEqual([]);
     applyTheme('light');
+  });
+
+  test('filters rows globally with case-insensitive matching and a distinct empty state', async () => {
+    const element = await configuredTable({ selectable: 'multi' });
+    const details: DsDataTableFilterChangeDetail[] = [];
+    element.addEventListener('ds-filter-change', (event) => {
+      details.push((event as CustomEvent<DsDataTableFilterChangeDetail>).detail);
+    });
+
+    element.setGlobalFilter('ADA');
+    await element.updateComplete;
+    expect(element.globalFilter).toBe('ADA');
+    expect(cellTexts(element).map((row) => row[1])).toEqual(['Ada Lovelace']);
+    expect(details).toHaveLength(1);
+    expect(details[0]?.source).toBe('global');
+    expect(details[0]?.globalFilter).toBe('ADA');
+    expect(tableEl(element).getAttribute('aria-rowcount')).toBe('2');
+    expect(tableEl(element).getAttribute('aria-colcount')).toBe('4');
+
+    element.setGlobalFilter('nobody');
+    await element.updateComplete;
+    expect(element.shadowRoot?.querySelector('[part="empty"]')?.textContent).toContain(
+      'No rows match the current filters.',
+    );
+    expect(tableEl(element).getAttribute('aria-rowcount')).toBe('2');
+
+    element.setGlobalFilter('');
+    await element.updateComplete;
+    expect(cellTexts(element)).toHaveLength(3);
+  });
+
+  test('filters a single column and keeps sorting and selection working', async () => {
+    const element = await configuredTable({
+      selectable: 'multi',
+      selectedRowIds: ['alan'],
+    });
+    element.setColumnFilter('role', 'sci');
+    await element.updateComplete;
+    expect(element.columnFilters).toEqual([{ id: 'role', value: 'sci' }]);
+    expect(cellTexts(element).map((row) => row[1])).toEqual(['Alan Turing']);
+    expect(element.selectedRowIds).toEqual(['alan']);
+
+    const nameHeader = headerCells(element).find((cell) => cell.textContent?.includes('Name'));
+    nameHeader?.querySelector('button')?.click();
+    await element.updateComplete;
+    expect(element.sorting).toEqual([{ id: 'name', desc: false }]);
+    expect(cellTexts(element).map((row) => row[1])).toEqual(['Alan Turing']);
+
+    element.setColumnFilter('role', '');
+    await element.updateComplete;
+    expect(element.columnFilters).toEqual([]);
+    expect(cellTexts(element)).toHaveLength(3);
+  });
+
+  test('hides and shows columns while keeping headers, cells, and aria counts aligned', async () => {
+    const element = await configuredTable({ selectable: 'multi' });
+    const details: DsDataTableColumnVisibilityChangeDetail[] = [];
+    element.addEventListener('ds-column-visibility-change', (event) => {
+      details.push((event as CustomEvent<DsDataTableColumnVisibilityChangeDetail>).detail);
+    });
+
+    element.toggleColumnVisibility('role');
+    await element.updateComplete;
+    expect(headerCells(element).map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      '',
+      'Name ↕',
+      'Hours ↕',
+    ]);
+    expect(cellTexts(element)[0]).toEqual(['', 'Ada Lovelace', '32']);
+    expect(tableEl(element).getAttribute('aria-colcount')).toBe('3');
+    expect(details[0]?.columnId).toBe('role');
+    expect(details[0]?.visible).toBe(false);
+    expect(details[0]?.columnVisibility.role).toBe(false);
+
+    const firstCheckbox = element.shadowRoot?.querySelector<HTMLInputElement>(
+      'tbody input[type="checkbox"]',
+    );
+    expect(firstCheckbox?.getAttribute('aria-label')).toBe('Select row Ada Lovelace');
+
+    element.setColumnVisibility('role', true);
+    await element.updateComplete;
+    expect(headerCells(element)).toHaveLength(4);
+    expect(cellTexts(element)[0]).toEqual(['', 'Ada Lovelace', 'Analyst', '32']);
+    expect(tableEl(element).getAttribute('aria-colcount')).toBe('4');
+  });
+
+  test('honors column.hidden until columnVisibility overrides it', async () => {
+    const hiddenColumns: Array<DsDataTableColumn<Person>> = [
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'role', header: 'Role', accessorKey: 'role', hidden: true },
+      { id: 'hours', header: 'Hours', accessorKey: 'hours' },
+    ];
+    const element = await configuredTable({ columns: hiddenColumns });
+    expect(headerCells(element).map((cell) => cell.textContent?.trim())).toEqual([
+      'Name',
+      'Hours',
+    ]);
+    element.columnVisibility = { role: true };
+    await element.updateComplete;
+    expect(headerCells(element).map((cell) => cell.textContent?.trim())).toEqual([
+      'Name',
+      'Role',
+      'Hours',
+    ]);
+  });
+
+  test('renders TemplateResult and Node cells safely and escapes HTML-like strings', async () => {
+    const unsafe = '<img src=x onerror=alert(1)>';
+    const customColumns: Array<DsDataTableColumn<Person>> = [
+      {
+        id: 'name',
+        header: 'Name',
+        accessorKey: 'name',
+        format: () => unsafe,
+      },
+      {
+        id: 'role',
+        header: 'Role',
+        accessorKey: 'role',
+        renderCell: ({ value }) => html`<ds-badge>${String(value)}</ds-badge>`,
+      },
+      {
+        id: 'hours',
+        header: 'Hours',
+        accessorKey: 'hours',
+        renderCell: ({ value }) => {
+          const badge = document.createElement('ds-badge');
+          badge.textContent = `${value}h`;
+          return badge;
+        },
+      },
+      {
+        id: 'note',
+        header: 'Note',
+        accessorFn: () => unsafe,
+        renderCell: () => unsafe,
+      },
+    ];
+    const element = await configuredTable({ columns: customColumns });
+    const firstRow = bodyRows(element)[0];
+    const cells = Array.from(firstRow?.querySelectorAll('td') ?? []);
+    expect(cells[0]?.textContent?.trim()).toBe(unsafe);
+    expect(cells[0]?.querySelector('img')).toBeNull();
+    expect(cells[1]?.querySelector('ds-badge')?.textContent).toContain('Analyst');
+    expect(cells[2]?.querySelector('ds-badge')?.textContent).toContain('32h');
+    expect(cells[3]?.textContent?.trim()).toBe(unsafe);
+    expect(cells[3]?.querySelector('img')).toBeNull();
+    expect(element.shadowRoot?.innerHTML ?? '').not.toContain('<img src=x');
+  });
+
+  test('skips non-filterable columns during global filtering', async () => {
+    const mixed: Array<DsDataTableColumn<Person>> = [
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'role', header: 'Role', accessorKey: 'role', filterable: false },
+    ];
+    const element = await configuredTable({ columns: mixed, globalFilter: 'Analyst' });
+    expect(cellTexts(element)).toHaveLength(0);
+    expect(element.shadowRoot?.querySelector('[part="empty"]')?.textContent).toContain(
+      'No rows match the current filters.',
+    );
+    element.globalFilter = 'Ada';
+    await element.updateComplete;
+    expect(cellTexts(element).map((row) => row[0])).toEqual(['Ada Lovelace']);
+  });
+
+  test('has no axe-core violations when filtered or custom-rendered', async () => {
+    const customColumns: Array<DsDataTableColumn<Person>> = [
+      { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
+      {
+        id: 'role',
+        header: 'Role',
+        accessorKey: 'role',
+        renderCell: ({ value }) => html`<ds-badge>${String(value)}</ds-badge>`,
+      },
+    ];
+    const element = await configuredTable({
+      caption: 'Filtered roster',
+      columns: customColumns,
+      selectable: 'multi',
+      globalFilter: 'a',
+    });
+    expect((await axe.run(element)).violations).toEqual([]);
   });
 });

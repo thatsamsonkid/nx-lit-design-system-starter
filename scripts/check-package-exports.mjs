@@ -303,9 +303,13 @@ assert(carouselDts.includes('DsCarouselSlideChangeSource'), 'carousel declaratio
 assert(dataTableDts.includes('export declare class DsDataTable'), 'data-table declarations must export DsDataTable');
 assert(dataTableDts.includes('DsDataTableSortChangeDetail'), 'data-table declarations must export DsDataTableSortChangeDetail');
 assert(dataTableDts.includes('DsDataTableSelectionChangeDetail'), 'data-table declarations must export DsDataTableSelectionChangeDetail');
+assert(dataTableDts.includes('DsDataTableFilterChangeDetail'), 'data-table declarations must export DsDataTableFilterChangeDetail');
+assert(dataTableDts.includes('DsDataTableColumnVisibilityChangeDetail'), 'data-table declarations must export DsDataTableColumnVisibilityChangeDetail');
+assert(dataTableDts.includes('DsDataTableCellContext'), 'data-table declarations must export DsDataTableCellContext');
 assert(indexDts.includes('DsDataTable'), 'root declarations must export DsDataTable');
 assert(indexDts.includes('DsDataTableSortChangeDetail'), 'root declarations must export DsDataTableSortChangeDetail');
 assert(indexDts.includes('DsDataTableSelectionChangeDetail'), 'root declarations must export DsDataTableSelectionChangeDetail');
+assert(indexDts.includes('DsDataTableFilterChangeDetail'), 'root declarations must export DsDataTableFilterChangeDetail');
 
 writeFileSync(
   typecheckFile,

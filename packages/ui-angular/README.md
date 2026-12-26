@@ -250,20 +250,27 @@ when Angular should own that state. Slides project directly into the
 default slot.
 
 `DsDataTableDirective` (`selector: 'ds-data-table'`) is not a form
-control. `columns`, `rows`, `rowIdKey`, and `getRowId` are JS-only
-property inputs defaulting to `undefined`. `sorting` and
+control. `columns`, `rows`, `rowIdKey`, `getRowId`, `columnFilters`,
+and `columnVisibility` are JS-only property inputs defaulting to
+`undefined`. `globalFilter` is also optional so an omitted binding
+never overwrites `global-filter="..."`. `sorting` and
 `selectedRowIds` are `model()`s defaulting to `[]`, so omitted bindings
 write those defaults. Bind `[(sorting)]` and `[(selectedRowIds)]` when
 Angular should own that state. User sorting writes `ds-sort-change`
 detail back to `sorting` and re-emits typed `dsSortChange`. User
 selection writes `ds-selection-change` detail back to `selectedRowIds`
-and re-emits typed `dsSelectionChange`. Host writes skip when the
-element already matches, so those events do not double-fire. Optional
+and re-emits typed `dsSelectionChange`. `(dsFilterChange)` and
+`(dsColumnVisibilityChange)` re-emit typed detail after
+`setGlobalFilter`, `setColumnFilter`, `setColumnVisibility`, or
+`toggleColumnVisibility`. Host writes skip when the element already
+matches, so those events do not double-fire. Optional
 `caption`, `label`, `selectable`, `stickyHeader`, `striped`, `density`,
-`loading`, `manualSorting`, and `emptyText` default to `undefined` so
-omitted bindings never overwrite static HTML attributes. Toolbar,
-caption, empty, and loading content project directly onto the custom
-element slots.
+`loading`, `manualSorting`, `emptyText`, and `filteredEmptyText` default
+to `undefined` so omitted bindings never overwrite static HTML
+attributes. Pass safe custom cells through `DsDataTableColumn.renderCell`:
+return a string, DOM `Node`, or Lit `TemplateResult`. Strings render as
+escaped text. Toolbar, caption, empty, and loading content project
+directly onto the custom element slots.
 
 `DsModalDirective` (`selector: 'ds-modal'`) and `DsDrawerDirective`
 (`selector: 'ds-drawer'`) keep `open` in sync with `ds-open` / `ds-close`.

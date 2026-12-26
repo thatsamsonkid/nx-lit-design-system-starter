@@ -2,6 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, afterNextRender, viewChild, type Ele
 import type {
   DsDataTable,
   DsDataTableColumn,
+  DsDataTableFilterChangeDetail,
   DsDataTableSelectionChangeDetail,
   DsDataTableSortChangeDetail,
 } from '@acme-ds/ui/data-table';
@@ -44,8 +45,16 @@ const rows: Person[] = [
           striped
           (ds-sort-change)="onSort($event)"
           (ds-selection-change)="onSelect($event)"
+          (ds-filter-change)="onFilter($event)"
         >
-          <span slot="toolbar">Sort a column or select rows. Pagination stays in <code>ds-pagination</code>.</span>
+          <label slot="toolbar">
+            Filter roster
+            <input
+              id="docs-table-filter"
+              type="search"
+              (input)="onFilterInput($event)"
+            />
+          </label>
         </ds-data-table>
         <ds-pagination page="1" total-pages="3" label="Roster pages">
           <span slot="summary">Showing 1–4 of 12</span>
@@ -58,12 +67,13 @@ const rows: Person[] = [
         <h2>Framework adapters</h2>
         <p>
           <code>&lt;ds-data-table&gt;</code> covers the common Lit case: JS
-          <code>columns</code> and <code>rows</code>, sorting, and row selection.
-          Angular apps that need custom native cell templates, virtualization, or
-          advanced filtering can keep the same <code>--ds-*</code> table tokens
-          and compose a native <code>&lt;table&gt;</code> with
-          <code>@tanstack/angular-table</code>. React apps can do the same with
-          <code>@tanstack/react-table</code>. Pagination stays a separate
+          <code>columns</code> and <code>rows</code>, sorting, filtering,
+          column visibility, row selection, and safe <code>renderCell</code>
+          output. Return a string, DOM node, or Lit template from
+          <code>renderCell</code>; strings render as escaped text. Angular apps
+          bind the same properties through <code>DsDataTableDirective</code>.
+          Virtualization can still layer a native table over the shared
+          <code>--ds-*</code> tokens. Pagination stays a separate
           <code>&lt;ds-pagination&gt;</code> control in every stack.
         </p>
       </section>
@@ -105,11 +115,36 @@ export default class DsDataTablePage {
     this.changeLog = `ds-selection-change ids=${detail.selectedRowIds.join(', ') || 'none'} source=${detail.source}`;
   }
 
+  protected onFilter(event: Event): void {
+    const detail = (event as CustomEvent<DsDataTableFilterChangeDetail>).detail;
+    this.changeLog = `ds-filter-change global=${detail.globalFilter || 'none'}`;
+  }
+
+  protected onFilterInput(event: Event): void {
+    const input = event.target;
+    const table = this.demo()?.nativeElement;
+    if (!(input instanceof HTMLInputElement) || !table) {
+      return;
+    }
+    table.setGlobalFilter(input.value);
+  }
+
   private bindTable(table: DsDataTable<Person> | undefined, data: Person[]): void {
     if (!table) {
       return;
     }
-    table.columns = columns;
+    table.columns = [
+      columns[0]!,
+      {
+        ...columns[1]!,
+        renderCell: ({ value }) => {
+          const badge = document.createElement('ds-badge');
+          badge.textContent = String(value ?? '');
+          return badge;
+        },
+      },
+      columns[2]!,
+    ];
     table.rows = data;
   }
 }

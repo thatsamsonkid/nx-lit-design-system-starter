@@ -53,7 +53,10 @@ import type {
 } from '@acme-ds/ui/calendar';
 import type { DsCarouselSlideChangeEventDetail } from '@acme-ds/ui/carousel';
 import type {
+  DsDataTableCellContext,
   DsDataTableColumn,
+  DsDataTableColumnVisibilityState,
+  DsDataTableFilterChangeDetail,
   DsDataTableSelectionChangeDetail,
   DsDataTableSortChangeDetail,
   DsDataTableSortingState,
@@ -1227,6 +1230,47 @@ const emptyFixtureModel = (): FixtureModel => ({
             >Fetching roster…</span
           >
         </ds-data-table>
+        <ds-data-table
+          data-testid="filtered-data-table"
+          caption="Filtered roster"
+          [columns]="filteredTableColumns()"
+          [rows]="tableRows()"
+          [getRowId]="getPersonRowId"
+          [globalFilter]="tableGlobalFilter()"
+          [columnFilters]="tableColumnFilters()"
+          [columnVisibility]="tableColumnVisibility()"
+          (dsFilterChange)="onTableFilterChange($event)"
+          (dsColumnVisibilityChange)="onTableColumnVisibilityChange($event)"
+        ></ds-data-table>
+        <p data-testid="filtered-table-filter">{{ tableGlobalFilter() }}</p>
+        <p data-testid="filtered-table-visibility">
+          {{ tableColumnVisibility() | json }}
+        </p>
+        <p data-testid="filtered-table-filter-detail">
+          global={{ tableFilterGlobal() }} source={{ tableFilterSource() }}
+          count={{ tableFilterCount() }}
+        </p>
+        <button
+          type="button"
+          data-testid="filtered-table-set-filter"
+          (click)="filterTableToAda()"
+        >
+          Filter roster to Ada
+        </button>
+        <button
+          type="button"
+          data-testid="filtered-table-hide-hours"
+          (click)="hideTableHours()"
+        >
+          Hide hours column
+        </button>
+        <button
+          type="button"
+          data-testid="filtered-table-clear"
+          (click)="clearTableFilters()"
+        >
+          Clear roster filters
+        </button>
       </section>
 
       <section data-testid="overlay-section">
@@ -1658,6 +1702,37 @@ export class App {
   readonly tableSelectionCount = signal(0);
   readonly tableSelectionLast = signal('');
   readonly tableFirstRowName = signal('Ada Lovelace');
+  readonly filteredTableColumns = signal<Array<DsDataTableColumn<FixturePerson>>>([
+    { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
+    {
+      id: 'role',
+      header: 'Role',
+      accessorKey: 'role',
+      sortable: true,
+      renderCell: (context: DsDataTableCellContext<FixturePerson>) => {
+        if (typeof document === 'undefined') {
+          return String(context.value ?? '');
+        }
+        const badge = document.createElement('ds-badge');
+        badge.setAttribute('data-testid', 'filtered-table-role-badge');
+        badge.textContent = String(context.value ?? '');
+        return badge;
+      },
+    },
+    {
+      id: 'hours',
+      header: 'Hours',
+      accessorKey: 'hours',
+      sortable: true,
+      align: 'end',
+    },
+  ]);
+  readonly tableGlobalFilter = signal('');
+  readonly tableColumnFilters = signal<Array<{ id: string; value: string }>>([]);
+  readonly tableColumnVisibility = signal<DsDataTableColumnVisibilityState>({});
+  readonly tableFilterGlobal = signal('');
+  readonly tableFilterSource = signal('');
+  readonly tableFilterCount = signal(0);
 
   readonly modalOpen = signal(false);
   readonly requiredModalOpen = signal(false);
@@ -1794,6 +1869,54 @@ export class App {
 
   toggleTableStriped(): void {
     this.tableStriped.update((striped) => !striped);
+  }
+
+  filterTableToAda(): void {
+    this.filteredTableElement()?.setGlobalFilter('Ada');
+  }
+
+  hideTableHours(): void {
+    this.filteredTableElement()?.setColumnVisibility('hours', false);
+  }
+
+  clearTableFilters(): void {
+    const table = this.filteredTableElement();
+    table?.setGlobalFilter('');
+    table?.setColumnFilters([]);
+    this.tableColumnVisibility.set({});
+  }
+
+  private filteredTableElement():
+    | (HTMLElement & {
+        setGlobalFilter: (value: string) => void;
+        setColumnFilters: (filters: Array<{ id: string; value: string }>) => void;
+        setColumnVisibility: (columnId: string, visible: boolean) => void;
+      })
+    | null {
+    if (typeof document === 'undefined') {
+      return null;
+    }
+    const table = document.querySelector('[data-testid="filtered-data-table"]');
+    return table instanceof HTMLElement
+      ? (table as HTMLElement & {
+          setGlobalFilter: (value: string) => void;
+          setColumnFilters: (filters: Array<{ id: string; value: string }>) => void;
+          setColumnVisibility: (columnId: string, visible: boolean) => void;
+        })
+      : null;
+  }
+
+  onTableFilterChange(detail: DsDataTableFilterChangeDetail): void {
+    this.tableFilterGlobal.set(detail.globalFilter);
+    this.tableFilterSource.set(detail.source);
+    this.tableFilterCount.update((count) => count + 1);
+    this.tableGlobalFilter.set(detail.globalFilter);
+  }
+
+  onTableColumnVisibilityChange(detail: {
+    columnVisibility: DsDataTableColumnVisibilityState;
+  }): void {
+    this.tableColumnVisibility.set({ ...detail.columnVisibility });
   }
 
   onTableSortChange(detail: DsDataTableSortChangeDetail): void {

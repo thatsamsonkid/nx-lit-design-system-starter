@@ -23,6 +23,7 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/badge/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/drawer/define'));
@@ -44,6 +45,7 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-pagination');
   await customElements.whenDefined('ds-sidebar');
   await customElements.whenDefined('ds-carousel');
+  await customElements.whenDefined('ds-badge');
   await customElements.whenDefined('ds-data-table');
   await customElements.whenDefined('ds-modal');
   await customElements.whenDefined('ds-drawer');
@@ -2713,6 +2715,68 @@ describe('Angular 22 fixture forms', () => {
       ),
     ).toBe(false);
   });
+
+  test('ds-data-table directive filters rows, hides columns, and renders safe custom cells', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, ['filtered-data-table']);
+    await waitForDataTableRows('filtered-data-table', 3);
+
+    const filtered = dataTableHost('filtered-data-table');
+    expect(filtered.globalFilter).toBe('');
+    expect(
+      host('filtered-data-table').shadowRoot?.querySelector(
+        '[data-testid="filtered-table-role-badge"]',
+      )?.textContent,
+    ).toContain('Analyst');
+    expect(dataTableCellTexts('filtered-data-table')[0]?.[0]).toBe('Ada Lovelace');
+
+    host('filtered-table-set-filter').click();
+    await waitForDataTable(appRef, 'filtered-data-table');
+    await waitForDataTableRows('filtered-data-table', 1);
+    expect(app.tableGlobalFilter()).toBe('Ada');
+    expect(filtered.globalFilter).toBe('Ada');
+    expect(dataTableCellTexts('filtered-data-table').map((row) => row[0])).toEqual([
+      'Ada Lovelace',
+    ]);
+
+    filtered.setGlobalFilter('nobody');
+    await waitForDataTable(appRef, 'filtered-data-table');
+    expect(app.tableFilterSource()).toBe('global');
+    expect(app.tableFilterGlobal()).toBe('nobody');
+    expect(app.tableGlobalFilter()).toBe('nobody');
+    expect(
+      host('filtered-data-table').shadowRoot?.querySelector('[part="empty"]')
+        ?.textContent,
+    ).toContain('No rows match the current filters.');
+
+    host('filtered-table-clear').click();
+    await waitForDataTable(appRef, 'filtered-data-table');
+    await waitForDataTableRows('filtered-data-table', 3);
+
+    host('filtered-table-hide-hours').click();
+    await waitForDataTable(appRef, 'filtered-data-table');
+    expect(app.tableColumnVisibility()).toEqual({ hours: false });
+    expect(filtered.columnVisibility).toEqual({ hours: false });
+    const headers = Array.from(
+      host('filtered-data-table').shadowRoot?.querySelectorAll('thead th') ?? [],
+    ).map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+    expect(headers.some((header) => header.includes('Hours'))).toBe(false);
+    expect(dataTableCellTexts('filtered-data-table')[0]).toEqual([
+      'Ada Lovelace',
+      'Analyst',
+    ]);
+
+    filtered.toggleColumnVisibility('hours');
+    await waitForDataTable(appRef, 'filtered-data-table');
+    expect(app.tableColumnVisibility().hours).toBe(true);
+    expect(
+      Array.from(
+        host('filtered-data-table').shadowRoot?.querySelectorAll('thead th') ?? [],
+      ).some((cell) => cell.textContent?.includes('Hours')),
+    ).toBe(true);
+  });
 });
 
 function calendarHost(testId: string): HTMLElement & {
@@ -2952,6 +3016,10 @@ function dataTableHost(testId: string): HTMLElement & {
   caption: string;
   label: string;
   loading: boolean;
+  globalFilter: string;
+  columnVisibility: Record<string, boolean>;
+  setGlobalFilter: (value: string) => void;
+  toggleColumnVisibility: (columnId: string) => void;
 } {
   return host(testId) as HTMLElement & {
     columns: Array<{ id?: string }>;
@@ -2968,6 +3036,10 @@ function dataTableHost(testId: string): HTMLElement & {
     caption: string;
     label: string;
     loading: boolean;
+    globalFilter: string;
+    columnVisibility: Record<string, boolean>;
+    setGlobalFilter: (value: string) => void;
+    toggleColumnVisibility: (columnId: string) => void;
   };
 }
 

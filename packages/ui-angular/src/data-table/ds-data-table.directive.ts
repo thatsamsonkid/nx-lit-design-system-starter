@@ -8,8 +8,14 @@ import {
   output,
 } from '@angular/core';
 import type {
+  DsDataTableCellContext,
+  DsDataTableCellRenderResult,
   DsDataTableColumn,
+  DsDataTableColumnFilter,
+  DsDataTableColumnVisibilityChangeDetail,
+  DsDataTableColumnVisibilityState,
   DsDataTableDensity,
+  DsDataTableFilterChangeDetail,
   DsDataTableRow,
   DsDataTableSelectable,
   DsDataTableSelectionChangeDetail,
@@ -22,12 +28,25 @@ import {
   optionalBooleanAttribute,
 } from '../internal/attributes.js';
 
+export type {
+  DsDataTableCellContext,
+  DsDataTableCellRenderResult,
+  DsDataTableColumn,
+  DsDataTableColumnFilter,
+  DsDataTableColumnVisibilityChangeDetail,
+  DsDataTableColumnVisibilityState,
+  DsDataTableFilterChangeDetail,
+};
+
 interface DsDataTableHost<T extends DsDataTableRow = DsDataTableRow>
   extends HTMLElement {
   columns: Array<DsDataTableColumn<T>>;
   rows: T[];
   sorting: DsDataTableSortingState;
   selectedRowIds: string[];
+  globalFilter: string;
+  columnFilters: DsDataTableColumnFilter[];
+  columnVisibility: DsDataTableColumnVisibilityState;
   rowIdKey?: string;
   getRowId?: (row: T, index: number) => string;
   caption: string;
@@ -39,6 +58,7 @@ interface DsDataTableHost<T extends DsDataTableRow = DsDataTableRow>
   loading: boolean;
   manualSorting: boolean;
   emptyText: string;
+  filteredEmptyText: string;
 }
 
 /**
@@ -60,15 +80,25 @@ interface DsDataTableHost<T extends DsDataTableRow = DsDataTableRow>
  * change event does not retrigger a second `ds-sort-change` or
  * `ds-selection-change`.
  *
- * `columns`, `rows`, `rowIdKey`, and `getRowId` are JS-only property
- * inputs defaulting to `undefined` so omitted bindings never overwrite
- * imperatively assigned values or the custom element's defaults.
+ * `columns`, `rows`, `rowIdKey`, `getRowId`, `columnFilters`, and
+ * `columnVisibility` are JS-only property inputs defaulting to
+ * `undefined` so omitted bindings never overwrite imperatively assigned
+ * values or the custom element's defaults. `globalFilter` is also
+ * optional for the same reason; bind `global-filter` on the host or
+ * `[globalFilter]` from Angular.
+ *
+ * Custom cells use `DsDataTableColumn.renderCell`. Return a string, DOM
+ * `Node`, or Lit `TemplateResult`. Strings render as escaped text. Do
+ * not assign `innerHTML`. Angular consumers can return a constructed
+ * element from `renderCell`, or keep using the `toolbar` slot for
+ * filter controls.
  *
  * Optional configuration inputs default to `undefined` so omitted
  * bindings never overwrite static HTML attributes such as `striped`,
  * `sticky-header`, `manual-sorting`, `selectable="multi"`,
- * `density="compact"`, `caption="..."`, `label="..."`, or
- * `empty-text="..."`.
+ * `density="compact"`, `caption="..."`, `label="..."`,
+ * `empty-text="..."`, `filtered-empty-text="..."`, or
+ * `global-filter="..."`.
  *
  * `strictTemplates` rejects `[columns]` / `[rows]` host bindings on
  * `ds-*` tags unless `CUSTOM_ELEMENTS_SCHEMA` is present, so those host
@@ -84,6 +114,8 @@ interface DsDataTableHost<T extends DsDataTableRow = DsDataTableRow>
   host: {
     '(ds-sort-change)': 'onDsSortChange($event)',
     '(ds-selection-change)': 'onDsSelectionChange($event)',
+    '(ds-filter-change)': 'onDsFilterChange($event)',
+    '(ds-column-visibility-change)': 'onDsColumnVisibilityChange($event)',
   },
 })
 export class DsDataTableDirective<
@@ -105,6 +137,13 @@ export class DsDataTableDirective<
    * omitted, matching `DsCarouselDirective.activeIndex`.
    */
   readonly selectedRowIds = model<string[]>([]);
+  readonly globalFilter = input<string | undefined>(undefined);
+  readonly columnFilters = input<DsDataTableColumnFilter[] | undefined>(
+    undefined,
+  );
+  readonly columnVisibility = input<
+    DsDataTableColumnVisibilityState | undefined
+  >(undefined);
   readonly caption = input<string | undefined>(undefined);
   readonly label = input<string | undefined>(undefined);
   readonly selectable = input<DsDataTableSelectable | undefined>(undefined);
@@ -118,8 +157,12 @@ export class DsDataTableDirective<
     transform: optionalBooleanAttribute,
   });
   readonly emptyText = input<string | undefined>(undefined);
+  readonly filteredEmptyText = input<string | undefined>(undefined);
   readonly dsSortChange = output<DsDataTableSortChangeDetail>();
   readonly dsSelectionChange = output<DsDataTableSelectionChangeDetail<T>>();
+  readonly dsFilterChange = output<DsDataTableFilterChangeDetail>();
+  readonly dsColumnVisibilityChange =
+    output<DsDataTableColumnVisibilityChangeDetail>();
 
   readonly #host = inject<ElementRef<DsDataTableHost<T>>>(ElementRef);
 
@@ -155,6 +198,24 @@ export class DsDataTableDirective<
       if (!sameStringArray(element.selectedRowIds, nextSelected)) {
         element.selectedRowIds = [...nextSelected];
       }
+      applyOptionalValue(this.globalFilter(), (globalFilter) => {
+        if (element.globalFilter !== globalFilter) {
+          element.globalFilter = globalFilter;
+        }
+      });
+      applyOptionalValue(this.columnFilters(), (columnFilters) => {
+        if (!sameColumnFilters(element.columnFilters, columnFilters)) {
+          element.columnFilters = columnFilters.map((filter) => ({
+            id: filter.id,
+            value: filter.value,
+          }));
+        }
+      });
+      applyOptionalValue(this.columnVisibility(), (columnVisibility) => {
+        if (!sameVisibility(element.columnVisibility, columnVisibility)) {
+          element.columnVisibility = { ...columnVisibility };
+        }
+      });
       applyOptionalValue(this.caption(), (caption) => {
         element.caption = caption;
       });
@@ -182,6 +243,9 @@ export class DsDataTableDirective<
       applyOptionalValue(this.emptyText(), (emptyText) => {
         element.emptyText = emptyText;
       });
+      applyOptionalValue(this.filteredEmptyText(), (filteredEmptyText) => {
+        element.filteredEmptyText = filteredEmptyText;
+      });
     });
   }
 
@@ -208,6 +272,22 @@ export class DsDataTableDirective<
     }
     if (detail) {
       this.dsSelectionChange.emit(detail);
+    }
+  }
+
+  onDsFilterChange(event: Event): void {
+    const detail = (event as CustomEvent<DsDataTableFilterChangeDetail>).detail;
+    if (detail) {
+      this.dsFilterChange.emit(detail);
+    }
+  }
+
+  onDsColumnVisibilityChange(event: Event): void {
+    const detail = (
+      event as CustomEvent<DsDataTableColumnVisibilityChangeDetail>
+    ).detail;
+    if (detail) {
+      this.dsColumnVisibilityChange.emit(detail);
     }
   }
 }
@@ -247,4 +327,36 @@ function sameStringArray(
   const a = Array.isArray(left) ? left : [];
   const b = Array.isArray(right) ? right : [];
   return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+function sameColumnFilters(
+  left: readonly DsDataTableColumnFilter[] | undefined,
+  right: readonly DsDataTableColumnFilter[] | undefined,
+): boolean {
+  const a = Array.isArray(left) ? left : [];
+  const b = Array.isArray(right) ? right : [];
+  return (
+    a.length === b.length &&
+    a.every((entry, index) => {
+      const other = b[index];
+      return (
+        other !== undefined && entry.id === other.id && entry.value === other.value
+      );
+    })
+  );
+}
+
+function sameVisibility(
+  left: DsDataTableColumnVisibilityState | undefined,
+  right: DsDataTableColumnVisibilityState | undefined,
+): boolean {
+  const a = left ?? {};
+  const b = right ?? {};
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const key of keys) {
+    if ((a[key] === false) !== (b[key] === false)) {
+      return false;
+    }
+  }
+  return true;
 }

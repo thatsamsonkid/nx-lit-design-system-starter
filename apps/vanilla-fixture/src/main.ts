@@ -108,7 +108,17 @@ if (fixtureTable) {
   const table = fixtureTable as DsDataTable<FixturePerson>;
   const columns: Array<DsDataTableColumn<FixturePerson>> = [
     { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
-    { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
+    {
+      id: 'role',
+      header: 'Role',
+      accessorKey: 'role',
+      sortable: true,
+      renderCell: ({ value }) => {
+        const badge = document.createElement('ds-badge');
+        badge.textContent = String(value ?? '');
+        return badge;
+      },
+    },
     { id: 'hours', header: 'Hours', accessorKey: 'hours', sortable: true, align: 'end' },
   ];
   table.columns = columns;
@@ -118,6 +128,12 @@ if (fixtureTable) {
     { id: 'grace', name: 'Grace Hopper', role: 'Officer', hours: 36 },
     { id: 'katherine', name: 'Katherine Johnson', role: 'Mathematician', hours: 30 },
   ];
+  const filter = document.querySelector('#fixture-table-filter');
+  filter?.addEventListener('input', () => {
+    if (filter instanceof HTMLInputElement) {
+      table.setGlobalFilter(filter.value);
+    }
+  });
 }
 
 form?.addEventListener('submit', (event) => {

@@ -4191,6 +4191,22 @@
         },
         {
           "kind": "js",
+          "name": "DsDataTableCellContext",
+          "declaration": {
+            "name": "DsDataTableCellContext",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableCellRenderResult",
+          "declaration": {
+            "name": "DsDataTableCellRenderResult",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsDataTableColumn",
           "declaration": {
             "name": "DsDataTableColumn",
@@ -4199,9 +4215,49 @@
         },
         {
           "kind": "js",
+          "name": "DsDataTableColumnFilter",
+          "declaration": {
+            "name": "DsDataTableColumnFilter",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableColumnVisibilityChangeDetail",
+          "declaration": {
+            "name": "DsDataTableColumnVisibilityChangeDetail",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableColumnVisibilityState",
+          "declaration": {
+            "name": "DsDataTableColumnVisibilityState",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsDataTableDensity",
           "declaration": {
             "name": "DsDataTableDensity",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableFilterChangeDetail",
+          "declaration": {
+            "name": "DsDataTableFilterChangeDetail",
+            "module": "./ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableFilterSource",
+          "declaration": {
+            "name": "DsDataTableFilterSource",
             "module": "./ds-data-table.js"
           }
         },
@@ -4285,7 +4341,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Semantic data table powered by TanStack Table for sorting and row selection.\n\nImport `@acme-ds/ui/data-table` for the class, then\n`@acme-ds/ui/data-table/define` to register `<ds-data-table>`.\n`columns` and `rows` are JavaScript properties, never JSON attributes.\nRow identity uses `getRowId`, then `rowIdKey`, then a row `id` field, then\nthe source index. Compose pagination with `<ds-pagination>` rather than\nembedding page controls in the table.",
+          "description": "Semantic data table powered by TanStack Table for sorting, filtering,\ncolumn visibility, and row selection.\n\nImport `@acme-ds/ui/data-table` for the class, then\n`@acme-ds/ui/data-table/define` to register `<ds-data-table>`.\n`columns` and `rows` are JavaScript properties, never JSON attributes.\nRow identity uses `getRowId`, then `rowIdKey`, then a row `id` field, then\nthe source index. Compose pagination with `<ds-pagination>` rather than\nembedding page controls in the table. Filtering and column visibility are\ncontrolled properties; call `setGlobalFilter`, `setColumnFilter`,\n`setColumnVisibility`, or `toggleColumnVisibility` from host UI.",
           "name": "DsDataTable",
           "cssProperties": [
             {
@@ -4409,7 +4465,7 @@
               "name": "caption"
             },
             {
-              "description": "Empty state shown when `rows` is empty and `loading` is false.",
+              "description": "Empty state shown when `rows` is empty, or when filters match no rows, and `loading` is false.",
               "name": "empty"
             },
             {
@@ -4453,6 +4509,34 @@
               },
               "default": "[]",
               "description": "Selected row ids, synced with TanStack row selection."
+            },
+            {
+              "kind": "field",
+              "name": "globalFilter",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Case-insensitive global filter across filterable columns.\nEmpty string disables the global filter.",
+              "attribute": "global-filter"
+            },
+            {
+              "kind": "field",
+              "name": "columnFilters",
+              "type": {
+                "text": "DsDataTableColumnFilter[]"
+              },
+              "default": "[]",
+              "description": "Column filters as `{ id, value }` entries. JavaScript property only.\nMaps cleanly to TanStack `ColumnFiltersState`. Empty values are ignored."
+            },
+            {
+              "kind": "field",
+              "name": "columnVisibility",
+              "type": {
+                "text": "DsDataTableColumnVisibilityState"
+              },
+              "default": "{}",
+              "description": "Column visibility map. `false` hides the column. Missing keys stay visible\nunless the column definition sets `hidden: true`."
             },
             {
               "kind": "field",
@@ -4565,6 +4649,118 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "kind": "field",
+              "name": "filteredEmptyText",
+              "default": "'No rows match the current filters.'",
+              "description": "Empty copy when `rows` has items but filters match none.\nFalls back to the `empty` slot when that slot is filled.",
+              "attribute": "filtered-empty-text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setGlobalFilter",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets the global filter and fires `ds-filter-change`."
+            },
+            {
+              "kind": "method",
+              "name": "setColumnFilter",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "columnIdValue",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets one column filter. An empty value clears that column."
+            },
+            {
+              "kind": "method",
+              "name": "setColumnFilters",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "filters",
+                  "type": {
+                    "text": "readonly DsDataTableColumnFilter[]"
+                  }
+                }
+              ],
+              "description": "Replaces the column filter list and fires `ds-filter-change`."
+            },
+            {
+              "kind": "method",
+              "name": "setColumnVisibility",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "columnIdValue",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "visible",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Shows or hides a column and fires `ds-column-visibility-change`."
+            },
+            {
+              "kind": "method",
+              "name": "toggleColumnVisibility",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "columnIdValue",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Toggles a column's visibility and fires `ds-column-visibility-change`."
             }
           ],
           "events": [
@@ -4581,9 +4777,32 @@
                 "text": "CustomEvent<DsDataTableSelectionChangeDetail>"
               },
               "description": "Fired after row selection changes, including when invalid or excess ids are pruned. `source` is `row`, `select-all`, or `api`."
+            },
+            {
+              "name": "ds-filter-change",
+              "type": {
+                "text": "CustomEvent<DsDataTableFilterChangeDetail>"
+              },
+              "description": "Fired after `setGlobalFilter`, `setColumnFilter`, or `setColumnFilters`. Detail uses `DsDataTable*` types, never raw TanStack internals."
+            },
+            {
+              "name": "ds-column-visibility-change",
+              "type": {
+                "text": "CustomEvent<DsDataTableColumnVisibilityChangeDetail>"
+              },
+              "description": "Fired after `setColumnVisibility` or `toggleColumnVisibility`."
             }
           ],
           "attributes": [
+            {
+              "name": "global-filter",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Case-insensitive global filter across filterable columns.\nEmpty string disables the global filter.",
+              "fieldName": "globalFilter"
+            },
             {
               "name": "caption",
               "type": {
@@ -4661,6 +4880,12 @@
               "default": "DEFAULT_EMPTY",
               "description": "Fallback empty copy when the `empty` slot is unused.",
               "fieldName": "emptyText"
+            },
+            {
+              "name": "filtered-empty-text",
+              "default": "DEFAULT_FILTERED_EMPTY",
+              "description": "Empty copy when `rows` has items but filters match none.\nFalls back to the `empty` slot when that slot is filled.",
+              "fieldName": "filteredEmptyText"
             }
           ],
           "superclass": {
@@ -8219,6 +8444,22 @@
         },
         {
           "kind": "js",
+          "name": "DsDataTableCellContext",
+          "declaration": {
+            "name": "DsDataTableCellContext",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableCellRenderResult",
+          "declaration": {
+            "name": "DsDataTableCellRenderResult",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsDataTableColumn",
           "declaration": {
             "name": "DsDataTableColumn",
@@ -8227,9 +8468,49 @@
         },
         {
           "kind": "js",
+          "name": "DsDataTableColumnFilter",
+          "declaration": {
+            "name": "DsDataTableColumnFilter",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableColumnVisibilityChangeDetail",
+          "declaration": {
+            "name": "DsDataTableColumnVisibilityChangeDetail",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableColumnVisibilityState",
+          "declaration": {
+            "name": "DsDataTableColumnVisibilityState",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsDataTableDensity",
           "declaration": {
             "name": "DsDataTableDensity",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableFilterChangeDetail",
+          "declaration": {
+            "name": "DsDataTableFilterChangeDetail",
+            "module": "./data-table/ds-data-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDataTableFilterSource",
+          "declaration": {
+            "name": "DsDataTableFilterSource",
             "module": "./data-table/ds-data-table.js"
           }
         },
