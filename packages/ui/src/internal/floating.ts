@@ -169,8 +169,11 @@ export class FloatingSession {
   #listening = false;
 
   /** @internal */
+  #rafId: number | null = null;
+
+  /** @internal */
   readonly #handleReposition = (): void => {
-    this.update();
+    this.#scheduleUpdate();
   };
 
   start(
@@ -194,6 +197,7 @@ export class FloatingSession {
   }
 
   update(): void {
+    this.#cancelScheduledUpdate();
     if (!this.#anchor || !this.#floating) {
       return;
     }
@@ -202,10 +206,37 @@ export class FloatingSession {
   }
 
   stop(): void {
+    this.#cancelScheduledUpdate();
     this.#unlisten();
     this.#anchor = undefined;
     this.#floating = undefined;
     this.#onUpdate = undefined;
+  }
+
+  /** @internal */
+  #scheduleUpdate(): void {
+    if (this.#rafId !== null || !this.#anchor || !this.#floating) {
+      return;
+    }
+    const view = this.#anchor.ownerDocument.defaultView;
+    if (view && typeof view.requestAnimationFrame === 'function') {
+      this.#rafId = view.requestAnimationFrame(() => {
+        this.#rafId = null;
+        this.update();
+      });
+      return;
+    }
+    this.update();
+  }
+
+  /** @internal */
+  #cancelScheduledUpdate(): void {
+    if (this.#rafId === null) {
+      return;
+    }
+    const id = this.#rafId;
+    this.#rafId = null;
+    this.#anchor?.ownerDocument.defaultView?.cancelAnimationFrame(id);
   }
 
   /** @internal */
@@ -215,8 +246,8 @@ export class FloatingSession {
     }
     const owner = this.#anchor.ownerDocument;
     const view = owner.defaultView;
-    owner.addEventListener('scroll', this.#handleReposition, true);
-    view?.addEventListener('resize', this.#handleReposition);
+    owner.addEventListener('scroll', this.#handleReposition, { capture: true, passive: true });
+    view?.addEventListener('resize', this.#handleReposition, { passive: true });
     this.#listening = true;
   }
 

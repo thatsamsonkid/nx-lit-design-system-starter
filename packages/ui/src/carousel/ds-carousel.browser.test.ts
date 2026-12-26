@@ -535,6 +535,30 @@ describe('ds-carousel', () => {
     expect(() => new DsCarousel()).not.toThrow();
   });
 
+  test('restores slide semantics and scroll tracking after disconnect and reconnect', async () => {
+    const element = await mount(fourSlides);
+    const parent = element.parentElement;
+    if (!parent) {
+      throw new Error('carousel parent missing');
+    }
+
+    element.remove();
+    const slides = Array.from(element.children);
+    expect(slides[0]?.getAttribute('aria-roledescription')).toBeNull();
+
+    parent.appendChild(element);
+    await element.updateComplete;
+    expect(slides[0]?.getAttribute('aria-roledescription')).toBe('slide');
+    expect(slides[0]?.getAttribute('aria-label')).toBe('1 of 4');
+
+    const scroller = track(element);
+    await waitForScrollSettle();
+    scroller.scrollTo({ left: scroller.clientWidth * 2, behavior: 'instant' });
+    await waitForScrollSettle();
+    await element.updateComplete;
+    expect(element.activeIndex).toBe(2);
+  });
+
   test('has no axe-core violations in light and dark themes', async () => {
     const element = await mount(html`
       <ds-carousel show-counter label="Featured">
