@@ -35,6 +35,87 @@ function applyTheme(theme: 'light' | 'dark') {
   document.body.style.color = 'var(--ds-color-fg)';
 }
 
+function tablistOf(host: DsTabs): HTMLElement {
+  const tablist = host.shadowRoot?.querySelector('[part="tablist"]');
+  if (!(tablist instanceof HTMLElement)) {
+    throw new Error('tablist missing');
+  }
+  return tablist;
+}
+
+function scrollButton(host: DsTabs, label: string): HTMLButtonElement {
+  const button = host.shadowRoot?.querySelector(`button[aria-label="${label}"]`);
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`missing ${label} button`);
+  }
+  return button;
+}
+
+async function waitForOverflow(host: DsTabs): Promise<void> {
+  const tablist = tablistOf(host);
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await host.updateComplete;
+    if (tablist.scrollWidth > tablist.clientWidth + 1) {
+      const next = scrollButton(host, 'Next tabs');
+      if (!next.hidden) {
+        return;
+      }
+    }
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => resolve(undefined));
+    });
+  }
+  throw new Error('tablist did not overflow');
+}
+
+async function waitForScrollChange(tablist: HTMLElement, previous: number): Promise<void> {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    if (Math.abs(tablist.scrollLeft - previous) > 1) {
+      return;
+    }
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
+  }
+  throw new Error('tablist scroll position did not change');
+}
+
+function isTabVisible(tablist: HTMLElement, tab: DsTab | undefined): boolean {
+  if (!tab) {
+    return false;
+  }
+  const tabRect = tab.getBoundingClientRect();
+  const listRect = tablist.getBoundingClientRect();
+  return tabRect.left < listRect.right - 1 && tabRect.right > listRect.left + 1;
+}
+
+async function waitForButtonState(
+  button: HTMLButtonElement,
+  disabled: boolean,
+): Promise<void> {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    if (button.disabled === disabled) {
+      return;
+    }
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
+  }
+  throw new Error(`scroll button disabled state did not become ${disabled}`);
+}
+
+async function waitForTabVisible(tablist: HTMLElement, tab: DsTab | undefined): Promise<void> {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    if (isTabVisible(tablist, tab)) {
+      return;
+    }
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
+  }
+  throw new Error('focused tab did not scroll into view');
+}
+
 describe('ds-tabs', () => {
   test('exposes tablist, tab, and tabpanel semantics with paired ids', async () => {
     const tabs = await mount(html`
@@ -289,6 +370,135 @@ describe('ds-tabs', () => {
       </ds-tabs>
     `);
     expect(queryPanels(tabs)[1]?.getAttribute('hidden')).toBe('until-found');
+  });
+
+  test('shows overflow buttons only when the horizontal tablist overflows', async () => {
+    const tabs = await mount(html`
+      <ds-tabs label="Overflow" style="width: 12rem; max-width: 12rem;">
+        <ds-tab slot="tab" name="profile">Profile details</ds-tab>
+        <ds-tab slot="tab" name="billing">Billing history</ds-tab>
+        <ds-tab slot="tab" name="team">Team members</ds-tab>
+        <ds-tab slot="tab" name="security">Security settings</ds-tab>
+        <ds-tab slot="tab" name="notifications">Notification preferences</ds-tab>
+        <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+        <ds-tab-panel name="billing">Billing panel</ds-tab-panel>
+        <ds-tab-panel name="team">Team panel</ds-tab-panel>
+        <ds-tab-panel name="security">Security panel</ds-tab-panel>
+        <ds-tab-panel name="notifications">Notifications panel</ds-tab-panel>
+      </ds-tabs>
+    `);
+    await waitForOverflow(tabs);
+
+    const tablist = tablistOf(tabs);
+    const prev = scrollButton(tabs, 'Previous tabs');
+    const next = scrollButton(tabs, 'Next tabs');
+    expect(tablist.scrollWidth).toBeGreaterThan(tablist.clientWidth);
+    expect(prev.hidden).toBe(false);
+    expect(next.hidden).toBe(false);
+    expect(prev.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
+
+    const results = await axe.run(tabs);
+    expect(results.violations).toEqual([]);
+  });
+
+  test('scroll controls shift the tablist and disable at the bounds', async () => {
+    const tabs = await mount(html`
+      <ds-tabs label="Overflow" style="width: 12rem; max-width: 12rem;">
+        <ds-tab slot="tab" name="profile">Profile details</ds-tab>
+        <ds-tab slot="tab" name="billing">Billing history</ds-tab>
+        <ds-tab slot="tab" name="team">Team members</ds-tab>
+        <ds-tab slot="tab" name="security">Security settings</ds-tab>
+        <ds-tab slot="tab" name="notifications">Notification preferences</ds-tab>
+        <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+        <ds-tab-panel name="billing">Billing panel</ds-tab-panel>
+        <ds-tab-panel name="team">Team panel</ds-tab-panel>
+        <ds-tab-panel name="security">Security panel</ds-tab-panel>
+        <ds-tab-panel name="notifications">Notifications panel</ds-tab-panel>
+      </ds-tabs>
+    `);
+    await waitForOverflow(tabs);
+
+    const tablist = tablistOf(tabs);
+    const prev = scrollButton(tabs, 'Previous tabs');
+    const next = scrollButton(tabs, 'Next tabs');
+    const start = tablist.scrollLeft;
+    next.click();
+    await waitForScrollChange(tablist, start);
+    expect(tablist.scrollLeft).toBeGreaterThan(start);
+    expect(prev.disabled).toBe(false);
+
+    tablist.scrollLeft = tablist.scrollWidth - tablist.clientWidth;
+    tablist.dispatchEvent(new Event('scroll'));
+    await waitForButtonState(next, true);
+    expect(next.disabled).toBe(true);
+    expect(prev.disabled).toBe(false);
+
+    const end = tablist.scrollLeft;
+    prev.click();
+    await waitForScrollChange(tablist, end);
+    expect(tablist.scrollLeft).toBeLessThan(end);
+  });
+
+  test('keyboard navigation scrolls the focused tab into view', async () => {
+    const tabs = await mount(html`
+      <ds-tabs label="Overflow" style="width: 12rem; max-width: 12rem;">
+        <ds-tab slot="tab" name="profile">Profile details</ds-tab>
+        <ds-tab slot="tab" name="billing">Billing history</ds-tab>
+        <ds-tab slot="tab" name="team">Team members</ds-tab>
+        <ds-tab slot="tab" name="security">Security settings</ds-tab>
+        <ds-tab slot="tab" name="notifications">Notification preferences</ds-tab>
+        <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+        <ds-tab-panel name="billing">Billing panel</ds-tab-panel>
+        <ds-tab-panel name="team">Team panel</ds-tab-panel>
+        <ds-tab-panel name="security">Security panel</ds-tab-panel>
+        <ds-tab-panel name="notifications">Notifications panel</ds-tab-panel>
+      </ds-tabs>
+    `);
+    await waitForOverflow(tabs);
+
+    const tablist = tablistOf(tabs);
+    const items = queryTabs(tabs);
+    items[0]?.focus();
+    const start = tablist.scrollLeft;
+
+    await userEvent.keyboard('{End}');
+    await tabs.updateComplete;
+    await waitForScrollChange(tablist, start);
+    expect(tabs.activeTab).toBe('notifications');
+    expect(document.activeElement).toBe(items[4]);
+    await waitForTabVisible(tablist, items[4]);
+    expect(isTabVisible(tablist, items[4])).toBe(true);
+
+    await userEvent.keyboard('{Home}');
+    await tabs.updateComplete;
+    await waitForTabVisible(tablist, items[0]);
+    expect(tabs.activeTab).toBe('profile');
+    expect(isTabVisible(tablist, items[0])).toBe(true);
+
+    tabs.selectTab('notifications');
+    await tabs.updateComplete;
+    await waitForTabVisible(tablist, items[4]);
+    expect(isTabVisible(tablist, items[4])).toBe(true);
+  });
+
+  test('keeps vertical orientation free of overflow scrolling', async () => {
+    const tabs = await mount(html`
+      <ds-tabs orientation="vertical" label="Vertical" style="width: 12rem; max-width: 12rem;">
+        <ds-tab slot="tab" name="profile">Profile details</ds-tab>
+        <ds-tab slot="tab" name="billing">Billing history</ds-tab>
+        <ds-tab slot="tab" name="team">Team members</ds-tab>
+        <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+        <ds-tab-panel name="billing">Billing panel</ds-tab-panel>
+        <ds-tab-panel name="team">Team panel</ds-tab-panel>
+      </ds-tabs>
+    `);
+    await tabs.updateComplete;
+    const prev = scrollButton(tabs, 'Previous tabs');
+    const next = scrollButton(tabs, 'Next tabs');
+    expect(prev.hidden).toBe(true);
+    expect(next.hidden).toBe(true);
+    expect(getComputedStyle(tablistOf(tabs)).overflowX).not.toBe('auto');
   });
 
   test('has no axe-core violations in light and dark themes', async () => {

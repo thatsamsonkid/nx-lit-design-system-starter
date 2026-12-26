@@ -5,6 +5,8 @@ export {
   type DsModalCloseEventDetail,
   type DsModalClosedEventDetail,
   type DsModalCloseSource,
+  type DsModalDismissAttemptEventDetail,
+  type DsModalDismissAttemptSource,
   type DsModalRole,
   type DsModalSize,
 } from './ds-modal.js';

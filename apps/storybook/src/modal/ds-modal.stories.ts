@@ -64,6 +64,33 @@ export const Required: Story = {
   args: { dismissible: false },
 };
 
+export const DismissAttempt: Story = {
+  args: { dismissible: false, open: true },
+  render: () => html`
+    <ds-modal id="story-dismiss-modal" open dismissible="false" label="Unsaved changes">
+      <h2 slot="header">Unsaved changes</h2>
+      Escape and backdrop clicks stay blocked and fire
+      <code>ds-dismiss-attempt</code>.
+      <ds-button slot="footer">Keep editing</ds-button>
+    </ds-modal>
+    <pre id="story-dismiss-modal-log">No dismiss attempts yet.</pre>
+  `,
+  play: async ({ canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('#story-dismiss-modal') as DsModal | null;
+    const log = canvasElement.querySelector('#story-dismiss-modal-log');
+    if (!host || !(log instanceof HTMLElement)) {
+      throw new Error('dismiss-attempt modal did not render');
+    }
+    host.addEventListener('ds-dismiss-attempt', (event) => {
+      const detail = (event as CustomEvent<{ source: string }>).detail;
+      log.textContent = `ds-dismiss-attempt source=${detail.source}`;
+    });
+    await userEvent.keyboard('{Escape}');
+    await expect(host.open).toBe(true);
+    await expect(log.textContent).toContain('escape');
+  },
+};
+
 export const AlertConfirmation: Story = {
   args: {
     open: true,

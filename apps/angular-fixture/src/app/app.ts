@@ -34,6 +34,14 @@ import {
   DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
+  DsModalDirective,
+  DsDrawerDirective,
+  DsTabsDirective,
+  DsTabDirective,
+  DsTabPanelDirective,
+  DsAccordionDirective,
+  DsAccordionItemDirective,
+  DsTooltipDirective,
 } from '@acme-ds/ui-angular';
 import type {
   DsCalendarChangeEventDetail,
@@ -53,6 +61,18 @@ import type {
   DsSidebarCollapseChangeEventDetail,
   DsSidebarOpenChangeEventDetail,
 } from '@acme-ds/ui/sidebar';
+import type {
+  DsModalCloseEventDetail,
+  DsModalClosedEventDetail,
+  DsModalDismissAttemptEventDetail,
+} from '@acme-ds/ui/modal';
+import type {
+  DsDrawerCloseEventDetail,
+  DsDrawerClosedEventDetail,
+  DsDrawerDismissAttemptEventDetail,
+} from '@acme-ds/ui/drawer';
+import type { DsTabChangeEventDetail } from '@acme-ds/ui/tabs';
+import type { DsAccordionToggleEventDetail } from '@acme-ds/ui/accordion';
 import { CalendarDayProbe } from './calendar-day-probe';
 
 interface FixtureModel {
@@ -131,6 +151,14 @@ const emptyFixtureModel = (): FixtureModel => ({
     DsSidebarDirective,
     DsCarouselDirective,
     DsDataTableDirective,
+    DsModalDirective,
+    DsDrawerDirective,
+    DsTabsDirective,
+    DsTabDirective,
+    DsTabPanelDirective,
+    DsAccordionDirective,
+    DsAccordionItemDirective,
+    DsTooltipDirective,
     CalendarDayProbe,
   ],
   template: `
@@ -1112,6 +1140,227 @@ const emptyFixtureModel = (): FixtureModel => ({
           >
         </ds-data-table>
       </section>
+
+      <section data-testid="overlay-section">
+        <h2>Modal, drawer, tabs, accordion, and tooltip</h2>
+        <button
+          type="button"
+          data-testid="bound-modal-open"
+          (click)="modalOpen.set(true)"
+        >
+          Open modal
+        </button>
+        <ds-modal
+          data-testid="bound-modal"
+          label="Bound modal"
+          [(open)]="modalOpen"
+          (dsOpen)="onModalOpen()"
+          (dsRequestClose)="onModalRequestClose($event)"
+          (dsClose)="onModalClose($event)"
+        >
+          <span slot="header">Bound modal</span>
+          Save these changes?
+          <button slot="footer" type="button" data-testid="bound-modal-close">
+            Close
+          </button>
+        </ds-modal>
+        <p data-testid="bound-modal-open-state">{{ modalOpen() }}</p>
+        <p data-testid="bound-modal-events">
+          open={{ modalOpenCount() }} request={{ modalRequestSource() }} close={{
+            modalCloseReturn()
+          }}
+        </p>
+        <button
+          type="button"
+          data-testid="required-modal-open"
+          (click)="requiredModalOpen.set(true)"
+        >
+          Open required modal
+        </button>
+        <ds-modal
+          data-testid="required-modal"
+          label="Required modal"
+          dismissible="false"
+          [(open)]="requiredModalOpen"
+          (dsDismissAttempt)="onModalDismissAttempt($event)"
+        >
+          <span slot="header">Required modal</span>
+          Choose an action to continue.
+        </ds-modal>
+        <p data-testid="required-modal-open-state">{{ requiredModalOpen() }}</p>
+        <p data-testid="required-modal-dismiss-source">
+          {{ modalDismissSource() }}
+        </p>
+        <ds-modal
+          data-testid="static-modal"
+          size="lg"
+          dismissible="false"
+          dialog-role="alertdialog"
+          label="Static modal"
+          close-label="Dismiss static modal"
+        >
+          Static modal body
+        </ds-modal>
+
+        <button
+          type="button"
+          data-testid="bound-drawer-open"
+          (click)="drawerOpen.set(true)"
+        >
+          Open drawer
+        </button>
+        <ds-drawer
+          data-testid="bound-drawer"
+          label="Bound drawer"
+          [(open)]="drawerOpen"
+          (dsOpen)="onDrawerOpen()"
+          (dsRequestClose)="onDrawerRequestClose($event)"
+          (dsClose)="onDrawerClose($event)"
+        >
+          <span slot="header">Bound drawer</span>
+          Filter the current results.
+        </ds-drawer>
+        <p data-testid="bound-drawer-open-state">{{ drawerOpen() }}</p>
+        <p data-testid="bound-drawer-events">
+          open={{ drawerOpenCount() }} request={{ drawerRequestSource() }}
+          close={{ drawerCloseReturn() }}
+        </p>
+        <button
+          type="button"
+          data-testid="required-drawer-open"
+          (click)="requiredDrawerOpen.set(true)"
+        >
+          Open required drawer
+        </button>
+        <ds-drawer
+          data-testid="required-drawer"
+          label="Required drawer"
+          dismissible="false"
+          [(open)]="requiredDrawerOpen"
+          (dsDismissAttempt)="onDrawerDismissAttempt($event)"
+        >
+          <span slot="header">Required drawer</span>
+          Choose an action to continue.
+        </ds-drawer>
+        <p data-testid="required-drawer-open-state">
+          {{ requiredDrawerOpen() }}
+        </p>
+        <p data-testid="required-drawer-dismiss-source">
+          {{ drawerDismissSource() }}
+        </p>
+        <ds-drawer
+          data-testid="static-drawer"
+          placement="bottom"
+          dismissible="false"
+          label="Static drawer"
+          close-label="Dismiss static drawer"
+        >
+          Static drawer body
+        </ds-drawer>
+
+        <ds-tabs
+          data-testid="bound-tabs"
+          label="Bound tabs"
+          [(activeTab)]="tabsActive"
+          (dsTabChange)="onTabsChange($event)"
+        >
+          <ds-tab slot="tab" name="profile">Profile</ds-tab>
+          <ds-tab slot="tab" name="billing">Billing</ds-tab>
+          <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+          <ds-tab-panel name="billing">Billing panel</ds-tab-panel>
+        </ds-tabs>
+        <p data-testid="bound-tabs-active">{{ tabsActive() }}</p>
+        <p data-testid="bound-tabs-detail">
+          name={{ tabsDetailName() }} previous={{ tabsDetailPrevious() }}
+        </p>
+        <button
+          type="button"
+          data-testid="bound-tabs-set"
+          (click)="tabsActive.set('billing')"
+        >
+          Show billing
+        </button>
+        <ds-tabs
+          data-testid="static-tabs"
+          active-tab="billing"
+          orientation="vertical"
+          activation="manual"
+          hidden-until-found
+          label="Static tabs"
+        >
+          <ds-tab slot="tab" name="profile">Profile</ds-tab>
+          <ds-tab slot="tab" name="billing">Billing</ds-tab>
+          <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+          <ds-tab-panel name="billing">Billing panel</ds-tab-panel>
+        </ds-tabs>
+
+        <ds-accordion>
+          <ds-accordion-item
+            data-testid="bound-accordion-item"
+            heading="Bound item"
+            [(open)]="accordionOpen"
+            (dsToggle)="onAccordionToggle($event)"
+          >
+            Bound accordion panel
+          </ds-accordion-item>
+        </ds-accordion>
+        <p data-testid="bound-accordion-open-state">{{ accordionOpen() }}</p>
+        <p data-testid="bound-accordion-detail">
+          open={{ accordionDetailOpen() }}
+        </p>
+        <button
+          type="button"
+          data-testid="bound-accordion-set"
+          (click)="accordionOpen.set(true)"
+        >
+          Expand item
+        </button>
+        <ds-accordion heading-level="2">
+          <ds-accordion-item
+            data-testid="static-accordion-item"
+            heading="Static item"
+            heading-level="2"
+            hidden-until-found
+            [open]="true"
+          >
+            Static accordion panel
+          </ds-accordion-item>
+        </ds-accordion>
+
+        <ds-tooltip
+          data-testid="bound-tooltip"
+          content="Bound tooltip"
+          delay="0"
+          hide-delay="0"
+          [(open)]="tooltipOpen"
+          (dsShow)="onTooltipShow()"
+          (dsHide)="onTooltipHide()"
+        >
+          <button type="button" data-testid="bound-tooltip-trigger">
+            Hover me
+          </button>
+        </ds-tooltip>
+        <p data-testid="bound-tooltip-open-state">{{ tooltipOpen() }}</p>
+        <p data-testid="bound-tooltip-events">
+          show={{ tooltipShowCount() }} hide={{ tooltipHideCount() }}
+        </p>
+        <button
+          type="button"
+          data-testid="bound-tooltip-set"
+          (click)="tooltipOpen.set(true)"
+        >
+          Show tooltip
+        </button>
+        <ds-tooltip
+          data-testid="static-tooltip"
+          content="Static tooltip"
+          placement="bottom"
+          mode="label"
+          delay="0"
+        >
+          <button type="button">Static trigger</button>
+        </ds-tooltip>
+      </section>
     </main>
   `,
 })
@@ -1265,6 +1514,31 @@ export class App {
   readonly tableSelectionLast = signal('');
   readonly tableFirstRowName = signal('Ada Lovelace');
 
+  readonly modalOpen = signal(false);
+  readonly requiredModalOpen = signal(false);
+  readonly modalOpenCount = signal(0);
+  readonly modalRequestSource = signal('');
+  readonly modalCloseReturn = signal('');
+  readonly modalDismissSource = signal('');
+
+  readonly drawerOpen = signal(false);
+  readonly requiredDrawerOpen = signal(false);
+  readonly drawerOpenCount = signal(0);
+  readonly drawerRequestSource = signal('');
+  readonly drawerCloseReturn = signal('');
+  readonly drawerDismissSource = signal('');
+
+  readonly tabsActive = signal('profile');
+  readonly tabsDetailName = signal('');
+  readonly tabsDetailPrevious = signal('');
+
+  readonly accordionOpen = signal(false);
+  readonly accordionDetailOpen = signal(false);
+
+  readonly tooltipOpen = signal(false);
+  readonly tooltipShowCount = signal(0);
+  readonly tooltipHideCount = signal(0);
+
   resetSignal(): void {
     const next = emptyFixtureModel();
     this.signalForm().reset(next);
@@ -1381,6 +1655,55 @@ export class App {
     this.tableSortColumn.set(detail.columnId ?? '');
     this.tableSortDirection.set(detail.direction ?? 'none');
     this.tableSortCount.update((count) => count + 1);
+  }
+
+  onModalOpen(): void {
+    this.modalOpenCount.update((count) => count + 1);
+  }
+
+  onModalRequestClose(event: CustomEvent<DsModalCloseEventDetail>): void {
+    this.modalRequestSource.set(event.detail.source);
+  }
+
+  onModalClose(detail: DsModalClosedEventDetail): void {
+    this.modalCloseReturn.set(detail.returnValue);
+  }
+
+  onModalDismissAttempt(detail: DsModalDismissAttemptEventDetail): void {
+    this.modalDismissSource.set(detail.source);
+  }
+
+  onDrawerOpen(): void {
+    this.drawerOpenCount.update((count) => count + 1);
+  }
+
+  onDrawerRequestClose(event: CustomEvent<DsDrawerCloseEventDetail>): void {
+    this.drawerRequestSource.set(event.detail.source);
+  }
+
+  onDrawerClose(detail: DsDrawerClosedEventDetail): void {
+    this.drawerCloseReturn.set(detail.returnValue);
+  }
+
+  onDrawerDismissAttempt(detail: DsDrawerDismissAttemptEventDetail): void {
+    this.drawerDismissSource.set(detail.source);
+  }
+
+  onTabsChange(detail: DsTabChangeEventDetail): void {
+    this.tabsDetailName.set(detail.name);
+    this.tabsDetailPrevious.set(detail.previousName);
+  }
+
+  onAccordionToggle(detail: DsAccordionToggleEventDetail): void {
+    this.accordionDetailOpen.set(detail.open);
+  }
+
+  onTooltipShow(): void {
+    this.tooltipShowCount.update((count) => count + 1);
+  }
+
+  onTooltipHide(): void {
+    this.tooltipHideCount.update((count) => count + 1);
   }
 
   onTableSelectionChange(

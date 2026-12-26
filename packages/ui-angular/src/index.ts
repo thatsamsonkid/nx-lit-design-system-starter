@@ -22,6 +22,14 @@ export { DsSelectDirective } from './select/ds-select.directive.js';
 export { DsSidebarDirective } from './sidebar/ds-sidebar.directive.js';
 export { DsSwitchDirective } from './switch/ds-switch.directive.js';
 export { DsTextInputDirective } from './text-input/ds-text-input.directive.js';
+export { DsModalDirective } from './modal/ds-modal.directive.js';
+export { DsDrawerDirective } from './drawer/ds-drawer.directive.js';
+export { DsTabsDirective } from './tabs/ds-tabs.directive.js';
+export { DsTabDirective } from './tabs/ds-tab.directive.js';
+export { DsTabPanelDirective } from './tabs/ds-tab-panel.directive.js';
+export { DsAccordionDirective } from './accordion/ds-accordion.directive.js';
+export { DsAccordionItemDirective } from './accordion/ds-accordion-item.directive.js';
+export { DsTooltipDirective } from './tooltip/ds-tooltip.directive.js';
 export type {
   DsFormCheckboxControl,
   DsFormValueControl,

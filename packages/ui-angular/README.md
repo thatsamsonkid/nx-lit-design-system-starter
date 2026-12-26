@@ -16,8 +16,9 @@ element-selector directives:
 - `#84` `DsSidebarDirective` for `<ds-sidebar>`
 - `#85` `DsCarouselDirective` for `<ds-carousel>`
 - `#82` `DsDataTableDirective` for `<ds-data-table>`
+- `#122` `DsModalDirective`, `DsDrawerDirective`, `DsTabsDirective`, `DsAccordionItemDirective`, and `DsTooltipDirective`
 
-`#53`–`#59`, `#82`, `#83`, `#84`, `#85`, and `#94` ship in this package.
+`#53`–`#59`, `#82`, `#83`, `#84`, `#85`, `#94`, and `#122` ship in this package.
 
 `"private": true` until publishing is explicitly requested.
 
@@ -81,6 +82,11 @@ import {
   DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
+  DsModalDirective,
+  DsDrawerDirective,
+  DsTabsDirective,
+  DsAccordionItemDirective,
+  DsTooltipDirective,
   importDefineWhenBrowser,
 } from '@acme-ds/ui-angular';
 
@@ -96,6 +102,11 @@ await importDefineWhenBrowser(() => import('@acme-ds/ui/pagination/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
 await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/drawer/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/tabs/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/accordion/define'));
+await importDefineWhenBrowser(() => import('@acme-ds/ui/tooltip/define'));
 ```
 
 `DsTextInputDirective` (`selector: 'ds-text-input'`) implements
@@ -237,6 +248,17 @@ element already matches, so those events do not double-fire. Optional
 omitted bindings never overwrite static HTML attributes. Toolbar,
 caption, empty, and loading content project directly onto the custom
 element slots.
+
+`DsModalDirective` (`selector: 'ds-modal'`) and `DsDrawerDirective`
+(`selector: 'ds-drawer'`) keep `open` in sync with `ds-open` / `ds-close`.
+`(dsRequestClose)` re-emits the live cancelable event. `(dsDismissAttempt)`
+reports a blocked Escape or backdrop click when `dismissible` is `false`.
+`DsTabsDirective` (`selector: 'ds-tabs'`) keeps `activeTab` in sync with
+`ds-tab-change`. `DsAccordionItemDirective` (`selector: 'ds-accordion-item'`)
+keeps `open` in sync with `ds-toggle`. `DsTooltipDirective`
+(`selector: 'ds-tooltip'`) keeps `open` in sync with `ds-show` / `ds-hide`.
+Optional configuration inputs default to `undefined` so omitted bindings
+never overwrite static HTML attributes.
 
 ## Optional `FormUiControl` forwarding
 

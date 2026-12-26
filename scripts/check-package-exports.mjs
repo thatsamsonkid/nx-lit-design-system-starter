@@ -226,8 +226,10 @@ assert(indexDts.includes('DsTabPanel'), 'root declarations must export DsTabPane
 assert(indexDts.includes('DsTabChangeEventDetail'), 'root declarations must export DsTabChangeEventDetail');
 assert(indexDts.includes('DsModal'), 'root declarations must export DsModal');
 assert(indexDts.includes('DsModalCloseEventDetail'), 'root declarations must export DsModalCloseEventDetail');
+assert(indexDts.includes('DsModalDismissAttemptEventDetail'), 'root declarations must export DsModalDismissAttemptEventDetail');
 assert(indexDts.includes('DsDrawer'), 'root declarations must export DsDrawer');
 assert(indexDts.includes('DsDrawerCloseEventDetail'), 'root declarations must export DsDrawerCloseEventDetail');
+assert(indexDts.includes('DsDrawerDismissAttemptEventDetail'), 'root declarations must export DsDrawerDismissAttemptEventDetail');
 assert(indexDts.includes('DsTooltip'), 'root declarations must export DsTooltip');
 assert(indexDts.includes('DsSelect'), 'root declarations must export DsSelect');
 assert(indexDts.includes('DsOption'), 'root declarations must export DsOption');
@@ -263,8 +265,10 @@ assert(tabsDts.includes('DsTabs'), 'tabs declarations must export DsTabs');
 assert(tabsDts.includes('DsTab'), 'tabs declarations must export DsTab');
 assert(tabsDts.includes('DsTabPanel'), 'tabs declarations must export DsTabPanel');
 assert(modalDts.includes('export declare class DsModal'), 'modal declarations must export DsModal');
+assert(modalDts.includes('DsModalDismissAttemptEventDetail'), 'modal declarations must export DsModalDismissAttemptEventDetail');
 assert(drawerDts.includes('export declare class DsDrawer'), 'drawer declarations must export DsDrawer');
 assert(drawerDts.includes('DsDrawerCloseEventDetail'), 'drawer declarations must export DsDrawerCloseEventDetail');
+assert(drawerDts.includes('DsDrawerDismissAttemptEventDetail'), 'drawer declarations must export DsDrawerDismissAttemptEventDetail');
 assert(tooltipDts.includes('export declare class DsTooltip'), 'tooltip declarations must export DsTooltip');
 assert(selectDts.includes('DsSelect'), 'select declarations must export DsSelect');
 assert(selectDts.includes('DsOption'), 'select declarations must export DsOption');
@@ -304,8 +308,8 @@ import type { DsCounter, DsCounterChangeEventDetail } from '@acme-ds/ui/counter'
 import type { DsAccordion, DsAccordionItem, DsAccordionToggleEventDetail } from '@acme-ds/ui/accordion';
 import type { DsList, DsListItem, DsListItemSelectEventDetail } from '@acme-ds/ui/list';
 import type { DsTab, DsTabChangeEventDetail, DsTabPanel, DsTabs } from '@acme-ds/ui/tabs';
-import type { DsModal, DsModalCloseEventDetail } from '@acme-ds/ui/modal';
-import type { DsDrawer, DsDrawerCloseEventDetail } from '@acme-ds/ui/drawer';
+import type { DsModal, DsModalCloseEventDetail, DsModalDismissAttemptEventDetail } from '@acme-ds/ui/modal';
+import type { DsDrawer, DsDrawerCloseEventDetail, DsDrawerDismissAttemptEventDetail } from '@acme-ds/ui/drawer';
 import type { DsTooltip } from '@acme-ds/ui/tooltip';
 import type { DsOption, DsSelect, DsSelectChangeEventDetail } from '@acme-ds/ui/select';
 import type { DsDatePicker, DsDatePickerChangeEventDetail } from '@acme-ds/ui/date-picker';
@@ -349,8 +353,10 @@ export type ExportCheck =
   | DsTabChangeEventDetail
   | DsModal
   | DsModalCloseEventDetail
+  | DsModalDismissAttemptEventDetail
   | DsDrawer
   | DsDrawerCloseEventDetail
+  | DsDrawerDismissAttemptEventDetail
   | DsTooltip
   | DsSelect
   | DsOption
@@ -484,6 +490,38 @@ assert(
   'ui-angular declarations must export DsDataTableDirective',
 );
 assert(
+  uiAngularDts.includes('DsModalDirective'),
+  'ui-angular declarations must export DsModalDirective',
+);
+assert(
+  uiAngularDts.includes('DsDrawerDirective'),
+  'ui-angular declarations must export DsDrawerDirective',
+);
+assert(
+  uiAngularDts.includes('DsTabsDirective'),
+  'ui-angular declarations must export DsTabsDirective',
+);
+assert(
+  uiAngularDts.includes('DsAccordionItemDirective'),
+  'ui-angular declarations must export DsAccordionItemDirective',
+);
+assert(
+  uiAngularDts.includes('DsTooltipDirective'),
+  'ui-angular declarations must export DsTooltipDirective',
+);
+assert(
+  uiAngularDts.includes('DsTabDirective'),
+  'ui-angular declarations must export DsTabDirective',
+);
+assert(
+  uiAngularDts.includes('DsTabPanelDirective'),
+  'ui-angular declarations must export DsTabPanelDirective',
+);
+assert(
+  uiAngularDts.includes('DsAccordionDirective'),
+  'ui-angular declarations must export DsAccordionDirective',
+);
+assert(
   angularFixtureSources.includes('"strictTemplates": true'),
   'apps/angular-fixture must enable strictTemplates',
 );
@@ -514,6 +552,14 @@ writeFileSync(
   DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
+  DsModalDirective,
+  DsDrawerDirective,
+  DsTabsDirective,
+  DsTabDirective,
+  DsTabPanelDirective,
+  DsAccordionDirective,
+  DsAccordionItemDirective,
+  DsTooltipDirective,
   FormCheckboxControl,
   FormValueControl,
 } from '@acme-ds/ui-angular';
@@ -544,7 +590,15 @@ export type AngularExportCheck =
   | DsCarouselDirective
   | DsDataTableDirective
   | DsPaginationDirective
-  | DsSidebarDirective;
+  | DsSidebarDirective
+  | DsModalDirective
+  | DsDrawerDirective
+  | DsTabsDirective
+  | DsTabDirective
+  | DsTabPanelDirective
+  | DsAccordionDirective
+  | DsAccordionItemDirective
+  | DsTooltipDirective;
 
 export const angularExportFns = {
   canRegisterCustomElements,

@@ -23,6 +23,31 @@ export type DialogWithClosedBy = HTMLDialogElement & {
 
 export type DialogOverlayRole = 'dialog' | 'alertdialog';
 export type DialogOverlayCloseSource = 'escape' | 'backdrop' | 'close-button' | 'api';
+export type DialogDismissAttemptSource = 'escape' | 'backdrop';
+
+export interface DialogDismissAttemptEventDetail {
+  source: DialogDismissAttemptSource;
+  originalEvent: Event;
+}
+
+/**
+ * Emits `ds-dismiss-attempt` when a non-dismissible overlay blocks Escape or
+ * a backdrop click. The overlay stays open.
+ */
+export function dispatchDismissAttempt(
+  host: HTMLElement,
+  source: DialogDismissAttemptSource,
+  originalEvent: Event,
+): void {
+  originalEvent.preventDefault();
+  host.dispatchEvent(
+    new CustomEvent<DialogDismissAttemptEventDetail>('ds-dismiss-attempt', {
+      bubbles: true,
+      composed: true,
+      detail: { source, originalEvent },
+    }),
+  );
+}
 
 /**
  * Walks nested shadow roots to find the currently focused element.

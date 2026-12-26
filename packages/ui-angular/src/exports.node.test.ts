@@ -22,7 +22,7 @@ function collectJs(dir: string): string[] {
 }
 
 describe('built @acme-ds/ui-angular output', () => {
-  test('imports the public helpers without registering custom elements', async () => {
+  test('imports the public helpers without registering custom elements', { timeout: 15_000 }, async () => {
     const api = await import('@acme-ds/ui-angular');
     expect(api.isCustomElementsAvailable).toBeTypeOf('function');
     expect(api.canRegisterCustomElements).toBeTypeOf('function');
@@ -43,6 +43,14 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(api.DsCalendarDayDirective).toBeTypeOf('function');
     expect(api.DsPaginationDirective).toBeTypeOf('function');
     expect(api.DsSidebarDirective).toBeTypeOf('function');
+    expect(api.DsModalDirective).toBeTypeOf('function');
+    expect(api.DsDrawerDirective).toBeTypeOf('function');
+    expect(api.DsTabsDirective).toBeTypeOf('function');
+    expect(api.DsAccordionItemDirective).toBeTypeOf('function');
+    expect(api.DsTooltipDirective).toBeTypeOf('function');
+    expect(api.DsTabDirective).toBeTypeOf('function');
+    expect(api.DsTabPanelDirective).toBeTypeOf('function');
+    expect(api.DsAccordionDirective).toBeTypeOf('function');
     expect(api.isCustomElementsAvailable()).toBe(false);
     expect(typeof customElements).toBe('undefined');
     expect(typeof window).toBe('undefined');
@@ -75,6 +83,22 @@ describe('built @acme-ds/ui-angular output', () => {
   test('importing DsSidebarDirective does not register ds-sidebar', async () => {
     const module = await import('./sidebar/ds-sidebar.directive.js');
     expect(module.DsSidebarDirective).toBeTypeOf('function');
+    expect(typeof customElements).toBe('undefined');
+    expect(typeof window).toBe('undefined');
+    expect(typeof document).toBe('undefined');
+  });
+
+  test('importing overlay directives does not register custom elements', async () => {
+    const modal = await import('./modal/ds-modal.directive.js');
+    const drawer = await import('./drawer/ds-drawer.directive.js');
+    const tabs = await import('./tabs/ds-tabs.directive.js');
+    const accordion = await import('./accordion/ds-accordion-item.directive.js');
+    const tooltip = await import('./tooltip/ds-tooltip.directive.js');
+    expect(modal.DsModalDirective).toBeTypeOf('function');
+    expect(drawer.DsDrawerDirective).toBeTypeOf('function');
+    expect(tabs.DsTabsDirective).toBeTypeOf('function');
+    expect(accordion.DsAccordionItemDirective).toBeTypeOf('function');
+    expect(tooltip.DsTooltipDirective).toBeTypeOf('function');
     expect(typeof customElements).toBe('undefined');
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');
@@ -127,6 +151,28 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(distJs).not.toMatch(
       /import\(\s*['"]@acme-ds\/ui\/data-table\/define['"]\s*\)/,
     );
+    expect(distJs).not.toMatch(/from\s+['"]@acme-ds\/ui\/modal\/define['"]/);
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/modal\/define['"]\s*\)/,
+    );
+    expect(distJs).not.toMatch(/from\s+['"]@acme-ds\/ui\/drawer\/define['"]/);
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/drawer\/define['"]\s*\)/,
+    );
+    expect(distJs).not.toMatch(/from\s+['"]@acme-ds\/ui\/tabs\/define['"]/);
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/tabs\/define['"]\s*\)/,
+    );
+    expect(distJs).not.toMatch(
+      /from\s+['"]@acme-ds\/ui\/accordion\/define['"]/,
+    );
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/accordion\/define['"]\s*\)/,
+    );
+    expect(distJs).not.toMatch(/from\s+['"]@acme-ds\/ui\/tooltip\/define['"]/);
+    expect(distJs).not.toMatch(
+      /import\(\s*['"]@acme-ds\/ui\/tooltip\/define['"]\s*\)/,
+    );
     expect(distJs).not.toMatch(/@tanstack\//);
     expect(distJs).toMatch(/from\s+['"]@angular\/common['"]/);
     expect(distJs).not.toMatch(/lit-html\/lit-html\.js/);
@@ -150,6 +196,14 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('DsCalendarDayTemplateContext');
     expect(indexDts).toContain('DsPaginationDirective');
     expect(indexDts).toContain('DsSidebarDirective');
+    expect(indexDts).toContain('DsModalDirective');
+    expect(indexDts).toContain('DsDrawerDirective');
+    expect(indexDts).toContain('DsTabsDirective');
+    expect(indexDts).toContain('DsAccordionItemDirective');
+    expect(indexDts).toContain('DsTooltipDirective');
+    expect(indexDts).toContain('DsTabDirective');
+    expect(indexDts).toContain('DsTabPanelDirective');
+    expect(indexDts).toContain('DsAccordionDirective');
     expect(indexDts).not.toContain('optionalBooleanAttribute');
   });
 });

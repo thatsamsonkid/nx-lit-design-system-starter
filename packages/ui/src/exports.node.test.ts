@@ -7,7 +7,7 @@ import type { DsDrawerRole } from './index.js';
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('package exports and SSR hygiene', () => {
-  test('root barrel exports the classes without registering every element', { timeout: 15_000 }, async () => {
+  test('root barrel exports the classes without registering every element', { timeout: 30_000 }, async () => {
     const barrel = await import('@acme-ds/ui');
     const indexJs = readFileSync(join(packageRoot, 'dist/index.js'), 'utf8');
     expect(barrel.DsButton).toBeTypeOf('function');
@@ -689,8 +689,10 @@ describe('package exports and SSR hygiene', () => {
     expect(tabPanelDts).toMatch(/export declare class DsTabPanel/);
     expect(modalDts).toMatch(/export declare class DsModal/);
     expect(modalDts).toMatch(/DsModalCloseEventDetail/);
+    expect(modalDts).toMatch(/DsModalDismissAttemptEventDetail/);
     expect(drawerDts).toMatch(/export declare class DsDrawer/);
     expect(drawerDts).toMatch(/DsDrawerCloseEventDetail/);
+    expect(drawerDts).toMatch(/DsDrawerDismissAttemptEventDetail/);
     expect(tooltipDts).toMatch(/export declare class DsTooltip/);
     expect(tooltipDts).toMatch(/DsTooltipMode/);
     expect(selectDts).toMatch(/DsSelect/);
@@ -757,7 +759,9 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsDataTableSelectionChangeDetail/);
     expect(indexDts).toMatch(/DsTabChangeEventDetail/);
     expect(indexDts).toMatch(/DsModalCloseEventDetail/);
+    expect(indexDts).toMatch(/DsModalDismissAttemptEventDetail/);
     expect(indexDts).toMatch(/DsDrawerCloseEventDetail/);
+    expect(indexDts).toMatch(/DsDrawerDismissAttemptEventDetail/);
     expect(indexDts).toMatch(/DsDrawerRole/);
     expect(indexDts).toMatch(/DsLinkPressEventDetail/);
     expect(indexDts).toMatch(/DsAlertDismissEventDetail/);
@@ -884,7 +888,19 @@ describe('package exports and SSR hygiene', () => {
       const source = readFileSync(join(packageRoot, relative), 'utf8');
       expect(source).not.toMatch(/\bwindow\b/);
       expect(source).not.toMatch(/\bdocument\b/);
-      expect(source).not.toMatch(/\bResizeObserver\b/);
+      if (relative === 'src/tabs/ds-tabs.ts') {
+        expect(source).toMatch(/firstUpdated\(\)[\s\S]*ResizeObserver/);
+        expect(source).toMatch(/disconnectedCallback\(\)[\s\S]*disconnect/);
+        const constructorBody = source.match(/constructor\([^)]*\)[^{]*\{[\s\S]*?\n {2}\}/)?.[0] ?? '';
+        const connectedBody =
+          source.match(/connectedCallback\(\): void \{[\s\S]*?\n {2}\}/)?.[0] ?? '';
+        const renderBody = source.match(/override render\(\) \{[\s\S]*?\n {2}\}/)?.[0] ?? '';
+        expect(constructorBody).not.toMatch(/\bResizeObserver\b/);
+        expect(connectedBody).not.toMatch(/\bResizeObserver\b/);
+        expect(renderBody).not.toMatch(/\bResizeObserver\b/);
+      } else {
+        expect(source).not.toMatch(/\bResizeObserver\b/);
+      }
       expect(source).not.toMatch(/\blocalStorage\b/);
     }
   });

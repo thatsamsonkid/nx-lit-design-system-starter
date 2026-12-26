@@ -29,6 +29,16 @@ import { ComponentDocLayout } from '../../component-doc-layout';
           <ds-tab-panel name="overview">Searchable overview copy.</ds-tab-panel>
           <ds-tab-panel name="notes">Search for “renewal date” to activate this tab.</ds-tab-panel>
         </ds-tabs>
+        <ds-tabs label="Overflow" style="width: 16rem; max-width: 16rem;">
+          <ds-tab slot="tab" name="profile">Profile details</ds-tab>
+          <ds-tab slot="tab" name="billing">Billing history</ds-tab>
+          <ds-tab slot="tab" name="team">Team members</ds-tab>
+          <ds-tab slot="tab" name="security">Security settings</ds-tab>
+          <ds-tab-panel name="profile">Horizontal overflow shows previous and next buttons.</ds-tab-panel>
+          <ds-tab-panel name="billing">Billing panel.</ds-tab-panel>
+          <ds-tab-panel name="team">Team panel.</ds-tab-panel>
+          <ds-tab-panel name="security">Security panel.</ds-tab-panel>
+        </ds-tabs>
       </div>
       <pre id="docs-tabs-log" aria-live="polite">{{ changeLog }}</pre>
     </docs-component-doc-layout>

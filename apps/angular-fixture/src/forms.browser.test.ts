@@ -22,6 +22,11 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/sidebar/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/carousel/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/data-table/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/modal/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/drawer/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/tabs/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/accordion/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/tooltip/define'));
   await customElements.whenDefined('ds-text-input');
   await customElements.whenDefined('ds-checkbox');
   await customElements.whenDefined('ds-switch');
@@ -36,6 +41,14 @@ async function registerFixtureElements(): Promise<void> {
   await customElements.whenDefined('ds-sidebar');
   await customElements.whenDefined('ds-carousel');
   await customElements.whenDefined('ds-data-table');
+  await customElements.whenDefined('ds-modal');
+  await customElements.whenDefined('ds-drawer');
+  await customElements.whenDefined('ds-tabs');
+  await customElements.whenDefined('ds-tab');
+  await customElements.whenDefined('ds-tab-panel');
+  await customElements.whenDefined('ds-accordion');
+  await customElements.whenDefined('ds-accordion-item');
+  await customElements.whenDefined('ds-tooltip');
 }
 
 async function mountApp(): Promise<{ appRef: ApplicationRef; app: App }> {

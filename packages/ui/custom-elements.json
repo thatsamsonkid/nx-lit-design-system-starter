@@ -6366,6 +6366,22 @@
         },
         {
           "kind": "js",
+          "name": "DsDrawerDismissAttemptEventDetail",
+          "declaration": {
+            "name": "DsDrawerDismissAttemptEventDetail",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerDismissAttemptSource",
+          "declaration": {
+            "name": "DsDrawerDismissAttemptSource",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsDrawerPlacement",
           "declaration": {
             "name": "DsDrawerPlacement",
@@ -6625,6 +6641,13 @@
               },
               "description": "Fired before closing. Cancelable. `preventDefault()` keeps the drawer open.",
               "name": "ds-request-close"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<DsDrawerDismissAttemptEventDetail>"
+              },
+              "description": "Fired when Escape or a backdrop click is blocked because `dismissible` is `false`.",
+              "name": "ds-dismiss-attempt"
             }
           ],
           "attributes": [
@@ -6736,6 +6759,22 @@
           "name": "DsDrawerCloseSource",
           "declaration": {
             "name": "DsDrawerCloseSource",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerDismissAttemptEventDetail",
+          "declaration": {
+            "name": "DsDrawerDismissAttemptEventDetail",
+            "module": "./ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerDismissAttemptSource",
+          "declaration": {
+            "name": "DsDrawerDismissAttemptSource",
             "module": "./ds-drawer.js"
           }
         },
@@ -7284,6 +7323,22 @@
         },
         {
           "kind": "js",
+          "name": "DsModalDismissAttemptEventDetail",
+          "declaration": {
+            "name": "DsModalDismissAttemptEventDetail",
+            "module": "./modal/ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalDismissAttemptSource",
+          "declaration": {
+            "name": "DsModalDismissAttemptSource",
+            "module": "./modal/ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsModalSize",
           "declaration": {
             "name": "DsModalSize",
@@ -7319,6 +7374,22 @@
           "name": "DsDrawerCloseSource",
           "declaration": {
             "name": "DsDrawerCloseSource",
+            "module": "./drawer/ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerDismissAttemptEventDetail",
+          "declaration": {
+            "name": "DsDrawerDismissAttemptEventDetail",
+            "module": "./drawer/ds-drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsDrawerDismissAttemptSource",
+          "declaration": {
+            "name": "DsDrawerDismissAttemptSource",
             "module": "./drawer/ds-drawer.js"
           }
         },
@@ -8555,6 +8626,22 @@
         },
         {
           "kind": "js",
+          "name": "DsModalDismissAttemptEventDetail",
+          "declaration": {
+            "name": "DsModalDismissAttemptEventDetail",
+            "module": "./ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsModalDismissAttemptSource",
+          "declaration": {
+            "name": "DsModalDismissAttemptSource",
+            "module": "./ds-modal.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsModalRole",
           "declaration": {
             "name": "DsModalRole",
@@ -8814,6 +8901,13 @@
               },
               "description": "Fired before closing. Cancelable. `preventDefault()` keeps the modal open.",
               "name": "ds-request-close"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<DsModalDismissAttemptEventDetail>"
+              },
+              "description": "Fired when Escape or a backdrop click is blocked because `dismissible` is `false`.",
+              "name": "ds-dismiss-attempt"
             }
           ],
           "attributes": [
@@ -12584,7 +12678,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A WAI-ARIA tabs composite that owns slotted `<ds-tab>` and\n`<ds-tab-panel>` elements paired by `name`.\n\nImport `@acme-ds/ui/tabs` for the classes, then `@acme-ds/ui/tabs/define`\nto register `<ds-tabs>`, `<ds-tab>`, and `<ds-tab-panel>`. There is no\nseparate `./tab` or `./tab-panel` subpath.",
+          "description": "A WAI-ARIA tabs composite that owns slotted `<ds-tab>` and\n`<ds-tab-panel>` elements paired by `name`.\n\nImport `@acme-ds/ui/tabs` for the classes, then `@acme-ds/ui/tabs/define`\nto register `<ds-tabs>`, `<ds-tab>`, and `<ds-tab-panel>`. There is no\nseparate `./tab` or `./tab-panel` subpath.\n\nHorizontal tab lists scroll when they overflow. Previous/next buttons\nappear only while the list is wider than its container. Vertical\norientation is unchanged.",
           "name": "DsTabs",
           "cssProperties": [
             {
@@ -12596,8 +12690,16 @@
               "name": "--ds-color-fg"
             },
             {
+              "description": "Overflow button color.",
+              "name": "--ds-color-muted"
+            },
+            {
               "description": "Tab list divider.",
               "name": "--ds-color-border"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
             },
             {
               "description": "Compact gap.",
@@ -12614,6 +12716,18 @@
             {
               "description": "Text line height.",
               "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled overflow button opacity.",
+              "name": "--ds-opacity-disabled"
+            },
+            {
+              "description": "Overflow button transition duration.",
+              "name": "--ds-motion-duration-fast"
+            },
+            {
+              "description": "Overflow button transition easing.",
+              "name": "--ds-motion-easing"
             }
           ],
           "cssParts": [
@@ -12628,6 +12742,10 @@
             {
               "description": "Panel region wrapping the default slot.",
               "name": "panels"
+            },
+            {
+              "description": "Previous/next overflow scroll buttons.",
+              "name": "scroll-button"
             }
           ],
           "slots": [
