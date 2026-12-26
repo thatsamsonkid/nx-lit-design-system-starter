@@ -412,6 +412,46 @@ async function main() {
     );
     await checkboxPage.close();
 
+    const textareaPage = await browser.newPage();
+    const textareaUrl = `${server.origin}${basePath}components/ds-textarea/`;
+    const textareaVisit = await collectPageIssues(textareaPage, textareaUrl);
+    assert(
+      textareaVisit.response?.ok(),
+      `ds-textarea page failed: ${textareaVisit.response?.status()}`,
+    );
+    await textareaPage.locator('[data-snippet-tab="angular"]').click();
+    await textareaPage.locator('[data-snippet-tab="angular"][aria-selected="true"]').waitFor();
+    const textareaAngular = await textareaPage.locator('[data-snippet-panel]').innerText();
+    assert(
+      textareaAngular.includes('DsTextareaDirective') &&
+        textareaAngular.includes('[formField]') &&
+        textareaAngular.includes("import('@acme-ds/ui/textarea/define')"),
+      'ds-textarea Angular snippet missing Signal Forms directive usage',
+    );
+    const textareaNote = await textareaPage.locator('.snippet-note').innerText();
+    assert(
+      !textareaNote.includes('`'),
+      `ds-textarea Angular note still has backticks: ${textareaNote}`,
+    );
+    await textareaPage.locator('[data-snippet-tab="vanilla"]').click();
+    await textareaPage.locator('[data-snippet-tab="vanilla"][aria-selected="true"]').waitFor();
+    const textareaVanilla = await textareaPage.locator('[data-snippet-panel]').innerText();
+    assert(
+      textareaVanilla.includes('@acme-ds/ui/textarea/define'),
+      'ds-textarea Vanilla snippet missing define import',
+    );
+    const textareaHost = textareaPage.locator('#docs-demo-textarea');
+    await textareaHost.waitFor();
+    const textareaHasShadow = await textareaHost.evaluate((element) =>
+      Boolean(element.shadowRoot),
+    );
+    assert(textareaHasShadow, 'Live ds-textarea did not render Shadow DOM');
+    assert(
+      textareaVisit.consoleErrors.length === 0,
+      `Console errors on ds-textarea page: ${textareaVisit.consoleErrors.join(' | ')}`,
+    );
+    await textareaPage.close();
+
     const prerenderHtml = readFileSync(join(pagesDir, 'index.html'), 'utf8');
     const prerenderMobileBar = prerenderHtml.match(/<div[^>]*class="mobile-bar"[^>]*>/);
     assert(prerenderMobileBar, 'Prerendered overview HTML is missing .mobile-bar');

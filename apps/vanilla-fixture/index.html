@@ -9,6 +9,7 @@
       ds-link:not(:defined),
       ds-badge:not(:defined),
       ds-text-input:not(:defined),
+      ds-textarea:not(:defined),
       ds-checkbox:not(:defined),
       ds-switch:not(:defined),
       ds-alert:not(:defined),
@@ -45,7 +46,7 @@
     <main>
       <header>
         <h1>Acme design system</h1>
-        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-spinner</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, <code>ds-drawer</code>, <code>ds-tooltip</code>, <code>ds-select</code>, <code>ds-date-picker</code>, <code>ds-calendar</code>, <code>ds-pagination</code>, <code>ds-sidebar</code>, <code>ds-carousel</code>, and <code>ds-data-table</code>.</p>
+        <p>Vanilla HTML fixture for <code>ds-button</code>, <code>ds-link</code>, <code>ds-badge</code>, <code>ds-text-input</code>, <code>ds-textarea</code>, <code>ds-checkbox</code>, <code>ds-switch</code>, <code>ds-alert</code>, <code>ds-card</code>, <code>ds-radio-group</code>, <code>ds-progress</code>, <code>ds-spinner</code>, <code>ds-counter</code>, <code>ds-accordion</code>, <code>ds-list</code>, <code>ds-tabs</code>, <code>ds-modal</code>, <code>ds-drawer</code>, <code>ds-tooltip</code>, <code>ds-select</code>, <code>ds-date-picker</code>, <code>ds-calendar</code>, <code>ds-pagination</code>, <code>ds-sidebar</code>, <code>ds-carousel</code>, and <code>ds-data-table</code>.</p>
         <button type="button" id="theme-toggle">Switch to dark theme</button>
       </header>
 
@@ -105,6 +106,9 @@
             <span slot="prefix">$</span>
             <span slot="suffix">USD</span>
           </ds-text-input>
+          <ds-textarea name="notes" label="Notes" placeholder="Write a short note">
+            <span slot="help">Keep it under 200 characters.</span>
+          </ds-textarea>
           <ds-checkbox name="terms" value="yes">Accept terms</ds-checkbox>
           <ds-switch name="alerts" value="yes">Email alerts</ds-switch>
           <ds-switch name="start-label" label-position="start">Label at start</ds-switch>

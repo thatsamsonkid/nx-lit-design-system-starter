@@ -17,6 +17,7 @@
     "./dist/link/define.js",
     "./dist/badge/define.js",
     "./dist/text-input/define.js",
+    "./dist/textarea/define.js",
     "./dist/checkbox/define.js",
     "./dist/switch/define.js",
     "./dist/alert/define.js",
@@ -76,6 +77,14 @@
     "./text-input/define": {
       "types": "./dist/text-input/define.d.ts",
       "default": "./dist/text-input/define.js"
+    },
+    "./textarea": {
+      "types": "./dist/textarea/ds-textarea.d.ts",
+      "default": "./dist/textarea/ds-textarea.js"
+    },
+    "./textarea/define": {
+      "types": "./dist/textarea/define.d.ts",
+      "default": "./dist/textarea/define.js"
     },
     "./checkbox": {
       "types": "./dist/checkbox/ds-checkbox.d.ts",

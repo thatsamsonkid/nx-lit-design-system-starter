@@ -29,6 +29,7 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(api.registerCustomElementsWhenBrowser).toBeTypeOf('function');
     expect(api.importDefineWhenBrowser).toBeTypeOf('function');
     expect(api.DsTextInputDirective).toBeTypeOf('function');
+    expect(api.DsTextareaDirective).toBeTypeOf('function');
     expect(api.DsCarouselDirective).toBeTypeOf('function');
     expect(api.DsDataTableDirective).toBeTypeOf('function');
     expect(api.DsCheckboxDirective).toBeTypeOf('function');
@@ -183,6 +184,7 @@ describe('built @acme-ds/ui-angular output', () => {
     expect(indexDts).toContain('FormValueControl');
     expect(indexDts).toContain('FormCheckboxControl');
     expect(indexDts).toContain('DsTextInputDirective');
+    expect(indexDts).toContain('DsTextareaDirective');
     expect(indexDts).toContain('DsCarouselDirective');
     expect(indexDts).toContain('DsDataTableDirective');
     expect(indexDts).toContain('DsCheckboxDirective');

@@ -52,6 +52,9 @@ const badgeJs = readFileSync(join(uiRoot, 'dist/badge/ds-badge.js'), 'utf8');
 const badgeDefineJs = readFileSync(join(uiRoot, 'dist/badge/define.js'), 'utf8');
 const textInputJs = readFileSync(join(uiRoot, 'dist/text-input/ds-text-input.js'), 'utf8');
 const textInputDefineJs = readFileSync(join(uiRoot, 'dist/text-input/define.js'), 'utf8');
+const textareaJs = readFileSync(join(uiRoot, 'dist/textarea/ds-textarea.js'), 'utf8');
+const textareaIndexJs = readFileSync(join(uiRoot, 'dist/textarea/index.js'), 'utf8');
+const textareaDefineJs = readFileSync(join(uiRoot, 'dist/textarea/define.js'), 'utf8');
 const checkboxJs = readFileSync(join(uiRoot, 'dist/checkbox/ds-checkbox.js'), 'utf8');
 const checkboxDefineJs = readFileSync(join(uiRoot, 'dist/checkbox/define.js'), 'utf8');
 const switchJs = readFileSync(join(uiRoot, 'dist/switch/ds-switch.js'), 'utf8');
@@ -100,6 +103,7 @@ const buttonDts = readFileSync(join(uiRoot, 'dist/button/ds-button.d.ts'), 'utf8
 const linkDts = readFileSync(join(uiRoot, 'dist/link/ds-link.d.ts'), 'utf8');
 const badgeDts = readFileSync(join(uiRoot, 'dist/badge/ds-badge.d.ts'), 'utf8');
 const textInputDts = readFileSync(join(uiRoot, 'dist/text-input/ds-text-input.d.ts'), 'utf8');
+const textareaDts = readFileSync(join(uiRoot, 'dist/textarea/ds-textarea.d.ts'), 'utf8');
 const checkboxDts = readFileSync(join(uiRoot, 'dist/checkbox/ds-checkbox.d.ts'), 'utf8');
 const switchDts = readFileSync(join(uiRoot, 'dist/switch/ds-switch.d.ts'), 'utf8');
 const alertDts = readFileSync(join(uiRoot, 'dist/alert/ds-alert.d.ts'), 'utf8');
@@ -121,7 +125,7 @@ const paginationDts = readFileSync(join(uiRoot, 'dist/pagination/ds-pagination.d
 const sidebarDts = readFileSync(join(uiRoot, 'dist/sidebar/ds-sidebar.d.ts'), 'utf8');
 const carouselDts = readFileSync(join(uiRoot, 'dist/carousel/ds-carousel.d.ts'), 'utf8');
 const dataTableDts = readFileSync(join(uiRoot, 'dist/data-table/ds-data-table.d.ts'), 'utf8');
-const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${spinnerJs}\n${spinnerDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${drawerJs}\n${drawerDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${datePickerJs}\n${datePickerDefineJs}\n${calendarJs}\n${calendarDefineJs}\n${paginationJs}\n${paginationDefineJs}\n${sidebarJs}\n${sidebarDefineJs}\n${carouselJs}\n${carouselDefineJs}\n${dataTableJs}\n${dataTableDefineJs}\n${indexJs}`;
+const distJs = `${buttonJs}\n${buttonDefineJs}\n${linkJs}\n${linkDefineJs}\n${badgeJs}\n${badgeDefineJs}\n${textInputJs}\n${textInputDefineJs}\n${textareaJs}\n${textareaIndexJs}\n${textareaDefineJs}\n${checkboxJs}\n${checkboxDefineJs}\n${switchJs}\n${switchDefineJs}\n${alertJs}\n${alertDefineJs}\n${cardJs}\n${cardDefineJs}\n${radioGroupJs}\n${radioGroupDefineJs}\n${progressJs}\n${progressDefineJs}\n${spinnerJs}\n${spinnerDefineJs}\n${counterJs}\n${counterDefineJs}\n${accordionJs}\n${accordionDefineJs}\n${listJs}\n${listDefineJs}\n${tabsJs}\n${tabsDefineJs}\n${modalJs}\n${modalDefineJs}\n${drawerJs}\n${drawerDefineJs}\n${tooltipJs}\n${tooltipDefineJs}\n${selectJs}\n${selectDefineJs}\n${datePickerJs}\n${datePickerDefineJs}\n${calendarJs}\n${calendarDefineJs}\n${paginationJs}\n${paginationDefineJs}\n${sidebarJs}\n${sidebarDefineJs}\n${carouselJs}\n${carouselDefineJs}\n${dataTableJs}\n${dataTableDefineJs}\n${indexJs}`;
 
 assert(/from\s+['"]lit(?:\/[^'"]*)?['"]/.test(distJs), 'built modules must import lit as an external');
 assert(!buttonJs.includes('customElements.define'), 'class entry must not register ds-button');
@@ -132,6 +136,9 @@ assert(!badgeJs.includes('customElements.define'), 'class entry must not registe
 assert(badgeDefineJs.includes('customElements.define'), 'define entry must register ds-badge');
 assert(!textInputJs.includes('customElements.define'), 'class entry must not register ds-text-input');
 assert(textInputDefineJs.includes('customElements.define'), 'define entry must register ds-text-input');
+assert(!textareaJs.includes('customElements.define'), 'class entry must not register ds-textarea');
+assert(!textareaIndexJs.includes('customElements.define'), 'textarea index entry must not register ds-textarea');
+assert(textareaDefineJs.includes('customElements.define'), 'define entry must register ds-textarea');
 assert(!checkboxJs.includes('customElements.define'), 'class entry must not register ds-checkbox');
 assert(checkboxDefineJs.includes('customElements.define'), 'define entry must register ds-checkbox');
 assert(!switchJs.includes('customElements.define'), 'class entry must not register ds-switch');
@@ -202,6 +209,7 @@ assert(indexDts.includes('DsButton'), 'root declarations must export DsButton');
 assert(indexDts.includes('DsLink'), 'root declarations must export DsLink');
 assert(indexDts.includes('DsBadge'), 'root declarations must export DsBadge');
 assert(indexDts.includes('DsTextInput'), 'root declarations must export DsTextInput');
+assert(indexDts.includes('DsTextarea'), 'root declarations must export DsTextarea');
 assert(indexDts.includes('DsCheckbox'), 'root declarations must export DsCheckbox');
 assert(indexDts.includes('DsSwitch'), 'root declarations must export DsSwitch');
 assert(indexDts.includes('DsRadioGroup'), 'root declarations must export DsRadioGroup');
@@ -210,6 +218,7 @@ assert(indexDts.includes('DsProgress'), 'root declarations must export DsProgres
 assert(indexDts.includes('DsSpinner'), 'root declarations must export DsSpinner');
 assert(indexDts.includes('DsLinkPressEventDetail'), 'root declarations must export DsLinkPressEventDetail');
 assert(indexDts.includes('DsTextInputEventDetail'), 'root declarations must export DsTextInputEventDetail');
+assert(indexDts.includes('DsTextareaEventDetail'), 'root declarations must export DsTextareaEventDetail');
 assert(indexDts.includes('DsCheckboxChangeEventDetail'), 'root declarations must export DsCheckboxChangeEventDetail');
 assert(indexDts.includes('DsSwitchChangeEventDetail'), 'root declarations must export DsSwitchChangeEventDetail');
 assert(indexDts.includes('DsAlert'), 'root declarations must export DsAlert');
@@ -253,6 +262,7 @@ assert(buttonDts.includes('export declare class DsButton'), 'button declarations
 assert(linkDts.includes('export declare class DsLink'), 'link declarations must export DsLink');
 assert(badgeDts.includes('export declare class DsBadge'), 'badge declarations must export DsBadge');
 assert(textInputDts.includes('export declare class DsTextInput'), 'text-input declarations must export DsTextInput');
+assert(textareaDts.includes('export declare class DsTextarea'), 'textarea declarations must export DsTextarea');
 assert(checkboxDts.includes('export declare class DsCheckbox'), 'checkbox declarations must export DsCheckbox');
 assert(switchDts.includes('export declare class DsSwitch'), 'switch declarations must export DsSwitch');
 assert(alertDts.includes('export declare class DsAlert'), 'alert declarations must export DsAlert');
@@ -303,6 +313,7 @@ writeFileSync(
 import type { DsLink, DsLinkPressEventDetail } from '@acme-ds/ui/link';
 import type { DsBadge } from '@acme-ds/ui/badge';
 import type { DsTextInput, DsTextInputEventDetail } from '@acme-ds/ui/text-input';
+import type { DsTextarea, DsTextareaEventDetail } from '@acme-ds/ui/textarea';
 import type { DsCheckbox, DsCheckboxChangeEventDetail } from '@acme-ds/ui/checkbox';
 import type { DsSwitch, DsSwitchChangeEventDetail } from '@acme-ds/ui/switch';
 import type { DsAlert, DsAlertDismissEventDetail } from '@acme-ds/ui/alert';
@@ -333,6 +344,8 @@ export type ExportCheck =
   | DsBadge
   | DsTextInput
   | DsTextInputEventDetail
+  | DsTextarea
+  | DsTextareaEventDetail
   | DsCheckbox
   | DsCheckboxChangeEventDetail
   | DsSwitch
@@ -439,6 +452,10 @@ assert(
 assert(
   uiAngularDts.includes('DsTextInputDirective'),
   'ui-angular declarations must export DsTextInputDirective',
+);
+assert(
+  uiAngularDts.includes('DsTextareaDirective'),
+  'ui-angular declarations must export DsTextareaDirective',
 );
 assert(
   uiAngularDts.includes('DsCheckboxDirective'),
@@ -569,6 +586,7 @@ writeFileSync(
   DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
+  DsTextareaDirective,
   DsModalDirective,
   DsDrawerDirective,
   DsTabsDirective,
@@ -593,6 +611,7 @@ export type AngularExportCheck =
   | DsFormValueControl<string>
   | DsFormCheckboxControl
   | DsTextInputDirective
+  | DsTextareaDirective
   | DsCheckboxDirective
   | DsSwitchDirective
   | DsRadioGroupDirective

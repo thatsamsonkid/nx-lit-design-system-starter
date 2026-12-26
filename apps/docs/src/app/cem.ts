@@ -118,6 +118,7 @@ export const SIGNAL_FORMS_TAGS = new Set([
   'ds-select',
   'ds-switch',
   'ds-text-input',
+  'ds-textarea',
 ]);
 
 /** Typed child directives that are not themselves Signal Forms controls. */

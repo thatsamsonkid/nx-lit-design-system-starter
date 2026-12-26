@@ -36,6 +36,7 @@ import {
   DsSidebarDirective,
   DsSwitchDirective,
   DsTextInputDirective,
+  DsTextareaDirective,
   DsModalDirective,
   DsDrawerDirective,
   DsTabsDirective,
@@ -79,6 +80,7 @@ import { CalendarDayProbe } from './calendar-day-probe';
 
 interface FixtureModel {
   name: string;
+  notes: string;
   subscribe: boolean;
   notifications: boolean;
   plan: string;
@@ -122,6 +124,7 @@ const emptyValidationModel = (): ValidationModel => ({
 
 const emptyFixtureModel = (): FixtureModel => ({
   name: '',
+  notes: '',
   subscribe: false,
   notifications: false,
   plan: '',
@@ -139,6 +142,7 @@ const emptyFixtureModel = (): FixtureModel => ({
     ReactiveFormsModule,
     JsonPipe,
     DsTextInputDirective,
+    DsTextareaDirective,
     DsCheckboxDirective,
     DsSwitchDirective,
     DsRadioGroupDirective,
@@ -181,6 +185,11 @@ const emptyFixtureModel = (): FixtureModel => ({
             label="Name"
             [formField]="signalForm.name"
           ></ds-text-input>
+          <ds-textarea
+            data-testid="signal-notes"
+            label="Notes"
+            [formField]="signalForm.notes"
+          ></ds-textarea>
           <ds-checkbox
             data-testid="signal-subscribe"
             [formField]="signalForm.subscribe"
@@ -282,6 +291,11 @@ const emptyFixtureModel = (): FixtureModel => ({
             error-message="Reactive name error"
             formControlName="name"
           ></ds-text-input>
+          <ds-textarea
+            data-testid="reactive-notes"
+            label="Notes"
+            formControlName="notes"
+          ></ds-textarea>
           <ds-checkbox
             data-testid="reactive-subscribe"
             required
@@ -375,6 +389,13 @@ const emptyFixtureModel = (): FixtureModel => ({
             [(ngModel)]="templateModel.name"
             [disabled]="templateDisabled()"
           ></ds-text-input>
+          <ds-textarea
+            data-testid="template-notes"
+            label="Notes"
+            name="notes"
+            [(ngModel)]="templateModel.notes"
+            [disabled]="templateDisabled()"
+          ></ds-textarea>
           <ds-checkbox
             data-testid="template-subscribe"
             name="subscribe"
@@ -534,6 +555,11 @@ const emptyFixtureModel = (): FixtureModel => ({
             label="Validated name"
             [formField]="validationForm.name"
           ></ds-text-input>
+          <ds-textarea
+            data-testid="validation-notes"
+            label="Validated notes"
+            [formField]="textareaValidationForm.notes"
+          ></ds-textarea>
           <ds-checkbox
             data-testid="validation-subscribe"
             [formField]="validationForm.subscribe"
@@ -655,6 +681,16 @@ const emptyFixtureModel = (): FixtureModel => ({
           pattern="[A-Z]+"
           error-message="Static name error"
         ></ds-text-input>
+        <ds-textarea
+          data-testid="static-textarea"
+          label="Static notes"
+          required
+          readonly
+          invalid
+          minlength="3"
+          maxlength="9"
+          error-message="Static notes error"
+        ></ds-textarea>
         <ds-checkbox data-testid="static-checkbox" required invalid readonly>
           Static mixed
         </ds-checkbox>
@@ -1468,10 +1504,20 @@ export class App {
   readonly toppingsModel = signal({ toppings: [] as string[] });
   readonly toppingsForm = form(this.toppingsModel);
 
+  readonly textareaValidationModel = signal({ notes: '' });
+  readonly textareaValidationReadonly = signal(false);
+  readonly textareaValidationForm = form(this.textareaValidationModel, (path) => {
+    required(path.notes);
+    minLength(path.notes, 3);
+    maxLength(path.notes, 8);
+    readonly(path.notes, { when: () => this.textareaValidationReadonly() });
+  });
+
   readonly signalModel = signal<FixtureModel>(emptyFixtureModel());
   readonly signalDisabled = signal(false);
   readonly signalForm = form(this.signalModel, (path) => {
     disabled(path.name, { when: () => this.signalDisabled() });
+    disabled(path.notes, { when: () => this.signalDisabled() });
     disabled(path.subscribe, { when: () => this.signalDisabled() });
     disabled(path.notifications, { when: () => this.signalDisabled() });
     disabled(path.plan, { when: () => this.signalDisabled() });
@@ -1483,6 +1529,7 @@ export class App {
 
   readonly reactiveForm = new FormGroup({
     name: new FormControl('', { nonNullable: true }),
+    notes: new FormControl('', { nonNullable: true }),
     subscribe: new FormControl(false, { nonNullable: true }),
     notifications: new FormControl(false, { nonNullable: true }),
     plan: new FormControl('', { nonNullable: true }),

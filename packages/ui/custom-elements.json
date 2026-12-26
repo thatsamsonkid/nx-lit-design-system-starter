@@ -7419,6 +7419,38 @@
         },
         {
           "kind": "js",
+          "name": "DsTextarea",
+          "declaration": {
+            "name": "DsTextarea",
+            "module": "./textarea/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaEventDetail",
+          "declaration": {
+            "name": "DsTextareaEventDetail",
+            "module": "./textarea/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaResize",
+          "declaration": {
+            "name": "DsTextareaResize",
+            "module": "./textarea/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaSize",
+          "declaration": {
+            "name": "DsTextareaSize",
+            "module": "./textarea/index.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsCheckbox",
           "declaration": {
             "name": "DsCheckbox",
@@ -14221,6 +14253,627 @@
           "declaration": {
             "name": "DsTextInput",
             "module": "src/text-input/ds-text-input.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/textarea/define.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTextarea",
+          "declaration": {
+            "name": "DsTextarea",
+            "module": "./ds-textarea.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaEventDetail",
+          "declaration": {
+            "name": "DsTextareaEventDetail",
+            "module": "./ds-textarea.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaResize",
+          "declaration": {
+            "name": "DsTextareaResize",
+            "module": "./ds-textarea.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaSize",
+          "declaration": {
+            "name": "DsTextareaSize",
+            "module": "./ds-textarea.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-textarea",
+          "declaration": {
+            "name": "DsTextarea",
+            "module": "src/textarea/ds-textarea.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/textarea/ds-textarea.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A form-associated multiline field with a native `<textarea>` in Shadow DOM.\n\nImport `@acme-ds/ui/textarea` for the class, then\n`@acme-ds/ui/textarea/define` to register `<ds-textarea>`.\nThe `label` slot takes precedence over the `label` property when the slot\nhas assigned content. The `value` attribute seeds the reset default; live\ntyping updates the property without reflecting back to the attribute.",
+          "name": "DsTextarea",
+          "cssProperties": [
+            {
+              "description": "Field background color.",
+              "name": "--ds-color-bg"
+            },
+            {
+              "description": "Disabled and readonly field background.",
+              "name": "--ds-color-bg-subtle"
+            },
+            {
+              "description": "Field text and label color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Placeholder, help, and disabled text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Default field border color.",
+              "name": "--ds-color-border"
+            },
+            {
+              "description": "Hover field border color.",
+              "name": "--ds-color-border-strong"
+            },
+            {
+              "description": "Focus ring color.",
+              "name": "--ds-color-focus"
+            },
+            {
+              "description": "Invalid border and error text color.",
+              "name": "--ds-color-danger"
+            },
+            {
+              "description": "Compact label and help spacing.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default field padding and stack gap.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Comfortable field padding.",
+              "name": "--ds-space-3"
+            },
+            {
+              "description": "Large field padding.",
+              "name": "--ds-space-4"
+            },
+            {
+              "description": "Field corner radius.",
+              "name": "--ds-radius-md"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Small field and help text size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Medium field text size.",
+              "name": "--ds-font-size-md"
+            },
+            {
+              "description": "Large field text size.",
+              "name": "--ds-font-size-lg"
+            },
+            {
+              "description": "Label weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The field label.",
+              "name": "label"
+            },
+            {
+              "description": "Wrapper around the native textarea.",
+              "name": "field"
+            },
+            {
+              "description": "The native textarea element.",
+              "name": "textarea"
+            },
+            {
+              "description": "Helper text container.",
+              "name": "help"
+            },
+            {
+              "description": "Error text container.",
+              "name": "error"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Visible field label. Takes precedence over the `label` property.",
+              "name": "label"
+            },
+            {
+              "description": "Helper description associated with the textarea.",
+              "name": "help"
+            },
+            {
+              "description": "Validation error text. Takes precedence over `error-message`.",
+              "name": "error"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Current field value. The HTML `value` attribute seeds the reset default\nand is not updated while the user types.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "rows",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "Visible row count forwarded to the inner textarea.",
+              "attribute": "rows",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "resize",
+              "type": {
+                "text": "DsTextareaResize"
+              },
+              "default": "'vertical'",
+              "description": "CSS resize behavior for the inner textarea.",
+              "attribute": "resize",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Placeholder forwarded to the inner textarea.",
+              "attribute": "placeholder",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "DsTextareaSize"
+              },
+              "default": "'md'",
+              "description": "Field height and text scale.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the inner textarea and suppresses `ds-input` and `ds-change`.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Maps to the native `readOnly` state and suppresses `ds-input` and `ds-change`.",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks the field as required for constraint validation.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "minlength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Minimum length forwarded to the inner textarea.",
+              "attribute": "minlength"
+            },
+            {
+              "kind": "field",
+              "name": "maxlength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Maximum length forwarded to the inner textarea.",
+              "attribute": "maxlength"
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "attribute": "invalid",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text error used when the `error` slot is empty.",
+              "attribute": "error-message"
+            },
+            {
+              "kind": "field",
+              "name": "help",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text helper used when the `help` slot is empty.",
+              "attribute": "help"
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "Current constraint validation state from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "Current validation message from `ElementInternals`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control satisfies its constraints."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reports validity and focuses the inner textarea when invalid."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message. An empty string restores native\nconstraint validation."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects the inner textarea value."
+            }
+          ],
+          "events": [
+            {
+              "name": "ds-input",
+              "type": {
+                "text": "CustomEvent<DsTextareaEventDetail>"
+              },
+              "description": "Fired on user input. Not fired when `disabled` or `readonly`."
+            },
+            {
+              "name": "ds-change",
+              "type": {
+                "text": "CustomEvent<DsTextareaEventDetail>"
+              },
+              "description": "Fired when the user commits a change. Not fired when `disabled` or `readonly`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form submission key.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Current field value. The HTML `value` attribute seeds the reset default\nand is not updated while the user types.",
+              "fieldName": "value"
+            },
+            {
+              "name": "rows",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "Visible row count forwarded to the inner textarea.",
+              "fieldName": "rows"
+            },
+            {
+              "name": "resize",
+              "type": {
+                "text": "DsTextareaResize"
+              },
+              "default": "'vertical'",
+              "description": "CSS resize behavior for the inner textarea.",
+              "fieldName": "resize"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text label used when the `label` slot is empty.",
+              "fieldName": "label"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Placeholder forwarded to the inner textarea.",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "DsTextareaSize"
+              },
+              "default": "'md'",
+              "description": "Field height and text scale.",
+              "fieldName": "size"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the inner textarea and suppresses `ds-input` and `ds-change`.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Maps to the native `readOnly` state and suppresses `ds-input` and `ds-change`.",
+              "fieldName": "readonly"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks the field as required for constraint validation.",
+              "fieldName": "required"
+            },
+            {
+              "name": "minlength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Minimum length forwarded to the inner textarea.",
+              "fieldName": "minlength"
+            },
+            {
+              "name": "maxlength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "default": "undefined",
+              "description": "Maximum length forwarded to the inner textarea.",
+              "fieldName": "maxlength"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Explicit host error state.",
+              "fieldName": "invalid"
+            },
+            {
+              "name": "error-message",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text error used when the `error` slot is empty.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "help",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text helper used when the `help` slot is empty.",
+              "fieldName": "help"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-textarea",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTextarea",
+          "declaration": {
+            "name": "DsTextarea",
+            "module": "src/textarea/ds-textarea.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/textarea/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsTextarea",
+          "declaration": {
+            "name": "DsTextarea",
+            "module": "./ds-textarea.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaEventDetail",
+          "declaration": {
+            "name": "DsTextareaEventDetail",
+            "module": "./ds-textarea.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaResize",
+          "declaration": {
+            "name": "DsTextareaResize",
+            "module": "./ds-textarea.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsTextareaSize",
+          "declaration": {
+            "name": "DsTextareaSize",
+            "module": "./ds-textarea.js"
           }
         }
       ]

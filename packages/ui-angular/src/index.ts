@@ -24,6 +24,7 @@ export { DsSelectDirective } from './select/ds-select.directive.js';
 export { DsSidebarDirective } from './sidebar/ds-sidebar.directive.js';
 export { DsSwitchDirective } from './switch/ds-switch.directive.js';
 export { DsTextInputDirective } from './text-input/ds-text-input.directive.js';
+export { DsTextareaDirective } from './textarea/ds-textarea.directive.js';
 export { DsModalDirective } from './modal/ds-modal.directive.js';
 export { DsDrawerDirective } from './drawer/ds-drawer.directive.js';
 export { DsTabsDirective } from './tabs/ds-tabs.directive.js';

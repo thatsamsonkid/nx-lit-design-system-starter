@@ -8,6 +8,7 @@ if (typeof customElements !== 'undefined') {
   void import('@acme-ds/ui/link/define');
   void import('@acme-ds/ui/badge/define');
   void import('@acme-ds/ui/text-input/define');
+  void import('@acme-ds/ui/textarea/define');
   void import('@acme-ds/ui/checkbox/define');
   void import('@acme-ds/ui/switch/define');
   void import('@acme-ds/ui/alert/define');

@@ -12,6 +12,7 @@ import { CalendarDayProbe } from './app/calendar-day-probe';
 
 async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/text-input/define'));
+  await importDefineWhenBrowser(() => import('@acme-ds/ui/textarea/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/checkbox/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/switch/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/radio-group/define'));
@@ -29,6 +30,7 @@ async function registerFixtureElements(): Promise<void> {
   await importDefineWhenBrowser(() => import('@acme-ds/ui/accordion/define'));
   await importDefineWhenBrowser(() => import('@acme-ds/ui/tooltip/define'));
   await customElements.whenDefined('ds-text-input');
+  await customElements.whenDefined('ds-textarea');
   await customElements.whenDefined('ds-checkbox');
   await customElements.whenDefined('ds-switch');
   await customElements.whenDefined('ds-radio-group');
@@ -81,6 +83,14 @@ function innerInput(testId: string): HTMLInputElement {
   return input;
 }
 
+function innerTextarea(testId: string): HTMLTextAreaElement {
+  const textarea = host(testId).shadowRoot?.querySelector('textarea');
+  if (!(textarea instanceof HTMLTextAreaElement)) {
+    throw new Error(`missing inner textarea for ${testId}`);
+  }
+  return textarea;
+}
+
 async function typeInto(
   appRef: ApplicationRef,
   testId: string,
@@ -92,6 +102,20 @@ async function typeInto(
   input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   input.blur();
+  await appRef.whenStable();
+}
+
+async function typeIntoTextarea(
+  appRef: ApplicationRef,
+  testId: string,
+  value: string,
+): Promise<void> {
+  const textarea = innerTextarea(testId);
+  textarea.focus();
+  textarea.value = value;
+  textarea.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  textarea.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  textarea.blur();
   await appRef.whenStable();
 }
 
@@ -541,6 +565,7 @@ async function clickPagination(
 
 const emptyModel = {
   name: '',
+  notes: '',
   subscribe: false,
   notifications: false,
   plan: '',
@@ -563,6 +588,7 @@ describe('Angular 22 fixture forms', () => {
     const mounted = await mountApp();
     appRef = mounted.appRef;
     expect(document.querySelector('ds-text-input')).toBeTruthy();
+    expect(document.querySelector('ds-textarea')).toBeTruthy();
     expect(document.querySelector('ds-checkbox')).toBeTruthy();
     expect(document.querySelector('ds-switch')).toBeTruthy();
     expect(document.querySelector('ds-radio-group')).toBeTruthy();
@@ -578,6 +604,114 @@ describe('Angular 22 fixture forms', () => {
     expect(document.querySelector('ds-carousel')).toBeTruthy();
     expect(document.querySelector('ds-data-table')).toBeTruthy();
     expect(innerInput('signal-name')).toBeTruthy();
+    expect(innerTextarea('signal-notes')).toBeTruthy();
+  });
+
+  test('DsTextareaDirective binds Signal, Reactive, and Template-Driven notes', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+
+    await typeIntoTextarea(appRef, 'signal-notes', 'Hello notes');
+    expect(app.signalModel().notes).toBe('Hello notes');
+    expect(app.signalForm.notes().dirty()).toBe(true);
+    expect(app.signalForm.notes().touched()).toBe(true);
+    expect(innerTextarea('signal-notes').value).toBe('Hello notes');
+
+    app.toggleSignalDisabled();
+    await waitForControls(appRef, ['signal-notes']);
+    expect(app.signalForm.notes().disabled()).toBe(true);
+    expect(innerTextarea('signal-notes').disabled).toBe(true);
+    await typeIntoTextarea(appRef, 'signal-notes', 'Blocked');
+    expect(app.signalModel().notes).toBe('Hello notes');
+
+    app.toggleSignalDisabled();
+    await waitForControls(appRef, ['signal-notes']);
+    expect(innerTextarea('signal-notes').disabled).toBe(false);
+    app.resetSignal();
+    await appRef.whenStable();
+    expect(app.signalModel().notes).toBe('');
+    expect(innerTextarea('signal-notes').value).toBe('');
+
+    await typeIntoTextarea(appRef, 'reactive-notes', 'Reactive notes');
+    expect(app.reactiveForm.controls.notes.value).toBe('Reactive notes');
+    expect(app.reactiveForm.controls.notes.dirty).toBe(true);
+    expect(app.reactiveForm.controls.notes.touched).toBe(true);
+
+    app.toggleReactiveDisabled();
+    await waitForControls(appRef, ['reactive-notes']);
+    expect(innerTextarea('reactive-notes').disabled).toBe(true);
+    await typeIntoTextarea(appRef, 'reactive-notes', 'Blocked');
+    expect(app.reactiveForm.controls.notes.value).toBe('Reactive notes');
+    app.toggleReactiveDisabled();
+    await waitForControls(appRef, ['reactive-notes']);
+    app.reactiveForm.reset(emptyModel);
+    await appRef.whenStable();
+    expect(app.reactiveForm.controls.notes.value).toBe('');
+
+    await typeIntoTextarea(appRef, 'template-notes', 'Template notes');
+    expect(app.templateModel.notes).toBe('Template notes');
+    app.templateDisabled.set(true);
+    await waitForControls(appRef, ['template-notes']);
+    expect(innerTextarea('template-notes').disabled).toBe(true);
+    await typeIntoTextarea(appRef, 'template-notes', 'Blocked');
+    expect(app.templateModel.notes).toBe('Template notes');
+    app.templateDisabled.set(false);
+    await waitForControls(appRef, ['template-notes']);
+  });
+
+  test('DsTextareaDirective forwards Signal Forms invalid state and static attributes', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+    await waitForControls(appRef, ['validation-notes', 'static-textarea']);
+
+    const notes = host('validation-notes') as HTMLElement & {
+      required: boolean;
+      invalid: boolean;
+      minlength: number | undefined;
+      maxlength: number | undefined;
+      errorMessage: string;
+      readonly: boolean;
+    };
+    expect(app.textareaValidationForm.notes().required()).toBe(true);
+    expect(app.textareaValidationForm.notes().invalid()).toBe(true);
+    expect(notes.required).toBe(true);
+    expect(notes.invalid).toBe(true);
+    expect(notes.minlength).toBe(3);
+    expect(notes.maxlength).toBe(8);
+    expect(notes.errorMessage.length).toBeGreaterThan(0);
+    expect(innerTextarea('validation-notes').required).toBe(true);
+    expect(innerTextarea('validation-notes').minLength).toBe(3);
+    expect(innerTextarea('validation-notes').maxLength).toBe(8);
+
+    await typeIntoTextarea(appRef, 'validation-notes', 'Ada');
+    await waitForControls(appRef, ['validation-notes']);
+    expect(app.textareaValidationForm.notes().invalid()).toBe(false);
+    expect(notes.invalid).toBe(false);
+
+    app.textareaValidationReadonly.set(true);
+    await waitForControls(appRef, ['validation-notes']);
+    expect(notes.readonly).toBe(true);
+    expect(innerTextarea('validation-notes').readOnly).toBe(true);
+
+    const staticNotes = host('static-textarea') as HTMLElement & {
+      required: boolean;
+      readonly: boolean;
+      invalid: boolean;
+      minlength: number | undefined;
+      maxlength: number | undefined;
+      errorMessage: string;
+    };
+    expect(staticNotes.required).toBe(true);
+    expect(staticNotes.readonly).toBe(true);
+    expect(staticNotes.invalid).toBe(true);
+    expect(staticNotes.minlength).toBe(3);
+    expect(staticNotes.maxlength).toBe(9);
+    expect(staticNotes.errorMessage).toBe('Static notes error');
+    expect(host('static-textarea').getAttribute('error-message')).toBe(
+      'Static notes error',
+    );
   });
 
   test('Signal Forms reads, writes, disables, resets, and tracks touched/dirty', async () => {
