@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, test } from 'vitest';
 import axe from 'axe-core';
 import type { DsOption } from './ds-option.js';
+import type { DsOptionGroup } from './ds-option-group.js';
 import type { DsSelect, DsSelectChangeEventDetail } from './ds-select.js';
 
 async function mount(template: ReturnType<typeof html>) {
@@ -13,10 +14,16 @@ async function mount(template: ReturnType<typeof html>) {
     throw new Error('ds-select did not render');
   }
   await (element as DsSelect).updateComplete;
+  const groups = queryGroups(element as DsSelect);
+  await Promise.all(groups.map((group) => group.updateComplete));
   const options = queryOptions(element as DsSelect);
   await Promise.all(options.map((option) => option.updateComplete));
   await (element as DsSelect).updateComplete;
   return element as DsSelect;
+}
+
+function queryGroups(select: DsSelect): DsOptionGroup[] {
+  return Array.from(select.querySelectorAll('ds-option-group')) as DsOptionGroup[];
 }
 
 function queryOptions(select: DsSelect): DsOption[] {
@@ -173,6 +180,7 @@ describe('ds-select', () => {
     expect(select.open).toBe(false);
     expect(events).toHaveLength(1);
     expect(events[0]?.value).toBe('pear');
+    expect(events[0]?.values).toEqual(['pear']);
     expect(select.shadowRoot?.activeElement).toBe(triggerOf(select));
   });
 
@@ -264,6 +272,7 @@ describe('ds-select', () => {
     expect(select.value).toBe('plum');
     expect(select.open).toBe(false);
     expect(events[0]?.value).toBe('plum');
+    expect(events[0]?.values).toEqual(['plum']);
     expect(events[0]?.originalEvent).toBeInstanceOf(Event);
     await expect.element(page.getByRole('combobox', { name: /Fruit/ })).toBeVisible();
   });
@@ -561,5 +570,291 @@ describe('ds-select', () => {
     await select.updateComplete;
     expect((await axe.run(select)).violations).toEqual([]);
     applyTheme('light');
+  });
+
+  test('discovers grouped options in document order and exposes group semantics', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Produce</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option-group label="Citrus">
+          <ds-option value="lemon">Lemon</ds-option>
+          <ds-option value="lime">Lime</ds-option>
+        </ds-option-group>
+        <ds-option-group>
+          <span slot="label">Berries</span>
+          <ds-option value="kiwi">Kiwi</ds-option>
+        </ds-option-group>
+      </ds-select>
+    `);
+    const options = queryOptions(select);
+    expect(options.map((option) => option.value)).toEqual([
+      'apple',
+      'lemon',
+      'lime',
+      'kiwi',
+    ]);
+
+    const citrus = queryGroups(select)[0];
+    const berries = queryGroups(select)[1];
+    const citrusGroup = citrus?.shadowRoot?.querySelector('[role="group"]');
+    const citrusLabel = citrus?.shadowRoot?.querySelector('[part="label"]');
+    expect(citrusGroup).toBeTruthy();
+    expect(citrusLabel?.id).toBeTruthy();
+    expect(citrusGroup?.getAttribute('aria-labelledby')).toBe(citrusLabel?.id);
+    expect(citrusLabel?.textContent).toContain('Citrus');
+    expect(berries?.querySelector('[slot="label"]')?.textContent).toContain('Berries');
+    const berriesGroup = berries?.shadowRoot?.querySelector('[role="group"]');
+    const berriesLabel = berries?.shadowRoot?.querySelector('[part="label"]');
+    expect(berriesGroup?.getAttribute('aria-labelledby')).toBe(berriesLabel?.id);
+
+    select.show();
+    await select.updateComplete;
+    await userEvent.keyboard('{ArrowDown}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[1]);
+    await userEvent.keyboard('{End}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[3]);
+  });
+
+  test('skips disabled groups in keyboard navigation and restores option disabled state', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Produce</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option-group label="Citrus" disabled>
+          <ds-option value="lemon">Lemon</ds-option>
+          <ds-option value="lime" disabled>Lime</ds-option>
+        </ds-option-group>
+        <ds-option value="kiwi">Kiwi</ds-option>
+      </ds-select>
+    `);
+    const options = queryOptions(select);
+    const group = queryGroups(select)[0];
+    expect(options[1]?.disabled).toBe(false);
+    expect(options[1]?.hasAttribute('disabled')).toBe(false);
+    expect(options[1]?.getAttribute('aria-disabled')).toBe('true');
+    expect(options[2]?.disabled).toBe(true);
+
+    await openWith(select, () => userEvent.keyboard('{Home}'));
+    expect(document.activeElement).toBe(options[0]);
+    await userEvent.keyboard('{ArrowDown}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[3]);
+    await userEvent.keyboard('{End}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[3]);
+
+    options[1]?.click();
+    expect(select.value).toBe('');
+
+    if (!group) {
+      throw new Error('missing option group');
+    }
+    group.disabled = false;
+    await group.updateComplete;
+    await select.updateComplete;
+    await Promise.all(options.map((option) => option.updateComplete));
+    expect(options[1]?.disabled).toBe(false);
+    expect(options[1]?.hasAttribute('disabled')).toBe(false);
+    expect(options[1]?.getAttribute('aria-disabled')).toBe('false');
+    expect(options[2]?.disabled).toBe(true);
+    expect(options[2]?.getAttribute('aria-disabled')).toBe('true');
+
+    await userEvent.keyboard('{Home}');
+    await select.updateComplete;
+    await userEvent.keyboard('{ArrowDown}');
+    await select.updateComplete;
+    expect(document.activeElement).toBe(options[1]);
+  });
+
+  test('typeahead skips group headers and disabled groups', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Produce</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option-group label="Citrus" disabled>
+          <ds-option value="lemon">Lemon</ds-option>
+        </ds-option-group>
+        <ds-option-group label="Berries">
+          <ds-option value="lime">Lime</ds-option>
+        </ds-option-group>
+      </ds-select>
+    `);
+    triggerOf(select).focus();
+    await userEvent.keyboard('l');
+    await select.updateComplete;
+    expect(select.value).toBe('lime');
+  });
+
+  test('has no axe-core violations with grouped options open and closed', async () => {
+    const select = await mount(html`
+      <ds-select value="lemon">
+        <span slot="label">Grouped produce</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option-group label="Citrus">
+          <ds-option value="lemon">Lemon</ds-option>
+          <ds-option value="lime">Lime</ds-option>
+        </ds-option-group>
+        <ds-option-group label="Unavailable" disabled>
+          <ds-option value="kiwi">Kiwi</ds-option>
+        </ds-option-group>
+      </ds-select>
+    `);
+    expect((await axe.run(select)).violations).toEqual([]);
+    select.show();
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+    expect((await axe.run(select)).violations).toEqual([]);
+  });
+
+  test('toggles multiple values, keeps the popover open, and submits FormData entries', async () => {
+    render(html`
+      <form id="multi-select-form">
+        <ds-select name="topping" multiple placeholder="Choose toppings">
+          <span slot="label">Toppings</span>
+          <ds-option value="cheese">Cheese</ds-option>
+          <ds-option value="olives">Olives</ds-option>
+          <ds-option value="pepper">Pepper</ds-option>
+        </ds-select>
+      </form>
+    `);
+    const select = document.querySelector('ds-select') as DsSelect;
+    const form = document.querySelector('#multi-select-form') as HTMLFormElement;
+    await select.updateComplete;
+    await Promise.all(queryOptions(select).map((option) => option.updateComplete));
+    await select.updateComplete;
+
+    const events: DsSelectChangeEventDetail[] = [];
+    select.addEventListener('ds-change', (event) => {
+      events.push((event as CustomEvent<DsSelectChangeEventDetail>).detail);
+    });
+
+    expect(select.multiple).toBe(true);
+    expect(select.hasAttribute('multiple')).toBe(true);
+    expect(listboxOf(select).getAttribute('aria-multiselectable')).toBe('true');
+    expect(select.values).toEqual([]);
+    expect(new FormData(form).getAll('topping')).toEqual([]);
+
+    select.show();
+    await select.updateComplete;
+    queryOptions(select)[0]?.click();
+    await select.updateComplete;
+    expect(select.open).toBe(true);
+    expect(select.values).toEqual(['cheese']);
+    expect(select.value).toBe('cheese');
+    expect(events).toHaveLength(1);
+    expect(events[0]?.values).toEqual(['cheese']);
+    expect(new FormData(form).getAll('topping')).toEqual(['cheese']);
+
+    queryOptions(select)[1]?.click();
+    await select.updateComplete;
+    expect(select.open).toBe(true);
+    expect(select.values).toEqual(['cheese', 'olives']);
+    expect(select.value).toBe('cheese');
+    expect(
+      select.shadowRoot?.querySelector('[part="value"]')?.textContent?.trim(),
+    ).toBe('Cheese, Olives');
+    expect(new FormData(form).getAll('topping')).toEqual(['cheese', 'olives']);
+
+    queryOptions(select)[0]?.click();
+    await select.updateComplete;
+    expect(select.values).toEqual(['olives']);
+    expect(select.open).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+  });
+
+  test('summarizes many multi-select labels and toggles with Enter without closing', async () => {
+    const select = await mount(html`
+      <ds-select multiple placeholder="Choose toppings">
+        <span slot="label">Toppings</span>
+        <ds-option value="cheese">Cheese</ds-option>
+        <ds-option value="olives">Olives</ds-option>
+        <ds-option value="pepper">Pepper</ds-option>
+      </ds-select>
+    `);
+    select.values = ['cheese', 'olives', 'pepper'];
+    await select.updateComplete;
+    expect(
+      select.shadowRoot?.querySelector('[part="value"]')?.textContent?.trim(),
+    ).toBe('3 selected');
+
+    await openWith(select, () => userEvent.keyboard('{Enter}'));
+    await userEvent.keyboard('{Enter}');
+    await select.updateComplete;
+    expect(select.open).toBe(true);
+    expect(select.values.includes('cheese')).toBe(false);
+  });
+
+  test('fails required validation in multiple mode until a value is selected', async () => {
+    const select = await mount(html`
+      <ds-select multiple required name="topping">
+        <span slot="label">Toppings</span>
+        <ds-option value="cheese">Cheese</ds-option>
+      </ds-select>
+    `);
+    expect(select.checkValidity()).toBe(false);
+    expect(select.validity.valueMissing).toBe(true);
+
+    select.show();
+    await select.updateComplete;
+    queryOptions(select)[0]?.click();
+    await select.updateComplete;
+    expect(select.values).toEqual(['cheese']);
+    expect(select.checkValidity()).toBe(true);
+  });
+
+  test('blocks multiple toggles when readonly or disabled', async () => {
+    const readonlySelect = await mount(html`
+      <ds-select multiple readonly>
+        <span slot="label">Readonly toppings</span>
+        <ds-option value="cheese">Cheese</ds-option>
+        <ds-option value="olives">Olives</ds-option>
+      </ds-select>
+    `);
+    readonlySelect.values = ['cheese'];
+    await readonlySelect.updateComplete;
+    triggerOf(readonlySelect).click();
+    await readonlySelect.updateComplete;
+    expect(readonlySelect.open).toBe(false);
+    queryOptions(readonlySelect)[1]?.click();
+    expect(readonlySelect.values).toEqual(['cheese']);
+
+    render(html`
+      <ds-select id="disabled-multi" multiple disabled>
+        <span slot="label">Disabled toppings</span>
+        <ds-option value="cheese">Cheese</ds-option>
+      </ds-select>
+    `);
+    const disabledSelect = document.querySelector('#disabled-multi') as DsSelect;
+    await disabledSelect.updateComplete;
+    await Promise.all(
+      queryOptions(disabledSelect).map((option) => option.updateComplete),
+    );
+    disabledSelect.show();
+    queryOptions(disabledSelect)[0]?.click();
+    await disabledSelect.updateComplete;
+    expect(disabledSelect.open).toBe(false);
+    expect(disabledSelect.values).toEqual([]);
+  });
+
+  test('has no axe-core violations in multiple mode, closed and open', async () => {
+    const select = await mount(html`
+      <ds-select multiple>
+        <span slot="label">Accessible toppings</span>
+        <ds-option value="cheese">Cheese</ds-option>
+        <ds-option value="olives">Olives</ds-option>
+      </ds-select>
+    `);
+    select.values = ['cheese'];
+    await select.updateComplete;
+    expect((await axe.run(select)).violations).toEqual([]);
+    select.show();
+    await select.updateComplete;
+    expect((await axe.run(select)).violations).toEqual([]);
   });
 });

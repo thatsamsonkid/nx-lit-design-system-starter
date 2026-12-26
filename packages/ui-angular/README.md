@@ -9,6 +9,8 @@ element-selector directives:
 - `#55` `DsSwitchDirective` for `<ds-switch>`
 - `#56` `DsRadioGroupDirective` for `<ds-radio-group>` and `DsRadioDirective` for slotted `<ds-radio>`
 - `#57` `DsSelectDirective` for `<ds-select>` and `DsOptionDirective` for slotted `<ds-option>`
+- `#117` `DsOptionGroupDirective` for slotted `<ds-option-group>`
+- `#118` `DsMultiSelectDirective` for `<ds-select multiple>`
 - `#58` `DsCounterDirective` for `<ds-counter>`
 - `#59` `DsDatePickerDirective` for `<ds-date-picker>`
 - `#83` `DsPaginationDirective` for `<ds-pagination>`
@@ -75,6 +77,8 @@ import {
   DsCounterDirective,
   DsDatePickerDirective,
   DsOptionDirective,
+  DsOptionGroupDirective,
+  DsMultiSelectDirective,
   DsPaginationDirective,
   DsRadioDirective,
   DsRadioGroupDirective,
@@ -138,11 +142,14 @@ selection writes `ds-change` `detail.value` back to `value`.
 keeps static attributes such as `value="a"` intact. The parent group owns
 `checked` and `tabIndex`.
 
-`DsSelectDirective` (`selector: 'ds-select'`) implements
+`DsSelectDirective` (`selector: 'ds-select:not([multiple])'`) implements
 `FormValueControl<string>` with `value`, `disabled`, and `touch`. User
 selection writes `ds-change` `detail.value` back to `value`. `(ds-close)`
-also emits `touch`. `DsOptionDirective` (`selector: 'ds-option'`) types
-slotted children the same way as `DsRadioDirective`. Import `DsOption` from
+also emits `touch`. `DsMultiSelectDirective` (`selector: 'ds-select[multiple]'`)
+implements `FormValueControl<string[]>` and syncs the host `values` property
+with `ds-change` `detail.values`. `DsOptionDirective` (`selector: 'ds-option'`)
+and `DsOptionGroupDirective` (`selector: 'ds-option-group'`) type slotted
+children the same way as `DsRadioDirective`. Import `DsOption` from
 `@acme-ds/ui/select`; there is no separate `./option` subpath. The parent
 select owns `selected` and `data-active`. Rewriting host `value` after
 `@for` options arrive keeps the bound form value because `DsSelect`

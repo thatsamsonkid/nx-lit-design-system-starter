@@ -99,6 +99,7 @@ export {
 export { DsTooltip, type DsTooltipMode, type DsTooltipPlacement } from './tooltip/ds-tooltip.js';
 export {
   DsOption,
+  DsOptionGroup,
   DsSelect,
   type DsSelectChangeEventDetail,
   type DsSelectSize,

@@ -7915,6 +7915,14 @@
         },
         {
           "kind": "js",
+          "name": "DsOptionGroup",
+          "declaration": {
+            "name": "DsOptionGroup",
+            "module": "./select/index.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DsSelect",
           "declaration": {
             "name": "DsSelect",
@@ -11015,11 +11023,27 @@
           }
         },
         {
+          "kind": "js",
+          "name": "DsOptionGroup",
+          "declaration": {
+            "name": "DsOptionGroup",
+            "module": "./ds-option-group.js"
+          }
+        },
+        {
           "kind": "custom-element-definition",
           "name": "ds-option",
           "declaration": {
             "name": "DsOption",
             "module": "src/select/ds-option.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ds-option-group",
+          "declaration": {
+            "name": "DsOptionGroup",
+            "module": "src/select/ds-option-group.js"
           }
         },
         {
@@ -11034,11 +11058,143 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/select/ds-option-group.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A labeled group of `<ds-option>` children inside `<ds-select>`.\n\nImport `@acme-ds/ui/select` for the class, then `@acme-ds/ui/select/define`\nto register `<ds-option-group>`, `<ds-option>`, and `<ds-select>`. There is\nno separate `./option` subpath.\n\n`disabled` is a reflected boolean. Nested options become unavailable while\nthe group is disabled; their own `disabled` attributes stay unchanged so\nre-enabling the group restores only the options that were not explicitly\ndisabled.",
+          "name": "DsOptionGroup",
+          "cssProperties": [
+            {
+              "description": "Heading and option text color.",
+              "name": "--ds-color-fg"
+            },
+            {
+              "description": "Disabled heading text color.",
+              "name": "--ds-color-muted"
+            },
+            {
+              "description": "Compact heading padding.",
+              "name": "--ds-space-1"
+            },
+            {
+              "description": "Default heading padding.",
+              "name": "--ds-space-2"
+            },
+            {
+              "description": "Font family.",
+              "name": "--ds-font-sans"
+            },
+            {
+              "description": "Heading size.",
+              "name": "--ds-font-size-sm"
+            },
+            {
+              "description": "Heading weight.",
+              "name": "--ds-font-weight-medium"
+            },
+            {
+              "description": "Text line height.",
+              "name": "--ds-line-height"
+            },
+            {
+              "description": "Disabled opacity.",
+              "name": "--ds-opacity-disabled"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Group surface wrapping the heading and options.",
+              "name": "base"
+            },
+            {
+              "description": "Group heading.",
+              "name": "label"
+            },
+            {
+              "description": "Container for slotted options.",
+              "name": "options"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Group heading. Takes precedence over the `label` property.",
+              "name": "label"
+            },
+            {
+              "description": "Slotted `<ds-option>` elements.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text heading used when the `label` slot is empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables nested `<ds-option>` children without rewriting their own\n`disabled` attributes.",
+              "attribute": "disabled",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain-text heading used when the `label` slot is empty.",
+              "fieldName": "label"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables nested `<ds-option>` children without rewriting their own\n`disabled` attributes.",
+              "fieldName": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "ds-option-group",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DsOptionGroup",
+          "declaration": {
+            "name": "DsOptionGroup",
+            "module": "src/select/ds-option-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/select/ds-option.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "A single option inside `<ds-select>`. The host is the `role=\"option\"`\ncontrol so slotted labels participate in the listbox accessibility tree.\n\nImport `@acme-ds/ui/select` for the class, then `@acme-ds/ui/select/define`\nto register `<ds-option>` and `<ds-select>`. There is no separate\n`./option` subpath.",
+          "description": "A single option inside `<ds-select>` or `<ds-option-group>`. The host is\nthe `role=\"option\"` control so slotted labels participate in the listbox\naccessibility tree.\n\nImport `@acme-ds/ui/select` for the class, then `@acme-ds/ui/select/define`\nto register `<ds-option>`, `<ds-option-group>`, and `<ds-select>`. There is\nno separate `./option` subpath.",
           "name": "DsOption",
           "cssProperties": [
             {
@@ -11195,7 +11351,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated select-only combobox that owns slotted `<ds-option>`\nchildren and opens a Popover API listbox.\n\nImport `@acme-ds/ui/select` for the classes, then `@acme-ds/ui/select/define`\nto register `<ds-select>` and `<ds-option>`. There is no separate\n`./option` subpath. The HTML `value` attribute seeds the reset default;\nlive selection updates the property without reflecting back to the\nattribute. Active option focus uses roving tabindex on the light-DOM\noption hosts because `aria-activedescendant` cannot cross shadow roots.",
+          "description": "A form-associated select-only combobox that owns slotted `<ds-option>`\nchildren, optional `<ds-option-group>` wrappers, and opens a Popover API\nlistbox.\n\nImport `@acme-ds/ui/select` for the classes, then `@acme-ds/ui/select/define`\nto register `<ds-select>`, `<ds-option>`, and `<ds-option-group>`. There is\nno separate `./option` subpath. The HTML `value` attribute seeds the reset\ndefault; live selection updates the property without reflecting back to the\nattribute. Active option focus uses roving tabindex on the light-DOM\noption hosts because `aria-activedescendant` cannot cross shadow roots.\n\nSingle-select keeps `value: string` as the source of truth. Multi-select\n(`multiple`) uses the JS-only `values: string[]` property. `ds-change`\nalways includes both `value` (`values[0] ?? ''` in multi-select) and\n`values`.",
           "name": "DsSelect",
           "cssProperties": [
             {
@@ -11315,7 +11471,7 @@
               "name": "label"
             },
             {
-              "description": "Slotted `<ds-option>` elements.",
+              "description": "Slotted `<ds-option>` and `<ds-option-group>` elements.",
               "name": ""
             },
             {
@@ -11356,8 +11512,28 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Selected option value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user changes selection.",
+              "description": "Selected option value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user changes selection. In `multiple` mode\nthis mirrors `values[0] ?? ''`.",
               "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "values",
+              "type": {
+                "text": "string[]"
+              },
+              "default": "[]",
+              "description": "Selected option values in `multiple` mode. JavaScript-only; never read\nfrom or written to a JSON attribute."
+            },
+            {
+              "kind": "field",
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Allows more than one selected option and keeps the listbox open on toggle.",
+              "attribute": "multiple",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -11543,7 +11719,7 @@
               "type": {
                 "text": "CustomEvent<DsSelectChangeEventDetail>"
               },
-              "description": "Fired when the user commits a different option. Not fired when `disabled`, `readonly`, or when re-selecting the current value."
+              "description": "Fired when the user commits a different option or toggles a multi-select option. Not fired when `disabled`, `readonly`, or when re-selecting the current single-select value. `detail.values` is always a `string[]`."
             }
           ],
           "attributes": [
@@ -11562,8 +11738,17 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Selected option value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user changes selection.",
+              "description": "Selected option value. The HTML `value` attribute seeds the reset default\nand is not rewritten when the user changes selection. In `multiple` mode\nthis mirrors `values[0] ?? ''`.",
               "fieldName": "value"
+            },
+            {
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Allows more than one selected option and keeps the listbox open on toggle.",
+              "fieldName": "multiple"
             },
             {
               "name": "open",
@@ -11692,6 +11877,14 @@
           "declaration": {
             "name": "DsOption",
             "module": "./ds-option.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DsOptionGroup",
+          "declaration": {
+            "name": "DsOptionGroup",
+            "module": "./ds-option-group.js"
           }
         }
       ]

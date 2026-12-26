@@ -632,7 +632,8 @@ const ANGULAR_EXPORTS: Record<string, string> = {
   'ds-date-picker': 'DsDatePickerDirective, DsCalendarDayDirective',
   'ds-pagination': 'DsPaginationDirective',
   'ds-radio-group': 'DsRadioGroupDirective, DsRadioDirective',
-  'ds-select': 'DsSelectDirective, DsOptionDirective',
+  'ds-select':
+    'DsSelectDirective, DsMultiSelectDirective, DsOptionDirective, DsOptionGroupDirective',
   'ds-sidebar': 'DsSidebarDirective',
   'ds-switch': 'DsSwitchDirective',
   'ds-text-input': 'DsTextInputDirective',
@@ -647,6 +648,9 @@ function childApiPrefix(tagName: string): string {
   }
   if (tagName === 'ds-option') {
     return 'option';
+  }
+  if (tagName === 'ds-option-group') {
+    return 'option-group';
   }
   if (tagName === 'ds-tab') {
     return 'tab';

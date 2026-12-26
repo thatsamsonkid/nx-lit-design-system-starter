@@ -27,6 +27,8 @@ import {
   DsCounterDirective,
   DsDatePickerDirective,
   DsOptionDirective,
+  DsOptionGroupDirective,
+  DsMultiSelectDirective,
   DsPaginationDirective,
   DsRadioDirective,
   DsRadioGroupDirective,
@@ -142,7 +144,9 @@ const emptyFixtureModel = (): FixtureModel => ({
     DsRadioGroupDirective,
     DsRadioDirective,
     DsSelectDirective,
+    DsMultiSelectDirective,
     DsOptionDirective,
+    DsOptionGroupDirective,
     DsCounterDirective,
     DsDatePickerDirective,
     DsCalendarDirective,
@@ -1409,6 +1413,40 @@ const emptyFixtureModel = (): FixtureModel => ({
           <button type="button">Static trigger</button>
         </ds-tooltip>
       </section>
+
+      <section data-testid="select-advanced-section">
+        <h2>Grouped and multi select</h2>
+        <ds-select
+          data-testid="grouped-produce"
+          placeholder="Choose produce"
+          [formField]="groupedProduceForm.produce"
+        >
+          <span slot="label">Produce</span>
+          <ds-option value="apple">Apple</ds-option>
+          <ds-option-group label="Citrus">
+            <ds-option value="lemon">Lemon</ds-option>
+            <ds-option value="lime">Lime</ds-option>
+          </ds-option-group>
+          <ds-option-group label="Unavailable" disabled>
+            <ds-option value="kiwi">Kiwi</ds-option>
+          </ds-option-group>
+        </ds-select>
+        <p data-testid="grouped-produce-value">{{ groupedProduceModel() | json }}</p>
+        <ds-select
+          data-testid="signal-toppings"
+          multiple
+          placeholder="Choose toppings"
+          [formField]="toppingsForm.toppings"
+        >
+          <span slot="label">Toppings</span>
+          <ds-option-group label="Dairy">
+            <ds-option value="cheese">Cheese</ds-option>
+          </ds-option-group>
+          <ds-option value="olives">Olives</ds-option>
+          <ds-option value="pepper">Pepper</ds-option>
+        </ds-select>
+        <p data-testid="signal-toppings-value">{{ toppingsModel() | json }}</p>
+      </section>
     </main>
   `,
 })
@@ -1424,6 +1462,11 @@ export class App {
     { value: 'us', label: 'United States' },
     { value: 'mx', label: 'Mexico' },
   ];
+
+  readonly groupedProduceModel = signal({ produce: '' });
+  readonly groupedProduceForm = form(this.groupedProduceModel);
+  readonly toppingsModel = signal({ toppings: [] as string[] });
+  readonly toppingsForm = form(this.toppingsModel);
 
   readonly signalModel = signal<FixtureModel>(emptyFixtureModel());
   readonly signalDisabled = signal(false);

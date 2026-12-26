@@ -35,6 +35,7 @@ describe('package exports and SSR hygiene', () => {
     expect(barrel.DsTooltip).toBeTypeOf('function');
     expect(barrel.DsSelect).toBeTypeOf('function');
     expect(barrel.DsOption).toBeTypeOf('function');
+    expect(barrel.DsOptionGroup).toBeTypeOf('function');
     expect(barrel.DsDatePicker).toBeTypeOf('function');
     expect(barrel.DsCalendar).toBeTypeOf('function');
     expect(barrel.DsPagination).toBeTypeOf('function');
@@ -283,6 +284,7 @@ describe('package exports and SSR hygiene', () => {
     const classModule = await import('@acme-ds/ui/select');
     expect(classModule.DsSelect).toBeTypeOf('function');
     expect(classModule.DsOption).toBeTypeOf('function');
+    expect(classModule.DsOptionGroup).toBeTypeOf('function');
     expect(readFileSync(join(packageRoot, 'dist/select/index.js'), 'utf8')).not.toMatch(
       /customElements\.define/,
     );
@@ -292,10 +294,14 @@ describe('package exports and SSR hygiene', () => {
     expect(readFileSync(join(packageRoot, 'dist/select/ds-option.js'), 'utf8')).not.toMatch(
       /customElements\.define/,
     );
+    expect(readFileSync(join(packageRoot, 'dist/select/ds-option-group.js'), 'utf8')).not.toMatch(
+      /customElements\.define/,
+    );
 
     await import('@acme-ds/ui/select/define');
     expect(customElements.get('ds-select')).toBe(classModule.DsSelect);
     expect(customElements.get('ds-option')).toBe(classModule.DsOption);
+    expect(customElements.get('ds-option-group')).toBe(classModule.DsOptionGroup);
   });
 
   test('class entry does not register ds-date-picker, define entry does', async () => {
@@ -384,7 +390,7 @@ describe('package exports and SSR hygiene', () => {
     const { DsModal } = await import('@acme-ds/ui/modal');
     const { DsDrawer } = await import('@acme-ds/ui/drawer');
     const { DsTooltip } = await import('@acme-ds/ui/tooltip');
-    const { DsSelect, DsOption } = await import('@acme-ds/ui/select');
+    const { DsSelect, DsOption, DsOptionGroup } = await import('@acme-ds/ui/select');
     const { DsDatePicker } = await import('@acme-ds/ui/date-picker');
     const { DsCalendar } = await import('@acme-ds/ui/calendar');
     const { DsPagination } = await import('@acme-ds/ui/pagination');
@@ -408,6 +414,7 @@ describe('package exports and SSR hygiene', () => {
     expect(() => new DsTooltip()).not.toThrow();
     expect(() => new DsSelect()).not.toThrow();
     expect(() => new DsOption()).not.toThrow();
+    expect(() => new DsOptionGroup()).not.toThrow();
     expect(() => new DsDatePicker()).not.toThrow();
     expect(() => new DsCalendar()).not.toThrow();
     expect(() => new DsPagination()).not.toThrow();
@@ -524,6 +531,10 @@ describe('package exports and SSR hygiene', () => {
     const selectDts = readFileSync(join(packageRoot, 'dist/select/index.d.ts'), 'utf8');
     const selectClassDts = readFileSync(join(packageRoot, 'dist/select/ds-select.d.ts'), 'utf8');
     const optionDts = readFileSync(join(packageRoot, 'dist/select/ds-option.d.ts'), 'utf8');
+    const optionGroupDts = readFileSync(
+      join(packageRoot, 'dist/select/ds-option-group.d.ts'),
+      'utf8',
+    );
     const datePickerDts = readFileSync(
       join(packageRoot, 'dist/date-picker/ds-date-picker.d.ts'),
       'utf8',
@@ -697,9 +708,11 @@ describe('package exports and SSR hygiene', () => {
     expect(tooltipDts).toMatch(/DsTooltipMode/);
     expect(selectDts).toMatch(/DsSelect/);
     expect(selectDts).toMatch(/DsOption/);
+    expect(selectDts).toMatch(/DsOptionGroup/);
     expect(selectClassDts).toMatch(/export declare class DsSelect/);
     expect(selectClassDts).toMatch(/DsSelectChangeEventDetail/);
     expect(optionDts).toMatch(/export declare class DsOption/);
+    expect(optionGroupDts).toMatch(/export declare class DsOptionGroup/);
     expect(datePickerDts).toMatch(/export declare class DsDatePicker/);
     expect(datePickerDts).toMatch(/DsDatePickerChangeEventDetail/);
     expect(calendarDts).toMatch(/export declare class DsCalendar/);
@@ -743,6 +756,7 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsTooltipMode/);
     expect(indexDts).toMatch(/DsSelect/);
     expect(indexDts).toMatch(/DsOption/);
+    expect(indexDts).toMatch(/DsOptionGroup/);
     expect(indexDts).toMatch(/DsSelectChangeEventDetail/);
     expect(indexDts).toMatch(/DsDatePicker/);
     expect(indexDts).toMatch(/DsDatePickerChangeEventDetail/);
@@ -869,6 +883,7 @@ describe('package exports and SSR hygiene', () => {
       'src/tooltip/ds-tooltip.ts',
       'src/select/ds-select.ts',
       'src/select/ds-option.ts',
+      'src/select/ds-option-group.ts',
       'src/date-picker/ds-date-picker.ts',
       'src/date-picker/date-utils.ts',
       'src/calendar/ds-calendar.ts',

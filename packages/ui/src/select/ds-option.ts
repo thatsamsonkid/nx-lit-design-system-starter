@@ -9,12 +9,13 @@ type SelectController = HTMLElement & {
 };
 
 /**
- * A single option inside `<ds-select>`. The host is the `role="option"`
- * control so slotted labels participate in the listbox accessibility tree.
+ * A single option inside `<ds-select>` or `<ds-option-group>`. The host is
+ * the `role="option"` control so slotted labels participate in the listbox
+ * accessibility tree.
  *
  * Import `@acme-ds/ui/select` for the class, then `@acme-ds/ui/select/define`
- * to register `<ds-option>` and `<ds-select>`. There is no separate
- * `./option` subpath.
+ * to register `<ds-option>`, `<ds-option-group>`, and `<ds-select>`. There is
+ * no separate `./option` subpath.
  *
  * @tagname ds-option
  *
@@ -51,7 +52,8 @@ export class DsOption extends LitElement {
       display: none;
     }
 
-    :host([disabled]) {
+    :host([disabled]),
+    :host([data-unavailable]) {
       cursor: not-allowed;
       opacity: var(--ds-opacity-disabled, 0.5);
     }
@@ -67,7 +69,7 @@ export class DsOption extends LitElement {
       font-size: var(--ds-font-size-md, 1rem);
     }
 
-    :host(:hover:not([disabled])) .base,
+    :host(:hover:not([disabled]):not([data-unavailable])) .base,
     :host([data-active]) .base {
       background: var(--ds-color-bg-subtle, #f3f4f6);
     }
@@ -118,6 +120,9 @@ export class DsOption extends LitElement {
   /** @internal */
   #hasIcon = false;
 
+  /** @internal */
+  #groupDisabled = false;
+
   constructor() {
     super();
     this.addEventListener('click', this.#onClick);
@@ -127,11 +132,13 @@ export class DsOption extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.#ensureIdentity();
+    this.#readGroupDisabled();
     this.#syncHostAria();
   }
 
   override updated(): void {
     this.#ensureIdentity();
+    this.#readGroupDisabled();
     this.#syncHostAria();
   }
 
@@ -171,6 +178,30 @@ export class DsOption extends LitElement {
     return (this.textContent ?? '').replace(/\s+/g, ' ').trim();
   }
 
+  /**
+   * Whether this option cannot be chosen because it or its group is disabled.
+   *
+   * @internal
+   */
+  get unavailable(): boolean {
+    return this.disabled || this.#groupDisabled;
+  }
+
+  /**
+   * Applies parent-group disabled state without rewriting this option's own
+   * `disabled` attribute.
+   *
+   * @internal
+   */
+  syncGroupDisabled(disabled: boolean): void {
+    if (this.#groupDisabled === disabled) {
+      this.#syncHostAria();
+      return;
+    }
+    this.#groupDisabled = disabled;
+    this.#syncHostAria();
+  }
+
   /** @internal */
   #ensureIdentity(): void {
     if (!this.id) {
@@ -182,9 +213,18 @@ export class DsOption extends LitElement {
   }
 
   /** @internal */
+  #readGroupDisabled(): void {
+    const group = this.closest('ds-option-group');
+    this.#groupDisabled = Boolean(
+      group && (group as HTMLElement & { disabled?: boolean }).disabled,
+    );
+  }
+
+  /** @internal */
   #syncHostAria(): void {
     this.setAttribute('aria-selected', this.selected ? 'true' : 'false');
-    this.setAttribute('aria-disabled', this.disabled ? 'true' : 'false');
+    this.setAttribute('aria-disabled', this.unavailable ? 'true' : 'false');
+    this.toggleAttribute('data-unavailable', this.unavailable);
     if (!this.hasAttribute('tabindex')) {
       this.tabIndex = -1;
     }
@@ -205,7 +245,7 @@ export class DsOption extends LitElement {
 
   /** @internal */
   #onClick = (event: MouseEvent): void => {
-    if (this.disabled) {
+    if (this.unavailable) {
       event.preventDefault();
       return;
     }
@@ -214,7 +254,7 @@ export class DsOption extends LitElement {
 
   /** @internal */
   #onPointerEnter = (): void => {
-    if (this.disabled) {
+    if (this.unavailable) {
       return;
     }
     this.#findSelect()?.activateOption(this);

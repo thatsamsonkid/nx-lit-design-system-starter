@@ -16,6 +16,7 @@ export type DsSelectSize = 'sm' | 'md' | 'lg';
 
 export interface DsSelectChangeEventDetail {
   value: string;
+  values: string[];
   originalEvent: Event;
 }
 
@@ -25,19 +26,25 @@ type ToggleLikeEvent = Event & {
 
 /**
  * A form-associated select-only combobox that owns slotted `<ds-option>`
- * children and opens a Popover API listbox.
+ * children, optional `<ds-option-group>` wrappers, and opens a Popover API
+ * listbox.
  *
  * Import `@acme-ds/ui/select` for the classes, then `@acme-ds/ui/select/define`
- * to register `<ds-select>` and `<ds-option>`. There is no separate
- * `./option` subpath. The HTML `value` attribute seeds the reset default;
- * live selection updates the property without reflecting back to the
+ * to register `<ds-select>`, `<ds-option>`, and `<ds-option-group>`. There is
+ * no separate `./option` subpath. The HTML `value` attribute seeds the reset
+ * default; live selection updates the property without reflecting back to the
  * attribute. Active option focus uses roving tabindex on the light-DOM
  * option hosts because `aria-activedescendant` cannot cross shadow roots.
+ *
+ * Single-select keeps `value: string` as the source of truth. Multi-select
+ * (`multiple`) uses the JS-only `values: string[]` property. `ds-change`
+ * always includes both `value` (`values[0] ?? ''` in multi-select) and
+ * `values`.
  *
  * @tagname ds-select
  *
  * @slot label - Visible field label. Takes precedence over the `label` property.
- * @slot - Slotted `<ds-option>` elements.
+ * @slot - Slotted `<ds-option>` and `<ds-option-group>` elements.
  * @slot help - Helper description associated with the combobox.
  * @slot error - Validation error text.
  *
@@ -70,7 +77,7 @@ type ToggleLikeEvent = Event & {
  * @cssprop --ds-line-height - Text line height.
  * @cssprop --ds-opacity-disabled - Disabled opacity.
  *
- * @fires {CustomEvent<DsSelectChangeEventDetail>} ds-change - Fired when the user commits a different option. Not fired when `disabled`, `readonly`, or when re-selecting the current value.
+ * @fires {CustomEvent<DsSelectChangeEventDetail>} ds-change - Fired when the user commits a different option or toggles a multi-select option. Not fired when `disabled`, `readonly`, or when re-selecting the current single-select value. `detail.values` is always a `string[]`.
  * @fires {CustomEvent<void>} ds-open - Fired after the listbox opens. Not fired when `disabled` or `readonly`.
  * @fires {CustomEvent<void>} ds-close - Fired after the listbox closes. Not fired when `disabled`.
  */
@@ -239,10 +246,22 @@ export class DsSelect extends LitElement {
 
   /**
    * Selected option value. The HTML `value` attribute seeds the reset default
-   * and is not rewritten when the user changes selection.
+   * and is not rewritten when the user changes selection. In `multiple` mode
+   * this mirrors `values[0] ?? ''`.
    */
   @property()
   value = '';
+
+  /**
+   * Selected option values in `multiple` mode. JavaScript-only; never read
+   * from or written to a JSON attribute.
+   */
+  @property({ attribute: false })
+  values: string[] = [];
+
+  /** Allows more than one selected option and keeps the listbox open on toggle. */
+  @property({ type: Boolean, reflect: true })
+  multiple = false;
 
   /** Whether the listbox is open. */
   @property({ type: Boolean, reflect: true })
@@ -302,6 +321,9 @@ export class DsSelect extends LitElement {
 
   /** @internal */
   #defaultValue: string | undefined;
+
+  /** @internal */
+  #defaultValues: string[] | undefined;
 
   /** @internal */
   #formDisabled = false;
@@ -434,6 +456,7 @@ export class DsSelect extends LitElement {
         role="listbox"
         popover="auto"
         aria-labelledby=${ifDefined(showLabel ? this.#labelId : undefined)}
+        aria-multiselectable=${ifDefined(this.multiple ? 'true' : undefined)}
         @toggle=${this.#onToggle}
       >
         <slot @slotchange=${this.#onOptionSlotChange}></slot>
@@ -503,10 +526,10 @@ export class DsSelect extends LitElement {
    * @internal
    */
   selectOption(option: DsOption, originalEvent: Event): void {
-    if (this.#isDisabled || this.readonly || option.disabled) {
+    if (this.#isDisabled || this.readonly || option.unavailable) {
       return;
     }
-    this.#commitOption(option, originalEvent, true);
+    this.#commitOption(option, originalEvent, !this.multiple);
   }
 
   /**
@@ -515,7 +538,7 @@ export class DsSelect extends LitElement {
    * @internal
    */
   activateOption(option: DsOption): void {
-    if (!this.open || this.#isDisabled || this.readonly || option.disabled) {
+    if (!this.open || this.#isDisabled || this.readonly || option.unavailable) {
       return;
     }
     this.#syncOptions();
@@ -527,10 +550,26 @@ export class DsSelect extends LitElement {
     this.#syncOptions();
   }
 
+  /**
+   * Resyncs option discovery after a nested group changes.
+   *
+   * @internal
+   */
+  syncFromOptionGroup(): void {
+    this.#syncOptions();
+    this.requestUpdate();
+  }
+
   /** @internal */
   formResetCallback(): void {
     this.#captureDefaultValue();
-    this.value = this.#defaultValue ?? '';
+    if (this.multiple) {
+      this.values = [...(this.#defaultValues ?? [])];
+      this.value = this.values[0] ?? '';
+    } else {
+      this.value = this.#defaultValue ?? '';
+      this.values = this.value ? [this.value] : [];
+    }
     this.#selectionLocked = true;
     this.#userValidated = false;
     this.#announceError = false;
@@ -542,7 +581,19 @@ export class DsSelect extends LitElement {
 
   /** @internal */
   formStateRestoreCallback(state: string | File | FormData | null): void {
-    this.value = typeof state === 'string' ? state : '';
+    if (state instanceof FormData) {
+      const restored = this.name
+        ? state.getAll(this.name).map((entry) => String(entry))
+        : [];
+      this.values = restored;
+      this.value = restored[0] ?? '';
+    } else if (typeof state === 'string') {
+      this.value = state;
+      this.values = state ? [state] : [];
+    } else {
+      this.value = '';
+      this.values = [];
+    }
     this.#selectionLocked = true;
     this.#syncOptions();
     this.#syncFormState();
@@ -583,28 +634,101 @@ export class DsSelect extends LitElement {
     if (this.getAttribute('value') !== null && this.value === '') {
       this.value = this.#defaultValue;
     }
+    this.#defaultValues = [...this.values];
   }
 
   /** @internal */
   #queryOptions(): DsOption[] {
-    const slot = this.shadowRoot?.querySelector('slot:not([name])');
-    if (slot instanceof HTMLSlotElement) {
-      return slot
-        .assignedElements({ flatten: true })
-        .filter((node): node is DsOption => node instanceof DsOption);
-    }
     return Array.from(this.querySelectorAll('ds-option')).filter(
       (node): node is DsOption => node instanceof DsOption,
     );
   }
 
   /** @internal */
+  #optionDisabled(option: DsOption): boolean {
+    return option.unavailable || this.#isDisabled;
+  }
+
+  /** @internal */
+  #isOptionSelected(option: DsOption): boolean {
+    if (!option.value) {
+      return false;
+    }
+    if (this.multiple) {
+      return this.values.includes(option.value);
+    }
+    return option.value === this.value;
+  }
+
+  /** @internal */
+  #selectedIndex(): number {
+    return this.#options.findIndex((option) => this.#isOptionSelected(option));
+  }
+
+  /** @internal */
+  #normalizeValues(values: string[]): string[] {
+    const seen = new Set<string>();
+    const next: string[] = [];
+    for (const value of values) {
+      if (!value || seen.has(value)) {
+        continue;
+      }
+      seen.add(value);
+      next.push(value);
+    }
+    return next;
+  }
+
+  /** @internal */
+  #syncSelectionMirrors(): void {
+    if (this.multiple) {
+      const normalized = this.#normalizeValues(this.values);
+      if (
+        normalized.length !== this.values.length ||
+        normalized.some((value, index) => value !== this.values[index])
+      ) {
+        this.values = normalized;
+      }
+      const nextValue = this.values[0] ?? '';
+      if (this.value !== nextValue) {
+        this.value = nextValue;
+      }
+      return;
+    }
+    const nextValues = this.value ? [this.value] : [];
+    if (
+      nextValues.length !== this.values.length ||
+      nextValues.some((value, index) => value !== this.values[index])
+    ) {
+      this.values = nextValues;
+    }
+  }
+
+  /** @internal */
   #syncOptions(): void {
     this.#options = this.#queryOptions();
+    this.#syncSelectionMirrors();
     if (!this.#selectionLocked && this.#options.length > 0) {
-      if (!this.value) {
+      if (this.multiple) {
+        if (this.values.length === 0) {
+          const initiallySelected = this.#options
+            .filter(
+              (option) =>
+                option.selected && option.value && !this.#optionDisabled(option),
+            )
+            .map((option) => option.value);
+          if (initiallySelected.length > 0) {
+            this.values = this.#normalizeValues(initiallySelected);
+            this.value = this.values[0] ?? '';
+          }
+        }
+        if (this.#defaultValues !== undefined && this.#defaultValues.length === 0) {
+          this.#defaultValues = [...this.values];
+        }
+      } else if (!this.value) {
         const initiallySelected = this.#options.find(
-          (option) => option.selected && option.value && !option.disabled,
+          (option) =>
+            option.selected && option.value && !this.#optionDisabled(option),
         );
         if (initiallySelected) {
           this.value = initiallySelected.value;
@@ -618,11 +742,9 @@ export class DsSelect extends LitElement {
     }
 
     const items = this.#options.map((option) => ({
-      disabled: option.disabled || this.#isDisabled,
+      disabled: this.#optionDisabled(option),
     }));
-    const selectedIndex = this.#options.findIndex(
-      (option) => option.value === this.value && this.value !== '',
-    );
+    const selectedIndex = this.#selectedIndex();
     if (this.open && this.#activeIndex < 0) {
       this.#activeIndex = getTabStopIndex(items, selectedIndex);
     }
@@ -630,7 +752,7 @@ export class DsSelect extends LitElement {
 
     this.#options.forEach((option, index) => {
       option.setOptionState({
-        selected: option.value === this.value && this.value !== '',
+        selected: this.#isOptionSelected(option),
         active: this.open && index === this.#activeIndex,
         tabIndex: this.open ? tabindexFor(index, tabStopIndex) : -1,
       });
@@ -639,9 +761,33 @@ export class DsSelect extends LitElement {
 
   /** @internal */
   #syncFormState(): void {
+    const anchor = this.#trigger();
+    if (this.multiple) {
+      if (this.#isDisabled || this.values.length === 0 || !this.name) {
+        this.#form.setFormValue(null);
+      } else if (typeof FormData === 'function') {
+        const data = new FormData();
+        for (const value of this.values) {
+          data.append(this.name, value);
+        }
+        this.#form.setFormValue(data);
+      } else {
+        this.#form.setFormValue(null);
+      }
+      if (this.required && this.values.length === 0) {
+        this.#form.setValidity(
+          { valueMissing: true },
+          'Please select an option.',
+          anchor ?? undefined,
+        );
+        return;
+      }
+      this.#form.setValidity({}, '', anchor ?? undefined);
+      return;
+    }
+
     const submitted = this.#isDisabled || !this.value ? null : this.value;
     this.#form.setFormValue(submitted);
-    const anchor = this.#trigger();
     if (this.required && !this.value) {
       this.#form.setValidity(
         { valueMissing: true },
@@ -654,8 +800,31 @@ export class DsSelect extends LitElement {
   }
 
   /** @internal */
+  #optionLabel(option: DsOption): string {
+    return option.labelText || option.value;
+  }
+
+  /** @internal */
   #displayValue(): { text: string; placeholder: boolean } {
     const options = this.#options.length > 0 ? this.#options : this.#queryOptions();
+    if (this.multiple) {
+      const selected = this.values
+        .map((value) => options.find((option) => option.value === value))
+        .filter((option): option is DsOption => option instanceof DsOption);
+      if (selected.length === 0 && this.values.length === 0) {
+        return { text: this.placeholder, placeholder: this.placeholder.length > 0 };
+      }
+      if (selected.length > 2 || this.values.length > 2) {
+        const count = Math.max(selected.length, this.values.length);
+        return { text: `${count} selected`, placeholder: false };
+      }
+      const labels =
+        selected.length > 0
+          ? selected.map((option) => this.#optionLabel(option))
+          : this.values;
+      return { text: labels.join(', '), placeholder: false };
+    }
+
     const selected = options.find(
       (option) => option.value === this.value && this.value !== '',
     );
@@ -712,11 +881,9 @@ export class DsSelect extends LitElement {
     }
     this.#syncOptions();
     const items = this.#options.map((option) => ({
-      disabled: option.disabled || this.#isDisabled,
+      disabled: this.#optionDisabled(option),
     }));
-    const selectedIndex = this.#options.findIndex(
-      (option) => option.value === this.value && this.value !== '',
-    );
+    const selectedIndex = this.#selectedIndex();
     if (target === 'first') {
       this.#activeIndex = items.findIndex((item) => !item.disabled);
     } else if (target === 'last') {
@@ -851,7 +1018,7 @@ export class DsSelect extends LitElement {
   #moveActive(direction: 1 | -1): void {
     this.#syncOptions();
     const items = this.#options.map((option) => ({
-      disabled: option.disabled || this.#isDisabled,
+      disabled: this.#optionDisabled(option),
     }));
     const nextIndex = getNextEnabledIndex(items, this.#activeIndex, direction);
     if (nextIndex < 0) {
@@ -866,7 +1033,7 @@ export class DsSelect extends LitElement {
   #moveActiveTo(target: 'first' | 'last'): void {
     this.#syncOptions();
     const items = this.#options.map((option) => ({
-      disabled: option.disabled || this.#isDisabled,
+      disabled: this.#optionDisabled(option),
     }));
     if (target === 'first') {
       this.#activeIndex = items.findIndex((item) => !item.disabled);
@@ -882,10 +1049,21 @@ export class DsSelect extends LitElement {
 
   /** @internal */
   #commitOption(option: DsOption, originalEvent: Event, close: boolean): void {
-    const changed = this.value !== option.value;
-    this.value = option.value;
     this.#selectionLocked = true;
     this.#userValidated = true;
+    let changed: boolean;
+    if (this.multiple) {
+      const selected = this.values.includes(option.value);
+      this.values = selected
+        ? this.values.filter((value) => value !== option.value)
+        : [...this.values, option.value];
+      this.value = this.values[0] ?? '';
+      changed = true;
+    } else {
+      changed = this.value !== option.value;
+      this.value = option.value;
+      this.values = option.value ? [option.value] : [];
+    }
     this.#syncOptions();
     this.#syncFormState();
     if (changed && !this.#isDisabled && !this.readonly) {
@@ -893,7 +1071,11 @@ export class DsSelect extends LitElement {
         new CustomEvent<DsSelectChangeEventDetail>('ds-change', {
           bubbles: true,
           composed: true,
-          detail: { value: this.value, originalEvent },
+          detail: {
+            value: this.value,
+            values: [...this.values],
+            originalEvent,
+          },
         }),
       );
     }
@@ -905,11 +1087,13 @@ export class DsSelect extends LitElement {
   /** @internal */
   #commitActive(originalEvent: Event): void {
     const option = this.#options[this.#activeIndex];
-    if (!option || option.disabled) {
-      this.#closeList(true);
+    if (!option || this.#optionDisabled(option)) {
+      if (!this.multiple) {
+        this.#closeList(true);
+      }
       return;
     }
-    this.#commitOption(option, originalEvent, true);
+    this.#commitOption(option, originalEvent, !this.multiple);
   }
 
   /** @internal */
@@ -934,6 +1118,16 @@ export class DsSelect extends LitElement {
       return;
     }
 
+    if (this.multiple) {
+      this.#openList('selected');
+      this.#activeIndex = this.#options.indexOf(match);
+      this.#syncOptions();
+      void this.updateComplete.then(() => {
+        this.#focusActiveOption();
+      });
+      return;
+    }
+
     this.#commitOption(match, originalEvent, false);
   }
 
@@ -945,9 +1139,7 @@ export class DsSelect extends LitElement {
     }
     const cycling = query.length > 1 && [...query].every((char) => char === query[0]);
     const needle = cycling ? (query[0] ?? query) : query;
-    const selectedIndex = this.#options.findIndex(
-      (option) => option.value === this.value && this.value !== '',
-    );
+    const selectedIndex = this.#selectedIndex();
     const currentIndex = this.open
       ? this.#activeIndex
       : selectedIndex;
@@ -956,7 +1148,7 @@ export class DsSelect extends LitElement {
     for (let step = 1; step <= count; step += 1) {
       const index = (start + step + count) % count;
       const option = this.#options[index];
-      if (!option || option.disabled) {
+      if (!option || this.#optionDisabled(option)) {
         continue;
       }
       if (option.labelText.toLowerCase().startsWith(needle)) {

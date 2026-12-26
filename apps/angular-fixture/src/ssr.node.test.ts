@@ -23,6 +23,8 @@ describe('Angular SSR', () => {
     expect(html).toContain('<ds-radio');
     expect(html).toContain('<ds-select');
     expect(html).toContain('<ds-option');
+    expect(html).toContain('<ds-option-group');
+    expect(html).toContain('data-testid="signal-toppings"');
     expect(html).toContain('<ds-counter');
     expect(html).toContain('<ds-date-picker');
     expect(html).toContain('<ds-calendar');
