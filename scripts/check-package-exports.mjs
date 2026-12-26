@@ -1,6 +1,9 @@
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
 
 const workspaceRoot = new URL('..', import.meta.url).pathname;
 const uiRoot = join(workspaceRoot, 'packages/ui');
@@ -27,11 +30,12 @@ function collectJs(dir) {
   return files;
 }
 
-function packDryRun(cwd) {
-  return execFileSync('pnpm', ['pack', '--dry-run'], {
+async function packDryRun(cwd) {
+  const { stdout } = await execFileAsync('pnpm', ['pack', '--dry-run'], {
     cwd,
     encoding: 'utf8',
   });
+  return stdout;
 }
 
 function assert(condition, message) {
@@ -40,9 +44,14 @@ function assert(condition, message) {
   }
 }
 
-console.log(packDryRun(tokensRoot));
-console.log(packDryRun(uiRoot));
-console.log(packDryRun(uiAngularRoot));
+const packOutputs = await Promise.all([
+  packDryRun(tokensRoot),
+  packDryRun(uiRoot),
+  packDryRun(uiAngularRoot),
+]);
+for (const output of packOutputs) {
+  console.log(output);
+}
 
 const buttonJs = readFileSync(join(uiRoot, 'dist/button/ds-button.js'), 'utf8');
 const buttonDefineJs = readFileSync(join(uiRoot, 'dist/button/define.js'), 'utf8');
@@ -311,9 +320,7 @@ assert(indexDts.includes('DsDataTableSortChangeDetail'), 'root declarations must
 assert(indexDts.includes('DsDataTableSelectionChangeDetail'), 'root declarations must export DsDataTableSelectionChangeDetail');
 assert(indexDts.includes('DsDataTableFilterChangeDetail'), 'root declarations must export DsDataTableFilterChangeDetail');
 
-writeFileSync(
-  typecheckFile,
-  `import type { DsButton } from '@acme-ds/ui/button';
+const vanillaExportCheckSource = `import type { DsButton } from '@acme-ds/ui/button';
 import type { DsLink, DsLinkPressEventDetail } from '@acme-ds/ui/link';
 import type { DsBadge } from '@acme-ds/ui/badge';
 import type { DsTextInput, DsTextInputEventDetail } from '@acme-ds/ui/text-input';
@@ -400,18 +407,7 @@ export type ExportCheck =
   | DsDataTable
   | DsDataTableSortChangeDetail
   | DsDataTableSelectionChangeDetail;
-`,
-);
-
-try {
-  execFileSync('pnpm', ['exec', 'tsc', '--noEmit', '--pretty', 'false', '-p', 'apps/vanilla-fixture/tsconfig.json'], {
-    cwd: workspaceRoot,
-    encoding: 'utf8',
-    stdio: 'inherit',
-  });
-} finally {
-  rmSync(typecheckFile, { force: true });
-}
+`;
 
 const uiAngularJs = collectJs(join(uiAngularRoot, 'dist'))
   .map((file) => readFileSync(file, 'utf8'))
@@ -567,9 +563,7 @@ assert(
   'apps/angular-fixture must not use CUSTOM_ELEMENTS_SCHEMA',
 );
 
-writeFileSync(
-  angularTypecheckFile,
-  `import type {
+const angularExportCheckSource = `import type {
   DsCalendarDayDirective,
   DsCalendarDayTemplateContext,
   DsCalendarDirective,
@@ -648,20 +642,44 @@ export const angularExportFns = {
   isCustomElementsAvailable,
   registerCustomElementsWhenBrowser,
 };
-`,
-);
+`;
+
+async function runTypecheck(args, cwd) {
+  try {
+    const { stdout, stderr } = await execFileAsync('pnpm', args, {
+      cwd,
+      encoding: 'utf8',
+    });
+    if (stdout) process.stdout.write(stdout);
+    if (stderr) process.stderr.write(stderr);
+  } catch (error) {
+    if (error && typeof error === 'object') {
+      if ('stdout' in error && typeof error.stdout === 'string' && error.stdout) {
+        process.stdout.write(error.stdout);
+      }
+      if ('stderr' in error && typeof error.stderr === 'string' && error.stderr) {
+        process.stderr.write(error.stderr);
+      }
+    }
+    throw error;
+  }
+}
 
 try {
-  execFileSync(
-    'pnpm',
-    ['exec', 'ngc', '-p', 'tsconfig.app.json', '--noEmit', '--pretty', 'false'],
-    {
-      cwd: join(workspaceRoot, 'apps/angular-fixture'),
-      encoding: 'utf8',
-      stdio: 'inherit',
-    },
-  );
+  writeFileSync(typecheckFile, vanillaExportCheckSource);
+  writeFileSync(angularTypecheckFile, angularExportCheckSource);
+  await Promise.all([
+    runTypecheck(
+      ['exec', 'tsc', '--noEmit', '--pretty', 'false', '-p', 'apps/vanilla-fixture/tsconfig.json'],
+      workspaceRoot,
+    ),
+    runTypecheck(
+      ['exec', 'ngc', '-p', 'tsconfig.app.json', '--noEmit', '--pretty', 'false'],
+      join(workspaceRoot, 'apps/angular-fixture'),
+    ),
+  ]);
 } finally {
+  rmSync(typecheckFile, { force: true });
   rmSync(angularTypecheckFile, { force: true });
 }
 

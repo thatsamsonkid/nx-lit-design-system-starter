@@ -37,6 +37,7 @@ export async function generateVerificationReport(options) {
   const checks = [
     runNamedCheck('build', 'pnpm', ['exec', 'nx', 'run-many', '-t', 'build', '--skip-nx-cache']),
     runNamedCheck('lint', 'pnpm', ['exec', 'nx', 'run-many', '-t', 'lint', '--skip-nx-cache']),
+    // `build` just built every upstream package fresh; skip redundant ^build re-runs.
     runNamedCheck('typecheck', 'pnpm', [
       'exec',
       'nx',
@@ -44,6 +45,7 @@ export async function generateVerificationReport(options) {
       '-t',
       'typecheck',
       '--skip-nx-cache',
+      '--excludeTaskDependencies',
     ]),
     runNamedCheck('cem', 'pnpm', ['exec', 'nx', 'run-many', '-t', 'cem', '--skip-nx-cache']),
     runNamedCheck('package-exports', 'node', ['scripts/check-package-exports.mjs']),
