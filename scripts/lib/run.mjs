@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 /**
  * @param {string} command
@@ -19,6 +19,38 @@ export function runCommand(command, args, options = {}) {
     durationMs: Date.now() - started,
     error: result.error,
   };
+}
+
+/**
+ * @param {string} command
+ * @param {string[]} args
+ * @param {import('node:child_process').SpawnOptions} [options]
+ */
+export function runCommandAsync(command, args, options = {}) {
+  const started = Date.now();
+  return new Promise((resolve) => {
+    const child = spawn(command, args, {
+      stdio: 'inherit',
+      ...options,
+    });
+    child.once('error', (error) => {
+      resolve({
+        status: 'failed',
+        exitCode: 1,
+        durationMs: Date.now() - started,
+        error,
+      });
+    });
+    child.once('close', (code) => {
+      const exitCode = code ?? 1;
+      resolve({
+        status: exitCode === 0 ? 'passed' : 'failed',
+        exitCode,
+        durationMs: Date.now() - started,
+        error: undefined,
+      });
+    });
+  });
 }
 
 /**

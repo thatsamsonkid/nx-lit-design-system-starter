@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runCapture, runCommand } from './run.mjs';
+import { runCapture, runCommand, runCommandAsync } from './run.mjs';
 
 /**
  * @param {string[]} links
@@ -60,6 +60,34 @@ export function removeWorktree(repoRoot, directory) {
  */
 export function installWorktreeDependencies(_sourceRoot, worktreeRoot) {
   const result = runCommand(
+    'pnpm',
+    ['install', '--frozen-lockfile', '--prefer-offline'],
+    {
+      cwd: worktreeRoot,
+      env: {
+        ...process.env,
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1',
+      },
+    },
+  );
+  if (result.exitCode !== 0) {
+    throw new Error(`pnpm install failed in worktree ${worktreeRoot}`);
+  }
+  return { mode: 'install', links: [] };
+}
+
+/**
+ * Async variant of `installWorktreeDependencies` so a worktree install can run
+ * concurrently with builds in another directory.
+ *
+ * @param {string} _sourceRoot
+ * @param {string} worktreeRoot
+ */
+export async function installWorktreeDependenciesAsync(
+  _sourceRoot,
+  worktreeRoot,
+) {
+  const result = await runCommandAsync(
     'pnpm',
     ['install', '--frozen-lockfile', '--prefer-offline'],
     {

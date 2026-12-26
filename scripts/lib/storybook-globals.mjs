@@ -23,8 +23,9 @@ export function formatGlobals(globals) {
  *
  * @param {string} storybookRoot
  * @param {{ importPath?: string, exportName?: string, globals?: unknown, initialGlobals?: unknown }} entry
+ * @param {Map<string, string | null>} [fileCache]
  */
-export function resolveStoryGlobals(storybookRoot, entry) {
+export function resolveStoryGlobals(storybookRoot, entry, fileCache) {
   if (entry.globals && typeof entry.globals === 'object') {
     return entry.globals;
   }
@@ -38,9 +39,17 @@ export function resolveStoryGlobals(storybookRoot, entry) {
   const relative = entry.importPath.replace(/^\.\//, '');
   const filePath = join(storybookRoot, relative);
   let source;
-  try {
-    source = readFileSync(filePath, 'utf8');
-  } catch {
+  if (fileCache?.has(filePath)) {
+    source = fileCache.get(filePath);
+  } else {
+    try {
+      source = readFileSync(filePath, 'utf8');
+    } catch {
+      source = null;
+    }
+    fileCache?.set(filePath, source);
+  }
+  if (typeof source !== 'string') {
     return undefined;
   }
   return extractExportedGlobals(source, entry.exportName);

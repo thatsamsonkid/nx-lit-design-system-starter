@@ -39,6 +39,28 @@ function padPng(source, width, height) {
   return padded;
 }
 
+const PNG_SIGNATURE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+
+/**
+ * @param {Buffer} buffer
+ */
+function readPngDimensions(buffer) {
+  if (
+    buffer.length >= 24 &&
+    buffer.subarray(0, 8).equals(PNG_SIGNATURE) &&
+    buffer.toString('ascii', 12, 16) === 'IHDR'
+  ) {
+    return {
+      width: buffer.readUInt32BE(16),
+      height: buffer.readUInt32BE(20),
+    };
+  }
+  const decoded = decodePng(buffer);
+  return { width: decoded.width, height: decoded.height };
+}
+
 /**
  * @param {Buffer | null} baseBuffer
  * @param {Buffer | null} headBuffer
@@ -49,13 +71,25 @@ export function diffPngBuffers(baseBuffer, headBuffer) {
   }
 
   if (!baseBuffer || !headBuffer) {
-    const present = decodePng(/** @type {Buffer} */ (baseBuffer || headBuffer));
+    const presentBuffer = /** @type {Buffer} */ (baseBuffer || headBuffer);
+    const { width, height } = readPngDimensions(presentBuffer);
     return {
-      width: present.width,
-      height: present.height,
-      mismatchedPixels: present.width * present.height,
+      width,
+      height,
+      mismatchedPixels: width * height,
       mismatchPercent: 100,
-      diffPng: encodePng(present),
+      diffPng: presentBuffer,
+    };
+  }
+
+  if (baseBuffer.equals(headBuffer)) {
+    const { width, height } = readPngDimensions(baseBuffer);
+    return {
+      width,
+      height,
+      mismatchedPixels: 0,
+      mismatchPercent: 0,
+      diffPng: baseBuffer,
     };
   }
 
