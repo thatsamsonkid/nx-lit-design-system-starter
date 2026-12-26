@@ -8759,7 +8759,7 @@
                 "text": "string | undefined"
               },
               "default": "undefined",
-              "description": "Link relationship forwarded to the inner anchor. When unset and\n`target` is `_blank`, the inner anchor uses `noopener noreferrer`\nwithout mutating this property.",
+              "description": "Link relationship forwarded to the inner anchor. When `target` is `_blank`,\n`noopener` and `noreferrer` are ensured on the inner anchor without\nmutating this property.",
               "attribute": "rel"
             },
             {
@@ -8851,7 +8851,7 @@
                 "text": "string | undefined"
               },
               "default": "undefined",
-              "description": "Link relationship forwarded to the inner anchor. When unset and\n`target` is `_blank`, the inner anchor uses `noopener noreferrer`\nwithout mutating this property.",
+              "description": "Link relationship forwarded to the inner anchor. When `target` is `_blank`,\n`noopener` and `noreferrer` are ensured on the inner anchor without\nmutating this property.",
               "fieldName": "rel"
             },
             {

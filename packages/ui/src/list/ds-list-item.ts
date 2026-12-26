@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { sanitizeHref } from '../internal/safe-url.js';
 import { slotHasContent } from '../internal/slot.js';
 
 export interface DsListItemSelectEventDetail {
@@ -195,11 +196,12 @@ export class DsListItem extends LitElement {
   override render() {
     const body = this.#renderBody();
     if (this.#isLink) {
+      const safeHref = this.disabled ? undefined : sanitizeHref(this.href);
       return html`
         <a
           class="base"
           part="base"
-          href=${ifDefined(this.href)}
+          href=${ifDefined(safeHref)}
           aria-disabled=${this.disabled ? 'true' : nothing}
           tabindex=${this.disabled ? '-1' : nothing}
           aria-current=${this.selected ? 'page' : nothing}

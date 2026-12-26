@@ -58,13 +58,30 @@ describe('ds-link', () => {
     expect(innerAnchor(element).getAttribute('rel')).toBe('noopener noreferrer');
   });
 
-  test('respects an explicit rel when target=_blank', async () => {
+  test('preserves explicit rel and ensures noopener noreferrer when target=_blank', async () => {
     const element = await mount(
       html`<ds-link href="https://example.com" target="_blank" rel="nofollow">External</ds-link>`,
     );
 
     expect(element.rel).toBe('nofollow');
-    expect(innerAnchor(element).getAttribute('rel')).toBe('nofollow');
+    expect(innerAnchor(element).getAttribute('rel')).toBe('nofollow noopener noreferrer');
+  });
+
+  test('drops unsafe URL schemes from the inner anchor href', async () => {
+    const jsLink = await mount(html`<ds-link href="javascript:void(0)">Blocked</ds-link>`);
+    expect(innerAnchor(jsLink).hasAttribute('href')).toBe(false);
+
+    jsLink.href = '\tJaVa\nScRiPt:void(0)';
+    await jsLink.updateComplete;
+    expect(innerAnchor(jsLink).hasAttribute('href')).toBe(false);
+
+    jsLink.href = 'data:text/html,hi';
+    await jsLink.updateComplete;
+    expect(innerAnchor(jsLink).hasAttribute('href')).toBe(false);
+
+    jsLink.href = 'mailto:team@example.com';
+    await jsLink.updateComplete;
+    expect(innerAnchor(jsLink).getAttribute('href')).toBe('mailto:team@example.com');
   });
 
   test('forwards download when defined', async () => {
