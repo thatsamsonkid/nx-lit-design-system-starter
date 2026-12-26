@@ -102,6 +102,9 @@ export class DsCounterDirective implements FormValueControl<number | null> {
   }
 
   onDsChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsCounterChangeEventDetail>).detail;
     const next = detail?.value;
     this.value.set(

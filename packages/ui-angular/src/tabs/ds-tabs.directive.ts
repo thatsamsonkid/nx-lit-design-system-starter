@@ -95,6 +95,9 @@ export class DsTabsDirective {
   }
 
   onDsTabChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsTabChangeEventDetail>).detail;
     const next = detail?.name;
     if (typeof next === 'string' && this.activeTab() !== next) {

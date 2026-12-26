@@ -353,4 +353,53 @@ describe('Angular overlay and disclosure directives', () => {
     expect(staticTooltip.mode).toBe('label');
     expect(staticTooltip.delay).toBe(0);
   });
+
+  test('ignores bubbling events from nested children on overlay and disclosure directives', async () => {
+    const mounted = await mountApp();
+    appRef = mounted.appRef;
+    const { app } = mounted;
+
+    host('bound-modal-open').click();
+    await appRef.whenStable();
+    await waitForHostUpdate('bound-modal');
+    expect(app.modalOpen()).toBe(true);
+
+    const modalChild = document.createElement('div');
+    host('bound-modal').appendChild(modalChild);
+    modalChild.dispatchEvent(
+      new CustomEvent('ds-close', { bubbles: true, composed: true }),
+    );
+    await appRef.whenStable();
+    await waitForHostUpdate('bound-modal');
+    expect(app.modalOpen()).toBe(true);
+    expect(overlayHost('bound-modal').open).toBe(true);
+
+    const tabsChild = document.createElement('div');
+    host('bound-tabs').appendChild(tabsChild);
+    tabsChild.dispatchEvent(
+      new CustomEvent('ds-tab-change', {
+        bubbles: true,
+        composed: true,
+        detail: { name: 'nested', previousName: 'profile' },
+      }),
+    );
+    await appRef.whenStable();
+    expect(app.tabsActive()).toBe('profile');
+
+    const item = host('bound-accordion-item') as HTMLElement & { open: boolean };
+    app.accordionOpen.set(true);
+    await appRef.whenStable();
+    await waitForHostUpdate('bound-accordion-item');
+    const accordionChild = document.createElement('div');
+    item.appendChild(accordionChild);
+    accordionChild.dispatchEvent(
+      new CustomEvent('ds-toggle', {
+        bubbles: true,
+        composed: true,
+        detail: { open: false },
+      }),
+    );
+    await appRef.whenStable();
+    expect(app.accordionOpen()).toBe(true);
+  });
 });

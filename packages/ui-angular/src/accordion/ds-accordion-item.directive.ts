@@ -106,6 +106,9 @@ export class DsAccordionItemDirective {
   }
 
   onDsToggle(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsAccordionToggleEventDetail>).detail;
     if (detail && typeof detail.open === 'boolean' && this.open() !== detail.open) {
       this.open.set(detail.open);

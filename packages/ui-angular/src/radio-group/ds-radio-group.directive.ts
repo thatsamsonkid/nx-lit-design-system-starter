@@ -79,6 +79,9 @@ export class DsRadioGroupDirective implements FormValueControl<string> {
   }
 
   onDsChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsRadioGroupChangeEventDetail>).detail;
     this.value.set(detail?.value ?? '');
   }

@@ -45,7 +45,7 @@ interface DsSelectHost extends HTMLElement {
   host: {
     '(ds-change)': 'onDsChange($event)',
     '(focusout)': 'touch.emit()',
-    '(ds-close)': 'touch.emit()',
+    '(ds-close)': 'onDsClose($event)',
   },
 })
 export class DsSelectDirective implements FormValueControl<string> {
@@ -82,7 +82,17 @@ export class DsSelectDirective implements FormValueControl<string> {
   }
 
   onDsChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsSelectChangeEventDetail>).detail;
     this.value.set(detail?.value ?? '');
+  }
+
+  onDsClose(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
+    this.touch.emit();
   }
 }

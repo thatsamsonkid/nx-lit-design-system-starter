@@ -115,6 +115,9 @@ export class DsCarouselDirective {
   }
 
   onDsSlideChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsCarouselSlideChangeEventDetail>)
       .detail;
     const next = detail?.index;

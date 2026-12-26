@@ -111,7 +111,10 @@ export class DsDrawerDirective {
     });
   }
 
-  onDsOpen(_event: Event): void {
+  onDsOpen(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     if (!this.open()) {
       this.open.set(true);
     }
@@ -119,10 +122,16 @@ export class DsDrawerDirective {
   }
 
   onDsRequestClose(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     this.dsRequestClose.emit(event as CustomEvent<DsDrawerCloseEventDetail>);
   }
 
   onDsClose(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsDrawerClosedEventDetail>).detail;
     if (this.open()) {
       this.open.set(false);
@@ -133,6 +142,9 @@ export class DsDrawerDirective {
   }
 
   onDsDismissAttempt(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsDrawerDismissAttemptEventDetail>)
       .detail;
     if (detail) {

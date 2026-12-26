@@ -110,6 +110,9 @@ export class DsPaginationDirective {
   }
 
   onDsPageChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsPageChangeDetail>).detail;
     const next = detail?.page;
     if (typeof next === 'number' && Number.isFinite(next)) {

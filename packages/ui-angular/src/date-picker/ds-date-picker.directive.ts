@@ -95,7 +95,7 @@ interface DsDatePickerHost extends HTMLElement {
   host: {
     '(ds-change)': 'onDsChange($event)',
     '(focusout)': 'touch.emit()',
-    '(ds-close)': 'touch.emit()',
+    '(ds-close)': 'onDsClose($event)',
   },
 })
 export class DsDatePickerDirective implements FormValueControl<string> {
@@ -191,7 +191,7 @@ export class DsDatePickerDirective implements FormValueControl<string> {
         this.#renderDayBinding,
       );
       const next = asDatePickerValue(this.value());
-      if (element.mode === 'range') {
+      if (isRangeMode(element)) {
         applyRangeValue(element, next);
         return;
       }
@@ -200,8 +200,11 @@ export class DsDatePickerDirective implements FormValueControl<string> {
   }
 
   onDsChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsDatePickerChangeEventDetail>).detail;
-    if (this.#host.nativeElement.mode === 'range') {
+    if (isRangeMode(this.#host.nativeElement)) {
       const start = detail?.startValue ?? '';
       const end = detail?.endValue ?? '';
       this.value.set(start && end ? `${start}/${end}` : '');
@@ -209,6 +212,17 @@ export class DsDatePickerDirective implements FormValueControl<string> {
     }
     this.value.set(detail?.value ?? '');
   }
+
+  onDsClose(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
+    this.touch.emit();
+  }
+}
+
+function isRangeMode(element: DsDatePickerHost): boolean {
+  return (element.mode ?? element.getAttribute('mode')) === 'range';
 }
 
 function asDatePickerValue(value: string | null | undefined): string {

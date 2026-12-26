@@ -191,6 +191,9 @@ export class DsCalendarDirective {
   }
 
   onDsChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsCalendarChangeEventDetail>).detail;
     if (!detail) {
       return;
@@ -208,6 +211,9 @@ export class DsCalendarDirective {
   }
 
   onDsMonthChange(event: Event): void {
+    if (event.target !== this.#host.nativeElement) {
+      return;
+    }
     const detail = (event as CustomEvent<DsCalendarMonthChangeEventDetail>)
       .detail;
     if (detail) {
