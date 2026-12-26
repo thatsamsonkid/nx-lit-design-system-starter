@@ -7319,18 +7319,18 @@
           ],
           "events": [
             {
-              "name": "ds-open",
               "type": {
                 "text": "CustomEvent<void>"
               },
-              "description": "Fired after the drawer opens."
+              "description": "Fired after the drawer opens.",
+              "name": "ds-open"
             },
             {
-              "name": "ds-close",
               "type": {
                 "text": "CustomEvent<DsDrawerClosedEventDetail>"
               },
-              "description": "Fired after the drawer closes."
+              "description": "Fired after the drawer closes.",
+              "name": "ds-close"
             },
             {
               "type": {
@@ -9683,18 +9683,18 @@
           ],
           "events": [
             {
-              "name": "ds-open",
               "type": {
                 "text": "CustomEvent<void>"
               },
-              "description": "Fired after the modal opens."
+              "description": "Fired after the modal opens.",
+              "name": "ds-open"
             },
             {
-              "name": "ds-close",
               "type": {
                 "text": "CustomEvent<DsModalClosedEventDetail>"
               },
-              "description": "Fired after the modal closes."
+              "description": "Fired after the modal closes.",
+              "name": "ds-close"
             },
             {
               "type": {
