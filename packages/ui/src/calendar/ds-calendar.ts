@@ -10,8 +10,10 @@ import {
   civilDatesEqual,
   compareCivilDates,
   endOfWeek,
+  clampDay,
   formatDayAriaLabel,
   formatIsoDate,
+  formatMonthLong,
   formatMonthYear,
   formatWeekdayLong,
   formatWeekdayShort,
@@ -30,9 +32,12 @@ import type {
   DsDatePickerMode,
 } from '../date-picker/ds-date-picker.js';
 import {
+  calendarYearRange,
+  clampCaptionMonth,
   clampMonths,
   getDayDisabledReason,
   isDateInVisibleMonths,
+  monthOverlapsBounds,
   normalizeDayLimit,
   normalizeDisabledDates,
   normalizeDisabledDaysOfWeek,
@@ -42,6 +47,7 @@ import {
 
 export type DsCalendarMode = DsDatePickerMode;
 export type DsCalendarFirstDayOfWeek = DsDatePickerFirstDayOfWeek;
+export type DsCalendarCaptionLayout = 'label' | 'dropdown';
 
 export interface DsCalendarDayContext {
   date: string;
@@ -122,6 +128,15 @@ const optionalDayLimitConverter = {
   },
 };
 
+const captionLayoutConverter = {
+  fromAttribute(value: string | null): DsCalendarCaptionLayout {
+    return value === 'dropdown' ? 'dropdown' : 'label';
+  },
+  toAttribute(value: DsCalendarCaptionLayout): string {
+    return value === 'dropdown' ? 'dropdown' : 'label';
+  },
+};
+
 /**
  * Standalone inline calendar for single-date and range selection.
  *
@@ -151,6 +166,8 @@ const optionalDayLimitConverter = {
  * @slot day-YYYY-MM-DD - Optional custom content for one ISO day cell. Used when `renderDay` is absent or returns `null` / `undefined`.
  *
  * @csspart header - Shared previous/next navigation and caption.
+ * @csspart month-select - Month dropdown shown when `caption-layout="dropdown"`.
+ * @csspart year-select - Year dropdown shown when `caption-layout="dropdown"`.
  * @csspart grid - One month `role="grid"`.
  * @csspart day - Day button inside a grid cell.
  *
@@ -241,6 +258,36 @@ export class DsCalendar extends LitElement {
       text-align: center;
     }
 
+    .caption-selects {
+      display: flex;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ds-space-1, 0.25rem);
+    }
+
+    .caption-select {
+      max-width: 100%;
+      margin: 0;
+      border: 1px solid var(--ds-color-border, #d1d5db);
+      border-radius: var(--ds-radius-sm, 0.25rem);
+      background: var(--ds-color-bg, #ffffff);
+      color: inherit;
+      font: inherit;
+      font-size: var(--ds-font-size-sm, 0.875rem);
+      font-weight: var(--ds-font-weight-semibold, 600);
+    }
+
+    .caption-select:focus-visible {
+      outline: 2px solid var(--ds-color-focus, #2563eb);
+      outline-offset: 2px;
+    }
+
+    .caption-select:disabled {
+      cursor: not-allowed;
+    }
+
     .nav {
       display: inline-flex;
       align-items: center;
@@ -256,7 +303,8 @@ export class DsCalendar extends LitElement {
     }
 
     .nav:focus-visible,
-    .day:focus-visible {
+    .day:focus-visible,
+    .caption-select:focus-visible {
       outline: 2px solid var(--ds-color-focus, #2563eb);
       outline-offset: 2px;
     }
@@ -392,7 +440,8 @@ export class DsCalendar extends LitElement {
 
     @media (forced-colors: active) {
       .nav:focus-visible,
-      .day:focus-visible {
+      .day:focus-visible,
+      .caption-select:focus-visible {
         outline-color: Highlight;
       }
 
@@ -448,6 +497,17 @@ export class DsCalendar extends LitElement {
   /** Number of months rendered side by side. Values below `1` clamp to `1`. */
   @property({ reflect: true, converter: monthsConverter })
   months = 1;
+
+  /**
+   * Caption presentation. `label` shows a localized month-year string.
+   * `dropdown` shows native month and year `<select>` controls.
+   */
+  @property({
+    attribute: 'caption-layout',
+    reflect: true,
+    converter: captionLayoutConverter,
+  })
+  captionLayout: DsCalendarCaptionLayout = 'label';
 
   /** Inclusive minimum ISO date. Days before this value are disabled. */
   @property({ reflect: true })
@@ -611,7 +671,10 @@ export class DsCalendar extends LitElement {
     }
     this.#restoreFocus = false;
     const active = this.shadowRoot?.activeElement;
-    if (active instanceof HTMLElement && active.classList.contains('nav')) {
+    if (
+      active instanceof HTMLElement &&
+      (active.classList.contains('nav') || active.classList.contains('caption-select'))
+    ) {
       return;
     }
     this.#focusedDayButton()?.focus();
@@ -664,7 +727,9 @@ export class DsCalendar extends LitElement {
           >
             ‹
           </button>
-          <div class="caption" id=${this.#captionId} aria-live="polite">${caption}</div>
+          ${this.captionLayout === 'dropdown'
+            ? this.#renderCaptionDropdowns(locale, caption)
+            : html`<div class="caption" id=${this.#captionId} aria-live="polite">${caption}</div>`}
           <button
             class="nav"
             type="button"
@@ -680,6 +745,59 @@ export class DsCalendar extends LitElement {
             this.#renderMonth(entry.year, entry.month, locale, visibleMonths.length),
           )}
         </div>
+      </div>
+    `;
+  }
+
+  /** @internal */
+  #renderCaptionDropdowns(locale: string, caption: string) {
+    const min = this.#minDate();
+    const max = this.#maxDate();
+    const years = calendarYearRange({
+      viewYear: this.#viewYear,
+      min,
+      max,
+    });
+    const months = Array.from({ length: 12 }, (_, index) => index + 1);
+
+    return html`
+      <div class="caption caption-selects" id=${this.#captionId}>
+        <span class="vh" aria-live="polite">${caption}</span>
+        <select
+          class="caption-select"
+          part="month-select"
+          aria-label="Month"
+          ?disabled=${this.disabled}
+          @change=${this.#onMonthSelect}
+        >
+          ${months.map((month) => {
+            const enabled = monthOverlapsBounds(this.#viewYear, month, min, max);
+            return html`
+              <option
+                value=${String(month)}
+                ?selected=${month === this.#viewMonth}
+                ?disabled=${!enabled}
+              >
+                ${formatMonthLong(month, locale)}
+              </option>
+            `;
+          })}
+        </select>
+        <select
+          class="caption-select"
+          part="year-select"
+          aria-label="Year"
+          ?disabled=${this.disabled}
+          @change=${this.#onYearSelect}
+        >
+          ${years.map(
+            (year) => html`
+              <option value=${String(year)} ?selected=${year === this.#viewYear}>
+                ${year}
+              </option>
+            `,
+          )}
+        </select>
       </div>
     `;
   }
@@ -986,6 +1104,25 @@ export class DsCalendar extends LitElement {
   }
 
   /** @internal */
+  #jumpToMonth(year: number, month: number): void {
+    if (this.disabled) {
+      return;
+    }
+    const next = clampCaptionMonth(year, month, this.#minDate(), this.#maxDate());
+    if (next.year === this.#viewYear && next.month === this.#viewMonth) {
+      this.requestUpdate();
+      return;
+    }
+    this.#viewYear = next.year;
+    this.#viewMonth = next.month;
+    this.#focused = clampDay(next.year, next.month, this.#focused.day);
+    this.#ensureVisible(this.#focused);
+    this.#syncPublicViewState();
+    this.#dispatchMonthChange();
+    this.requestUpdate();
+  }
+
+  /** @internal */
   #shiftWindow(amount: number): void {
     if (this.disabled) {
       return;
@@ -1118,6 +1255,24 @@ export class DsCalendar extends LitElement {
   /** @internal */
   #onNextMonth = (): void => {
     this.#shiftWindow(1);
+  };
+
+  /** @internal */
+  #onMonthSelect = (event: Event): void => {
+    const select = event.target;
+    if (!(select instanceof HTMLSelectElement)) {
+      return;
+    }
+    this.#jumpToMonth(this.#viewYear, Number(select.value));
+  };
+
+  /** @internal */
+  #onYearSelect = (event: Event): void => {
+    const select = event.target;
+    if (!(select instanceof HTMLSelectElement)) {
+      return;
+    }
+    this.#jumpToMonth(Number(select.value), this.#viewMonth);
   };
 
   /** @internal */

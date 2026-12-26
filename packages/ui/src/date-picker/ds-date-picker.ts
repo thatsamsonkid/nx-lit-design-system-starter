@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type {
   DsCalendar,
+  DsCalendarCaptionLayout,
   DsCalendarChangeEventDetail,
   DsCalendarDayContext,
   DsCalendarDayRenderResult,
@@ -16,11 +17,21 @@ import {
   compareCivilDates,
   formatIsoDate,
   formatIsoRange,
+  formatLocaleDate,
+  formatLocaleRange,
+  isOutOfBounds,
+  localeDatePlaceholder,
+  localeRangePlaceholder,
   normalizeFirstDayOfWeek,
   parseIsoDate,
   parseIsoRange,
+  parseLocaleDate,
+  parseLocaleRange,
+  resolveLocale,
   type CivilDate,
 } from './date-utils.js';
+
+export type { DsCalendarCaptionLayout };
 
 export type DsDatePickerMode = 'single' | 'range';
 
@@ -90,11 +101,21 @@ const optionalDayLimitConverter = {
   },
 };
 
+const captionLayoutConverter = {
+  fromAttribute(value: string | null): DsCalendarCaptionLayout {
+    return value === 'dropdown' ? 'dropdown' : 'label';
+  },
+  toAttribute(value: DsCalendarCaptionLayout): string {
+    return value === 'dropdown' ? 'dropdown' : 'label';
+  },
+};
+
 /**
- * A form-associated date picker with a typed ISO field and a calendar
- * dialog composed from `<ds-calendar>`. `mode="single"` submits
- * `YYYY-MM-DD`. `mode="range"` submits `YYYY-MM-DD/YYYY-MM-DD` when both
- * endpoints are set.
+ * A form-associated date picker with a typed field and a calendar
+ * dialog composed from `<ds-calendar>`. The field displays dates in the
+ * active `locale` numeric pattern and still accepts ISO `YYYY-MM-DD`.
+ * `mode="single"` submits `YYYY-MM-DD`. `mode="range"` submits
+ * `YYYY-MM-DD/YYYY-MM-DD` when both endpoints are set.
  *
  * Import `@acme-ds/ui/date-picker` for the class, then
  * `@acme-ds/ui/date-picker/define` to register `<ds-date-picker>` and
@@ -106,7 +127,7 @@ const optionalDayLimitConverter = {
  * Calendar grid rendering, range selection, keyboard navigation, and day
  * math live on the inner `<ds-calendar>`. Forwarded calendar capabilities
  * include `months`, `min` / `max`, `min-days` / `max-days`, blackout dates,
- * `renderDay`, and `day-YYYY-MM-DD` named slots.
+ * `caption-layout`, `renderDay`, and `day-YYYY-MM-DD` named slots.
  *
  * @tagname ds-date-picker
  *
@@ -117,7 +138,8 @@ const optionalDayLimitConverter = {
  *
  * @csspart label - The field label.
  * @csspart field - Wrapper around the text input and calendar toggle.
- * @csspart input - Native text input for ISO dates.
+ * @csspart input - Native text input for typed dates.
+ * @csspart clear - Optional button that clears the current selection.
  * @csspart toggle - Button that opens the calendar dialog.
  * @csspart popover - Popover surface that hosts the dialog.
  * @csspart calendar - Calendar dialog body.
@@ -237,7 +259,8 @@ export class DsDatePicker extends LitElement {
       cursor: not-allowed;
     }
 
-    .toggle {
+    .toggle,
+    .clear {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -252,13 +275,21 @@ export class DsDatePicker extends LitElement {
       cursor: pointer;
     }
 
-    .toggle:focus-visible {
+    .toggle:focus-visible,
+    .clear:focus-visible {
       outline: 2px solid var(--ds-color-focus, #2563eb);
       outline-offset: 2px;
     }
 
-    .toggle:disabled {
+    .toggle:disabled,
+    .clear:disabled {
       cursor: not-allowed;
+    }
+
+    .clear {
+      font: inherit;
+      font-size: 1.1rem;
+      line-height: 1;
     }
 
     .toggle-icon {
@@ -334,7 +365,8 @@ export class DsDatePicker extends LitElement {
 
     @media (forced-colors: active) {
       .field:focus-within,
-      .toggle:focus-visible {
+      .toggle:focus-visible,
+      .clear:focus-visible {
         outline-color: Highlight;
       }
     }
@@ -404,8 +436,19 @@ export class DsDatePicker extends LitElement {
   months = 1;
 
   /**
-   * BCP 47 locale for month and weekday labels. An empty value falls back
-   * deterministically to `en-US`.
+   * Caption presentation forwarded to the inner calendar.
+   * `dropdown` shows native month and year selectors.
+   */
+  @property({
+    attribute: 'caption-layout',
+    reflect: true,
+    converter: captionLayoutConverter,
+  })
+  captionLayout: DsCalendarCaptionLayout = 'label';
+
+  /**
+   * BCP 47 locale for month and weekday labels and for typed date display
+   * and parsing. An empty value falls back deterministically to `en-US`.
    */
   @property({ reflect: true })
   locale = '';
@@ -442,7 +485,15 @@ export class DsDatePicker extends LitElement {
   @property()
   label = '';
 
-  /** Input placeholder. Empty uses an ISO hint for the current mode. */
+  /** Shows a clear button when a value is present and the field is editable. */
+  @property({ type: Boolean, reflect: true })
+  clearable = false;
+
+  /** Accessible name for the optional clear button. */
+  @property({ attribute: 'clear-label' })
+  clearLabel = 'Clear date';
+
+  /** Input placeholder. Empty uses a locale hint for the current mode. */
   @property({ reflect: true })
   placeholder = '';
 
@@ -629,6 +680,19 @@ export class DsDatePicker extends LitElement {
           @blur=${this.#onInputBlur}
           @keydown=${this.#onInputKeyDown}
         />
+        ${this.#showClear
+          ? html`
+              <button
+                class="clear"
+                part="clear"
+                type="button"
+                aria-label=${this.clearLabel || 'Clear date'}
+                @click=${this.#onClearClick}
+              >
+                ×
+              </button>
+            `
+          : null}
         <button
           class="toggle"
           part="toggle"
@@ -667,6 +731,7 @@ export class DsDatePicker extends LitElement {
             min-days=${ifDefined(this.minDays)}
             max-days=${ifDefined(this.maxDays)}
             months=${this.months}
+            caption-layout=${this.captionLayout}
             locale=${this.locale}
             first-day-of-week=${this.firstDayOfWeek}
             label=${dialogLabel}
@@ -795,6 +860,19 @@ export class DsDatePicker extends LitElement {
   }
 
   /** @internal */
+  get #hasSelection(): boolean {
+    if (this.mode === 'range') {
+      return this.startValue.length > 0 || this.endValue.length > 0;
+    }
+    return this.value.length > 0;
+  }
+
+  /** @internal */
+  get #showClear(): boolean {
+    return this.clearable && this.#hasSelection && !this.#isDisabled && !this.readonly;
+  }
+
+  /** @internal */
   get #ariaInvalid(): boolean {
     return this.invalid || this.#typedInvalid || (this.#userValidated && !this.validity.valid);
   }
@@ -814,7 +892,14 @@ export class DsDatePicker extends LitElement {
     if (this.placeholder) {
       return this.placeholder;
     }
-    return this.mode === 'range' ? 'YYYY-MM-DD/YYYY-MM-DD' : 'YYYY-MM-DD';
+    const locale = resolveLocale(this.locale);
+    return this.mode === 'range' ? localeRangePlaceholder(locale) : localeDatePlaceholder(locale);
+  }
+
+  /** @internal */
+  #formatDisplayDate(iso: string): string {
+    const parsed = parseIsoDate(iso);
+    return parsed ? formatLocaleDate(parsed, resolveLocale(this.locale)) : iso;
   }
 
   /** @internal */
@@ -822,14 +907,21 @@ export class DsDatePicker extends LitElement {
     if (this.mode === 'range') {
       const calendar = this.#calendar();
       if (calendar?.rangeSelecting && calendar.pendingStartValue) {
-        return `${calendar.pendingStartValue}/`;
+        return `${this.#formatDisplayDate(calendar.pendingStartValue)} – `;
       }
-      if (this.startValue && this.endValue) {
-        return `${this.startValue}/${this.endValue}`;
+      const start = parseIsoDate(this.startValue);
+      const end = parseIsoDate(this.endValue);
+      if (start && end) {
+        return formatLocaleRange(start, end, resolveLocale(this.locale));
       }
-      return this.startValue;
+      return this.startValue ? this.#formatDisplayDate(this.startValue) : '';
     }
-    return this.value;
+    return this.value ? this.#formatDisplayDate(this.value) : '';
+  }
+
+  /** @internal */
+  #isDateAllowed(date: CivilDate): boolean {
+    return !isOutOfBounds(date, this.#minDate(), this.#maxDate());
   }
 
   /** @internal */
@@ -1244,8 +1336,8 @@ export class DsDatePicker extends LitElement {
     }
 
     if (this.mode === 'range') {
-      const range = parseIsoRange(trimmed);
-      if (!range) {
+      const range = parseLocaleRange(trimmed, resolveLocale(this.locale));
+      if (!range || !this.#isDateAllowed(range.start) || !this.#isDateAllowed(range.end)) {
         this.#typedInvalid = true;
         this.#editing = false;
         this.#userValidated = true;
@@ -1269,8 +1361,8 @@ export class DsDatePicker extends LitElement {
       return;
     }
 
-    const parsed = parseIsoDate(trimmed);
-    if (!parsed) {
+    const parsed = parseLocaleDate(trimmed, resolveLocale(this.locale));
+    if (!parsed || !this.#isDateAllowed(parsed)) {
       this.#typedInvalid = true;
       this.#editing = false;
       this.#userValidated = true;
@@ -1423,6 +1515,32 @@ export class DsDatePicker extends LitElement {
       event.preventDefault();
       this.#openCalendar();
     }
+  };
+
+  /** @internal */
+  #onClearClick = (event: MouseEvent): void => {
+    if (!this.#showClear) {
+      event.preventDefault();
+      return;
+    }
+    const changed =
+      this.mode === 'range'
+        ? this.startValue !== '' || this.endValue !== ''
+        : this.value !== '';
+    this.value = '';
+    this.startValue = '';
+    this.endValue = '';
+    this.#typedInvalid = false;
+    this.#editing = false;
+    this.#draft = '';
+    this.#userValidated = true;
+    this.#syncFormState();
+    this.#syncCalendarFromPicker();
+    if (changed) {
+      this.#dispatchChange(event);
+    }
+    this.#input()?.focus();
+    this.requestUpdate();
   };
 
   /** @internal */

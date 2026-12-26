@@ -6,6 +6,7 @@
 import {
   compareCivilDates,
   daysFromCivil,
+  daysInMonth,
   formatIsoDate,
   isOutOfBounds,
   parseIsoDate,
@@ -164,6 +165,76 @@ export function getRangeLimitReason(
     return 'range-limit';
   }
   return undefined;
+}
+
+const UNBOUNDED_YEARS_BEFORE = 100;
+const UNBOUNDED_YEARS_AFTER = 10;
+
+/** True when any civil day in the month sits inside optional min/max bounds. */
+export function monthOverlapsBounds(
+  year: number,
+  month: number,
+  min: CivilDate | null,
+  max: CivilDate | null,
+): boolean {
+  const start: CivilDate = { year, month, day: 1 };
+  const end: CivilDate = { year, month, day: daysInMonth(year, month) };
+  if (min && compareCivilDates(end, min) < 0) {
+    return false;
+  }
+  if (max && compareCivilDates(start, max) > 0) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Years offered by caption dropdowns. `min` / `max` bound the list when set;
+ * otherwise the range is 100 years before and 10 years after the view year.
+ * The active view year is always included.
+ */
+export function calendarYearRange(options: {
+  viewYear: number;
+  min: CivilDate | null;
+  max: CivilDate | null;
+}): number[] {
+  let start = options.min?.year ?? options.viewYear - UNBOUNDED_YEARS_BEFORE;
+  let end = options.max?.year ?? options.viewYear + UNBOUNDED_YEARS_AFTER;
+  start = Math.min(start, options.viewYear);
+  end = Math.max(end, options.viewYear);
+  if (options.min) {
+    start = Math.max(start, options.min.year);
+  }
+  if (options.max) {
+    end = Math.min(end, options.max.year);
+  }
+  if (start > end) {
+    return [options.viewYear];
+  }
+  const years: number[] = [];
+  for (let year = start; year <= end; year += 1) {
+    years.push(year);
+  }
+  return years;
+}
+
+/** Clamps a requested caption month so it still overlaps min/max when possible. */
+export function clampCaptionMonth(
+  year: number,
+  month: number,
+  min: CivilDate | null,
+  max: CivilDate | null,
+): { year: number; month: number } {
+  if (monthOverlapsBounds(year, month, min, max)) {
+    return { year, month };
+  }
+  if (min && compareCivilDates({ year, month, day: daysInMonth(year, month) }, min) < 0) {
+    return { year: min.year, month: min.month };
+  }
+  if (max && compareCivilDates({ year, month, day: 1 }, max) > 0) {
+    return { year: max.year, month: max.month };
+  }
+  return { year, month };
 }
 
 export function getDayDisabledReason(

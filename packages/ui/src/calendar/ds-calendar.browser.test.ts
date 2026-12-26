@@ -345,6 +345,55 @@ describe('ds-calendar', () => {
     expect(changes).toBe(0);
   });
 
+  test('navigates with localized month and year dropdowns and emits ds-month-change', async () => {
+    const calendar = await mount(html`
+      <ds-calendar
+        value="2024-03-15"
+        caption-layout="dropdown"
+        locale="de-DE"
+        min="2023-01-01"
+        max="2025-12-31"
+        label="Dropdown calendar"
+      ></ds-calendar>
+    `);
+    expect(calendar.captionLayout).toBe('dropdown');
+    const month = calendar.shadowRoot?.querySelector('[part="month-select"]');
+    const year = calendar.shadowRoot?.querySelector('[part="year-select"]');
+    if (!(month instanceof HTMLSelectElement) || !(year instanceof HTMLSelectElement)) {
+      throw new Error('caption dropdowns missing');
+    }
+    expect(month.getAttribute('aria-label')).toBe('Month');
+    expect(year.getAttribute('aria-label')).toBe('Year');
+    expect(month.selectedOptions[0]?.textContent?.trim()).toBe('März');
+    expect([...year.options].map((option) => option.value)).toEqual(['2023', '2024', '2025']);
+
+    const monthEvents: DsCalendarMonthChangeEventDetail[] = [];
+    calendar.addEventListener('ds-month-change', (event) => {
+      monthEvents.push((event as CustomEvent<DsCalendarMonthChangeEventDetail>).detail);
+    });
+
+    month.value = '6';
+    month.dispatchEvent(new Event('change', { bubbles: true }));
+    await calendar.updateComplete;
+    await calendar.updateComplete;
+    expect(calendar.displayMonth).toBe('2024-06');
+    expect(dayOf(calendar, '2024-06-15')).toBeTruthy();
+    expect(monthEvents[0]?.month).toBe(6);
+
+    year.value = '2025';
+    year.dispatchEvent(new Event('change', { bubbles: true }));
+    await calendar.updateComplete;
+    await calendar.updateComplete;
+    expect(calendar.displayMonth).toBe('2025-06');
+    expect(monthEvents.at(-1)?.year).toBe(2025);
+
+    dayOf(calendar, '2025-06-15').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await calendar.updateComplete;
+    await calendar.updateComplete;
+    expect(calendar.shadowRoot?.activeElement).toBe(dayOf(calendar, '2025-06-16'));
+  });
+
   test('has no axe-core violations in light and dark themes', async () => {
     const calendar = await mount(html`
       <ds-calendar
@@ -364,5 +413,17 @@ describe('ds-calendar', () => {
     await calendar.updateComplete;
     expect((await axe.run(calendar)).violations).toEqual([]);
     applyTheme('light');
+  });
+
+  test('dropdown caption layout has no axe-core violations', async () => {
+    const calendar = await mount(html`
+      <ds-calendar
+        value="2024-03-15"
+        caption-layout="dropdown"
+        locale="en-US"
+        label="Accessible dropdown calendar"
+      ></ds-calendar>
+    `);
+    expect((await axe.run(calendar)).violations).toEqual([]);
   });
 });

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import type {
+  DsCalendarCaptionLayout,
   DsDatePickerChangeEventDetail,
   DsDatePickerDayContext,
   DsDatePickerDayRenderResult,
@@ -43,6 +44,9 @@ interface DsDatePickerHost extends HTMLElement {
   isDateDisabled: ((isoDate: string) => boolean) | undefined;
   locale: string;
   firstDayOfWeek: DsDatePickerFirstDayOfWeek;
+  captionLayout: DsCalendarCaptionLayout;
+  clearable: boolean;
+  clearLabel: string;
   renderDay:
     | ((context: DsDatePickerDayContext) => DsDatePickerDayRenderResult)
     | undefined;
@@ -75,8 +79,10 @@ interface DsDatePickerHost extends HTMLElement {
  * property.
  *
  * Forwarded calendar inputs (`months`, `minDays`, `maxDays`, blackout
- * dates, `locale`, `firstDayOfWeek`, `renderDay`) also default to
- * `undefined` so omitted bindings never clobber static HTML attributes.
+ * dates, `locale`, `firstDayOfWeek`, `captionLayout`, `renderDay`) and
+ * optional `clearable` / `clearLabel` also default to `undefined` so
+ * omitted bindings never clobber static HTML attributes. Typed display
+ * follows `locale`; form values stay ISO `YYYY-MM-DD`.
  * Custom day cells use projected `slot="day-YYYY-MM-DD"` content or
  * `<ng-template dsCalendarDay let-day>`. An explicit `[renderDay]` binding
  * takes precedence over the template.
@@ -116,6 +122,11 @@ export class DsDatePickerDirective implements FormValueControl<string> {
   readonly firstDayOfWeek = input(undefined, {
     transform: optionalNumberAttribute,
   });
+  readonly captionLayout = input<DsCalendarCaptionLayout | undefined>(undefined);
+  readonly clearable = input(undefined, {
+    transform: optionalBooleanAttribute,
+  }) as unknown as InputSignalWithTransform<boolean, unknown>;
+  readonly clearLabel = input<string | undefined>(undefined);
   readonly renderDay = input<
     | ((context: DsDatePickerDayContext) => DsDatePickerDayRenderResult)
     | undefined
@@ -163,6 +174,15 @@ export class DsDatePickerDirective implements FormValueControl<string> {
       });
       applyOptionalValue(this.firstDayOfWeek(), (firstDayOfWeek) => {
         element.firstDayOfWeek = firstDayOfWeek as DsDatePickerFirstDayOfWeek;
+      });
+      applyOptionalValue(this.captionLayout(), (captionLayout) => {
+        element.captionLayout = captionLayout;
+      });
+      applyOptionalBoolean(readFormUiBoolean(this.clearable()), (clearable) => {
+        element.clearable = clearable;
+      });
+      applyOptionalValue(this.clearLabel(), (clearLabel) => {
+        element.clearLabel = clearLabel;
       });
       applyCalendarRenderDay(
         element,

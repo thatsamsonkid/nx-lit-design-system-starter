@@ -2,6 +2,7 @@ import { DsCalendar } from './ds-calendar.js';
 
 export {
   DsCalendar,
+  type DsCalendarCaptionLayout,
   type DsCalendarChangeEventDetail,
   type DsCalendarDayContext,
   type DsCalendarDayRenderResult,

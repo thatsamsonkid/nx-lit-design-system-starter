@@ -3,6 +3,7 @@ import { DsDatePicker } from './ds-date-picker.js';
 
 export {
   DsDatePicker,
+  type DsCalendarCaptionLayout,
   type DsDatePickerChangeEventDetail,
   type DsDatePickerDayContext,
   type DsDatePickerDayRenderResult,
