@@ -525,4 +525,35 @@ describe('ds-tabs', () => {
     expect(dark.violations).toEqual([]);
     applyTheme('light');
   });
+
+  test('does not hijack outer tab selection when pressing arrow keys inside nested tabs', async () => {
+    const outer = await mount(html`
+      <ds-tabs id="outer-tabs" label="Outer">
+        <ds-tab slot="tab" name="examples">Examples</ds-tab>
+        <ds-tab slot="tab" name="api">API</ds-tab>
+        <ds-tab-panel name="examples">
+          <ds-tabs id="inner-tabs" label="Inner">
+            <ds-tab slot="tab" name="vanilla">Vanilla</ds-tab>
+            <ds-tab slot="tab" name="angular">Angular</ds-tab>
+            <ds-tab-panel name="vanilla">Vanilla snippet</ds-tab-panel>
+            <ds-tab-panel name="angular">Angular snippet</ds-tab-panel>
+          </ds-tabs>
+        </ds-tab-panel>
+        <ds-tab-panel name="api">API table</ds-tab-panel>
+      </ds-tabs>
+    `);
+    const inner = outer.querySelector('#inner-tabs') as DsTabs;
+    await inner.updateComplete;
+    const vanillaTab = inner.querySelector('ds-tab[name="vanilla"]') as DsTab;
+    const angularTab = inner.querySelector('ds-tab[name="angular"]') as DsTab;
+    await Promise.all([vanillaTab.updateComplete, angularTab.updateComplete]);
+
+    vanillaTab.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await Promise.all([outer.updateComplete, inner.updateComplete]);
+
+    expect(inner.activeTab).toBe('angular');
+    expect(outer.activeTab).toBe('examples');
+    expect(document.activeElement).toBe(angularTab);
+  });
 });

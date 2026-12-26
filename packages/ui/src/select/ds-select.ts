@@ -438,6 +438,8 @@ export class DsSelect extends LitElement {
         aria-disabled=${this.#isDisabled ? 'true' : 'false'}
         aria-readonly=${this.readonly ? 'true' : 'false'}
         ?disabled=${this.#isDisabled}
+        @pointerdown=${this.#onTriggerPointerDown}
+        @pointercancel=${this.#onTriggerPointerCancel}
         @click=${this.#onTriggerClick}
       >
         <span
@@ -1208,13 +1210,32 @@ export class DsSelect extends LitElement {
   }
 
   /** @internal */
+  #pointerDownWhileOpen = false;
+
+  /** @internal */
+  #onTriggerPointerDown = (): void => {
+    this.#pointerDownWhileOpen = this.open;
+  };
+
+  /** @internal */
+  #onTriggerPointerCancel = (): void => {
+    this.#pointerDownWhileOpen = false;
+  };
+
+  /** @internal */
   #onTriggerClick = (event: MouseEvent): void => {
+    const wasOpenOnPointerDown = this.#pointerDownWhileOpen;
+    this.#pointerDownWhileOpen = false;
     if (this.#isDisabled || this.readonly) {
       event.preventDefault();
       return;
     }
     if (this.open) {
       this.#closeList(true);
+      return;
+    }
+    if (wasOpenOnPointerDown) {
+      this.#trigger()?.focus();
       return;
     }
     this.#openList('selected');
@@ -1236,6 +1257,7 @@ export class DsSelect extends LitElement {
 
   /** @internal */
   #onKeyDown = (event: KeyboardEvent): void => {
+    this.#pointerDownWhileOpen = false;
     if (this.#isDisabled) {
       return;
     }

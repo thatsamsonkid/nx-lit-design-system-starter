@@ -1005,4 +1005,63 @@ describe('ds-date-picker', () => {
     expect(calendarOf(picker).shadowRoot?.activeElement).toBe(next);
     expect(picker.open).toBe(true);
   });
+
+  test('rejects typed blackout dates in single mode', async () => {
+    const single = await mount(html`
+      <ds-date-picker
+        value="2024-03-14"
+        locale="en-US"
+        label="Blackout check"
+        .disabledDates=${['2024-03-15']}
+      ></ds-date-picker>
+    `);
+    const singleInput = inputOf(single);
+    singleInput.focus();
+    await userEvent.clear(singleInput);
+    await userEvent.type(singleInput, '03/15/2024');
+    await userEvent.keyboard('{Enter}');
+    await single.updateComplete;
+    expect(single.value).toBe('2024-03-14');
+    expect(singleInput.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('rejects typed ranges outside min-days and max-days limits', async () => {
+    const range = await mount(html`
+      <ds-date-picker
+        mode="range"
+        start-value="2024-03-10"
+        end-value="2024-03-14"
+        min-days="3"
+        max-days="5"
+        locale="en-US"
+        label="Range length check"
+      ></ds-date-picker>
+    `);
+    const rangeInput = inputOf(range);
+    rangeInput.focus();
+    await userEvent.clear(rangeInput);
+    await userEvent.type(rangeInput, '03/10/2024 - 03/11/2024');
+    await userEvent.keyboard('{Enter}');
+    await range.updateComplete;
+    expect(range.startValue).toBe('2024-03-10');
+    expect(range.endValue).toBe('2024-03-14');
+    expect(rangeInput.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('closes instead of immediately reopening on a real pointer click of the toggle button', async () => {
+    const picker = await mount(html`
+      <ds-date-picker value="2024-03-15" label="Pointer toggle"></ds-date-picker>
+    `);
+    const toggle = picker.shadowRoot?.querySelector('[part="toggle"]');
+    if (!(toggle instanceof HTMLButtonElement)) {
+      throw new Error('toggle button missing');
+    }
+    await userEvent.click(toggle);
+    await picker.updateComplete;
+    expect(picker.open).toBe(true);
+
+    await userEvent.click(toggle);
+    await picker.updateComplete;
+    expect(picker.open).toBe(false);
+  });
 });

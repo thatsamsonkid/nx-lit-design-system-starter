@@ -33,11 +33,13 @@ export function inclusiveDayCount(start: CivilDate, end: CivilDate): number {
   return daysFromCivil(to.year, to.month, to.day) - daysFromCivil(from.year, from.month, from.day) + 1;
 }
 
+const MAX_MONTHS = 12;
+
 export function clampMonths(value: number): number {
   if (!Number.isFinite(value)) {
     return 1;
   }
-  return Math.max(1, Math.floor(value));
+  return Math.min(MAX_MONTHS, Math.max(1, Math.floor(value)));
 }
 
 export function normalizeDayLimit(value: number | undefined): number | undefined {
@@ -200,8 +202,6 @@ export function calendarYearRange(options: {
 }): number[] {
   let start = options.min?.year ?? options.viewYear - UNBOUNDED_YEARS_BEFORE;
   let end = options.max?.year ?? options.viewYear + UNBOUNDED_YEARS_AFTER;
-  start = Math.min(start, options.viewYear);
-  end = Math.max(end, options.viewYear);
   if (options.min) {
     start = Math.max(start, options.min.year);
   }
@@ -214,6 +214,11 @@ export function calendarYearRange(options: {
   const years: number[] = [];
   for (let year = start; year <= end; year += 1) {
     years.push(year);
+  }
+  if (options.viewYear < start) {
+    years.unshift(options.viewYear);
+  } else if (options.viewYear > end) {
+    years.push(options.viewYear);
   }
   return years;
 }

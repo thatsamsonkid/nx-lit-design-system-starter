@@ -857,4 +857,22 @@ describe('ds-select', () => {
     await select.updateComplete;
     expect((await axe.run(select)).violations).toEqual([]);
   });
+
+  test('closes instead of immediately reopening on a real pointer click of the trigger', async () => {
+    const select = await mount(html`
+      <ds-select>
+        <span slot="label">Fruit</span>
+        <ds-option value="apple">Apple</ds-option>
+        <ds-option value="banana">Banana</ds-option>
+      </ds-select>
+    `);
+    const trigger = triggerOf(select);
+    await userEvent.click(trigger);
+    await select.updateComplete;
+    expect(select.open).toBe(true);
+
+    await userEvent.click(trigger);
+    await select.updateComplete;
+    expect(select.open).toBe(false);
+  });
 });

@@ -426,4 +426,32 @@ describe('ds-calendar', () => {
     `);
     expect((await axe.run(calendar)).violations).toEqual([]);
   });
+
+  test('keeps caption dropdowns synced with prev/next navigation and handles invalid locales', async () => {
+    const calendar = await mount(html`
+      <ds-calendar
+        value="2024-03-15"
+        caption-layout="dropdown"
+        locale="en_INVALID"
+        months="500"
+        label="Dropdown sync"
+      ></ds-calendar>
+    `);
+    expect(calendar.months).toBe(12);
+
+    const monthSelect = calendar.shadowRoot?.querySelector('[part="month-select"]');
+    const nextButton = calendar.shadowRoot?.querySelector('[aria-label="Next month"]');
+    if (!(monthSelect instanceof HTMLSelectElement) || !(nextButton instanceof HTMLButtonElement)) {
+      throw new Error('caption controls missing');
+    }
+    monthSelect.value = '5';
+    monthSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    await calendar.updateComplete;
+    expect(calendar.displayMonth).toBe('2024-05');
+
+    nextButton.click();
+    await calendar.updateComplete;
+    expect(calendar.displayMonth).toBe('2024-06');
+    expect(monthSelect.value).toBe('6');
+  });
 });

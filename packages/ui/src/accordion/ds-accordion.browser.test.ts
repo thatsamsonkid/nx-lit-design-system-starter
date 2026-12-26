@@ -289,6 +289,33 @@ describe('ds-accordion', () => {
     applyTheme('light');
     await expect.element(page.getByRole('button', { name: 'Accessible first' })).toBeVisible();
   });
+
+  test('does not collapse an outer item or leak arrow keys from a nested accordion', async () => {
+    const outer = await mount(html`
+      <ds-accordion id="outer">
+        <ds-accordion-item id="outer-1" heading="Outer 1" open>
+          <ds-accordion id="inner">
+            <ds-accordion-item id="inner-1" heading="Inner 1">Inner panel 1</ds-accordion-item>
+            <ds-accordion-item id="inner-2" heading="Inner 2">Inner panel 2</ds-accordion-item>
+          </ds-accordion>
+        </ds-accordion-item>
+        <ds-accordion-item id="outer-2" heading="Outer 2">Outer panel 2</ds-accordion-item>
+      </ds-accordion>
+    `);
+    const outer1 = outer.querySelector('#outer-1') as DsAccordionItem;
+    const outer2 = outer.querySelector('#outer-2') as DsAccordionItem;
+    const inner1 = outer.querySelector('#inner-1') as DsAccordionItem;
+    await Promise.all([outer1.updateComplete, outer2.updateComplete, inner1.updateComplete]);
+
+    trigger(inner1).click();
+    await Promise.all([outer1.updateComplete, inner1.updateComplete]);
+    expect(inner1.open).toBe(true);
+    expect(outer1.open).toBe(true);
+
+    trigger(outer1).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(itemIsFocused(outer2)).toBe(true);
+  });
 });
 
 function itemIsFocused(item: DsAccordionItem): boolean {

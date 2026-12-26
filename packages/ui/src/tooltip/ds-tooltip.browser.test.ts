@@ -253,4 +253,37 @@ describe('ds-tooltip', () => {
     applyTheme('light');
     tooltip.hide();
   });
+
+  test('resyncs state when the browser light-dismisses the tooltip popover', async () => {
+    const tooltip = await mount(html`
+      <ds-tooltip content="Hint text" delay="0">
+        <button type="button">Trigger</button>
+      </ds-tooltip>
+    `);
+    let hides = 0;
+    tooltip.addEventListener('ds-hide', () => {
+      hides += 1;
+    });
+
+    tooltip.show();
+    await tooltip.updateComplete;
+    expect(tooltip.open).toBe(true);
+
+    const surface = tooltip.shadowRoot?.querySelector('[part="tooltip"]');
+    if (!(surface instanceof HTMLElement)) {
+      throw new Error('tooltip surface missing');
+    }
+    const toggleEvent = new Event('toggle');
+    Object.defineProperty(toggleEvent, 'newState', { value: 'closed' });
+    surface.dispatchEvent(toggleEvent);
+    await tooltip.updateComplete;
+
+    expect(tooltip.open).toBe(false);
+    expect(hides).toBe(1);
+
+    tooltip.show();
+    await tooltip.updateComplete;
+    expect(tooltip.open).toBe(true);
+    tooltip.hide();
+  });
 });

@@ -61,14 +61,17 @@ export function deepActiveElement(root: DocumentOrShadowRoot): HTMLElement | nul
 }
 
 /**
- * Applies the `closedBy` hint used by native dialog light-dismiss.
+ * Applies the `closedBy` hint used by native dialog close requests.
+ * Uses `closerequest` when dismissible so Escape triggers native `cancel`
+ * while backdrop clicks stay handled deterministically by pointer/click logic.
  */
 export function applyDialogClosedBy(dialog: DialogWithClosedBy, dismissible: boolean): void {
   if (!('closedBy' in dialog)) {
     return;
   }
-  dialog.closedBy = dismissible ? 'any' : 'none';
-  dialog.setAttribute('closedby', dismissible ? 'any' : 'none');
+  const mode = dismissible ? 'closerequest' : 'none';
+  dialog.closedBy = mode;
+  dialog.setAttribute('closedby', mode);
 }
 
 /**
@@ -87,6 +90,20 @@ function collectFocusable(root: ParentNode, items: HTMLElement[]): void {
   }
 }
 
+function isHiddenOrInert(element: HTMLElement): boolean {
+  if (element.hasAttribute('hidden') || element.hasAttribute('inert') || element.inert) {
+    return true;
+  }
+  const view = element.ownerDocument.defaultView;
+  if (view && typeof view.getComputedStyle === 'function') {
+    const style = view.getComputedStyle(element);
+    if (style.display === 'none' || style.visibility === 'hidden') {
+      return true;
+    }
+  }
+  return false;
+}
+
 function visitFocusable(node: Element, items: HTMLElement[]): void {
   if (node instanceof HTMLSlotElement) {
     for (const assigned of node.assignedElements({ flatten: true })) {
@@ -94,12 +111,14 @@ function visitFocusable(node: Element, items: HTMLElement[]): void {
     }
     return;
   }
-  if (!(node instanceof HTMLElement) || node.hasAttribute('hidden') || isDisabledElement(node)) {
+  if (!(node instanceof HTMLElement) || isHiddenOrInert(node) || isDisabledElement(node)) {
     return;
   }
   if (isTabStop(node)) {
     items.push(node);
-    return;
+    if (node.shadowRoot?.delegatesFocus) {
+      return;
+    }
   }
   if (node.shadowRoot) {
     collectFocusable(node.shadowRoot, items);
@@ -116,6 +135,9 @@ function isDisabledElement(element: HTMLElement): boolean {
 }
 
 function isTabStop(element: HTMLElement): boolean {
+  if (element.hasAttribute('tabindex') && element.tabIndex < 0) {
+    return false;
+  }
   if (element.shadowRoot?.delegatesFocus) {
     return true;
   }
@@ -132,14 +154,34 @@ function isTabStop(element: HTMLElement): boolean {
   return tag === 'input' && (element as HTMLInputElement).type !== 'hidden';
 }
 
+function isComposedDescendant(ancestor: HTMLElement, candidate: HTMLElement): boolean {
+  let current: Node | null = candidate;
+  while (current) {
+    if (current === ancestor) {
+      return true;
+    }
+    if (current.parentNode) {
+      current = current.parentNode;
+    } else if (current instanceof ShadowRoot) {
+      current = current.host;
+    } else {
+      return false;
+    }
+  }
+  return false;
+}
+
 function focusableIndex(items: HTMLElement[], active: HTMLElement | null): number {
   if (!active) {
     return -1;
   }
-  return items.findIndex(
-    (item) =>
-      item === active || item.contains(active) || Boolean(item.shadowRoot?.contains(active)),
-  );
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    const item = items[index]!;
+    if (item === active || isComposedDescendant(item, active)) {
+      return index;
+    }
+  }
+  return -1;
 }
 
 /**

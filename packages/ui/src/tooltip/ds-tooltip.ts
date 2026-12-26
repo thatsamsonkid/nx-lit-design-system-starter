@@ -240,6 +240,7 @@ export class DsTooltip extends LitElement {
           id=${this.#tooltipId}
           role="tooltip"
           popover="manual"
+          @toggle=${this.#onPopoverToggle}
           @pointerenter=${this.#onTooltipPointerEnter}
           @pointerleave=${this.#onPointerLeave}
         >
@@ -427,12 +428,57 @@ export class DsTooltip extends LitElement {
   }
 
   /** @internal */
+  #syncingPopover = false;
+
+  /** @internal */
+  #onPopoverToggle = (event: Event): void => {
+    if (this.#syncingPopover) {
+      return;
+    }
+    const newState = (event as Event & { newState?: string }).newState;
+    if (newState === 'closed' && this.open) {
+      this.#clearShowTimer();
+      this.#clearHideTimer();
+      this.#hovering = false;
+      this.#focused = false;
+      this.#floating.stop();
+      const surface = this.#surface();
+      if (surface) {
+        surface.removeAttribute('data-open');
+        surface.style.display = '';
+        if (typeof surface.hidePopover === 'function') {
+          this.#syncingPopover = true;
+          try {
+            if (surface.matches(':popover-open')) {
+              surface.hidePopover();
+            }
+          } catch {
+            // Popover is already closed.
+          } finally {
+            this.#syncingPopover = false;
+          }
+        }
+      }
+      this.open = false;
+      this.dispatchEvent(
+        new CustomEvent<void>('ds-hide', {
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    }
+  };
+
+  /** @internal */
   #showPopover(surface: HTMLElement): void {
     if (typeof surface.showPopover === 'function') {
+      this.#syncingPopover = true;
       try {
         surface.showPopover();
       } catch {
         surface.setAttribute('data-open', '');
+      } finally {
+        this.#syncingPopover = false;
       }
     } else {
       surface.setAttribute('data-open', '');
@@ -453,10 +499,13 @@ export class DsTooltip extends LitElement {
   #hidePopover(surface: HTMLElement): void {
     this.#floating.stop();
     if (typeof surface.hidePopover === 'function') {
+      this.#syncingPopover = true;
       try {
         surface.hidePopover();
       } catch {
         surface.removeAttribute('data-open');
+      } finally {
+        this.#syncingPopover = false;
       }
     } else {
       surface.removeAttribute('data-open');
