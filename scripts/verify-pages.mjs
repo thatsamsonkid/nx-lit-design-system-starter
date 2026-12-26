@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { serveStatic } from './lib/static-server.mjs';
 
 const workspaceRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const pagesDir = join(workspaceRoot, 'dist/pages');
@@ -12,136 +12,10 @@ const cem = JSON.parse(
 );
 const basePath = '/nx-lit-design-system-starter/';
 
-const MIME_TYPES = {
-  '.css': 'text/css; charset=utf-8',
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.map': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8',
-  '.ico': 'image/x-icon',
-};
-
 function assert(condition, message) {
   if (!condition) {
     throw new Error(message);
   }
-}
-
-function isWithinRoot(targetPath, root) {
-  return targetPath === root || targetPath.startsWith(root + sep);
-}
-
-function streamFile(filePath, statusCode, contentType, response) {
-  const stream = createReadStream(filePath);
-  stream.once('open', () => {
-    response.writeHead(statusCode, { 'content-type': contentType });
-    stream.pipe(response);
-  });
-  stream.once('error', () => {
-    if (!response.headersSent) {
-      response.writeHead(500);
-      response.end('Server error');
-    } else {
-      response.destroy();
-    }
-  });
-}
-
-function servePages(rootDir, prefix) {
-  const resolvedRoot = resolve(rootDir);
-  const root = existsSync(resolvedRoot) ? realpathSync(resolvedRoot) : resolvedRoot;
-  const server = createServer((request, response) => {
-    try {
-      const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-      let pathname;
-      try {
-        pathname = decodeURIComponent(url.pathname);
-      } catch {
-        response.writeHead(400);
-        response.end('Bad request');
-        return;
-      }
-      if (pathname === prefix.slice(0, -1)) {
-        response.writeHead(302, { location: prefix });
-        response.end();
-        return;
-      }
-      if (!pathname.startsWith(prefix)) {
-        response.writeHead(404);
-        response.end('Not found');
-        return;
-      }
-
-      const relativePath = pathname.slice(prefix.length - 1) || '/';
-      const unsafePath = normalize(join(root, relativePath));
-      if (!isWithinRoot(unsafePath, root)) {
-        response.writeHead(403);
-        response.end('Forbidden');
-        return;
-      }
-
-      let filePath = unsafePath;
-      if (existsSync(filePath) && statSync(filePath).isDirectory()) {
-        filePath = join(filePath, 'index.html');
-      }
-      if (!existsSync(filePath) || !statSync(filePath).isFile()) {
-        const fallback = join(root, '404.html');
-        if (existsSync(fallback) && statSync(fallback).isFile()) {
-          const realFallback = realpathSync(fallback);
-          if (isWithinRoot(realFallback, root)) {
-            streamFile(realFallback, 404, 'text/html; charset=utf-8', response);
-            return;
-          }
-        }
-        response.writeHead(404);
-        response.end('Not found');
-        return;
-      }
-
-      const realFilePath = realpathSync(filePath);
-      if (!isWithinRoot(realFilePath, root)) {
-        response.writeHead(403);
-        response.end('Forbidden');
-        return;
-      }
-
-      const type = MIME_TYPES[extname(realFilePath)] ?? 'application/octet-stream';
-      streamFile(realFilePath, 200, type, response);
-    } catch {
-      if (!response.headersSent) {
-        response.writeHead(500);
-        response.end('Server error');
-      } else {
-        response.destroy();
-      }
-    }
-  });
-
-  return new Promise((resolvePromise, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      if (!address || typeof address === 'string') {
-        reject(new Error('Failed to bind Pages server.'));
-        return;
-      }
-      resolvePromise({
-        origin: `http://127.0.0.1:${address.port}`,
-        close: () =>
-          new Promise((closeResolve, closeReject) => {
-            server.close((error) => {
-              if (error) closeReject(error);
-              else closeResolve();
-            });
-          }),
-      });
-    });
-  });
 }
 
 function declarationFor(tagName) {
@@ -249,7 +123,11 @@ async function main() {
     assert(existsSync(join(pagesDir, relative)), `Missing ${relative} in ${pagesDir}`);
   }
 
-  const server = await servePages(pagesDir, basePath);
+  const server = await serveStatic(pagesDir, {
+    basePath,
+    fallback404: true,
+    cacheControl: 'no-store',
+  });
   const browser = await chromium.launch();
 
   try {

@@ -20,13 +20,22 @@ function isWithinRoot(targetPath, root) {
   return targetPath === root || targetPath.startsWith(root + sep);
 }
 
-function streamFile(filePath, statusCode, contentType, response) {
+function normalizeBasePath(basePath) {
+  if (!basePath || basePath === '/') {
+    return '/';
+  }
+  const withLeading = basePath.startsWith('/') ? basePath : `/${basePath}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
+function streamFile(filePath, statusCode, contentType, cacheControl, response) {
   const stream = createReadStream(filePath);
   stream.once('open', () => {
-    response.writeHead(statusCode, {
-      'content-type': contentType,
-      'cache-control': 'public, max-age=3600, immutable',
-    });
+    const headers = { 'content-type': contentType };
+    if (cacheControl) {
+      headers['cache-control'] = cacheControl;
+    }
+    response.writeHead(statusCode, headers);
     stream.pipe(response);
   });
   stream.once('error', () => {
@@ -42,22 +51,45 @@ function streamFile(filePath, statusCode, contentType, response) {
 /**
  * Serve a static directory on an ephemeral localhost port.
  * @param {string} rootDir
+ * @param {{ basePath?: string, fallback404?: boolean, cacheControl?: string | null }} [options]
  * @returns {Promise<{ origin: string, close: () => Promise<void> }>}
  */
-export function serveStatic(rootDir) {
+export function serveStatic(rootDir, options = {}) {
+  const prefix = normalizeBasePath(options.basePath ?? '/');
+  const fallback404 = options.fallback404 ?? false;
+  const cacheControl =
+    options.cacheControl === undefined
+      ? 'public, max-age=3600, immutable'
+      : options.cacheControl;
   const resolvedRoot = resolve(rootDir);
   const root = existsSync(resolvedRoot) ? realpathSync(resolvedRoot) : resolvedRoot;
   const server = createServer((request, response) => {
     try {
       const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-      let relativePath;
+      let pathname;
       try {
-        relativePath = decodeURIComponent(url.pathname);
+        pathname = decodeURIComponent(url.pathname);
       } catch {
         response.writeHead(400);
         response.end('Bad request');
         return;
       }
+
+      let relativePath = pathname;
+      if (prefix !== '/') {
+        if (pathname === prefix.slice(0, -1)) {
+          response.writeHead(302, { location: prefix });
+          response.end();
+          return;
+        }
+        if (!pathname.startsWith(prefix)) {
+          response.writeHead(404);
+          response.end('Not found');
+          return;
+        }
+        relativePath = pathname.slice(prefix.length - 1) || '/';
+      }
+
       const unsafePath = normalize(join(root, relativePath));
       if (!isWithinRoot(unsafePath, root)) {
         response.writeHead(403);
@@ -70,6 +102,22 @@ export function serveStatic(rootDir) {
         filePath = join(filePath, 'index.html');
       }
       if (!existsSync(filePath) || !statSync(filePath).isFile()) {
+        if (fallback404) {
+          const fallback = join(root, '404.html');
+          if (existsSync(fallback) && statSync(fallback).isFile()) {
+            const realFallback = realpathSync(fallback);
+            if (isWithinRoot(realFallback, root)) {
+              streamFile(
+                realFallback,
+                404,
+                'text/html; charset=utf-8',
+                cacheControl,
+                response,
+              );
+              return;
+            }
+          }
+        }
         response.writeHead(404);
         response.end('Not found');
         return;
@@ -83,7 +131,7 @@ export function serveStatic(rootDir) {
       }
 
       const type = MIME_TYPES[extname(realFilePath)] ?? 'application/octet-stream';
-      streamFile(realFilePath, 200, type, response);
+      streamFile(realFilePath, 200, type, cacheControl, response);
     } catch {
       if (!response.headersSent) {
         response.writeHead(500);

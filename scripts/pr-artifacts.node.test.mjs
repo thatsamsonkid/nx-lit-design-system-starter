@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { get as httpGet } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { PNG } from 'pngjs';
 import { escapeHtml } from './lib/escape.mjs';
@@ -9,6 +13,7 @@ import {
   truncateGhStdout,
   validatePullRequestForPublish,
 } from './lib/publish-pr-artifact.mjs';
+import { serveStatic } from './lib/static-server.mjs';
 import {
   extractExportedGlobals,
   formatGlobals,
@@ -342,5 +347,67 @@ describe('diffPngBuffers', () => {
     assert.equal(diff.mismatchedPixels, 16);
     assert.equal(diff.mismatchPercent, 100);
     assert.ok(Buffer.isBuffer(diff.diffPng));
+  });
+});
+
+describe('serveStatic', () => {
+  test('serves files with default immutable cache headers and supports subpath + 404 fallback', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'acme-ds-static-'));
+    try {
+      writeFileSync(join(dir, 'index.html'), '<h1>Home</h1>', 'utf8');
+      writeFileSync(join(dir, '404.html'), '<h1>Missing</h1>', 'utf8');
+
+      const rootServer = await serveStatic(dir);
+      try {
+        const res = await fetch(`${rootServer.origin}/`);
+        assert.equal(res.status, 200);
+        assert.equal(res.headers.get('cache-control'), 'public, max-age=3600, immutable');
+        assert.equal(await res.text(), '<h1>Home</h1>');
+
+        const missing = await fetch(`${rootServer.origin}/nope`);
+        assert.equal(missing.status, 404);
+      } finally {
+        await rootServer.close();
+      }
+
+      const subServer = await serveStatic(dir, {
+        basePath: '/subpath/',
+        fallback404: true,
+        cacheControl: 'no-store',
+      });
+      try {
+        const redirect = await fetch(`${subServer.origin}/subpath`, { redirect: 'manual' });
+        assert.equal(redirect.status, 302);
+        assert.equal(redirect.headers.get('location'), '/subpath/');
+
+        const outside = await fetch(`${subServer.origin}/index.html`);
+        assert.equal(outside.status, 404);
+
+        const home = await fetch(`${subServer.origin}/subpath/`);
+        assert.equal(home.status, 200);
+        assert.equal(home.headers.get('cache-control'), 'no-store');
+        assert.equal(await home.text(), '<h1>Home</h1>');
+
+        const fallback = await fetch(`${subServer.origin}/subpath/does-not-exist`);
+        assert.equal(fallback.status, 404);
+        assert.equal(await fallback.text(), '<h1>Missing</h1>');
+
+        const { hostname, port } = new URL(subServer.origin);
+        const traversalStatus = await new Promise((resolve, reject) => {
+          httpGet(
+            { hostname, port, path: '/subpath/..%2f..%2fetc/passwd' },
+            (res) => {
+              res.resume();
+              resolve(res.statusCode);
+            },
+          ).on('error', reject);
+        });
+        assert.equal(traversalStatus, 403);
+      } finally {
+        await subServer.close();
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
