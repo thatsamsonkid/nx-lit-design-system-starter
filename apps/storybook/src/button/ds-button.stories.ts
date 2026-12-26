@@ -7,6 +7,7 @@ interface ButtonArgs {
   size: 'sm' | 'md' | 'lg';
   type: 'button' | 'submit' | 'reset';
   disabled: boolean;
+  focusableWhenDisabled: boolean;
   toggle: boolean;
   pressed: boolean;
   'default-slot': string;
@@ -21,6 +22,7 @@ const meta = {
       size=${args.size ?? 'md'}
       type=${args.type ?? 'button'}
       ?disabled=${Boolean(args.disabled)}
+      ?focusable-when-disabled=${Boolean(args.focusableWhenDisabled)}
       ?toggle=${Boolean(args.toggle)}
       ?pressed=${Boolean(args.pressed)}
     >
@@ -32,6 +34,7 @@ const meta = {
     size: 'md',
     type: 'button',
     disabled: false,
+    focusableWhenDisabled: false,
     toggle: false,
     pressed: false,
     'default-slot': 'Button',
@@ -135,6 +138,35 @@ export const Disabled: Story = {
       nativeButton.focus();
       await userEvent.keyboard('{Enter}');
       await userEvent.keyboard(' ');
+    });
+    await expect(presses).toBe(0);
+  },
+};
+
+export const FocusableDisabled: Story = {
+  render: () => html`
+    <ds-tooltip content="Available after the form is saved">
+      <ds-button disabled focusable-when-disabled>Publish</ds-button>
+    </ds-tooltip>
+  `,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('ds-button');
+    const tooltip = canvasElement.querySelector('ds-tooltip') as
+      | (HTMLElement & { open: boolean; show: () => void })
+      | null;
+    if (!(host instanceof HTMLElement) || !tooltip) {
+      throw new Error('focusable disabled story did not render');
+    }
+    const button = host.shadowRoot?.querySelector('button');
+    if (!(button instanceof HTMLButtonElement)) {
+      throw new Error('native button missing from shadow root');
+    }
+    await expect(button.disabled).toBe(false);
+    await expect(button.getAttribute('aria-disabled')).toBe('true');
+    button.focus();
+    await expect(tooltip.open).toBe(true);
+    const presses = await countPresses(canvasElement, async (nativeButton) => {
+      nativeButton.click();
     });
     await expect(presses).toBe(0);
   },

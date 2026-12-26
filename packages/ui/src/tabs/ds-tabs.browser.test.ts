@@ -220,6 +220,77 @@ describe('ds-tabs', () => {
     expect(panel.active).toBe(true);
   });
 
+  test('keeps boolean hidden on inactive panels by default', async () => {
+    const tabs = await mount(html`
+      <ds-tabs>
+        <ds-tab slot="tab" name="profile">Profile</ds-tab>
+        <ds-tab slot="tab" name="billing">Billing</ds-tab>
+        <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+        <ds-tab-panel name="billing">Billing panel</ds-tab-panel>
+      </ds-tabs>
+    `);
+    expect(queryPanels(tabs)[1]?.getAttribute('hidden')).toBe('');
+  });
+
+  test('uses hidden=until-found and activates the matching tab on beforematch', async () => {
+    const tabs = await mount(html`
+      <ds-tabs hidden-until-found label="Account">
+        <ds-tab slot="tab" name="profile">Profile</ds-tab>
+        <ds-tab slot="tab" name="billing">Billing</ds-tab>
+        <ds-tab slot="tab" name="secret" disabled>Secret</ds-tab>
+        <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+        <ds-tab-panel name="billing">Findable billing history</ds-tab-panel>
+        <ds-tab-panel name="secret">Secret panel</ds-tab-panel>
+      </ds-tabs>
+    `);
+    const panels = queryPanels(tabs);
+    const events: DsTabChangeEventDetail[] = [];
+    tabs.addEventListener('ds-tab-change', (event) => {
+      events.push((event as CustomEvent<DsTabChangeEventDetail>).detail);
+    });
+
+    expect(panels[0]?.hasAttribute('hidden')).toBe(false);
+    expect(panels[1]?.getAttribute('hidden')).toBe('until-found');
+    expect(panels[2]?.getAttribute('hidden')).toBe('until-found');
+
+    panels[2]?.dispatchEvent(new Event('beforematch', { cancelable: true }));
+    await tabs.updateComplete;
+    expect(tabs.activeTab).toBe('profile');
+    expect(events).toHaveLength(0);
+    expect(panels[2]?.getAttribute('hidden')).toBe('until-found');
+
+    panels[1]?.dispatchEvent(new Event('beforematch', { cancelable: true }));
+    await tabs.updateComplete;
+    await Promise.all(queryPanels(tabs).map((panel) => panel.updateComplete));
+    expect(tabs.activeTab).toBe('billing');
+    expect(panels[1]?.active).toBe(true);
+    expect(panels[1]?.hasAttribute('hidden')).toBe(false);
+    expect(panels[0]?.getAttribute('hidden')).toBe('until-found');
+    expect(events).toHaveLength(1);
+    expect(events[0]?.name).toBe('billing');
+    expect(events[0]?.previousName).toBe('profile');
+
+    tabs.selectTab('profile');
+    await tabs.updateComplete;
+    await Promise.all(queryPanels(tabs).map((panel) => panel.updateComplete));
+    expect(queryPanels(tabs)[1]?.getAttribute('hidden')).toBe('until-found');
+
+    const results = await axe.run(tabs);
+    expect(results.violations).toEqual([]);
+  });
+
+  test('honors hidden-until-found on a single panel', async () => {
+    const tabs = await mount(html`
+      <ds-tabs>
+        <ds-tab slot="tab" name="profile">Profile</ds-tab>
+        <ds-tab slot="tab" name="billing">Billing</ds-tab>
+        <ds-tab-panel name="profile">Profile panel</ds-tab-panel>
+        <ds-tab-panel name="billing" hidden-until-found>Billing panel</ds-tab-panel>
+      </ds-tabs>
+    `);
+    expect(queryPanels(tabs)[1]?.getAttribute('hidden')).toBe('until-found');
+  });
+
   test('has no axe-core violations in light and dark themes', async () => {
     const tabs = await mount(html`
       <ds-tabs label="Account settings">

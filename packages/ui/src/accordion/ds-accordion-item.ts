@@ -1,4 +1,4 @@
-import { LitElement, css, html, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { createId } from '../internal/id.js';
 
@@ -15,6 +15,8 @@ export interface DsAccordionToggleEventDetail {
  * Import `@acme-ds/ui/accordion` for the class, then
  * `@acme-ds/ui/accordion/define` to register `<ds-accordion-item>` and
  * `<ds-accordion>`. There is no separate `./accordion-item` subpath.
+ * Set `hidden-until-found` on the item or parent accordion to hide closed
+ * panels with `hidden="until-found"` so Find-in-Page can expand them.
  *
  * @tagname ds-accordion-item
  *
@@ -138,6 +140,10 @@ export class DsAccordionItem extends LitElement {
       padding: 0 var(--ds-space-4, 1rem) var(--ds-space-4, 1rem);
     }
 
+    .panel[hidden='until-found'] {
+      grid-template-rows: 0fr;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .icon,
       .panel {
@@ -168,6 +174,13 @@ export class DsAccordionItem extends LitElement {
   @property({ type: Number, reflect: true, attribute: 'heading-level' })
   headingLevel: DsAccordionHeadingLevel = 3;
 
+  /**
+   * When closed, hide the panel with `hidden="until-found"` instead of
+   * `inert` so Find-in-Page can match and expand the item.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'hidden-until-found' })
+  hiddenUntilFound = false;
+
   /** @internal */
   readonly #triggerId = createId('ds-accordion-trigger');
 
@@ -176,6 +189,8 @@ export class DsAccordionItem extends LitElement {
 
   override render() {
     const heading = this.#renderHeading();
+    const untilFound = this.#hiddenUntilFoundActive();
+    const hideUntilFound = untilFound && !this.open;
     return html`
       <div class="base" part="base">
         ${heading}
@@ -185,7 +200,9 @@ export class DsAccordionItem extends LitElement {
           id=${this.#panelId}
           role="region"
           aria-labelledby=${this.#triggerId}
-          ?inert=${!this.open}
+          hidden=${hideUntilFound ? 'until-found' : nothing}
+          ?inert=${!this.open && !untilFound}
+          @beforematch=${this.#onBeforeMatch}
         >
           <div class="panel-inner">
             <div class="panel-body">
@@ -210,6 +227,35 @@ export class DsAccordionItem extends LitElement {
   focusTrigger(): void {
     this.#trigger()?.focus();
   }
+
+  /** @internal */
+  #hiddenUntilFoundActive(): boolean {
+    if (this.hiddenUntilFound) {
+      return true;
+    }
+    const parent = this.closest('ds-accordion');
+    return parent instanceof HTMLElement && parent.hasAttribute('hidden-until-found');
+  }
+
+  /** @internal */
+  #onBeforeMatch = (event: Event): void => {
+    if (this.disabled) {
+      event.preventDefault();
+      this.requestUpdate();
+      return;
+    }
+    if (this.open) {
+      return;
+    }
+    this.open = true;
+    this.dispatchEvent(
+      new CustomEvent<DsAccordionToggleEventDetail>('ds-toggle', {
+        bubbles: true,
+        composed: true,
+        detail: { open: true, originalEvent: event },
+      }),
+    );
+  };
 
   /** @internal */
   #resolvedHeadingLevel(): DsAccordionHeadingLevel {

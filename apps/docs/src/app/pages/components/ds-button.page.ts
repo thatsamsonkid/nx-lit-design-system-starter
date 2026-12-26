@@ -12,6 +12,9 @@ import { ComponentDocLayout } from '../../component-doc-layout';
         <ds-button id="docs-demo-button" (ds-press)="onPress($event)">Press me</ds-button>
         <ds-button variant="secondary">Secondary</ds-button>
         <ds-button disabled>Disabled</ds-button>
+        <ds-tooltip content="Available after the form is saved">
+          <ds-button disabled focusable-when-disabled>Publish</ds-button>
+        </ds-tooltip>
       </div>
       <pre id="docs-press-log" aria-live="polite">{{ pressLog }}</pre>
     </docs-component-doc-layout>

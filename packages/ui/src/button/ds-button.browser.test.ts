@@ -219,4 +219,103 @@ describe('ds-button', () => {
     const results = await axe.run(element);
     expect(results.violations).toEqual([]);
   });
+
+  test('keeps native disabled behavior unless focusable-when-disabled is set', async () => {
+    const element = await mount(html`<ds-button disabled>Nope</ds-button>`);
+    const button = innerButton(element);
+    expect(button.disabled).toBe(true);
+    expect(button.hasAttribute('aria-disabled')).toBe(false);
+    expect(element.hasAttribute('focusable-when-disabled')).toBe(false);
+  });
+
+  test('stays tabbable when disabled and focusable-when-disabled, and blocks activation', async () => {
+    render(html`
+      <button id="before-focusable" type="button">Before</button>
+      <form id="focusable-disabled-form">
+        <ds-button type="submit" disabled focusable-when-disabled>Submit</ds-button>
+      </form>
+    `);
+    const element = document.querySelector('ds-button') as DsButton;
+    await element.updateComplete;
+    const button = innerButton(element);
+    const form = document.querySelector('#focusable-disabled-form') as HTMLFormElement;
+    let presses = 0;
+    let hostClicks = 0;
+    let submits = 0;
+    element.addEventListener('ds-press', () => {
+      presses += 1;
+    });
+    element.addEventListener('click', () => {
+      hostClicks += 1;
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submits += 1;
+    });
+
+    expect(element.hasAttribute('focusable-when-disabled')).toBe(true);
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+
+    (document.querySelector('#before-focusable') as HTMLButtonElement).focus();
+    await userEvent.tab();
+    expect(element.shadowRoot?.activeElement).toBe(button);
+
+    button.click();
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    await element.updateComplete;
+
+    expect(presses).toBe(0);
+    expect(hostClicks).toBe(0);
+    expect(submits).toBe(0);
+  });
+
+  test('does not toggle pressed when a focusable disabled toggle button is activated', async () => {
+    const element = await mount(
+      html`<ds-button toggle disabled focusable-when-disabled>Pin</ds-button>`,
+    );
+    let presses = 0;
+    element.addEventListener('ds-press', () => {
+      presses += 1;
+    });
+    const button = innerButton(element);
+    button.click();
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    await element.updateComplete;
+    expect(presses).toBe(0);
+    expect(element.pressed).toBe(false);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  test('opens a wrapping tooltip from a focusable disabled button', async () => {
+    render(html`
+      <ds-tooltip content="Available after saving">
+        <ds-button disabled focusable-when-disabled>Publish</ds-button>
+      </ds-tooltip>
+    `);
+    const tooltip = document.querySelector('ds-tooltip') as HTMLElement & {
+      open: boolean;
+      updateComplete: Promise<boolean>;
+    };
+    const element = document.querySelector('ds-button') as DsButton;
+    await tooltip.updateComplete;
+    await element.updateComplete;
+    innerButton(element).focus();
+    await tooltip.updateComplete;
+    expect(tooltip.open).toBe(true);
+    const results = await axe.run(tooltip);
+    expect(results.violations).toEqual([]);
+  });
+
+  test('has no axe-core violations when disabled and focusable-when-disabled', async () => {
+    const element = await mount(
+      html`<ds-button disabled focusable-when-disabled>Unavailable</ds-button>`,
+    );
+    const results = await axe.run(element);
+    expect(results.violations).toEqual([]);
+  });
 });

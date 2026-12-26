@@ -22,7 +22,9 @@ export interface DsPressEventDetail {
  *
  * Import `@acme-ds/ui/button` for the class, then `@acme-ds/ui/button/define`
  * to register `<ds-button>`. Set `toggle` to expose `aria-pressed` and flip
- * `pressed` on activation. Standard buttons omit `aria-pressed`.
+ * `pressed` on activation. Standard buttons omit `aria-pressed`. Set
+ * `focusable-when-disabled` with `disabled` to keep the control in tab order
+ * via `aria-disabled` instead of native `disabled`.
  *
  * @tagname ds-button
  *
@@ -91,7 +93,7 @@ export class DsButton extends LitElement {
       cursor: pointer;
     }
 
-    button:hover:not(:disabled) {
+    button:hover:not(:disabled):not([aria-disabled='true']) {
       background: var(--ds-color-accent-hover, #1e40af);
     }
 
@@ -100,7 +102,8 @@ export class DsButton extends LitElement {
       outline-offset: 2px;
     }
 
-    button:disabled {
+    button:disabled,
+    button[aria-disabled='true'] {
       cursor: not-allowed;
       opacity: var(--ds-opacity-disabled, 0.5);
     }
@@ -111,7 +114,7 @@ export class DsButton extends LitElement {
       border-color: var(--ds-color-border, #d1d5db);
     }
 
-    :host([variant='secondary']) button:hover:not(:disabled) {
+    :host([variant='secondary']) button:hover:not(:disabled):not([aria-disabled='true']) {
       background: var(--ds-color-bg-subtle, #f3f4f6);
       color: var(--ds-color-fg, #111827);
     }
@@ -121,7 +124,7 @@ export class DsButton extends LitElement {
       color: var(--ds-color-fg, #111827);
     }
 
-    :host([variant='ghost']) button:hover:not(:disabled) {
+    :host([variant='ghost']) button:hover:not(:disabled):not([aria-disabled='true']) {
       background: transparent;
       color: var(--ds-color-muted, #4b5563);
     }
@@ -133,8 +136,8 @@ export class DsButton extends LitElement {
       border-color: var(--ds-color-accent-hover, #1e40af);
     }
 
-    :host([toggle][pressed]) button:hover:not(:disabled),
-    button[aria-pressed='true']:hover:not(:disabled) {
+    :host([toggle][pressed]) button:hover:not(:disabled):not([aria-disabled='true']),
+    button[aria-pressed='true']:hover:not(:disabled):not([aria-disabled='true']) {
       background: var(--ds-color-accent-hover, #1e40af);
       color: var(--ds-color-on-accent, #ffffff);
     }
@@ -146,8 +149,8 @@ export class DsButton extends LitElement {
       border-color: var(--ds-color-accent, #1d4ed8);
     }
 
-    :host([toggle][pressed][variant='secondary']) button:hover:not(:disabled),
-    :host([variant='secondary']) button[aria-pressed='true']:hover:not(:disabled) {
+    :host([toggle][pressed][variant='secondary']) button:hover:not(:disabled):not([aria-disabled='true']),
+    :host([variant='secondary']) button[aria-pressed='true']:hover:not(:disabled):not([aria-disabled='true']) {
       background: var(--ds-color-accent-subtle, #dbeafe);
       color: var(--ds-color-accent, #1d4ed8);
     }
@@ -159,8 +162,8 @@ export class DsButton extends LitElement {
       border-color: transparent;
     }
 
-    :host([toggle][pressed][variant='ghost']) button:hover:not(:disabled),
-    :host([variant='ghost']) button[aria-pressed='true']:hover:not(:disabled) {
+    :host([toggle][pressed][variant='ghost']) button:hover:not(:disabled):not([aria-disabled='true']),
+    :host([variant='ghost']) button[aria-pressed='true']:hover:not(:disabled):not([aria-disabled='true']) {
       background: var(--ds-color-accent-subtle, #dbeafe);
       color: var(--ds-color-accent, #1d4ed8);
     }
@@ -207,6 +210,13 @@ export class DsButton extends LitElement {
   @property({ type: Boolean, reflect: true })
   disabled = false;
 
+  /**
+   * When `disabled` is also set, keep the inner button focusable with
+   * `aria-disabled="true"` instead of native `disabled`.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'focusable-when-disabled' })
+  focusableWhenDisabled = false;
+
   /** Native button type forwarded to the inner control. */
   @property({ reflect: true })
   type: DsButtonType = 'button';
@@ -221,14 +231,18 @@ export class DsButton extends LitElement {
 
   override render() {
     const ariaPressed = this.toggle ? (this.pressed ? 'true' : 'false') : undefined;
+    const nativeDisabled = this.disabled && !this.focusableWhenDisabled;
+    const ariaDisabled = this.disabled && this.focusableWhenDisabled ? 'true' : undefined;
 
     return html`
       <button
         part="base"
         type=${this.type}
-        ?disabled=${this.disabled}
+        ?disabled=${nativeDisabled}
+        aria-disabled=${ifDefined(ariaDisabled)}
         aria-pressed=${ifDefined(ariaPressed)}
         @click=${this.#onClick}
+        @keydown=${this.#onKeyDown}
       >
         <slot></slot>
       </button>
@@ -256,6 +270,17 @@ export class DsButton extends LitElement {
           : { originalEvent: event },
       }),
     );
+  }
+
+  /** @internal */
+  #onKeyDown(event: KeyboardEvent) {
+    if (!this.disabled) {
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }
 }
 

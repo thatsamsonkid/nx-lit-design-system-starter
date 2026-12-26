@@ -54,6 +54,13 @@ export class DsAccordion extends LitElement {
   @property({ type: Number, reflect: true, attribute: 'heading-level' })
   headingLevel: DsAccordionHeadingLevel = 3;
 
+  /**
+   * Cascades `hidden="until-found"` to closed child panels so Find-in-Page
+   * can reveal matching sections.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'hidden-until-found' })
+  hiddenUntilFound = false;
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('ds-toggle', this.#onToggle);
@@ -99,6 +106,7 @@ export class DsAccordion extends LitElement {
       if (item.headingLevel !== this.headingLevel) {
         item.headingLevel = this.headingLevel;
       }
+      item.requestUpdate();
     }
   }
 

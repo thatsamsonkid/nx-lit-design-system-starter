@@ -58,6 +58,34 @@ export const Multiple: Story = {
   args: { multiple: true },
 };
 
+export const HiddenUntilFound: Story = {
+  render: () => html`
+    <ds-accordion hidden-until-found style="min-width: 20rem;">
+      <ds-accordion-item heading="Shipping" open>
+        Ships in 2–3 business days.
+      </ds-accordion-item>
+      <ds-accordion-item heading="Returns">
+        Returns accepted within 30 days. Search for “return window”.
+      </ds-accordion-item>
+    </ds-accordion>
+  `,
+  play: async ({ canvasElement }) => {
+    const items = canvasElement.querySelectorAll('ds-accordion-item');
+    const second = items[1] as DsAccordionItem | undefined;
+    if (!second) {
+      throw new Error('second accordion item missing');
+    }
+    const region = second.shadowRoot?.querySelector('[part="panel"]');
+    if (!(region instanceof HTMLElement)) {
+      throw new Error('accordion panel missing');
+    }
+    await expect(region.getAttribute('hidden')).toBe('until-found');
+    region.dispatchEvent(new Event('beforematch', { cancelable: true }));
+    await second.updateComplete;
+    await expect(second.open).toBe(true);
+  },
+};
+
 export const DarkTheme: Story = {
   globals: { theme: 'dark' },
 };

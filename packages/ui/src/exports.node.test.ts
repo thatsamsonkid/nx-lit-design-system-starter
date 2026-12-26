@@ -692,6 +692,7 @@ describe('package exports and SSR hygiene', () => {
     expect(drawerDts).toMatch(/export declare class DsDrawer/);
     expect(drawerDts).toMatch(/DsDrawerCloseEventDetail/);
     expect(tooltipDts).toMatch(/export declare class DsTooltip/);
+    expect(tooltipDts).toMatch(/DsTooltipMode/);
     expect(selectDts).toMatch(/DsSelect/);
     expect(selectDts).toMatch(/DsOption/);
     expect(selectClassDts).toMatch(/export declare class DsSelect/);
@@ -737,6 +738,7 @@ describe('package exports and SSR hygiene', () => {
     expect(indexDts).toMatch(/DsDrawer/);
     expect(indexDts).toMatch(/DsDrawerRole/);
     expect(indexDts).toMatch(/DsTooltip/);
+    expect(indexDts).toMatch(/DsTooltipMode/);
     expect(indexDts).toMatch(/DsSelect/);
     expect(indexDts).toMatch(/DsOption/);
     expect(indexDts).toMatch(/DsSelectChangeEventDetail/);

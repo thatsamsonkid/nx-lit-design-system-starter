@@ -9,6 +9,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     dos: [
       'Slot `<ds-accordion-item>` children and give each item a heading.',
       'Use `multiple` when more than one section may stay open.',
+      'Set `hidden-until-found` on the accordion or item so Find-in-Page can expand closed panels.',
       'Register both tags with `@acme-ds/ui/accordion/define`.',
     ],
     donts: [
@@ -61,6 +62,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     a11y: [
       'The control uses a native `<button>` in Shadow DOM.',
       'Enter and Space activate the button and fire `ds-press`.',
+      'Set `focusable-when-disabled` with `disabled` to keep the button in tab order via `aria-disabled`.',
     ],
   },
   'ds-carousel': {
@@ -349,6 +351,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     dos: [
       'Give the tab list a `label`.',
       'Pair each `<ds-tab>` with a `<ds-tab-panel>` that shares the same `name`.',
+      'Set `hidden-until-found` on the tabs or panel so Find-in-Page can activate a matching tab.',
       'Register tabs with `@acme-ds/ui/tabs/define`.',
     ],
     donts: [
@@ -377,6 +380,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     dos: [
       'Wrap a single focusable trigger in the default slot.',
       'Provide concise `content` text.',
+      'Use `mode="label"` when the trigger has no accessible name of its own.',
     ],
     donts: [
       'Do not put essential instructions only in the tooltip.',
@@ -384,6 +388,7 @@ export const COMPONENT_USAGE: Record<string, ComponentUsage> = {
     ],
     a11y: [
       'Hover or focus opens the tooltip. The tooltip content is not interactive.',
+      'Default `mode="description"` wires `aria-describedby`. `mode="label"` wires `aria-labelledby`.',
     ],
   },
 };

@@ -1,8 +1,10 @@
 import { LitElement, css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { createId } from '../internal/id.js';
+import { DsTab } from './ds-tab.js';
 
 type TabsController = HTMLElement & {
+  activateTab?(tab: DsTab, originalEvent: Event): void;
   syncFromChild(): void;
 };
 
@@ -24,7 +26,9 @@ const FOCUSABLE_SELECTOR = [
 
 /**
  * A tab panel paired with a `<ds-tab>` by `name`. Inactive panels use
- * `hidden` so their contents are not tab-reachable.
+ * `hidden` so their contents are not tab-reachable. Set `hidden-until-found`
+ * on the panel or parent tabs to use `hidden="until-found"` instead, so
+ * Find-in-Page can activate the matching tab.
  *
  * Import `@acme-ds/ui/tabs` for the class, then `@acme-ds/ui/tabs/define`
  * to register `<ds-tab-panel>`, `<ds-tab>`, and `<ds-tabs>`. There is no
@@ -52,8 +56,8 @@ export class DsTabPanel extends LitElement {
       line-height: var(--ds-line-height, 1.5);
     }
 
-    :host([hidden]),
-    :host(:not([active])) {
+    :host([hidden]:not([hidden='until-found'])),
+    :host(:not([active]):not([hidden='until-found'])) {
       display: none;
     }
 
@@ -70,16 +74,29 @@ export class DsTabPanel extends LitElement {
   @property({ type: Boolean, reflect: true })
   active = false;
 
+  /**
+   * When inactive, hide with `hidden="until-found"` so Find-in-Page can
+   * match panel text and activate the paired tab.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'hidden-until-found' })
+  hiddenUntilFound = false;
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.#ensureIdentity();
     this.#syncHostState();
+    this.addEventListener('beforematch', this.#onBeforeMatch);
+  }
+
+  override disconnectedCallback(): void {
+    this.removeEventListener('beforematch', this.#onBeforeMatch);
+    super.disconnectedCallback();
   }
 
   override updated(changed: PropertyValues<this>): void {
     this.#ensureIdentity();
     this.#syncHostState();
-    if (changed.has('name')) {
+    if (changed.has('name') || changed.has('hiddenUntilFound')) {
       this.#findTabs()?.syncFromChild();
     }
   }
@@ -121,18 +138,54 @@ export class DsTabPanel extends LitElement {
   }
 
   /** @internal */
+  #hiddenUntilFoundActive(): boolean {
+    if (this.hiddenUntilFound) {
+      return true;
+    }
+    const parent = this.closest('ds-tabs');
+    return parent instanceof HTMLElement && parent.hasAttribute('hidden-until-found');
+  }
+
+  /** @internal */
   #syncHostState(): void {
-    this.toggleAttribute('hidden', !this.active);
     if (!this.active) {
+      if (this.#hiddenUntilFoundActive()) {
+        this.setAttribute('hidden', 'until-found');
+      } else {
+        this.setAttribute('hidden', '');
+      }
       this.removeAttribute('tabindex');
       return;
     }
+    this.removeAttribute('hidden');
     if (this.#hasFocusableContent()) {
       this.removeAttribute('tabindex');
       return;
     }
     this.tabIndex = 0;
   }
+
+  /** @internal */
+  #onBeforeMatch = (event: Event): void => {
+    const tabs = this.#findTabs();
+    const parent = this.closest('ds-tabs');
+    const tab =
+      parent instanceof HTMLElement
+        ? Array.from(parent.querySelectorAll('ds-tab')).find(
+            (node): node is DsTab => node instanceof DsTab && node.name === this.name,
+          )
+        : undefined;
+    if (!tab || tab.disabled) {
+      event.preventDefault();
+      this.#syncHostState();
+      return;
+    }
+    if (typeof tabs?.activateTab === 'function') {
+      tabs.activateTab(tab, event);
+      return;
+    }
+    this.#syncHostState();
+  };
 
   /** @internal */
   #hasFocusableContent(): boolean {

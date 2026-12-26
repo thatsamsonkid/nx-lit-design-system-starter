@@ -25,6 +25,14 @@ import { ComponentDocLayout } from '../../component-doc-layout';
             This section starts expanded.
           </ds-accordion-item>
         </ds-accordion>
+        <ds-accordion hidden-until-found>
+          <ds-accordion-item heading="Find in page" open>
+            Closed panels can stay searchable.
+          </ds-accordion-item>
+          <ds-accordion-item heading="Hidden until found">
+            Search for “return window” to expand this section.
+          </ds-accordion-item>
+        </ds-accordion>
       </div>
       <pre id="docs-accordion-log" aria-live="polite">{{ toggleLog }}</pre>
     </docs-component-doc-layout>
