@@ -19,7 +19,8 @@
     "pr-artifacts:visual": "node scripts/visual-diff.mjs",
     "pr-artifacts:verify": "node scripts/verification-report.mjs",
     "test:pr-artifacts": "node --test scripts/pr-artifacts.node.test.mjs",
-    "build-pages": "nx run @acme-ds/docs:build-pages"
+    "build-pages": "nx run @acme-ds/docs:build-pages",
+    "build-pages:versions": "node scripts/build-versioned-pages.mjs"
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "0.11.0",

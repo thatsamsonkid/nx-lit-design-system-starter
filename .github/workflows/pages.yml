@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -43,17 +45,14 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
 
-      - name: Build tokens, UI, Storybook, and docs
+      - name: Build versioned docs and Storybook
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
-          DOCS_BASE_PATH="$(node scripts/normalize-docs-base-path.mjs "${PAGES_BASE_PATH}")"
-          echo "DOCS_BASE_PATH=${DOCS_BASE_PATH}"
-          export DOCS_BASE_PATH
-          pnpm exec nx run-many -t build -p @acme-ds/storybook @acme-ds/docs
-
-      - name: Assemble Pages artifact
-        run: node scripts/assemble-pages.mjs
+          DOCS_SITE_BASE_PATH="$(node scripts/normalize-docs-base-path.mjs "${PAGES_BASE_PATH}")"
+          echo "DOCS_SITE_BASE_PATH=${DOCS_SITE_BASE_PATH}"
+          export DOCS_SITE_BASE_PATH
+          node scripts/build-versioned-pages.mjs --from-git
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

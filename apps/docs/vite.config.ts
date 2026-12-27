@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import analog from '@analogjs/platform';
@@ -6,12 +7,50 @@ import nitro from '@analogjs/vite-plugin-nitro';
 import { JavaScriptTransformer } from '@angular/build/private';
 import { needsLinking } from '@angular/compiler-cli/linker';
 import { defineConfig, type Plugin } from 'vite';
-import { normalizeDocsBasePath } from './src/docs-base-path.ts';
+import {
+  resolveDocsBasePath,
+  resolveDocsSiteBasePath,
+} from './src/docs-base-path.ts';
 import { docsPrerenderRoutes } from './src/docs-routes.ts';
+import type { DocsVersionEntry } from './src/docs-version.ts';
 
 const docsRoot = fileURLToPath(new URL('.', import.meta.url));
+const workspaceRoot = resolve(docsRoot, '../..');
 
-const docsBasePath = normalizeDocsBasePath(process.env['DOCS_BASE_PATH']);
+interface DocsVersionsManifest {
+  defaultVersion: string;
+  versions: DocsVersionEntry[];
+}
+
+function readDocsVersionsManifest(): DocsVersionsManifest {
+  const raw = JSON.parse(
+    readFileSync(resolve(workspaceRoot, 'docs-versions.json'), 'utf8'),
+  ) as DocsVersionsManifest;
+  if (!raw?.defaultVersion || !Array.isArray(raw.versions) || raw.versions.length === 0) {
+    throw new Error('docs-versions.json must define defaultVersion and a versions array.');
+  }
+  return raw;
+}
+
+const docsVersionsManifest = readDocsVersionsManifest();
+const docsVersion =
+  process.env['DOCS_VERSION']?.trim() || docsVersionsManifest.defaultVersion;
+if (!docsVersionsManifest.versions.some((version) => version.id === docsVersion)) {
+  throw new Error(
+    `DOCS_VERSION "${docsVersion}" is not listed in docs-versions.json.`,
+  );
+}
+
+const docsBasePath = resolveDocsBasePath({
+  docsBasePath: process.env['DOCS_BASE_PATH'],
+  siteBasePath: process.env['DOCS_SITE_BASE_PATH'],
+  version: docsVersion,
+});
+const docsSiteBasePath = resolveDocsSiteBasePath({
+  docsBasePath,
+  siteBasePath: process.env['DOCS_SITE_BASE_PATH'],
+  version: docsVersion,
+});
 
 /**
  * Analog's production optimizer only links packages whose path contains
@@ -154,6 +193,12 @@ function trimCemForDocsPlugin(): Plugin {
 
 export default defineConfig({
   base: docsBasePath,
+  define: {
+    __DOCS_VERSION__: JSON.stringify(docsVersion),
+    __DOCS_DEFAULT_VERSION__: JSON.stringify(docsVersionsManifest.defaultVersion),
+    __DOCS_SITE_BASE_PATH__: JSON.stringify(docsSiteBasePath),
+    __DOCS_VERSIONS__: JSON.stringify(docsVersionsManifest.versions),
+  },
   build: {
     target: ['es2022'],
     emptyOutDir: true,

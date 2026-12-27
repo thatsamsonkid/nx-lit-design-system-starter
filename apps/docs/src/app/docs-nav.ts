@@ -14,6 +14,7 @@ import type {
   DsSidebarOpenChangeEventDetail,
 } from '@acme-ds/ui/sidebar';
 
+import { docsVersion, docsVersionHref, docsVersions } from '../docs-version';
 import { listComponentPageTags } from './cem';
 
 interface NavGroup {
@@ -111,6 +112,18 @@ const MOBILE_NAV_QUERY = '(max-width: 800px)';
         </ds-button>
       </div>
 
+      <nav class="version-switcher" aria-label="Documentation version">
+        @for (version of versions; track version.id) {
+          <a
+            [href]="version.href"
+            [attr.data-docs-version]="version.id"
+            [attr.aria-current]="version.id === currentVersion ? 'page' : null"
+            (click)="closeMenu()"
+            >{{ version.label }}</a
+          >
+        }
+      </nav>
+
       <a
         routerLink="/"
         routerLinkActive="active"
@@ -189,6 +202,27 @@ const MOBILE_NAV_QUERY = '(max-width: 800px)';
       text-transform: uppercase;
     }
 
+    .version-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ds-space-2);
+      margin: 0 0 var(--ds-space-3);
+    }
+
+    .version-switcher a {
+      padding: var(--ds-space-1) var(--ds-space-2);
+      border-radius: var(--ds-radius-sm, 0.25rem);
+      color: var(--ds-color-fg);
+      text-decoration: none;
+      font-size: var(--ds-font-size-sm);
+    }
+
+    .version-switcher a[aria-current='page'] {
+      color: var(--ds-color-accent);
+      background: var(--ds-color-accent-subtle);
+      font-weight: var(--ds-font-weight-semibold);
+    }
+
     .brand:focus-visible,
     a:focus-visible {
       outline: 2px solid var(--ds-color-focus);
@@ -221,6 +255,11 @@ const MOBILE_NAV_QUERY = '(max-width: 800px)';
 })
 export class DocsNav {
   protected readonly storybookHref = `${import.meta.env.BASE_URL || '/'}storybook/`;
+  protected readonly currentVersion = docsVersion;
+  protected readonly versions = docsVersions.map((version) => ({
+    ...version,
+    href: docsVersionHref(version.id),
+  }));
   protected readonly groups = NAV_GROUPS;
   protected readonly menuOpen = signal(false);
   protected readonly sidebarMode = signal<DsSidebarMode>('rail');
