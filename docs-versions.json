@@ -1,0 +1,15 @@
+{
+  "defaultVersion": "v2",
+  "versions": [
+    {
+      "id": "v2",
+      "label": "v2 (Latest)",
+      "branch": "main"
+    },
+    {
+      "id": "v1",
+      "label": "v1",
+      "branch": "release/v1"
+    }
+  ]
+}

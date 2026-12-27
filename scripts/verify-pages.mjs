@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { readDocsVersions } from './docs-versions.mjs';
 import { serveStatic } from './lib/static-server.mjs';
 
 const workspaceRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -10,7 +11,13 @@ const pagesDir = join(workspaceRoot, 'dist/pages');
 const cem = JSON.parse(
   readFileSync(join(workspaceRoot, 'packages/ui/custom-elements.json'), 'utf8'),
 );
+const versionsManifest = readDocsVersions(workspaceRoot);
+const defaultVersion = versionsManifest.defaultVersion;
+const previousVersion =
+  versionsManifest.versions.find((version) => version.id !== defaultVersion)?.id ?? 'v1';
 const basePath = '/nx-lit-design-system-starter/';
+const docsBasePath = `${basePath}${defaultVersion}/`;
+const previousDocsBasePath = `${basePath}${previousVersion}/`;
 
 function assert(condition, message) {
   if (!condition) {
@@ -86,8 +93,12 @@ async function collectPageIssues(page, url) {
   const failedRequests = [];
 
   page.on('console', (message) => {
+    const text = message.text();
     if (message.type() === 'error') {
-      consoleErrors.push(message.text());
+      consoleErrors.push(text);
+    }
+    if (/hydrat/i.test(text) || /NG050\d/.test(text)) {
+      consoleErrors.push(text);
     }
   });
   page.on('pageerror', (error) => {
@@ -112,16 +123,25 @@ async function main() {
   const required = [
     '.nojekyll',
     'index.html',
-    'tokens/index.html',
-    'components/index.html',
-    ...componentPages.map((tag) => `components/${tag}/index.html`),
-    '404.html',
-    'storybook/index.html',
+    `${defaultVersion}/index.html`,
+    `${defaultVersion}/tokens/index.html`,
+    `${defaultVersion}/components/index.html`,
+    ...componentPages.map((tag) => `${defaultVersion}/components/${tag}/index.html`),
+    `${defaultVersion}/404.html`,
+    `${defaultVersion}/storybook/index.html`,
+    `${previousVersion}/index.html`,
+    `${previousVersion}/storybook/index.html`,
   ];
 
   for (const relative of required) {
     assert(existsSync(join(pagesDir, relative)), `Missing ${relative} in ${pagesDir}`);
   }
+
+  const rootHtml = readFileSync(join(pagesDir, 'index.html'), 'utf8');
+  assert(
+    rootHtml.includes(`url=./${defaultVersion}/`) && rootHtml.includes(`href="./${defaultVersion}/"`),
+    `Root index.html must redirect to ./${defaultVersion}/`,
+  );
 
   const server = await serveStatic(pagesDir, {
     basePath,
@@ -131,6 +151,19 @@ async function main() {
   const browser = await chromium.launch();
 
   try {
+    const redirectPage = await browser.newPage();
+    const redirectVisit = await collectPageIssues(redirectPage, `${server.origin}${basePath}`);
+    await redirectPage.waitForURL(`**${docsBasePath}`);
+    assert(
+      redirectPage.url().includes(docsBasePath),
+      `Root ${basePath} did not redirect to ${docsBasePath}, landed on ${redirectPage.url()}`,
+    );
+    assert(
+      redirectVisit.consoleErrors.length === 0,
+      `Console errors on root redirect: ${redirectVisit.consoleErrors.join(' | ')}`,
+    );
+    await redirectPage.close();
+
     const routes = [
       '',
       'tokens/',
@@ -139,11 +172,63 @@ async function main() {
       'storybook/',
     ];
     for (const route of routes) {
-      await assertVisitOk(browser, `${server.origin}${basePath}${route}`);
+      await assertVisitOk(browser, `${server.origin}${docsBasePath}${route}`);
     }
+    await assertVisitOk(browser, `${server.origin}${previousDocsBasePath}`);
+    await assertVisitOk(browser, `${server.origin}${previousDocsBasePath}storybook/`);
+
+    const switcher = await browser.newPage();
+    const switcherVisit = await collectPageIssues(
+      switcher,
+      `${server.origin}${docsBasePath}`,
+    );
+    assert(switcherVisit.response?.ok(), `Latest docs failed: ${switcherVisit.response?.status()}`);
+    const latestSwitcher = switcher.locator(
+      `docs-nav a[data-docs-version="${defaultVersion}"]`,
+    );
+    const previousSwitcher = switcher.locator(
+      `docs-nav a[data-docs-version="${previousVersion}"]`,
+    );
+    await latestSwitcher.waitFor();
+    assert(
+      (await latestSwitcher.getAttribute('href')) === docsBasePath,
+      `Latest switcher href should be ${docsBasePath}, got ${await latestSwitcher.getAttribute('href')}`,
+    );
+    assert(
+      (await latestSwitcher.getAttribute('aria-current')) === 'page',
+      'Latest version switcher link must set aria-current="page"',
+    );
+    assert(
+      (await previousSwitcher.getAttribute('href')) === previousDocsBasePath,
+      `Previous switcher href should be ${previousDocsBasePath}, got ${await previousSwitcher.getAttribute('href')}`,
+    );
+    assert(
+      (await switcher.locator('[data-docs-version-banner]').count()) === 0,
+      `${defaultVersion} docs must not render the non-latest banner`,
+    );
+    await previousSwitcher.click();
+    await switcher.waitForURL(`**${previousDocsBasePath}`);
+    await switcher.locator('[data-docs-version-banner]').waitFor();
+    const bannerText = await switcher.locator('[data-docs-version-banner]').innerText();
+    assert(
+      bannerText.includes(`Viewing ${previousVersion} docs`),
+      `Non-latest banner text was ${JSON.stringify(bannerText)}`,
+    );
+    const bannerLink = switcher.locator('[data-docs-version-banner] a');
+    assert(
+      (await bannerLink.getAttribute('href')) === docsBasePath,
+      `Banner link should point to ${docsBasePath}, got ${await bannerLink.getAttribute('href')}`,
+    );
+    await bannerLink.click();
+    await switcher.waitForURL(`**${docsBasePath}`);
+    assert(
+      switcherVisit.consoleErrors.length === 0,
+      `Console errors while switching versions: ${switcherVisit.consoleErrors.join(' | ')}`,
+    );
+    await switcher.close();
 
     const overview = await browser.newPage();
-    const overviewUrl = `${server.origin}${basePath}`;
+    const overviewUrl = `${server.origin}${docsBasePath}`;
     const overviewVisit = await collectPageIssues(overview, overviewUrl);
     assert(overviewVisit.response?.ok(), `Overview failed: ${overviewVisit.response?.status()}`);
     await overview.getByRole('heading', { name: 'Acme Design System Starter' }).waitFor();
@@ -169,7 +254,7 @@ async function main() {
     );
 
     await overview.locator('docs-nav a', { hasText: 'Storybook' }).click();
-    await overview.waitForURL(`**${basePath}storybook/**`);
+    await overview.waitForURL(`**${docsBasePath}storybook/**`);
     assert(
       (await overview.title()).toLowerCase().includes('storybook'),
       `Storybook nav from overview did not load Storybook, title=${await overview.title()}`,
@@ -177,7 +262,7 @@ async function main() {
     await overview.close();
 
     const matrix = await browser.newPage();
-    const matrixUrl = `${server.origin}${basePath}components/`;
+    const matrixUrl = `${server.origin}${docsBasePath}components/`;
     const matrixVisit = await collectPageIssues(matrix, matrixUrl);
     assert(matrixVisit.response?.ok(), `Components index failed: ${matrixVisit.response?.status()}`);
     const renderedTags = await matrix.$$eval('[data-component-tag]', (nodes) =>
@@ -209,7 +294,7 @@ async function main() {
     await matrix.close();
 
     const buttonPage = await browser.newPage();
-    const buttonUrl = `${server.origin}${basePath}components/ds-button/`;
+    const buttonUrl = `${server.origin}${docsBasePath}components/ds-button/`;
     const buttonVisit = await collectPageIssues(buttonPage, buttonUrl);
     assert(buttonVisit.response?.ok(), `ds-button page failed: ${buttonVisit.response?.status()}`);
 
@@ -302,7 +387,7 @@ async function main() {
     await buttonPage.close();
 
     const checkboxPage = await browser.newPage();
-    const checkboxUrl = `${server.origin}${basePath}components/ds-checkbox/`;
+    const checkboxUrl = `${server.origin}${docsBasePath}components/ds-checkbox/`;
     const checkboxVisit = await collectPageIssues(checkboxPage, checkboxUrl);
     assert(
       checkboxVisit.response?.ok(),
@@ -339,7 +424,7 @@ async function main() {
     await checkboxPage.close();
 
     const textareaPage = await browser.newPage();
-    const textareaUrl = `${server.origin}${basePath}components/ds-textarea/`;
+    const textareaUrl = `${server.origin}${docsBasePath}components/ds-textarea/`;
     const textareaVisit = await collectPageIssues(textareaPage, textareaUrl);
     assert(
       textareaVisit.response?.ok(),
@@ -378,7 +463,19 @@ async function main() {
     );
     await textareaPage.close();
 
-    const prerenderHtml = readFileSync(join(pagesDir, 'index.html'), 'utf8');
+    const prerenderHtml = readFileSync(join(pagesDir, defaultVersion, 'index.html'), 'utf8');
+    const previousPrerenderHtml = readFileSync(
+      join(pagesDir, previousVersion, 'index.html'),
+      'utf8',
+    );
+    assert(
+      /data-docs-version-banner/.test(previousPrerenderHtml),
+      `${previousVersion} prerendered HTML is missing the non-latest banner`,
+    );
+    assert(
+      !/data-docs-version-banner/.test(prerenderHtml),
+      `${defaultVersion} prerendered HTML must not include the non-latest banner`,
+    );
     const prerenderMobileBar = prerenderHtml.match(/<div[^>]*class="mobile-bar"[^>]*>/);
     assert(prerenderMobileBar, 'Prerendered overview HTML is missing .mobile-bar');
     assert(
@@ -399,7 +496,7 @@ async function main() {
     );
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    const mobileUrl = `${server.origin}${basePath}`;
+    const mobileUrl = `${server.origin}${docsBasePath}`;
     const mobileVisit = await collectPageIssues(mobile, mobileUrl);
     assert(mobileVisit.response?.ok(), `Mobile overview failed: ${mobileVisit.response?.status()}`);
 
@@ -472,25 +569,31 @@ async function main() {
     await navToggle.click();
     await assertDrawerOpen();
     await mobile.locator('ds-sidebar#docs-sidebar a', { hasText: 'Tokens' }).click();
-    await mobile.waitForURL(`**${basePath}tokens**`);
+    await mobile.waitForURL(`**${docsBasePath}tokens**`);
     await mobile.locator('ds-sidebar#docs-sidebar:not([open])').waitFor({ state: 'attached' });
     await mobile.close();
 
-    const storybook = await browser.newPage();
-    const storybookUrl = `${server.origin}${basePath}storybook/`;
-    const storybookVisit = await collectPageIssues(storybook, storybookUrl);
-    assert(storybookVisit.response?.ok(), `Storybook failed: ${storybookVisit.response?.status()}`);
-    await storybook.waitForSelector('#storybook-preview-iframe, #root, body', {
-      state: 'attached',
-    });
-    assert(
-      storybookVisit.consoleErrors.length === 0,
-      `Storybook console errors: ${storybookVisit.consoleErrors.join(' | ')}`,
-    );
-    assert(
-      storybookVisit.failedRequests.length === 0,
-      `Storybook failed requests: ${storybookVisit.failedRequests.join(' | ')}`,
-    );
+    for (const version of [defaultVersion, previousVersion]) {
+      const storybook = await browser.newPage();
+      const storybookUrl = `${server.origin}${basePath}${version}/storybook/`;
+      const storybookVisit = await collectPageIssues(storybook, storybookUrl);
+      assert(
+        storybookVisit.response?.ok(),
+        `Storybook ${version} failed: ${storybookVisit.response?.status()}`,
+      );
+      await storybook.waitForSelector('#storybook-preview-iframe, #root, body', {
+        state: 'attached',
+      });
+      assert(
+        storybookVisit.consoleErrors.length === 0,
+        `Storybook ${version} console errors: ${storybookVisit.consoleErrors.join(' | ')}`,
+      );
+      assert(
+        storybookVisit.failedRequests.length === 0,
+        `Storybook ${version} failed requests: ${storybookVisit.failedRequests.join(' | ')}`,
+      );
+      await storybook.close();
+    }
 
     console.log('Pages subpath verification passed.');
   } finally {

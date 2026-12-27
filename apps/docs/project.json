@@ -10,7 +10,10 @@
       "inputs": [
         "production",
         "^production",
-        { "env": "DOCS_BASE_PATH" }
+        { "env": "DOCS_BASE_PATH" },
+        { "env": "DOCS_VERSION" },
+        { "env": "DOCS_SITE_BASE_PATH" },
+        { "fileset": "{workspaceRoot}/docs-versions.json" }
       ],
       "outputs": ["{projectRoot}/dist"],
       "options": {

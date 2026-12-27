@@ -18,8 +18,9 @@ This repository is **public**. Keep every change starter-safe: no employer names
 - `apps/vanilla-fixture` is the reference consumer (`apps/vanilla-fixture/index.html`, `apps/vanilla-fixture/src/main.ts`).
 - `apps/angular-fixture` (`@acme-ds/angular-fixture`) is the minimal Angular 22 consumer. It uses `strictTemplates: true`, no `CUSTOM_ELEMENTS_SCHEMA`, and fixture-only form directives.
 - `apps/storybook` (`@acme-ds/storybook`) is the Storybook 11 workshop for `@acme-ds/ui`.
-- `apps/docs` (`@acme-ds/docs`) is the AnalogJS + Angular documentation site. Static output lands in `apps/docs/dist/analog/public`. `DOCS_BASE_PATH` defaults to `/`.
-- `scripts/assemble-pages.mjs` copies the docs build and Storybook into `dist/pages` with Storybook at `/storybook/` and `.nojekyll` at the root.
+- `apps/docs` (`@acme-ds/docs`) is the AnalogJS + Angular documentation site. Static output lands in `apps/docs/dist/analog/public`. `DOCS_BASE_PATH` defaults to `/`. Versioned Pages builds also read `DOCS_VERSION` and `DOCS_SITE_BASE_PATH`.
+- `docs-versions.json` is the root manifest for branch-based docs versions (`defaultVersion`, plus `id` / `label` / `branch` entries). This starter keeps only `main`; adopters cut release branches such as `release/v1`.
+- `scripts/assemble-pages.mjs` copies one docs build and Storybook into `dist/pages` (or `dist/pages/<version>/` with `--version`). `scripts/build-versioned-pages.mjs` builds every configured version into `dist/pages/<version>/` with Storybook at `dist/pages/<version>/storybook/`, then writes a root redirect and `.nojekyll`.
 - `scripts/check-package-exports.mjs` packs `@acme-ds/tokens`, `@acme-ds/ui`, and `@acme-ds/ui-angular` and asserts Lit stays external, class vs `define` registration, Angular peers stay external, and declaration exports.
 - `scripts/pr-artifacts.mjs`, `scripts/visual-diff.mjs`, and `scripts/verification-report.mjs` generate `.pr-artifacts/` locally. `.pr-artifacts/` is gitignored. `.github/workflows/pr-artifacts.yml` runs the same scripts on same-repo pull requests.
 - `pnpm-workspace.yaml` lists `packages/*` and `apps/*`.
@@ -37,7 +38,7 @@ pnpm exec nx run-many -t build,lint,typecheck,cem,test
 node scripts/check-package-exports.mjs
 ```
 
-`pnpm exec playwright install --with-deps chromium` is required once before browser tests. Root `package.json` shortcuts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm cem`, `pnpm test`. Local docs: `pnpm exec nx dev @acme-ds/docs`. Combined Pages artifact: `pnpm build-pages`. Local PR artifacts: `pnpm pr-artifacts` (add `-- --publish` only when attaching to a pull request). GitHub Pages stays off until an adopter sets Pages source to GitHub Actions and either runs `.github/workflows/pages.yml` or sets `ENABLE_GITHUB_PAGES=true`.
+`pnpm exec playwright install --with-deps chromium` is required once before browser tests. Root `package.json` shortcuts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm cem`, `pnpm test`. Local docs: `pnpm exec nx dev @acme-ds/docs`. Combined Pages artifact: `pnpm build-pages`. Local multi-version Pages fixture: `DOCS_SITE_BASE_PATH=/nx-lit-design-system-starter/ pnpm build-pages:versions`, then `node scripts/verify-pages.mjs`. Local PR artifacts: `pnpm pr-artifacts` (add `-- --publish` only when attaching to a pull request). GitHub Pages stays off until an adopter sets Pages source to GitHub Actions and either runs `.github/workflows/pages.yml` or sets `ENABLE_GITHUB_PAGES=true`.
 
 ## Architecture contract
 
@@ -48,7 +49,7 @@ node scripts/check-package-exports.mjs
 - `packages/ui-angular` (`@acme-ds/ui-angular`) ships thin Angular 22 wrappers. Keep Angular form directives standalone and element-selector based. Implement `FormValueControl<T>` or `FormCheckboxControl` from `@angular/forms/signals`; never combine those with `ControlValueAccessor`. `FormValueControl` must not declare `checked`; `FormCheckboxControl` must not declare `value`. Do not register custom elements or touch `window` / `document` / `ElementInternals` at module load. Register `@acme-ds/ui/*/define` only in the browser through `importDefineWhenBrowser` or consumer bootstrap.
 - `apps/vanilla-fixture` is the reference consumer.
 - `apps/angular-fixture` is the Angular 22 consumer fixture. Keep `strictTemplates: true` and do not add `CUSTOM_ELEMENTS_SCHEMA`.
-- `apps/docs` is the AnalogJS documentation site. Keep AnalogJS dependencies scoped to `apps/docs`. Angular 22 packages also belong in `packages/ui-angular` and `apps/angular-fixture`.
+- `apps/docs` is the AnalogJS documentation site. Keep AnalogJS dependencies scoped to `apps/docs`. Angular 22 packages also belong in `packages/ui-angular` and `apps/angular-fixture`. Version switcher and non-latest banner links are plain `<a href>` full-page navigations derived from build-time defines, never `window.location` during render.
 - Do not scaffold `packages/ui-react` until that follow-up PR. Future React wrappers use `@lit/react` in `packages/ui-react`.
 - All packages stay `"private": true` until publishing is explicitly requested.
 

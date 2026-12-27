@@ -29,6 +29,7 @@ const COMPONENT_LOADERS: Record<string, () => Promise<unknown>> = {
 
 /** Elements used in the persistent docs shell, overview, and catalog index. */
 const SHELL_TAGS = [
+  'ds-alert',
   'ds-badge',
   'ds-button',
   'ds-card',
